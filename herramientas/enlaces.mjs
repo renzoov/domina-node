@@ -8,6 +8,6 @@ for (const [u, t] of pag) {
   if (u === '/404') continue; const ti = t.match(/<title>(.*?)<\/title>/)[1], de = t.match(/name="description" content="([^"]*)"/)?.[1] ?? ''; if (de.length > 175 || de.length < 60) dice(`${u}: la descripción tiene ${de.length} letras`);
   for (const [k, v] of [['t', ti], ['d', de]]) { if (vistos[k].has(v)) dice(`${u}: repite ${k === 't' ? 'título' : 'descripción'} con ${vistos[k].get(v)}`); vistos[k].set(v, u); }
 }
-for (const l of lecciones) { const t = fs.readFileSync(`src/content/lecciones/${l}.md`, 'utf8').replace(/```[\s\S]*?```/g, ''); for (const [, a, b] of t.matchAll(/(?:\(|lección |en |de |como |y )(\d{1,2})\.(\d{1,2})(?=[),;:. ])/g)) if (+a <= 22 && !lecciones.has(`${a}-${b}`)) console.log(`? ${l}: menciona ${a}.${b}`); }
+for (const l of lecciones) { const t = fs.readFileSync(`src/content/lecciones/${l}.md`, 'utf8').replace(/```[\s\S]*?```/g, ''); for (const [, a, b] of t.matchAll(/(?:\(|lección |en |de |como |y )(\d{1,2})\.(\d{1,2})(?=[),;:. ])/g)) if (+a <= 39 && !lecciones.has(`${a}-${b}`)) console.log(`? ${l}: menciona ${a}.${b}`); }
 for (const s of viejas()) dice(`la ficha «${s}» no tiene su PDF al día: npm run fichas`);
 console.log(`${pag.size} páginas, ${n} enlaces, ${mal} problemas`); process.exitCode = mal ? 1 : 0;

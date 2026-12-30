@@ -11,6 +11,7 @@ export const PAQUETES = {
   pg: [], knex: ['pg'], kysely: [], 'drizzle-orm': [], 'drizzle-orm/pg-core': [], 'drizzle-orm/node-postgres': ['pg', 'drizzle-orm'], sequelize: ['pg'], 'reflect-metadata': [], typeorm: ['pg', 'reflect-metadata'], '@mikro-orm/core': [], '@mikro-orm/postgresql': ['@mikro-orm/core', 'pg'],
   '@prisma/orm-postgres/runtime': ['pg'], '@prisma/orm-postgres/static': [], '@prisma/orm-postgres/orm-client': [],
   mongodb: [], mongoose: [], redis: [],
+  pino: [], '@prometheus-io/client': ['@opentelemetry/api'], opossum: [], '@opentelemetry/api': [], '@opentelemetry/sdk-trace-base': ['@opentelemetry/api'], '@opentelemetry/context-async-hooks': ['@opentelemetry/api'], hucre: [],
 };
 // Qué base de datos necesita cada paquete
 const BASES = { pg: 'postgres', mongodb: 'mongo', mongoose: 'mongo', redis: 'redis' };

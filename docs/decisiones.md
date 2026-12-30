@@ -117,7 +117,7 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 4. **Quién lo creó:** Ryan Dahl, 2009, con el nombre animado. El bloque de Express (TJ Holowaychuk, 2010), más pequeño, se publica con la línea 2; los bocetos ya le reservan sitio.
 5. **El camino:** las cuatro líneas y los proyectos.
 
-**Página de cada línea** (2026-12-30): los botones de arriba llevan a `/node-js-a-fondo`, `/express-y-sus-alternativas` y `/datos-y-orm`, con sus secciones, todas las lecciones y lo leído. La línea 4 tendrá la suya cuando se escriba.
+**Página de cada línea** (2026-12-30): los botones de arriba llevan a `/node-js-a-fondo`, `/express-y-sus-alternativas`, `/datos-y-orm` y `/node-en-produccion`, con sus secciones, todas las lecciones y lo leído.
 
 **Final de cada lección** (2026-12-30): semáforo para marcarla como leída, anterior y siguiente, y «Avísame en GitHub», que abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, que hay que crear en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
 
@@ -144,7 +144,8 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
 - [x] **4. Lecciones de la línea 1**: 92 lecciones, 11 cierres y el autodiagnóstico, en local. Falta que el usuario las revise. Cómo se escriben: [`escribir-lecciones.md`](escribir-lecciones.md).
 - [x] **4b. Línea 2, Express y sus alternativas**: secciones 11 a 22, 110 lecciones y 12 cierres, en local (2026-12-29). Con ella, «¿Cuál uso?» (`/cual-uso`), la chuleta de Express (`/chuleta-express`) y el bloque de Express en la portada. Falta que el usuario las revise.
 - [x] **4c. Línea 3, Datos y ORM**: secciones 23 a 32, 101 lecciones y 10 cierres, en local (2026-12-30). Falta que el usuario las revise.
-- [x] **5. Páginas de apoyo**, en local (2026-12-30): glosario (101 palabras), errores (49, una página por error), «Node ya lo trae» (61 paquetes), chuleta de Node (36 trozos), novedades (22 a 27), fichas en PDF (33, una por sección) y buscador. Falta que el usuario las revise.
+- [x] **4d. Línea 4, Node en producción**: secciones 33 a 39, 58 lecciones y 7 cierres, en local (2026-12-30). Falta que el usuario las revise. Excel con **hucre** (con fórmulas y gráficos; ExcelJS no publica versión estable desde octubre de 2023), y métricas con `@prometheus-io/client` (`prom-client` está obsoleto). **Sin ejecutar:** el `Dockerfile` y los ejemplos de Caddy, nginx, systemd, GitHub Actions, Testcontainers y el SDK de OpenTelemetry para Node.
+- [x] **5. Páginas de apoyo**, en local (2026-12-30): glosario (101 palabras), errores (49, una página por error), «Node ya lo trae» (61 paquetes), chuleta de Node (36 trozos), novedades (22 a 27), fichas en PDF (una por sección) y buscador. Falta que el usuario las revise.
   - Los datos están en `src/datos/*.yaml`. `npm run salidas` ejecuta los ejemplos de los errores, y `npm run chuleta`, los de las demás, con Node 26.
   - Las fichas salen de «En resumen» de cada lección. **Si cambia un resumen: `npm run build && npm run fichas`**; `npm run enlaces` avisa si un PDF quedó viejo.
   - `npm run apoyo` prueba en un navegador el buscador, los filtros, copiar y plegar, y que nada se desborde.
@@ -154,4 +155,4 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
 
 ## Para más adelante
 
-Librería de Excel, WebContainers y proyectos de las líneas 2 a 4.
+WebContainers y proyectos de las líneas 2 a 4.

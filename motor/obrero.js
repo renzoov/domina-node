@@ -100,7 +100,7 @@ self.onmessage = async ({ data: { archivos, principal, rapido, argv = [], env = 
   self.__acaba = () => { if (!conEspera) bucle.intenta(() => bucle.vacia()); };
   self.__ctx = () => contexto.actual; self.__vuelve = (c, v) => { contexto.actual = c; return v; };
   const entonces = Promise.prototype.then, envuelve = (f) => { if (typeof f !== 'function') return f; const c = contexto.actual; return (v) => { contexto.actual = c; return f(v); }; };
-  const conCtx = Object.entries(archivos).some(([k, x]) => /[jt]s$/.test(k) && /async_hooks|@mikro-orm/.test(typeof x === 'string' ? x : new TextDecoder().decode(x)));
+  const conCtx = Object.entries(archivos).some(([k, x]) => /[jt]s$/.test(k) && /async[_-]hooks|@mikro-orm/.test(typeof x === 'string' ? x : new TextDecoder().decode(x)));
   if (conCtx) Promise.prototype.then = function (a, b) { return entonces.call(this, envuelve(a), envuelve(b)); };
 
   const eventos = Object.assign(EventEmitter, { EventEmitter });

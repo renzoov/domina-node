@@ -50,7 +50,13 @@ export function creaRed(bucle, puertos, sirve, sube) {
   }
   const connect = (...a) => new Socket().connect(...a);
   const isIPv4 = (t) => /^(\d{1,3})(\.\d{1,3}){3}$/.test(t) && t.split('.').every((n) => n < 256), isIPv6 = (t) => /^[\da-f:]+$/i.test(t) && t.includes('::') || /^([\da-f]{1,4}:){7}[\da-f]{1,4}$/i.test(t);
-  const net = { createServer: (o, f) => new Server(o, f), Server, Socket, connect, createConnection: connect, isIP: (t) => (isIPv4(t) ? 4 : isIPv6(t) ? 6 : 0), isIPv4, isIPv6 };
+  // Rangos de direcciones: cada IP es un número grande y su familia
+  const numero = (t, f) => { if (f === 'ipv4') return t.split('.').reduce((n, x) => n * 256n + BigInt(x), 0n); if (t.includes('.')) { const i = t.lastIndexOf(':') + 1, n = numero(t.slice(i), 'ipv4'); t = t.slice(0, i) + (n >> 16n).toString(16) + ':' + (n & 65535n).toString(16); } const [a, b] = t.split('::'), x = a ? a.split(':') : [], y = b ? b.split(':') : []; return [...x, ...(b === undefined ? [] : Array(8 - x.length - y.length).fill('0')), ...y].reduce((n, h) => n * 65536n + BigInt('0x' + h), 0n); };
+  class BlockList { #r = []; rules = []; #pon(f, a, b, regla) { this.#r.unshift([f, a, b]); this.rules.unshift(regla); }
+    addAddress(t, f = 'ipv4') { const n = numero(t, f); this.#pon(f, n, n, `Address: ${f === 'ipv4' ? 'IPv4' : 'IPv6'} ${t}`); } addRange(a, b, f = 'ipv4') { this.#pon(f, numero(a, f), numero(b, f), `Range: ${f === 'ipv4' ? 'IPv4' : 'IPv6'} ${a}-${b}`); }
+    addSubnet(t, bits, f = 'ipv4') { const resto = BigInt((f === 'ipv4' ? 32 : 128) - bits), n = (numero(t, f) >> resto) << resto; this.#pon(f, n, n + (1n << resto) - 1n, `Subnet: ${f === 'ipv4' ? 'IPv4' : 'IPv6'} ${t}/${bits}`); }
+    check(t, f = 'ipv4') { const n = numero(t, f), hay = (g, m) => this.#r.some(([x, a, b]) => x === g && m >= a && m <= b); return hay(f, n) || (f === 'ipv6' && n >> 32n === 0xffffn && hay('ipv4', n & 0xffffffffn)); } }
+  const net = { BlockList, createServer: (o, f) => new Server(o, f), Server, Socket, connect, createConnection: connect, isIP: (t) => (isIPv4(t) ? 4 : isIPv6(t) ? 6 : 0), isIPv4, isIPv6 };
   // Un cliente TCP habla con un servidor de node:http
   const sirveTcp = (servidor, s) => {
     let cola = Promise.resolve(), pet = null; const l = lector({

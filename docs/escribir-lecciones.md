@@ -59,7 +59,9 @@ Consejos para que la salida sea siempre igual:
 - Con gRPC, `real`; y en el servidor de un flujo doble, `data` y `end`, no `for await`.
 - `bytes` solo muestra un texto (`texto`), y `tanque`, solo `hwm`, `entra`, `sale` y `respeta`. Para lo demás, `vias`.
 
-El simulador no imita Brotli, zstd, `SharedArrayBuffer`, `http2`, `https` ni los ejecutables únicos: usa `real`, `js` o `texto`.
+El simulador no imita Brotli, zstd, `SharedArrayBuffer`, `http2`, `https` ni los ejecutables únicos: usa `real`, `js` o `texto`. Tampoco `cluster` ni una terminal de verdad en `exec`. Sí imita el reloj de `node:test` (`mock.timers`), `t.plan`, `t.waitFor` y `net.BlockList`.
+
+`barras` pinta cada una de un color; con `igual: si`, todas del mismo. YAML, CSS y Dockerfile van en `texto nombre`.
 
 ## Comprobar
 

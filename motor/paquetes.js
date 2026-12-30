@@ -21,6 +21,6 @@ export function menores({ net, http, proceso, conCodigo }) {
 export function creaPaquetes(textos, internos, suyos) {
   const listos = {}, hechos = {}, ficha = (n) => (listos[n] ??= (0, eval)(textos[n]));
   const todo = (n) => { if (hechos[n]) return hechos[n].exports; const m = (hechos[n] = { exports: {} }); try { ficha(n).f((x) => pide(x, n), m, m.exports, `/app/node_modules/${n}/index.js`, `/app/node_modules/${n}`); } catch (e) { delete hechos[n]; throw e; } return m.exports; };
-  const pide = (x, quien) => { const s = x.replace(/^node:/, ''); if (Object.hasOwn(textos, x)) { const r = todo(x); const { cjs, claves } = ficha(x); return cjs || claves.join() === 'default' ? r.default : r; } if (internos[s]) return internos[s]; if (/^[./]/.test(x)) return suyos(x); const e = new Error(`Cannot find module '${x}'\nRequire stack:\n- /app/node_modules/${quien}/index.js`); e.code = 'MODULE_NOT_FOUND'; throw e; };
+  const pide = (x, quien) => { const s = x.replace(/^node:/, ''); if (Object.hasOwn(textos, x)) { const r = todo(x); const { cjs, claves } = ficha(x); return (cjs && claves.every((k) => k === 'default' || k in Object(r.default))) || claves.join() === 'default' ? r.default : r; } if (internos[s]) return internos[s]; if (/^[./]/.test(x)) return suyos(x); const e = new Error(`Cannot find module '${x}'\nRequire stack:\n- /app/node_modules/${quien}/index.js`); e.code = 'MODULE_NOT_FOUND'; throw e; };
   return { hay: (n) => Object.hasOwn(textos, n), claves: (n) => ficha(n).claves, todo, pide };
 }

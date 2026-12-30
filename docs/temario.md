@@ -557,5 +557,5 @@ Sale de `ideas/domina-node.md` (2026-12-29). Cada sección cierra con un Reto.
 
 *Gráfico:* Miles de filas se convierten en un reporte con gráficos.
 
-Sección pedida por el usuario el 2026-12-21; va al final para no renumerar. **Por decidir al construir:** la librería de Excel. ExcelJS es muy conocida, pero no publica versión desde 2023, y hay que comprobar si permite crear gráficos.
+Sección pedida por el usuario el 2026-12-21; va al final para no renumerar. Excel se enseña con **hucre** (decidido el 2026-12-30): ExcelJS no publica versión estable desde 2023 y no crea gráficos.
 

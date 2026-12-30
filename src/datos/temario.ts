@@ -1,4 +1,4 @@
-// Temario de las líneas 1 y 2. Las demás enseñan solo el nombre de sus secciones hasta que se escriban.
+// Temario de las cuatro líneas.
 export interface Leccion { id: string; n: number; titulo: string; slug: string; seccion: Seccion }
 export interface Seccion { n: number; /** 0 para la línea 1 */ linea: number; titulo: string; slug: string; lecciones: Leccion[]; /** Cierre de la sección: cuatro preguntas y un reto */ repaso: Leccion }
 const slug = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -375,8 +375,80 @@ const crudo: [string, string[]][] = [
     'Señales de que el ORM te estorba',
     '¿Cuál elijo? La tabla para decidir',
   ]],
+  ['Organizar el proyecto', [
+    'Por capas o por funcionalidad',
+    'Configuración y secretos',
+    'Estilo y revisión automática',
+    'TypeScript en un proyecto real',
+    'Dependencias: elegir, actualizar y quitar',
+  ]],
+  ['Pruebas', [
+    '`node:test` y `assert`',
+    'Dobles de prueba',
+    'Probar el tiempo y lo asíncrono',
+    'Probar una API completa',
+    'Probar con una base de datos real',
+    'Probar lo que llama a otros servicios',
+    'Probar plantillas y páginas',
+    'Cobertura',
+    'Vitest y Jest: cuándo',
+  ]],
+  ['Depurar y observar', [
+    'Depurar con el inspector y el editor',
+    'Registros con estructura: Pino',
+    'Seguir una petición por su identificador',
+    'Métricas',
+    'Trazas con OpenTelemetry',
+    'Errores en producción',
+    'Comprobar la salud del servicio',
+  ]],
+  ['Seguridad', [
+    'Pensar como atacante',
+    'Inyección SQL y NoSQL',
+    'Permisos rotos: ver los datos de otra persona',
+    'XSS y CSRF',
+    'Rutas de archivo manipuladas y SSRF',
+    'CORS bien entendido',
+    'Cabeceras con `helmet`',
+    'Limitar peticiones',
+    'Contaminación de prototipos y expresiones lentas',
+    'Paquetes maliciosos en npm',
+    'El modelo de permisos de Node',
+  ]],
+  ['Rendimiento y escala', [
+    'Medir con carga',
+    'Encontrar lo lento: gráficos de llama',
+    'Fugas de memoria',
+    'Caché HTTP y compresión',
+    'Usar todos los núcleos: `cluster`',
+    'Varias copias y un balanceador',
+    'Reintentos, límites y cortacircuitos',
+  ]],
+  ['Desplegar', [
+    'Preparar la aplicación',
+    'Apagar sin cortar a nadie',
+    'Docker para Node',
+    'Dónde desplegar: servidor, contenedor o sin servidor',
+    'Proxy inverso y HTTPS',
+    'Integración y entrega continua',
+    'Publicar sin caídas',
+    'Cambiar la base de datos sin caídas',
+    'Copias de seguridad, y cómo restaurarlas',
+  ]],
+  ['Reportes en PDF y Excel', [
+    'Qué lleva un buen reporte',
+    'Los datos: agrupar, sumar y comparar con SQL',
+    'PDF desde código: pdfmake o PDFKit',
+    'PDF desde tus plantillas, con un navegador sin ventana',
+    'Tablas largas: encabezados, saltos y número de página',
+    'Elegir el gráfico: barras, líneas o circular',
+    'Dibujar gráficos en el servidor y ponerlos en el PDF',
+    'Excel con formato, fórmulas y gráficos',
+    'Reportes pesados: en cola, programados y por correo',
+    'Quién puede verlos, y cómo probar un PDF',
+  ]],
 ];
-export const secciones: Seccion[] = crudo.map(([titulo, ls], n) => { const s: Seccion = { n, linea: n > 22 ? 2 : n > 10 ? 1 : 0, titulo, slug: slug(titulo), lecciones: [] } as unknown as Seccion; s.repaso = { id: `${n}-repaso`, n: ls.length + 1, titulo: 'Repaso y reto', slug: 'repaso-y-reto', seccion: s }; s.lecciones = ls.map((t, i) => ({ id: `${n}-${i + 1}`, n: i + 1, titulo: t, slug: slug(t), seccion: s })); return s; });
+export const secciones: Seccion[] = crudo.map(([titulo, ls], n) => { const s: Seccion = { n, linea: n > 32 ? 3 : n > 22 ? 2 : n > 10 ? 1 : 0, titulo, slug: slug(titulo), lecciones: [] } as unknown as Seccion; s.repaso = { id: `${n}-repaso`, n: ls.length + 1, titulo: 'Repaso y reto', slug: 'repaso-y-reto', seccion: s }; s.lecciones = ls.map((t, i) => ({ id: `${n}-${i + 1}`, n: i + 1, titulo: t, slug: slug(t), seccion: s })); return s; });
 export const lecciones = secciones.flatMap((s) => s.lecciones);
 /** Todo lo que tiene página: las lecciones y el repaso de cada sección */
 export const paginas = secciones.flatMap((s) => [...s.lecciones, s.repaso]);
@@ -386,5 +458,5 @@ export const lineas: { titulo: string; corto: string; lema: string; slug: string
   { titulo: 'Node.js a fondo', corto: 'Node.js a fondo', lema: 'Cómo funciona Node por dentro y todo lo que ya trae, hasta una API sin instalar nada.', slug: 'node-js-a-fondo', secciones: deLinea(0).map((s) => s.titulo) },
   { titulo: 'Express y sus alternativas', corto: 'Express', lema: 'Express de principio a fin, y cuándo conviene Fastify, Hono, GraphQL, WebSockets o gRPC.', slug: 'express-y-sus-alternativas', secciones: deLinea(1).map((s) => s.titulo) },
   { titulo: 'Datos y ORM', corto: 'Datos y ORM', lema: 'PostgreSQL y MongoDB desde Node, con siete herramientas comparadas en la práctica.', slug: 'datos-y-orm', secciones: deLinea(2).map((s) => s.titulo) },
-  { titulo: 'Node en producción', corto: 'Producción', lema: 'Pruebas, seguridad, rendimiento y despliegue de una aplicación real.', slug: 'node-en-produccion', secciones: ['Organizar el proyecto', 'Pruebas', 'Depurar y observar', 'Seguridad', 'Rendimiento y escala', 'Desplegar', 'Reportes en PDF y Excel'] },
+  { titulo: 'Node en producción', corto: 'Producción', lema: 'Pruebas, seguridad, rendimiento y despliegue de una aplicación real.', slug: 'node-en-produccion', secciones: deLinea(3).map((s) => s.titulo) },
 ];
