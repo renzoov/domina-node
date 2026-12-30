@@ -8,7 +8,7 @@ const APOYO = [...(entrada(1) ? [['¿Cuál uso?', '/cual-uso'], ['Chuleta de Exp
 const linea = secciones[seccion ?? 0].linea, suyas = deLinea(linea), total = suyas.reduce((n, s) => n + s.lecciones.length, 0);
 ---
 <nav class="lado" aria-label="Lecciones" id="menu">
-  <a class="marca" href="/"><img src="/logo.svg" alt="" width="44" height="44" /><span><b>domina-node</b><small>Vía libre</small></span></a>
+  <a class="marca" href="/"><img src="/logo.svg" alt="" width="44" height="44" /><span><b>domina<i>.node</i></b><small>Vía libre</small></span></a>
   <button class="cierra" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
   <input class="busca" type="search" placeholder="Buscar una lección" aria-label="Buscar una lección" autocomplete="off" />
   <div class="avance" data-total={total}><b>Línea {linea + 1}: {lineas[linea].titulo}</b><span>0 de {total} lecciones</span><div class="barra"><i style="width:0"></i></div></div>

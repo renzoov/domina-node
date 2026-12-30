@@ -9,7 +9,7 @@ import { DESCRIPCION } from '../datos/sitio';
 const POR = [['Atiende a muchos a la vez', 'Un chat, una tienda o una API pasan casi todo el tiempo esperando. Node no se queda parado: mientras espera a uno, atiende a los demás.'], ['El mismo lenguaje en todas partes', 'Si ya escribes JavaScript para el navegador, puedes escribir también el servidor, sin aprender otro lenguaje.'], ['Herramientas para tu día a día', 'Renombrar mil fotos, revisar un registro enorme o publicar tu propio comando: un archivo y listo.']];
 const primera = publicadas[0]?.url ?? '/', enlace = (t: string) => { const l = secciones.find((s) => s.titulo === t)?.lecciones.find((x) => publicadas.some((p) => p.id === x.id)); return l && direccion(l); };
 ---
-<Base titulo="domina-node: Node.js a fondo, en español" descripcion={DESCRIPCION} portada>
+<Base titulo="domina.node: Node.js a fondo, en español" descripcion={DESCRIPCION} portada>
   <main id="contenido">
     <section class="hero">
       <div><h1>Nadie espera en <em>la vía principal</em></h1><p class="baja">Aprende Node.js desde los rieles: cada petición lenta se aparta a su propia vía y deja pasar a la que sigue.</p><div class="fila"><a class="bt" id="empieza" href={primera}>Empezar desde cero</a><a class="bt b" href="#prueba">Probar un servidor</a></div><p class="duda">¿Tu JavaScript alcanza? <a href="/autodiagnostico">Compruébalo con seis preguntas</a></p></div>

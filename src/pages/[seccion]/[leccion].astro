@@ -10,7 +10,7 @@ const { l, antes, sig } = Astro.props as { l: P; antes?: P; sig?: P };
 const d = l.entrada.data, cuerpo = lee(l.entrada.body!, `Lección ${l.id}`), es = ejercicios(d.ejercicios, `Lección ${l.id}`);
 const falla = `${REPO}/issues/new?title=${encodeURIComponent(`Lección ${l.id.replace('-', '.')}: `)}&body=${encodeURIComponent(`Página: ${Astro.site}${l.url.slice(1)}\n\n¿Qué está mal?\n`)}`;
 ---
-<Base titulo={`${plano(l.titulo)}${l.id.endsWith('repaso') ? `: ${l.seccion.titulo}` : ''} · domina-node`} descripcion={d.resumen} actual={l.id} seccion={l.seccion.n}>
+<Base titulo={`${plano(l.titulo)}${l.id.endsWith('repaso') ? `: ${l.seccion.titulo}` : ''} · domina.node`} descripcion={d.resumen} actual={l.id} seccion={l.seccion.n}>
   <main id="contenido">
     <div class="lec">
       <article>

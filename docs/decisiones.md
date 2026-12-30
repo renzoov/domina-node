@@ -113,6 +113,7 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
 
 ## Diseño
 
+- El nombre visible es **domina.node**, con «.node» en verde, como en las webs hermanas (2026-12-30). `domina-node` queda solo para la dirección, el repositorio y las claves guardadas.
 - Solo modo oscuro, sin Impeccable, sin parecerse a ninguna web hermana y sin copiar el logo oficial.
 - Líneas arriba, menú lateral siempre visible, contenido a la izquierda y práctica a la derecha.
 - **10 bocetos con conceptos distintos basados en Node**, cada uno con portada y una lección completa, con textos y código reales. El concepto elegido sirve también para las animaciones.

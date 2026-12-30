@@ -12,7 +12,7 @@ const dudas = datos<{ id: string; t: string; dice: string; rama: Rama; salidas: 
   return { ...d, rama: html(d.rama), salidas: d.salidas.map((s) => ({ ...s, leccion: leccion(s.l, `¿Cuál uso?, ${d.id}`) })) };
 });
 ---
-<Base titulo="¿Cuál uso? Decisiones de Node.js · domina-node" descripcion="Express o Fastify, REST o GraphQL, sesión o JWT, SSE o Socket.IO… Responde una o dos preguntas y llega a la opción que te conviene." seccion={11}>
+<Base titulo="¿Cuál uso? Decisiones de Node.js · domina.node" descripcion="Express o Fastify, REST o GraphQL, sesión o JWT, SSE o Socket.IO… Responde una o dos preguntas y llega a la opción que te conviene." seccion={11}>
   <main id="contenido" class="apo">
     <h1>¿Cuál uso?</h1>
     <p class="intro">{dudas.length} dudas de todos los días. Responde una, dos o tres preguntas y llega a la opción que te conviene.</p>
