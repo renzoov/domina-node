@@ -1,0 +1,10 @@
+{
+  "name": "enrutador-http",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "notas": "node --watch src/notas.js",
+    "paso": "node comprobar.mjs"
+  }
+}

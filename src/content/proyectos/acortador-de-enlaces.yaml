@@ -1,0 +1,96 @@
+minutos: 220
+instala: true
+pregunta: 'Pones un enlace corto en un cartel y lo abren diez mil personas en una hora. Cada visita lee la base, escribe la base y redirige. ¿Cuánto aguanta?'
+probar: npm start
+pasos:
+  - titulo: De larga a corta
+    explica:
+      - 'Un acortador es una tabla con dos columnas, un código y una dirección, y una redirección.'
+      - 'Pero reenvías a la gente a donde diga un desconocido. Con `javascript:` o `data:` sería una trampa, y `https://banco.com@malo.com` parece del banco y no lo es.'
+    haz:
+      - '`POST /enlaces` con `{ "url": "…" }` responde 201 y `{ codigo, corto, url }`. `corto` empieza por `publica`, que recibe `crearApp`.'
+      - '`GET /<codigo>` redirige con un 302. Si no existe, 404 en JSON: `{ "error": "…" }`.'
+      - 'Solo direcciones `http` y `https`, sin usuario ni contraseña, y de 2000 letras como mucho. Lo demás, 400.'
+    repasa: ['11-4', '12-2', '14-1']
+    pistas:
+      - '`URL.parse(texto)` devuelve `null` si no es una dirección. Mira después `protocol`, `username` y `password`.'
+      - 'El código, de momento, puede ser `Math.random().toString(36).slice(2, 8)`.'
+      - 'Escribe `/:codigo` al final: si va antes, se lleva también las otras rutas.'
+    bien: 'Abre `http://localhost:3000`: hay una página lista para probarlo.'
+  - titulo: Códigos que nadie adivina
+    explica:
+      - '`Math.random` se puede predecir, y con números seguidos cualquiera recorre todos tus enlaces. Usa `node:crypto`.'
+      - 'Seis letras de un alfabeto de 56 dan treinta mil millones de códigos. Aun así, un día dos coincidirán: la base lo impide y tú pruebas otro.'
+    haz:
+      - '`codigoNuevo()`, en `src/codigos.js`: seis letras o números, sin `0`, `O`, `1`, `l` ni `I`, que se confunden.'
+      - 'Si el código existe, prueba con otro. La petición no puede fallar por eso.'
+      - 'Con `alias`, la persona elige el nombre: de 3 a 40 letras, números, `-` o `_`. Si ya existe, 409.'
+      - '`api`, `admin` y `enlaces` están reservados, en mayúsculas o en minúsculas: 409.'
+    repasa: ['9-2', '12-6', '23-8']
+    pistas:
+      - '`randomInt(LETRAS.length)` reparte por igual. Con `byte % 56`, unas letras salen más que otras.'
+      - '`INSERT … ON CONFLICT DO NOTHING` y mirar `changes`: así no hay un hueco entre preguntar y guardar.'
+      - 'Un bucle con un máximo de intentos. Si algún día se agota, es un error de verdad.'
+    bien: 'Que lo decida la base es la única forma segura cuando hay dos peticiones a la vez.'
+  - titulo: Todo tiene su final
+    explica:
+      - 'Un 404 dice «no lo conozco». Un **410** dice «existió, y ya no». Los buscadores lo olvidan antes.'
+      - 'Un 301 se queda guardado en el navegador para siempre: la segunda visita ya no pasa por ti, y no podrías contarla ni caducarla. Por eso, 302 y `no-store`.'
+    haz:
+      - '`dias`, de 1 a 365, dice cuándo caduca. La respuesta incluye `caduca` como fecha ISO, o `null`.'
+      - 'Un enlace caducado responde 410. Usa `ahora()`, que recibe `crearApp`: así se puede probar sin esperar una semana.'
+      - 'La redirección lleva `Cache-Control: no-store`.'
+      - '`DELETE /enlaces/:codigo` lo borra: 204, o 404 si no estaba.'
+    repasa: ['8-7', '37-4', '34-3']
+    pistas:
+      - 'Guarda `ahora() + dias * 24 * 3600_000`, un número. Convertirlo a texto es cosa de la respuesta.'
+      - 'Caduca justo cuando se cumple el tiempo: `caduca <= ahora()`.'
+    bien: 'Recibir el reloj en lugar de llamar a `Date.now()` ha convertido una espera de siete días en una suma.'
+  - titulo: Contar sin hacer esperar
+    explica:
+      - 'Escribir en la base en cada visita es lo que primero se ahoga. Nadie necesita el número exacto al milisegundo.'
+      - 'Cuenta en memoria y escribe **de golpe** cada par de segundos. A cambio, si el programa muere de repente, pierdes esos dos segundos. Decide si te vale.'
+    haz:
+      - '`GET /enlaces/:codigo` responde `{ codigo, url, visitas, dias: [{ dia, cuantas }] }`, con las visitas al momento.'
+      - 'Visitar un enlace no escribe en la base. Las visitas se escriben juntas cada dos segundos.'
+      - 'Deja en `app.locals.cierra` una función que escriba lo que falte. `src/servidor.js` debe llamarla al cerrar.'
+      - '`HEAD` y los enlaces caducados no cuentan.'
+    repasa: ['4-2', '38-2', '23-7']
+    pistas:
+      - 'Un `Map` con la clave `codigo dia`. Para escribir, cámbialo por uno nuevo y vuelca el viejo.'
+      - '`INSERT … ON CONFLICT DO UPDATE SET cuantas = cuantas + excluded.cuantas`, y todo dentro de una transacción.'
+      - '`setInterval(…).unref()` no impide que el programa termine. Express manda los `HEAD` a tu ruta `GET`: mira `req.method`.'
+    bien: 'Diez mil visitas son ahora una escritura cada dos segundos.'
+  - titulo: Lo que se pide mucho, en memoria
+    explica:
+      - 'Un enlace popular se lee mil veces seguidas y siempre dice lo mismo. Guárdalo en memoria.'
+      - 'Una caché tiene tres problemas: cuánto ocupa, cuándo se queda vieja y qué hace cuando algo cambia. Un `Map` recuerda el orden de entrada, y con eso basta para resolver el primero.'
+    haz:
+      - '`crearCache({ maximo, vive, ahora })`, en `src/cache.js`, con `toma(clave)`, `pon(clave, valor)`, `quita(clave)` y `cuantos`.'
+      - 'Al llenarse, sale la clave que lleva más tiempo **sin usarse**.'
+      - 'Úsala en la redirección. Borrar un enlace lo quita también de ahí, y uno caducado sigue respondiendo 410.'
+    repasa: ['23-14', '37-3']
+    pistas:
+      - 'Al tomar una clave, bórrala y vuelve a meterla: pasa a ser la más reciente. La primera del `Map` es la que sobra.'
+      - '`hay.keys().next().value` es la más antigua.'
+      - 'Si recuerdas también los 404, crear un enlace con ese nombre tiene que olvidarlo.'
+    bien: 'Acabas de escribir una caché LRU. Con varias copias del servidor, cada una tendría la suya: ahí entra Redis.'
+  - titulo: Frenar a quien abusa
+    explica:
+      - 'Alguien creará un millón de enlaces, si le dejas. Un **cubo de fichas** permite ráfagas cortas y frena lo continuo: cada petición gasta una ficha, y vuelven poco a poco.'
+      - 'No hace falta un reloj que rellene cubos. Al llegar una petición, calculas cuántas fichas habrían vuelto desde la última.'
+    haz:
+      - '`crearLimite({ fichas, cadaSegundo, ahora })`, en `src/limite.js`: un middleware con un cubo por `req.ip`. Úsalo solo al crear, con lo que `crearApp` reciba en `limite`.'
+      - 'Sin fichas: 429, y `Retry-After` con los segundos que faltan para la siguiente.'
+      - 'Un cubo que ya estaría lleno se puede olvidar. Si no, tu protección se come la memoria.'
+      - 'No se acorta una dirección de tu propio acortador: 400. Así nadie hace un círculo.'
+    repasa: ['36-8', '13-3', '37-7']
+    pistas:
+      - 'Guarda `{ quedan, visto }`. Al llegar: `quedan + segundos * cadaSegundo`, y nunca más de `fichas`.'
+      - 'Los segundos que faltan son `(1 - quedan) / cadaSegundo`, redondeados hacia arriba.'
+      - 'Compara `url.host` con el de `publica`: `URL` ya lo pasa a minúsculas.'
+    bien: 'Detrás de un proxy, `req.ip` es la del proxy. En producción configura `trust proxy`, o frenarás a todo el mundo a la vez.'
+ideas:
+  - 'Una página con el código QR de cada enlace.'
+  - 'Una vista previa en `/codigo+`: enseña a dónde lleva antes de ir.'
+  - 'Pasa la caché y los cubos a Redis, para tener dos copias del servidor.'

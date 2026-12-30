@@ -1,0 +1,116 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.personas",
+    "label": "Create table \"personas\"",
+    "summary": "Creates table \"personas\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "personas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"personas\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"personas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"personas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"personas\"",
+        "sql": "CREATE TABLE \"public\".\"personas\" (\n  \"id\" SERIAL NOT NULL,\n  \"nombre\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"personas\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"personas\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"personas\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.personas.personas_nombre_key",
+    "label": "Add unique constraint on \"personas\" (nombre)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "personas_nombre_key",
+        "table": "personas"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"personas_nombre_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "personas_nombre_key",
+          "public",
+          "\"public\".\"personas\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"personas_nombre_key\" on \"personas\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"personas_nombre_key\"",
+        "sql": "ALTER TABLE \"public\".\"personas\" ADD CONSTRAINT \"personas_nombre_key\" UNIQUE (\"nombre\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"personas_nombre_key\" exists on (nombre)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "personas_nombre_key",
+          "public",
+          "\"public\".\"personas\"",
+          "u",
+          "[\"nombre\"]"
+        ]
+      }
+    ]
+  }
+]

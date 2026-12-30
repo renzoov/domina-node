@@ -1,0 +1,1573 @@
+{
+ "acortador-de-enlaces": {
+  "huella": "c30067816e86dc23",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Una dirección larga da una corta\n    POST /enlaces con {} responde ({\"error\":\"Todavía no hay acortador\"}): 201\n    Y sale: 501\n  ✗ Abrir la corta te lleva a la larga\n    POST /enlaces con {\"url\":\"https://ejemplo.com/a?b=1&c=%C3%B1#d\"} responde ({\"error\":\"Todavía no hay acortador\"}): 201\n    Y sale: 501\n  ✗ Un código que no existe: 404, en JSON\n    Debe salir: [ 404, 'string' ]\n    Y sale: [ 501, 'string' ]\n  ✗ Solo `http` y `https`\n    \"javascript:alert(1)\": 400\n    Y sale: 501\n  ✗ Ni con usuario y contraseña dentro, ni kilométricas\n    https://banco.com@malo.com/: 400\n    Y sale: 501\n  ✗ Sin cuerpo o con JSON roto: 400\n    Debe salir: 400\n    Y sale: 501\n\nFaltan 6.",
+    "comprueba": [
+     "Una dirección larga da una corta",
+     "Abrir la corta te lleva a la larga",
+     "Un código que no existe: 404, en JSON",
+     "Solo `http` y `https`",
+     "Ni con usuario y contraseña dentro, ni kilométricas",
+     "Sin cuerpo o con JSON roto: 400"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Los códigos tienen seis letras, sin las que se confunden\n    Cannot find module 'src\\codigos.js' imported from pruebas\\ayuda.mjs\n  ✗ Y se usan todas por igual\n    Cannot find module 'src\\codigos.js' imported from pruebas\\ayuda.mjs\n  ✗ No los adivina nadie: nada de `Math.random`\n    Cannot find module 'src\\codigos.js' imported from pruebas\\ayuda.mjs\n  ✓ Si un código ya existe, prueba con otro\n  ✗ Se puede elegir el nombre\n    Debe salir: \"https://cor.to/mi-boda\"\n    Y sale: \"https://cor.to/zwxqys\"\n  ✗ Si ya está cogido, 409, y el primero no cambia\n    Debe salir: 409\n    Y sale: 201\n  ✗ Un nombre raro: 400. Uno que usa la web: 409\n    \"a\": 400\n    Y sale: 201\n\nFaltan 6.",
+    "comprueba": [
+     "Los códigos tienen seis letras, sin las que se confunden",
+     "Y se usan todas por igual",
+     "No los adivina nadie: nada de `Math.random`",
+     "Si un código ya existe, prueba con otro",
+     "Se puede elegir el nombre",
+     "Si ya está cogido, 409, y el primero no cambia",
+     "Un nombre raro: 400. Uno que usa la web: 409"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Con `dias`, el enlace caduca\n    Debe salir: \"2026-03-16T12:00:00.000Z\"\n    Y sale: undefined\n  ✗ Sin `dias`, no caduca nunca\n    Debe salir: null\n    Y sale: undefined\n  ✗ Los días van de 1 a 365\n    0: 400\n    Y sale: 201\n  ✗ El navegador no se guarda la redirección\n    Falta Cache-Control: no-store\n  ✗ Se puede borrar\n    Debe salir: 204\n    Y sale: 404\n\nFaltan 5.",
+    "comprueba": [
+     "Con `dias`, el enlace caduca",
+     "Sin `dias`, no caduca nunca",
+     "Los días van de 1 a 365",
+     "El navegador no se guarda la redirección",
+     "Se puede borrar"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Cuenta las visitas, por día\n    Debe salir: [\n      'https://ejemplo.com/muy/largo',\n      4,\n      [ { dia: '2026-03-09', cuantas: 3 }, { dia: '2026-03-10', cuantas: 1 } ]\n    ]\n    Y sale: [ undefined, undefined, undefined ]\n  ✗ Visitar no escribe en la base: se apunta de golpe\n    Debe salir: 50\n    Y sale: undefined\n  ✗ Al apagar no se pierde ninguna\n    Deja en app.locals.cierra una función que escriba lo que falte\n  ✗ Se escriben solas, sin pedirlo\n    Visitas escritas tras seis segundos: 1\n    Y sale: 0\n  ✗ `HEAD` y los enlaces caducados no cuentan\n    Debe salir: 0\n    Y sale: undefined\n  ✗ Un enlace sin visitas da 0, y uno que no existe, 404\n    Debe salir: [ 0, [] ]\n    Y sale: [ undefined, undefined ]\n\nFaltan 6.",
+    "comprueba": [
+     "Cuenta las visitas, por día",
+     "Visitar no escribe en la base: se apunta de golpe",
+     "Al apagar no se pierde ninguna",
+     "Se escriben solas, sin pedirlo",
+     "`HEAD` y los enlaces caducados no cuentan",
+     "Un enlace sin visitas da 0, y uno que no existe, 404"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ La caché recuerda, y olvida cuando pasa su tiempo\n    Cannot find module 'src\\cache.js' imported from pruebas\\ayuda.mjs\n  ✗ Cuando se llena, sale el que lleva más sin usarse\n    Cannot find module 'src\\cache.js' imported from pruebas\\ayuda.mjs\n  ✗ Nunca crece de más\n    Cannot find module 'src\\cache.js' imported from pruebas\\ayuda.mjs\n  ✗ Mil visitas al mismo enlace leen la base una vez\n    Se ha leído la tabla enlaces 1000 veces\n  ✓ Lo borrado deja de funcionar al momento\n  ✓ Y lo caducado también, aunque esté en la caché\n  ✓ Un nombre que no existía se puede estrenar\n\nFaltan 4.",
+    "comprueba": [
+     "La caché recuerda, y olvida cuando pasa su tiempo",
+     "Cuando se llena, sale el que lleva más sin usarse",
+     "Nunca crece de más",
+     "Mil visitas al mismo enlace leen la base una vez",
+     "Lo borrado deja de funcionar al momento",
+     "Y lo caducado también, aunque esté en la caché",
+     "Un nombre que no existía se puede estrenar"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ Tres seguidas pasan, y la cuarta espera: 429\n    Debe salir: [ 201, 201, 201, 429 ]\n    Y sale: [ 201, 201, 201, 201 ]\n  ✗ Las fichas vuelven poco a poco, y sin pasarse\n    A los 2 segundos: [ 201, 429 ]\n    Y sale: [ 201, 201 ]\n  ✓ Abrir enlaces no gasta\n  ✗ Cada persona tiene su cubo, y no se guardan para siempre\n    Cannot find module 'src\\limite.js' imported from pruebas\\ayuda.mjs\n  ✗ Un enlace corto no se puede acortar otra vez\n    https://cor.to/iHpL53: 400\n    Y sale: 201\n\nFaltan 4.",
+    "comprueba": [
+     "Tres seguidas pasan, y la cuarta espera: 429",
+     "Las fichas vuelven poco a poco, y sin pasarse",
+     "Abrir enlaces no gasta",
+     "Cada persona tiene su cubo, y no se guardan para siempre",
+     "Un enlace corto no se puede acortar otra vez"
+    ]
+   }
+  ]
+ },
+ "analizador-de-registros": {
+  "huella": "526b22a5326997b7",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Una línea normal\n    Debe salir: {\n      hora: '2026-07-01T00:00:00.000Z',\n      ip: '10.0.3.141',\n      metodo: 'GET',\n      ruta: '/productos',\n      estado: 200,\n      ms: 34\n    }\n  ✗ La ruta, sin lo que va detrás de `?`\n    Cannot read properties of null (reading 'ruta')\n  ✗ El estado y el tiempo son números\n    Cannot read properties of null (reading 'estado')\n  ✓ Lo que no se entiende da `null`, sin romperse\n\nFaltan 3.",
+    "comprueba": [
+     "Una línea normal",
+     "La ruta, sin lo que va detrás de `?`",
+     "El estado y el tiempo son números",
+     "Lo que no se entiende da `null`, sin romperse"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Junta las líneas aunque lleguen cortadas\n    src/registro.js todavía no exporta «lineas»\n  ✗ La última línea vale aunque no acabe en salto\n    src/registro.js todavía no exporta «lineas»\n  ✗ Las tildes y los emoji no se rompen\n    src/registro.js todavía no exporta «lineas»\n  ✗ Los saltos de Windows también valen\n    src/registro.js todavía no exporta «lineas»\n  ✗ Va dando líneas mientras lee, sin esperar al final\n    src/registro.js todavía no exporta «lineas»\n\nFaltan 5.",
+    "comprueba": [
+     "Junta las líneas aunque lleguen cortadas",
+     "La última línea vale aunque no acabe en salto",
+     "Las tildes y los emoji no se rompen",
+     "Los saltos de Windows también valen",
+     "Va dando líneas mientras lee, sin esperar al final"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Cuenta las peticiones y las líneas que no se entienden\n    src/registro.js todavía no exporta «resumir»\n  ✗ Agrupa los estados por familia\n    src/registro.js todavía no exporta «resumir»\n  ✗ `rutas`: las más pedidas, con sus fallos (de 500 en adelante)\n    src/registro.js todavía no exporta «resumir»\n  ✗ Si empatan, por orden alfabético\n    src/registro.js todavía no exporta «resumir»\n  ✗ Una ruta llamada `/constructor` no rompe nada\n    src/registro.js todavía no exporta «resumir»\n  ✗ Un registro vacío\n    src/registro.js todavía no exporta «resumir»\n\nFaltan 6.",
+    "comprueba": [
+     "Cuenta las peticiones y las líneas que no se entienden",
+     "Agrupa los estados por familia",
+     "`rutas`: las más pedidas, con sus fallos (de 500 en adelante)",
+     "Si empatan, por orden alfabético",
+     "Una ruta llamada `/constructor` no rompe nada",
+     "Un registro vacío"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `percentil(50)`: la mitad tarda eso o menos\n    Cannot find module 'src\\tiempos.js' imported from pruebas\\ayuda.mjs\n  ✗ El orden en que llegan da igual\n    Cannot find module 'src\\tiempos.js' imported from pruebas\\ayuda.mjs\n  ✗ No guarda cada tiempo: un millón ocupa lo mismo que mil\n    Cannot find module 'src\\tiempos.js' imported from pruebas\\ayuda.mjs\n  ✗ Uno larguísimo no ocupa más: se queda en el tope, 60 000\n    Cannot find module 'src\\tiempos.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin datos, `null`\n    Cannot find module 'src\\tiempos.js' imported from pruebas\\ayuda.mjs\n  ✗ `resumir` ya los trae: `tiempos: { p50, p95, p99 }`\n    Debe salir: { p50: 50, p95: 95, p99: 99 }\n    Y sale: undefined\n\nFaltan 6.",
+    "comprueba": [
+     "`percentil(50)`: la mitad tarda eso o menos",
+     "El orden en que llegan da igual",
+     "No guarda cada tiempo: un millón ocupa lo mismo que mil",
+     "Uno larguísimo no ocupa más: se queda en el tope, 60 000",
+     "Sin datos, `null`",
+     "`resumir` ya los trae: `tiempos: { p50, p95, p99 }`"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ `analizar(ruta)` lee un archivo\n    Cannot find module 'src\\analizar.js' imported from pruebas\\ayuda.mjs\n  ✗ Uno comprimido con gzip, también\n    Cannot find module 'src\\analizar.js' imported from pruebas\\ayuda.mjs\n  ✗ Se fía del contenido, no del nombre\n    Cannot find module 'src\\analizar.js' imported from pruebas\\ayuda.mjs\n  ✗ Uno que no existe, o uno comprimido y roto, es un error\n    Debe salir: \"ENOENT\"\n    Y sale: \"ERR_MODULE_NOT_FOUND\"\n  ✗ 30 MB de registro, con solo 24 MB de memoria para tus objetos\n    Se quedó sin memoria. Código y salida: [ 0, '480000 0' ]\n    Y sale: [ 1, '' ]\n\nFaltan 5.",
+    "comprueba": [
+     "`analizar(ruta)` lee un archivo",
+     "Uno comprimido con gzip, también",
+     "Se fía del contenido, no del nombre",
+     "Uno que no existe, o uno comprimido y roto, es un error",
+     "30 MB de registro, con solo 24 MB de memoria para tus objetos"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ Enseña el resumen en una tabla que se entiende\n    No encuentro /3\\s+peticiones/ en:\n    Todavía no analizo nada. Me escribes en el paso 6.\n  ✗ Con `--json`, solo el JSON: para otro programa\n    Unexpected token 'T', \"Todavía no\"... is not valid JSON\n  ✗ Sin archivo, lee lo que le llega por la entrada: `cat a.log | …`\n    Unexpected token 'T', \"Todavía no\"... is not valid JSON\n  ✗ Un archivo que no existe: el error, por stderr y con código 1\n    Debe salir: [ 1, '' ]\n    Y sale: [ 0, 'Todavía no analizo nada. Me escribes en el paso 6.' ]\n\nFaltan 4.",
+    "comprueba": [
+     "Enseña el resumen en una tabla que se entiende",
+     "Con `--json`, solo el JSON: para otro programa",
+     "Sin archivo, lee lo que le llega por la entrada: `cat a.log | …`",
+     "Un archivo que no existe: el error, por stderr y con código 1"
+    ]
+   }
+  ]
+ },
+ "api-de-reservas": {
+  "huella": "5797aba1b3655e8a",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ `migrar` crea las tablas, y repetirlo no hace nada\n    relation \"mesas\" does not exist\n  ✗ Las aplica en orden, y solo las nuevas\n    relation \"x\" does not exist\n  ✗ Si una falla, no queda a medias, y dice cuál\n    El error debe nombrar el archivo. Dice: undefined\n  ✗ Si arrancan tres copias a la vez, se aplica una sola vez\n    relation \"mesas\" does not exist\n  ✗ `/disponibilidad` da las mesas donde caben, primero la más pequeña\n    relation \"personas\" does not exist\n  ✗ Una mesa ocupada 90 minutos no sale, y al irse esa gente, sí\n    relation \"personas\" does not exist\n  ✗ Una consulta que no vale: 400\n    relation \"personas\" does not exist\n\nFaltan 7.",
+    "comprueba": [
+     "`migrar` crea las tablas, y repetirlo no hace nada",
+     "Las aplica en orden, y solo las nuevas",
+     "Si una falla, no queda a medias, y dice cuál",
+     "Si arrancan tres copias a la vez, se aplica una sola vez",
+     "`/disponibilidad` da las mesas donde caben, primero la más pequeña",
+     "Una mesa ocupada 90 minutos no sale, y al irse esa gente, sí",
+     "Una consulta que no vale: 400"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Reservar da la mesa más pequeña que sirve\n    Debe salir: 201\n    Y sale: 404\n  ✗ Cuando no queda sitio: 409\n    Debe salir: 201\n    Y sale: 404\n  ✗ Los datos malos: 400\n    {\"personas\":0}: [ 400, 'datos_incorrectos' ]\n    Y sale: [ 404, undefined ]\n  ✗ No se reserva en el pasado\n    Debe salir: 400\n    Y sale: 404\n  ✗ Sin token, o con uno malo: 401\n    Debe salir: 401\n    Y sale: 404\n  ✓ Una reserva que no existe: 404\n  ✗ Todos los errores tienen la misma forma\n    Se espera { \"error\": { \"codigo\", \"mensaje\" } }\n\nFaltan 6.",
+    "comprueba": [
+     "Reservar da la mesa más pequeña que sirve",
+     "Cuando no queda sitio: 409",
+     "Los datos malos: 400",
+     "No se reserva en el pasado",
+     "Sin token, o con uno malo: 401",
+     "Una reserva que no existe: 404",
+     "Todos los errores tienen la misma forma"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Treinta personas quieren la única mesa de seis: una la consigue\n    Debe salir: { '201': 1, '409': 29 }\n    Y sale: { '201': 11, '409': 19 }\n  ✗ Treinta para dos: se llenan las cuatro mesas, y ninguna se repite\n    Reservas que se pisan: 0\n    Y sale: 55\n  ✗ A horas distintas que se cruzan, tampoco\n    Reservas que se pisan: 0\n    Y sale: 39\n  ✗ Lo impide la base, no solo el programa\n    Un INSERT a mano ha podido pisar otra reserva: falta una restricción, en una migración nueva\n\nFaltan 4.",
+    "comprueba": [
+     "Treinta personas quieren la única mesa de seis: una la consigue",
+     "Treinta para dos: se llenan las cuatro mesas, y ninguna se repite",
+     "A horas distintas que se cruzan, tampoco",
+     "Lo impide la base, no solo el programa"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Cada cliente ve las suyas; la sala, todas\n    (intermediate value).json.map is not a function\n  ✗ La de otra persona, para ti, no existe: 404\n    Debe salir: [ 200, 404, 200 ]\n    Y sale: [ 200, 200, 200 ]\n  ✗ Cancelar deja la mesa libre\n    Debe salir: 204\n    Y sale: 404\n  ✗ Con menos de dos horas, un cliente no puede. La sala, sí\n    Justo dos horas antes: 204\n    Y sale: 404\n  ✗ Cancelar dos veces no es un error\n    Debe salir: 204\n    Y sale: 404\n  ✗ Sin token no se ve nada\n    Debe salir: [ 401, 401, 401 ]\n    Y sale: [ 404, 401, 404 ]\n\nFaltan 6.",
+    "comprueba": [
+     "Cada cliente ve las suyas; la sala, todas",
+     "La de otra persona, para ti, no existe: 404",
+     "Cancelar deja la mesa libre",
+     "Con menos de dos horas, un cliente no puede. La sala, sí",
+     "Cancelar dos veces no es un error",
+     "Sin token no se ve nada"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Se cambia la hora y las personas, y te da una mesa que sirva\n    Debe salir: [ 200, 1, 4, '13:00' ]\n    Y sale: [ 404, undefined, undefined, undefined ]\n  ✗ Media hora más tarde: tu propia reserva no te estorba\n    Debe salir: [ 200, 4 ]\n    Y sale: [ 404, undefined ]\n  ✗ Si no hay sitio: 409, y conservas la que tenías\n    Debe salir: [ 409, 'completo' ]\n    Y sale: [ 404, 'no_existe' ]\n  ✗ Diez se mudan a la vez a la misma hora, y ninguna se pisa\n    Mudanzas que salen bien (hay cuatro mesas): 4\n    Y sale: 0\n  ✗ Ni la de otra persona, ni una cancelada, ni al pasado\n    Debe salir: 400\n    Y sale: 404\n\nFaltan 5.",
+    "comprueba": [
+     "Se cambia la hora y las personas, y te da una mesa que sirva",
+     "Media hora más tarde: tu propia reserva no te estorba",
+     "Si no hay sitio: 409, y conservas la que tenías",
+     "Diez se mudan a la vez a la misma hora, y ninguna se pisa",
+     "Ni la de otra persona, ni una cancelada, ni al pasado"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ `/openapi.json` es un documento OpenAPI 3.1\n    GET /openapi.json: 200\n    Y sale: 404\n  ✗ Están todas las rutas, con sus métodos\n    GET /openapi.json: 200\n    Y sale: 404\n  ✗ Lo que responde es lo que dice\n    GET /openapi.json: 200\n    Y sale: 404\n  ✗ Lo que hay que enviar también: campos, límites y horas\n    GET /openapi.json: 200\n    Y sale: 404\n  ✗ Y dice que hace falta un token, menos en `/disponibilidad`\n    GET /openapi.json: 200\n    Y sale: 404\n\nFaltan 5.",
+    "comprueba": [
+     "`/openapi.json` es un documento OpenAPI 3.1",
+     "Están todas las rutas, con sus métodos",
+     "Lo que responde es lo que dice",
+     "Lo que hay que enviar también: campos, límites y horas",
+     "Y dice que hace falta un token, menos en `/disponibilidad`"
+    ]
+   }
+  ]
+ },
+ "biblioteca-con-prestamos": {
+  "huella": "8591525f3cf53b08",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Las migraciones crean lo mismo que dicen las entidades\n    Falta la entidad Libro en la lista «entidades»\n  ✗ `alta` guarda el libro con sus ejemplares\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✗ Todo o nada: con un código repetido no queda ni el libro\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✗ Un ejemplar más, y siempre de un libro que existe\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✓ Las migraciones se pueden deshacer\n\nFaltan 4.",
+    "comprueba": [
+     "Las migraciones crean lo mismo que dicen las entidades",
+     "`alta` guarda el libro con sus ejemplares",
+     "Todo o nada: con un código repetido no queda ni el libro",
+     "Un ejemplar más, y siempre de un libro que existe",
+     "Las migraciones se pueden deshacer"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Prestar por tres semanas, y devolver\n    Falta escribir y exportar prestar() en src/biblioteca.js\n  ✗ Lo que no existe\n    La clase del error («Falta escribir y exportar prestar() en src/biblioteca.js»): \"NoExiste\"\n    Y sale: \"Error\"\n  ✗ Cuatro piden el mismo a la vez: uno se lo lleva\n    Falta escribir y exportar prestar() en src/biblioteca.js\n  ✗ Tres como mucho, también si los pide a la vez\n    Falta escribir y exportar prestar() en src/biblioteca.js\n  ✗ Con uno fuera de plazo, no hay más\n    Falta escribir y exportar prestar() en src/biblioteca.js\n\nFaltan 5.",
+    "comprueba": [
+     "Prestar por tres semanas, y devolver",
+     "Lo que no existe",
+     "Cuatro piden el mismo a la vez: uno se lo lleva",
+     "Tres como mucho, también si los pide a la vez",
+     "Con uno fuera de plazo, no hay más"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ `buscar`: por título o autor, con los que hay y los libres\n    Falta escribir y exportar buscar() en src/biblioteca.js\n  ✗ Lo que escribe la persona es texto, no un comodín\n    Falta escribir y exportar buscar() en src/biblioteca.js\n  ✗ ¿Quién lleva más de un mes con el mismo?\n    Falta escribir y exportar conElMismo() en src/biblioteca.js\n  ✗ Los más prestados\n    Falta escribir y exportar masPrestados() en src/biblioteca.js\n  ✗ Una consulta para cada una\n    Falta escribir y exportar buscar() en src/biblioteca.js\n\nFaltan 5.",
+    "comprueba": [
+     "`buscar`: por título o autor, con los que hay y los libres",
+     "Lo que escribe la persona es texto, no un comodín",
+     "¿Quién lleva más de un mes con el mismo?",
+     "Los más prestados",
+     "Una consulta para cada una"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ La migración nueva respeta los préstamos que ya había\n    No encuentro una migración que añada «renovaciones»\n  ✗ Renovar suma tres semanas a la fecha que había, dos veces\n    Falta escribir y exportar renovar() en src/biblioteca.js\n  ✗ Ni tarde, ni devuelto, ni lo que no existe\n    La clase del error («Falta escribir y exportar renovar() en src/biblioteca.js»): \"NoSePuede\"\n    Y sale: \"Error\"\n  ✗ Pulsar cinco veces a la vez: dos\n    Falta escribir y exportar renovar() en src/biblioteca.js\n  ✗ El historial: primero lo que tiene en casa\n    Falta escribir y exportar historial() en src/biblioteca.js\n\nFaltan 5.",
+    "comprueba": [
+     "La migración nueva respeta los préstamos que ya había",
+     "Renovar suma tres semanas a la fecha que había, dos veces",
+     "Ni tarde, ni devuelto, ni lo que no existe",
+     "Pulsar cinco veces a la vez: dos",
+     "El historial: primero lo que tiene en casa"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Se reserva solo si no queda ninguno\n    La clase del error («Falta escribir y exportar reservar() en src/biblioteca.js»): \"NoSePuede\"\n    Y sale: \"Error\"\n  ✗ Al devolver, dice a quién avisar\n    Falta escribir y exportar reservar() en src/biblioteca.js\n  ✗ El que vuelve está apartado para quien reservó\n    Falta escribir y exportar reservar() en src/biblioteca.js\n  ✗ Al llevárselo, su reserva desaparece\n    Falta escribir y exportar reservar() en src/biblioteca.js\n  ✗ Si alguien lo espera, no se renueva\n    Falta escribir y exportar reservar() en src/biblioteca.js\n\nFaltan 5.",
+    "comprueba": [
+     "Se reserva solo si no queda ninguno",
+     "Al devolver, dice a quién avisar",
+     "El que vuelve está apartado para quien reservó",
+     "Al llevárselo, su reserva desaparece",
+     "Si alguien lo espera, no se renueva"
+    ]
+   }
+  ]
+ },
+ "blog-con-administracion": {
+  "huella": "21f4e6885e6094f3",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ La portada enseña lo publicado, primero lo más nuevo\n    El estado de /: 200\n    Y sale: 501\n  ✓ Los borradores no salen\n  ✗ Cada artículo tiene su página, con un `<p>` por párrafo\n    Debe salir: 200\n    Y sale: 501\n  ✗ Abrir un borrador por su dirección da 404\n    Debe salir: 404\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con una página\n    Debe salir: 404\n    Y sale: 501\n  ✗ Un título con etiquetas HTML se lee, no se ejecuta\n    En la página falta \"&lt;script&gt;\"\n    Se lee: Todavía no hay blog\n\nFaltan 5.",
+    "comprueba": [
+     "La portada enseña lo publicado, primero lo más nuevo",
+     "Los borradores no salen",
+     "Cada artículo tiene su página, con un `<p>` por párrafo",
+     "Abrir un borrador por su dirección da 404",
+     "Lo que no existe responde 404, con una página",
+     "Un título con etiquetas HTML se lee, no se ejecuta"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Sin entrar, el panel te lleva a `/entrar`\n    Debe salir: [ 303, '/entrar' ]\n    Y sale: [ 404, null ]\n  ✗ Con la contraseña buena entras, y el panel enseña también los borradores\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Correo o contraseña malos: 401 y el mismo mensaje\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Si falla, el correo sigue escrito y la contraseña no\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ La cookie es `HttpOnly` y `SameSite`\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Entrar cambia el número de sesión\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Al salir, la sesión deja de valer\n    GET /entrar responde 404, y debe enseñar un formulario\n\nFaltan 7.",
+    "comprueba": [
+     "Sin entrar, el panel te lleva a `/entrar`",
+     "Con la contraseña buena entras, y el panel enseña también los borradores",
+     "Correo o contraseña malos: 401 y el mismo mensaje",
+     "Si falla, el correo sigue escrito y la contraseña no",
+     "La cookie es `HttpOnly` y `SameSite`",
+     "Entrar cambia el número de sesión",
+     "Al salir, la sesión deja de valer"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Escribir uno crea un borrador y te lleva a editarlo\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Sin título o sin texto: 400, y no se pierde lo escrito\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Editar trae lo que había, y lo cambia\n    En la página falta \"Pan en casa\"\n    Se lee: No está aquí Mi blog Panel Salir No está aquí Quizá se movió. Vuelve a la portada . Hecho con Express y EJS\n  ✗ Publicar y retirar\n    En /panel no hay ningún formulario con action=\"/panel/articulos/3/publicar\"\n  ✗ Sin sesión no se escribe nada\n    POST /panel/articulos responde 404\n  ✓ Un artículo que no existe: 404\n\nFaltan 5.",
+    "comprueba": [
+     "Escribir uno crea un borrador y te lleva a editarlo",
+     "Sin título o sin texto: 400, y no se pierde lo escrito",
+     "Editar trae lo que había, y lo cambia",
+     "Publicar y retirar",
+     "Sin sesión no se escribe nada",
+     "Un artículo que no existe: 404"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Con sesión, pero sin el código del formulario: 403\n    POST /panel/articulos: 403\n    Y sale: 303\n  ✗ Un código inventado tampoco vale\n    Debe salir: 403\n    Y sale: 303\n  ✗ El código de otra sesión no vale\n    Los formularios del panel llevan <input type=\"hidden\" name=\"_csrf\" value=\"…\">\n  ✗ Borrar, desde el panel, sí funciona\n    En /panel no hay ningún formulario con action=\"/panel/articulos/2/borrar\"\n  ✓ Un enlace no cambia nada: publicar y borrar no responden a GET\n\nFaltan 4.",
+    "comprueba": [
+     "Con sesión, pero sin el código del formulario: 403",
+     "Un código inventado tampoco vale",
+     "El código de otra sesión no vale",
+     "Borrar, desde el panel, sí funciona",
+     "Un enlace no cambia nada: publicar y borrar no responden a GET"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Las etiquetas se escriben con comas, y se limpian\n    Al formulario de /panel/articulos/2 le falta el campo «etiquetas»\n  ✗ Cada etiqueta tiene su página\n    En la página falta \"/etiquetas/sin%20prisa\"\n    Se lee: Pan en casa Mi blog Pan en casa x Hecho con Express y EJS\n  ✗ Se sube una imagen y sale en el artículo\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ El nombre del archivo lo pones tú, no quien lo sube\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Un archivo que solo dice ser una imagen: 415\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Más de 1 MB: 413\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Y esa subida también pide el código\n    Debe salir: 403\n    Y sale: 404\n\nFaltan 7.",
+    "comprueba": [
+     "Las etiquetas se escriben con comas, y se limpian",
+     "Cada etiqueta tiene su página",
+     "Se sube una imagen y sale en el artículo",
+     "El nombre del archivo lo pones tú, no quien lo sube",
+     "Un archivo que solo dice ser una imagen: 415",
+     "Más de 1 MB: 413",
+     "Y esa subida también pide el código"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ Un comentario nuevo da las gracias, y todavía no se ve\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Se aprueba desde el panel, y entonces sale, sin ejecutar su HTML\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ O se borra\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Vacío: 400, y se conserva lo escrito\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✓ No se comenta un borrador\n  ✗ Aprobar sin sesión o sin código, no\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Al sexto comentario en un minuto: 429\n    Debe salir: [ 303, 303, 303, 303, 303, 429 ]\n    Y sale: [ 404, 404, 404, 404, 404, 404 ]\n\nFaltan 6.",
+    "comprueba": [
+     "Un comentario nuevo da las gracias, y todavía no se ve",
+     "Se aprueba desde el panel, y entonces sale, sin ejecutar su HTML",
+     "O se borra",
+     "Vacío: 400, y se conserva lo escrito",
+     "No se comenta un borrador",
+     "Aprobar sin sesión o sin código, no",
+     "Al sexto comentario en un minuto: 429"
+    ]
+   }
+  ]
+ },
+ "cambiar-de-framework": {
+  "huella": "ca31dec18ec1751e",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ El servicio funciona sin ningún servidor\n    Cannot find module 'src\\servicio.js' imported from pruebas\\ayuda.mjs\n  ✗ Sus errores llevan `estado` y `codigo`\n    Cannot find module 'src\\servicio.js' imported from pruebas\\ayuda.mjs\n  ✗ Y no conoce a Express\n    ENOENT: no such file or directory, open 'src\\servicio.js'\n  ✗ La app de Express usa el servicio que recibe\n    Cannot read properties of undefined (reading 'crear')\n  ✓ Contrato: crear, ver, cambiar y borrar\n  ✓ Contrato: listar, con filtro y páginas\n  ✓ Contrato: los datos malos son un 400\n  ✓ Contrato: JSON roto, otro tipo o demasiado grande\n  ✓ Contrato: sin la clave no se escribe\n  ✓ Contrato: lo que no existe es un 404\n\nFaltan 4.",
+    "comprueba": [
+     "El servicio funciona sin ningún servidor",
+     "Sus errores llevan `estado` y `codigo`",
+     "Y no conoce a Express",
+     "La app de Express usa el servicio que recibe",
+     "Contrato: crear, ver, cambiar y borrar",
+     "Contrato: listar, con filtro y páginas",
+     "Contrato: los datos malos son un 400",
+     "Contrato: JSON roto, otro tipo o demasiado grande",
+     "Contrato: sin la clave no se escribe",
+     "Contrato: lo que no existe es un 404"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Leer ya lo atiende Fastify\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Lo demás llega entero a la vieja, con su cuerpo\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: crear, ver, cambiar y borrar\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: listar, con filtro y páginas\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: los datos malos son un 400\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: JSON roto, otro tipo o demasiado grande\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: sin la clave no se escribe\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: lo que no existe es un 404\n    Cannot find module 'src\\fastify.js' imported from pruebas\\ayuda.mjs\n\nFaltan 8.",
+    "comprueba": [
+     "Leer ya lo atiende Fastify",
+     "Lo demás llega entero a la vieja, con su cuerpo",
+     "Contrato: crear, ver, cambiar y borrar",
+     "Contrato: listar, con filtro y páginas",
+     "Contrato: los datos malos son un 400",
+     "Contrato: JSON roto, otro tipo o demasiado grande",
+     "Contrato: sin la clave no se escribe",
+     "Contrato: lo que no existe es un 404"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Escribir también es cosa de Fastify\n    Lo que llegó a la app vieja: []\n    Y sale: [\n      'POST /tareas',\n      'PATCH /tareas/1',\n      'DELETE /tareas/1',\n      'POST /tareas',\n      'POST /tareas'\n    ]\n  ✓ Contrato: crear, ver, cambiar y borrar\n  ✓ Contrato: listar, con filtro y páginas\n  ✓ Contrato: los datos malos son un 400\n  ✓ Contrato: JSON roto, otro tipo o demasiado grande\n  ✓ Contrato: sin la clave no se escribe\n  ✓ Contrato: lo que no existe es un 404\n\nFalta una.",
+    "comprueba": [
+     "Escribir también es cosa de Fastify",
+     "Contrato: crear, ver, cambiar y borrar",
+     "Contrato: listar, con filtro y páginas",
+     "Contrato: los datos malos son un 400",
+     "Contrato: JSON roto, otro tipo o demasiado grande",
+     "Contrato: sin la clave no se escribe",
+     "Contrato: lo que no existe es un 404"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `src/servidor.js` arranca sin Express\n    src/servidor.js todavía nombra a Express\n  ✓ Contrato: crear, ver, cambiar y borrar\n  ✓ Contrato: listar, con filtro y páginas\n  ✓ Contrato: los datos malos son un 400\n  ✓ Contrato: JSON roto, otro tipo o demasiado grande\n  ✓ Contrato: sin la clave no se escribe\n  ✗ Contrato: lo que no existe es un 404\n    GET /otra/cosa: nadie responde\n\nFaltan 2.",
+    "comprueba": [
+     "`src/servidor.js` arranca sin Express",
+     "Contrato: crear, ver, cambiar y borrar",
+     "Contrato: listar, con filtro y páginas",
+     "Contrato: los datos malos son un 400",
+     "Contrato: JSON roto, otro tipo o demasiado grande",
+     "Contrato: sin la clave no se escribe",
+     "Contrato: lo que no existe es un 404"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Responde también sin red: una `Request` entra y una `Response` sale\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: crear, ver, cambiar y borrar\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: listar, con filtro y páginas\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: los datos malos son un 400\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: JSON roto, otro tipo o demasiado grande\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: sin la clave no se escribe\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n  ✗ Contrato: lo que no existe es un 404\n    Cannot find module 'src\\hono.js' imported from pruebas\\ayuda.mjs\n\nFaltan 7.",
+    "comprueba": [
+     "Responde también sin red: una `Request` entra y una `Response` sale",
+     "Contrato: crear, ver, cambiar y borrar",
+     "Contrato: listar, con filtro y páginas",
+     "Contrato: los datos malos son un 400",
+     "Contrato: JSON roto, otro tipo o demasiado grande",
+     "Contrato: sin la clave no se escribe",
+     "Contrato: lo que no existe es un 404"
+    ]
+   }
+  ]
+ },
+ "chat-en-tiempo-real": {
+  "huella": "0c3f713695643a08",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Lo que escribe una persona les llega a todas\n    Tras 3 segundos: no llega el mensaje\n  ✗ En orden, y sin espacios de sobra\n    Tras 3 segundos: faltan mensajes\n  ✗ Lo que no se entiende no se reparte, y avisa a quien lo envió\n    Tras 3 segundos: se esperaban 6 avisos { tipo: 'error' }\n  ✗ Y un mensaje de más de 1000 letras tampoco\n    Tras 3 segundos: no avisa\n  ✗ Que alguien se vaya no rompe nada\n    Tras 3 segundos: no llega a los demás\n\nFaltan 5.",
+    "comprueba": [
+     "Lo que escribe una persona les llega a todas",
+     "En orden, y sin espacios de sobra",
+     "Lo que no se entiende no se reparte, y avisa a quien lo envió",
+     "Y un mensaje de más de 1000 letras tampoco",
+     "Que alguien se vaya no rompe nada"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Cada mensaje dice de quién es\n    Debe salir: { tipo: 'mensaje', de: 'Ana', texto: 'hola' }\n    Y sale: { tipo: 'mensaje', texto: 'hola' }\n  ✗ Nadie puede hacerse pasar por otra persona\n    Debe salir: \"Ana\"\n    Y sale: undefined\n  ✗ Solo se oye lo de tu sala\n    Debe salir: []\n    Y sale: [ 'cena a las 9' ]\n  ✗ Se sabe quién está, y se actualiza al entrar y al salir\n    Tras 3 segundos: en línea debería ser Ana, y es undefined\n  ✗ Con dos pestañas, sales una vez; al cerrar una, sigues\n    Tras 3 segundos: en línea debería ser Ana, Luis, y es undefined\n  ✗ Sin nombre o con una sala rara, no se entra\n    nombre «», sala «casa»: entró. Debe ser: \"no\"\n    Y sale: \"entró\"\n\nFaltan 6.",
+    "comprueba": [
+     "Cada mensaje dice de quién es",
+     "Nadie puede hacerse pasar por otra persona",
+     "Solo se oye lo de tu sala",
+     "Se sabe quién está, y se actualiza al entrar y al salir",
+     "Con dos pestañas, sales una vez; al cerrar una, sigues",
+     "Sin nombre o con una sala rara, no se entra"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ A quien deja de contestar se le echa, y los demás lo saben\n    Tras 3 segundos: sigue conectado: pregúntale con ping() y, si no contesta, terminate()\n  ✓ Quien contesta, se queda\n  ✗ Un mensaje enorme corta la conexión, sin leerlo entero\n    Tras 3 segundos: sigue abierta\n  ✗ Quien no para de escribir, fuera: código 1008\n    Tras 3 segundos: sigue conectado\n  ✗ Al cerrar el servidor no queda ningún reloj\n    Para el setInterval cuando se cierre el servidor: clearInterval\n\nFaltan 4.",
+    "comprueba": [
+     "A quien deja de contestar se le echa, y los demás lo saben",
+     "Quien contesta, se queda",
+     "Un mensaje enorme corta la conexión, sin leerlo entero",
+     "Quien no para de escribir, fuera: código 1008",
+     "Al cerrar el servidor no queda ningún reloj"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Se entra en una sala, y el servidor dice quién hay\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ El mensaje llega a la sala, y a nadie más\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ El servidor confirma, o dice qué está mal\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ Entrar en otra sala te saca de la primera\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ «Está escribiendo» les llega a los demás, no a ti\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin nombre no se conecta\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n  ✗ Un programa que no pide confirmación no tumba el servidor\n    Cannot find module 'src\\salas.js' imported from pruebas\\ayuda.mjs\n\nFaltan 7.",
+    "comprueba": [
+     "Se entra en una sala, y el servidor dice quién hay",
+     "El mensaje llega a la sala, y a nadie más",
+     "El servidor confirma, o dice qué está mal",
+     "Entrar en otra sala te saca de la primera",
+     "«Está escribiendo» les llega a los demás, no a ti",
+     "Sin nombre no se conecta",
+     "Un programa que no pide confirmación no tumba el servidor"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Quien llega tarde ve lo último que se dijo\n    src/historial.js todavía no exporta «crearHistorial»\n  ✗ Y puede pedir los anteriores\n    src/historial.js todavía no exporta «crearHistorial»\n  ✗ Tras un corte, recibes justo lo que te perdiste\n    src/historial.js todavía no exporta «crearHistorial»\n  ✗ Enviar otra vez el mismo mensaje no lo repite\n    src/historial.js todavía no exporta «crearHistorial»\n  ✗ Sobrevive a reiniciar\n    Cannot find module 'src\\historial.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Quien llega tarde ve lo último que se dijo",
+     "Y puede pedir los anteriores",
+     "Tras un corte, recibes justo lo que te perdiste",
+     "Enviar otra vez el mismo mensaje no lo repite",
+     "Sobrevive a reiniciar"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ Ana está en una copia y Luis en otra, y hablan\n    Tras 3 segundos: a Luis no le llega\n  ✗ Y cada mensaje llega una sola vez\n    Tras 3 segundos: a Luis no le llega\n  ✗ Solo a su sala, también en la otra copia\n    Tras 3 segundos: a Eva no le llega\n  ✗ La lista de quién está cuenta a las dos\n    Debe salir: [ 'Ana', 'Luis' ]\n    Y sale: [ 'Luis' ]\n  ✗ «Está escribiendo» cruza, y no te llega a ti\n    Tras 3 segundos: no llega\n\nFaltan 5.",
+    "comprueba": [
+     "Ana está en una copia y Luis en otra, y hablan",
+     "Y cada mensaje llega una sola vez",
+     "Solo a su sala, también en la otra copia",
+     "La lista de quién está cuenta a las dos",
+     "«Está escribiendo» cruza, y no te llega a ti"
+    ]
+   }
+  ]
+ },
+ "citas-de-una-clinica": {
+  "huella": "cca879aeb5af460b",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Los modelos leen las tablas que ya existen\n    abrir() no devuelve Medico\n  ✗ Las relaciones, en los dos sentidos\n    abrir() no devuelve Medico\n  ✗ La nota privada no sale si no se pide\n    abrir() no devuelve Paciente\n  ✗ Un correo malo no llega a la base\n    abrir() no devuelve Paciente\n  ✗ Y la agenda de siempre funciona\n    Cannot read properties of undefined (reading 'findAll')\n\nFaltan 5.",
+    "comprueba": [
+     "Los modelos leen las tablas que ya existen",
+     "Las relaciones, en los dos sentidos",
+     "La nota privada no sale si no se pide",
+     "Un correo malo no llega a la base",
+     "Y la agenda de siempre funciona"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Cien citas, dos consultas como mucho\n    Hace 201 consultas\n  ✗ Sin traer lo que nadie va a mirar\n    La consulta trae columnas de más: usa attributes también dentro de include\n  ✗ `porMedico`: todos los que trabajan, también sin citas\n    Falta escribir y exportar porMedico() en src/clinica.js\n  ✗ También en pocas consultas\n    Falta escribir y exportar porMedico() en src/clinica.js\n\nFaltan 4.",
+    "comprueba": [
+     "Cien citas, dos consultas como mucho",
+     "Sin traer lo que nadie va a mirar",
+     "`porMedico`: todos los que trabajan, también sin citas",
+     "También en pocas consultas"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Las horas libres: de 9:00 a 13:30, menos las ocupadas\n    Falta escribir y exportar libres() en src/clinica.js\n  ✗ Pedir una cita la guarda, y esa hora deja de estar libre\n    Falta escribir y exportar pedir() en src/clinica.js\n  ✗ Veinte a la vez por la misma hora: una\n    Falta escribir y exportar pedir() en src/clinica.js\n  ✗ Lo impide la base, y una cancelada no estorba\n    Un INSERT a mano ha podido repetir hora: falta un índice único en tablas.sql\n  ✗ Fuera de horario, no; ni con quien no existe o ya no trabaja\n    La clase del error («Falta escribir y exportar pedir() en src/clinica.js»): \"SequelizeValidationError\"\n    Y sale: \"Error\"\n\nFaltan 5.",
+    "comprueba": [
+     "Las horas libres: de 9:00 a 13:30, menos las ocupadas",
+     "Pedir una cita la guarda, y esa hora deja de estar libre",
+     "Veinte a la vez por la misma hora: una",
+     "Lo impide la base, y una cancelada no estorba",
+     "Fuera de horario, no; ni con quien no existe o ya no trabaja"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Cada cambio de estado queda en el historial\n    Falta escribir y exportar cambiar() en src/clinica.js\n  ✗ No todos los pasos tienen sentido\n    Falta escribir y exportar cambiar() en src/clinica.js\n  ✗ Dos a la vez: solo una la cambia\n    Falta escribir y exportar cambiar() en src/clinica.js\n  ✗ Si no se puede apuntar, tampoco se cambia\n    Falta escribir y exportar cambiar() en src/clinica.js\n  ✗ Un médico enfermo: cancela lo pedido de ese día, y dice a quién avisar\n    Falta escribir y exportar cambiar() en src/clinica.js\n\nFaltan 5.",
+    "comprueba": [
+     "Cada cambio de estado queda en el historial",
+     "No todos los pasos tienen sentido",
+     "Dos a la vez: solo una la cambia",
+     "Si no se puede apuntar, tampoco se cambia",
+     "Un médico enfermo: cancela lo pedido de ese día, y dice a quién avisar"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ El resumen por médico y mes, sin las canceladas\n    Falta escribir y exportar resumen() en src/clinica.js\n  ✗ Quién falta más de la cuenta\n    Falta escribir y exportar faltones() en src/clinica.js\n  ✗ Suma la base: una consulta para cada informe\n    Falta escribir y exportar resumen() en src/clinica.js\n  ✗ Sin datos, listas vacías\n    Falta escribir y exportar resumen() en src/clinica.js\n\nFaltan 4.",
+    "comprueba": [
+     "El resumen por médico y mes, sin las canceladas",
+     "Quién falta más de la cuenta",
+     "Suma la base: una consulta para cada informe",
+     "Sin datos, listas vacías"
+    ]
+   }
+  ]
+ },
+ "cola-de-correos": {
+  "huella": "bbb3f84e07ae57be",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Lo que se pone, queda en Redis en orden\n    c.pon is not a function\n  ✗ Poner una lista vacía no falla\n    c.pon is not a function\n  ✗ `POST /boletines` responde 202 con el número de correos\n    Debe salir: [ 202, 2 ]\n    Y sale: [ 501, undefined ]\n  ✗ Diez mil personas, en menos de un segundo\n    Debe salir: 202\n    Y sale: 501\n  ✗ Nadie lo recibe dos veces por estar repetido en la lista\n    Debe salir: 2\n    Y sale: undefined\n  ✗ Con un dato malo, 400 y no se apunta nada\n    {\"asunto\":\"Marzo\",\"texto\":\"Hola\",\"para\":[]}: 400\n    Y sale: 501\n\nFaltan 6.",
+    "comprueba": [
+     "Lo que se pone, queda en Redis en orden",
+     "Poner una lista vacía no falla",
+     "`POST /boletines` responde 202 con el número de correos",
+     "Diez mil personas, en menos de un segundo",
+     "Nadie lo recibe dos veces por estar repetido en la lista",
+     "Con un dato malo, 400 y no se apunta nada"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Tomar una tarea la pasa a «en curso»; terminarla, la quita\n    c.toma is not a function\n  ✗ Con la cola vacía, `toma` da null\n    c.toma is not a function\n  ✗ El obrero las hace todas, y sigue esperando más\n    Cannot find module 'src\\obrero.js' imported from pruebas\\ayuda.mjs\n  ✗ Hace varias a la vez, pero no más de `aLaVez`\n    Cannot find module 'src\\obrero.js' imported from pruebas\\ayuda.mjs\n  ✗ Dos obreros nunca toman la misma\n    Cannot find module 'src\\obrero.js' imported from pruebas\\ayuda.mjs\n  ✗ `para()` espera a que acabe lo que tiene entre manos\n    Cannot find module 'src\\obrero.js' imported from pruebas\\ayuda.mjs\n\nFaltan 6.",
+    "comprueba": [
+     "Tomar una tarea la pasa a «en curso»; terminarla, la quita",
+     "Con la cola vacía, `toma` da null",
+     "El obrero las hace todas, y sigue esperando más",
+     "Hace varias a la vez, pero no más de `aLaVez`",
+     "Dos obreros nunca toman la misma",
+     "`para()` espera a que acabe lo que tiene entre manos"
+    ]
+   },
+   {
+    "antes": "Paso 3\n    Tu console.error dice: caído (src/obrero.js:11)\n  ✗ Una tarea que falla se intenta otra vez, y sale\n    Tras 4 segundos: no se ha reintentado\n  ✗ Cada espera es más larga que la anterior\n    c.falla is not a function\n  ✗ No esperan todas lo mismo\n    c.falla is not a function\n    Tu console.error dice: no contesta (src/obrero.js:11)\n  ✗ Tras el último intento, a las fallidas, con su error\n    c.fallidas is not a function\n    Tu console.error dice: esa dirección no existe (src/obrero.js:11)\n  ✗ Lo que nunca saldrá bien no se reintenta\n    c.fallidas is not a function\n    Tu console.error dice: x (src/obrero.js:11)\n  ✓ Un fallo no para al obrero\n\nFaltan 5.",
+    "comprueba": [
+     "Una tarea que falla se intenta otra vez, y sale",
+     "Cada espera es más larga que la anterior",
+     "No esperan todas lo mismo",
+     "Tras el último intento, a las fallidas, con su error",
+     "Lo que nunca saldrá bien no se reintenta",
+     "Un fallo no para al obrero"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Si un obrero muere, su tarea vuelve cuando pasa el plazo\n    c.rescata is not a function\n  ✗ El obrero que queda la recoge solo\n    Tras 4 segundos: solo se han hecho 0 de 3\n  ✗ Lo que terminó a tiempo no se repite\n    c.rescata is not a function\n  ✗ También si murió justo al tomarla, sin apuntar el plazo\n    c.rescata is not a function\n  ✗ Dos que rescatan a la vez no la duplican\n    c.rescata is not a function\n  ✗ Al fallar tampoco queda rastro\n    c.rescata is not a function\n\nFaltan 6.",
+    "comprueba": [
+     "Si un obrero muere, su tarea vuelve cuando pasa el plazo",
+     "El obrero que queda la recoge solo",
+     "Lo que terminó a tiempo no se repite",
+     "También si murió justo al tomarla, sin apuntar el plazo",
+     "Dos que rescatan a la vez no la duplican",
+     "Al fallar tampoco queda rastro"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ El mismo correo, dos veces en la cola, sale una\n    Cannot find module 'src\\correos.js' imported from pruebas\\ayuda.mjs\n  ✗ Dos obreros a la vez con el mismo: sale uno solo\n    Cannot find module 'src\\correos.js' imported from pruebas\\ayuda.mjs\n  ✗ Si el proveedor falla, se puede volver a intentar\n    Cannot find module 'src\\correos.js' imported from pruebas\\ayuda.mjs\n  ✗ El proveedor recibe también la clave\n    Cannot find module 'src\\correos.js' imported from pruebas\\ayuda.mjs\n  ✗ Pulsar dos veces «Enviar» no manda dos boletines\n    Debe salir: [ 202, 202, true ]\n    Y sale: [ 202, 202, false ]\n\nFaltan 5.",
+    "comprueba": [
+     "El mismo correo, dos veces en la cola, sale una",
+     "Dos obreros a la vez con el mismo: sale uno solo",
+     "Si el proveedor falla, se puede volver a intentar",
+     "El proveedor recibe también la clave",
+     "Pulsar dos veces «Enviar» no manda dos boletines"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ Recién creado, está todo pendiente\n    Debe salir: { total: 3, enviados: 0, fallidos: 0, pendientes: 3 }\n    Y sale: undefined\n  ✗ Cuenta los enviados y los fallidos\n    Debe salir: { total: 3, enviados: 2, fallidos: 1, pendientes: 0 }\n    Y sale: undefined\n  ✗ Cada boletín lleva su cuenta\n    Cannot read properties of undefined (reading 'enviados')\n  ✗ Los fallidos se pueden volver a mandar\n    Cannot read properties of undefined (reading 'correos')\n  ✗ Repetir el envío con la misma clave no cambia la cuenta\n    Cannot read properties of undefined (reading 'total')\n  ✓ Un envío que no existe: 404\n\nFaltan 5.",
+    "comprueba": [
+     "Recién creado, está todo pendiente",
+     "Cuenta los enviados y los fallidos",
+     "Cada boletín lleva su cuenta",
+     "Los fallidos se pueden volver a mandar",
+     "Repetir el envío con la misma clave no cambia la cuenta",
+     "Un envío que no existe: 404"
+    ]
+   }
+  ]
+ },
+ "enrutador-http": {
+  "huella": "7565025a74757671",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Cada dirección llama a su función\n    La app no tiene el método «get»\n  ✗ `res.json` pone el tipo y el estado\n    La app no tiene el método «get»\n  ✗ La misma dirección, con otro método, es otra ruta\n    La app no tiene el método «get»\n  ✗ Lo que va detrás de `?` no cambia la ruta\n    La app no tiene el método «get»\n  ✗ Una dirección que no existe responde 404, en JSON\n    La app no tiene el método «get»\n\nFaltan 5.",
+    "comprueba": [
+     "Cada dirección llama a su función",
+     "`res.json` pone el tipo y el estado",
+     "La misma dirección, con otro método, es otra ruta",
+     "Lo que va detrás de `?` no cambia la ruta",
+     "Una dirección que no existe responde 404, en JSON"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ `:id` guarda ese trozo en `req.params`\n    Debe salir: { id: '42' }\n    Y sale: { error: 'No existe esa dirección' }\n  ✗ Puede haber varios parámetros\n    Debe salir: { persona: 'ana', nota: '7' }\n    Y sale: { error: 'No existe esa dirección' }\n  ✓ Un parámetro es un solo trozo, y no puede estar vacío\n  ✓ Gana la primera ruta que se declaró\n  ✗ Los parámetros llegan descodificados\n    Debe salir: { id: 'pan y café' }\n    Y sale: { error: 'No existe esa dirección' }\n  ✗ Uno mal escrito responde 400 y no tumba el servidor\n    Debe salir: 400\n    Y sale: 404\n  ✗ `req.consulta` tiene lo que va detrás de `?`\n    Nadie atrapó este error: Cannot read properties of undefined (reading 'get') (src/app.js:21)\n  ✓ Un punto en la ruta es un punto\n\nFaltan 5.",
+    "comprueba": [
+     "`:id` guarda ese trozo en `req.params`",
+     "Puede haber varios parámetros",
+     "Un parámetro es un solo trozo, y no puede estar vacío",
+     "Gana la primera ruta que se declaró",
+     "Los parámetros llegan descodificados",
+     "Uno mal escrito responde 400 y no tumba el servidor",
+     "`req.consulta` tiene lo que va detrás de `?`",
+     "Un punto en la ruta es un punto"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Si la dirección existe con otro método, 405\n    Debe salir: 405\n    Y sale: 404\n  ✗ Y dice cuáles valen, en `Allow`\n    Debe salir: \"DELETE, GET, HEAD\"\n    Y sale: null\n  ✓ Lo que no existe sigue siendo 404\n  ✗ HEAD responde como GET, sin cuerpo\n    Debe salir: [ 200, '', '10' ]\n    Y sale: [ 404, '', null ]\n\nFaltan 3.",
+    "comprueba": [
+     "Si la dirección existe con otro método, 405",
+     "Y dice cuáles valen, en `Allow`",
+     "Lo que no existe sigue siendo 404",
+     "HEAD responde como GET, sin cuerpo"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Las funciones de `usa` van antes que la ruta, en orden\n    a.usa is not a function\n  ✗ `await sigue()` espera a que acabe todo lo de dentro\n    a.usa is not a function\n  ✗ Si una no llama a `sigue`, ahí se queda\n    a.usa is not a function\n  ✗ Se comparten datos en `req`\n    a.usa is not a function\n  ✗ También pasan por ellas los 404\n    a.usa is not a function\n\nFaltan 5.",
+    "comprueba": [
+     "Las funciones de `usa` van antes que la ruta, en orden",
+     "`await sigue()` espera a que acabe todo lo de dentro",
+     "Si una no llama a `sigue`, ahí se queda",
+     "Se comparten datos en `req`",
+     "También pasan por ellas los 404"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Un error de la ruta responde 500 y no enseña el mensaje\n    Nadie atrapó este error: clave=1234 (src/app.js:39)\n  ✗ Un error con `estado` responde ese, con su mensaje\n    Nadie atrapó este error: No existe esa nota (src/app.js:39)\n  ✗ `cuerpoJson` deja el JSON en `req.cuerpo`\n    src/app.js todavía no exporta «cuerpoJson»\n  ✗ Un JSON roto responde 400\n    src/app.js todavía no exporta «cuerpoJson»\n  ✗ Si no dice que es JSON, 415\n    src/app.js todavía no exporta «cuerpoJson»\n  ✗ Si pasa del límite, 413\n    src/app.js todavía no exporta «cuerpoJson»\n  ✗ Si falla con la respuesta a medias, corta la conexión\n    Nadie atrapó este error: uf (src/app.js:39)\n\nFaltan 7.",
+    "comprueba": [
+     "Un error de la ruta responde 500 y no enseña el mensaje",
+     "Un error con `estado` responde ese, con su mensaje",
+     "`cuerpoJson` deja el JSON en `req.cuerpo`",
+     "Un JSON roto responde 400",
+     "Si no dice que es JSON, 415",
+     "Si pasa del límite, 413",
+     "Si falla con la respuesta a medias, corta la conexión"
+    ]
+   },
+   {
+    "antes": "Paso 6\n    Tu console.error dice: capas[i] is not a function (src/app.js:77)\n  ✗ `app.usa('/api/notas', otra)` cuelga una app de otra\n    Debe salir: \"lista\"\n    Y sale: { error: 'Algo falló' }\n  ✗ La de dentro no sabe dónde está colgada\n    Debe salir: \"/7?a=1\"\n    Y sale: undefined\n  ✗ `/api/notas-viejas` no es `/api/notas`\n    Debe salir: \"viejas\"\n    Y sale: { error: 'Algo falló' }\n  ✗ Sus funciones de `usa` solo se aplican dentro\n    Debe salir: [ 'solo notas' ]\n    Y sale: []\n  ✗ Lo que no existe dentro también es 404\n    Debe salir: 404\n    Y sale: 500\n\nFaltan 5.",
+    "comprueba": [
+     "`app.usa('/api/notas', otra)` cuelga una app de otra",
+     "La de dentro no sabe dónde está colgada",
+     "`/api/notas-viejas` no es `/api/notas`",
+     "Sus funciones de `usa` solo se aplican dentro",
+     "Lo que no existe dentro también es 404"
+    ]
+   }
+  ]
+ },
+ "foro-de-preguntas": {
+  "huella": "f9c0c5e85731eea3",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Las preguntas, primero la más nueva\n    La consulta falla: Cannot query field \"preguntas\" on type \"Query\".\n  ✗ Solo las que se piden, entre 1 y 50\n    La consulta falla: Cannot query field \"preguntas\" on type \"Query\".\n  ✗ Una, por su id\n    La consulta falla: Unknown type \"ID\". · Cannot query field \"pregunta\" on type \"Query\".\n  ✗ Un fallo inesperado no cuenta tus secretos\n    El código del error («Cannot query field \"preguntas\" on type \"Query\".»): \"INTERNO\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n\nFaltan 4.",
+    "comprueba": [
+     "Las preguntas, primero la más nueva",
+     "Solo las que se piden, entre 1 y 50",
+     "Una, por su id",
+     "Un fallo inesperado no cuenta tus secretos"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Cada pregunta trae su autor, sus etiquetas y sus respuestas\n    La consulta falla: Cannot query field \"autor\" on type \"Pregunta\". Did you mean \"votos\"? · Cannot query field \"etiquetas\" on type \"Pregunta\". · Cannot query field \"respuestas\" on type \"Pregunta\".\n  ✗ Sin respuestas ni etiquetas, listas vacías\n    La consulta falla: Cannot query field \"autor\" on type \"Pregunta\". Did you mean \"votos\"? · Cannot query field \"etiquetas\" on type \"Pregunta\". · Cannot query field \"respuestas\" on type \"Pregunta\".\n  ✗ Cuarenta preguntas con todo dentro no son cien consultas\n    La consulta falla: Cannot query field \"autor\" on type \"Pregunta\". Did you mean \"votos\"? · Cannot query field \"etiquetas\" on type \"Pregunta\". · Cannot query field \"respuestas\" on type \"Pregunta\".\n  ✓ Lo que no se pide no se busca\n  ✗ Una petición no recuerda lo de otra\n    La consulta falla: Cannot query field \"autor\" on type \"Pregunta\". Did you mean \"votos\"? · Cannot query field \"etiquetas\" on type \"Pregunta\". · Cannot query field \"respuestas\" on type \"Pregunta\".\n\nFaltan 4.",
+    "comprueba": [
+     "Cada pregunta trae su autor, sus etiquetas y sus respuestas",
+     "Sin respuestas ni etiquetas, listas vacías",
+     "Cuarenta preguntas con todo dentro no son cien consultas",
+     "Lo que no se pide no se busca",
+     "Una petición no recuerda lo de otra"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Preguntar, con etiquetas limpias\n    La consulta falla: The mutation operation is not supported by the schema.\n  ✗ Responder\n    La consulta falla: The mutation operation is not supported by the schema.\n  ✗ Sin sesión: `SIN_SESION`, y no se guarda nada\n    El código del error («The mutation operation is not supported by the schema.»): \"SIN_SESION\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n  ✗ Datos malos: `DATOS_INCORRECTOS`\n    El código del error («The mutation operation is not supported by the schema.»): \"DATOS_INCORRECTOS\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n  ✗ Responder a lo que no existe: `NO_EXISTE`\n    El código del error («The mutation operation is not supported by the schema.»): \"NO_EXISTE\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n  ✓ La pregunta y sus etiquetas se guardan juntas, o ninguna\n\nFaltan 5.",
+    "comprueba": [
+     "Preguntar, con etiquetas limpias",
+     "Responder",
+     "Sin sesión: `SIN_SESION`, y no se guarda nada",
+     "Datos malos: `DATOS_INCORRECTOS`",
+     "Responder a lo que no existe: `NO_EXISTE`",
+     "La pregunta y sus etiquetas se guardan juntas, o ninguna"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Votar suma, cambiar de idea corrige, y 0 lo quita\n    La consulta falla: Cannot query field \"votar\" on type \"Mutation\".\n  ✗ Votar dos veces lo mismo no suma dos\n    La consulta falla: Cannot query field \"votar\" on type \"Mutation\".\n  ✗ Treinta personas a la vez: treinta votos\n    La consulta falla: Cannot query field \"votar\" on type \"Mutation\".\n  ✗ Y la misma persona, diez veces a la vez, uno\n    La consulta falla: Cannot query field \"votar\" on type \"Mutation\".\n  ✗ No se vota lo propio, ni sin sesión, ni con un 5\n    El código del error («Cannot query field \"votar\" on type \"Mutation\".»): \"NO_PUEDES\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n  ✗ Acepta la respuesta quien preguntó, y solo esa persona\n    El código del error («Cannot query field \"aceptar\" on type \"Mutation\".»): \"NO_PUEDES\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n  ✗ `miVoto` en una lista de cuarenta es una sola consulta\n    La consulta falla: Cannot query field \"miVoto\" on type \"Pregunta\". Did you mean \"votos\"?\n\nFaltan 7.",
+    "comprueba": [
+     "Votar suma, cambiar de idea corrige, y 0 lo quita",
+     "Votar dos veces lo mismo no suma dos",
+     "Treinta personas a la vez: treinta votos",
+     "Y la misma persona, diez veces a la vez, uno",
+     "No se vota lo propio, ni sin sesión, ni con un 5",
+     "Acepta la respuesta quien preguntó, y solo esa persona",
+     "`miVoto` en una lista de cuarenta es una sola consulta"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Página a página se ven todas, una vez\n    La consulta falla: Unknown type \"Orden\". · Unknown argument \"despues\" on field \"Query.preguntas\". · Unknown argument \"etiqueta\" on field \"Query.preguntas\". · Unknown argument \"orden\" on field \"Query.preguntas\". · Cannot query field \"siguiente\" on type \"Preguntas\".\n  ✗ La última página lo dice: `siguiente` es null, aunque esté llena\n    La consulta falla: Unknown type \"Orden\". · Unknown argument \"despues\" on field \"Query.preguntas\". · Unknown argument \"etiqueta\" on field \"Query.preguntas\". · Unknown argument \"orden\" on field \"Query.preguntas\". · Cannot query field \"siguiente\" on type \"Preguntas\".\n  ✗ Si alguien pregunta mientras lees, no se repite ninguna\n    La consulta falla: Unknown type \"Orden\". · Unknown argument \"despues\" on field \"Query.preguntas\". · Unknown argument \"etiqueta\" on field \"Query.preguntas\". · Unknown argument \"orden\" on field \"Query.preguntas\". · Cannot query field \"siguiente\" on type \"Preguntas\".\n  ✗ Por votos, con empates, tampoco se salta ninguna\n    La consulta falla: Unknown type \"Orden\". · Unknown argument \"despues\" on field \"Query.preguntas\". · Unknown argument \"etiqueta\" on field \"Query.preguntas\". · Unknown argument \"orden\" on field \"Query.preguntas\". · Cannot query field \"siguiente\" on type \"Preguntas\".\n  ✗ Por etiqueta\n    La consulta falla: Unknown type \"Orden\". · Unknown argument \"despues\" on field \"Query.preguntas\". · Unknown argument \"etiqueta\" on field \"Query.preguntas\". · Unknown argument \"orden\" on field \"Query.preguntas\". · Cannot query field \"siguiente\" on type \"Preguntas\".\n  ✗ Un cursor inventado: `DATOS_INCORRECTOS`\n    El código del error («Unknown type \"Orden\".»): \"DATOS_INCORRECTOS\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n\nFaltan 6.",
+    "comprueba": [
+     "Página a página se ven todas, una vez",
+     "La última página lo dice: `siguiente` es null, aunque esté llena",
+     "Si alguien pregunta mientras lees, no se repite ninguna",
+     "Por votos, con empates, tampoco se salta ninguna",
+     "Por etiqueta",
+     "Un cursor inventado: `DATOS_INCORRECTOS`"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✓ Una consulta normal sigue pasando\n  ✓ El editor de `/graphql` puede seguir leyendo el esquema\n  ✗ Más de 6 niveles: `MUY_HONDA`\n    Cannot find module 'src\\frenos.js' imported from pruebas\\ayuda.mjs\n  ✗ Pedir demasiado: `MUY_CARA`, y no llega a la base\n    El código del error («no hay error»): \"MUY_CARA\"\n    Y sale: undefined\n  ✗ Tampoco escondido en una variable o en un fragmento\n    El código del error («no hay error»): \"MUY_CARA\"\n    Y sale: undefined\n  ✓ Un cuerpo enorme no se lee\n\nFaltan 3.",
+    "comprueba": [
+     "Una consulta normal sigue pasando",
+     "El editor de `/graphql` puede seguir leyendo el esquema",
+     "Más de 6 niveles: `MUY_HONDA`",
+     "Pedir demasiado: `MUY_CARA`, y no llega a la base",
+     "Tampoco escondido en una variable o en un fragmento",
+     "Un cuerpo enorme no se lee"
+    ]
+   }
+  ]
+ },
+ "gestor-de-proyectos-y-tareas": {
+  "huella": "1cd30959f2ac9243",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Un proyecto nace con su equipo y tres columnas\n    Falta escribir y exportar crearProyecto() en src/tablero.js\n  ✗ Con las columnas que digas, y para un equipo que ya está\n    Falta escribir y exportar crearEquipo() en src/tablero.js\n  ✗ Las funciones apuntan, y nada se envía hasta `flush`\n    Falta escribir y exportar crearProyecto() en src/tablero.js\n  ✗ O todo, o nada\n    Falta escribir y exportar crearProyecto() en src/tablero.js\n  ✗ Borrar un proyecto se lleva sus columnas, y no el equipo\n    Falta escribir y exportar crearProyecto() en src/tablero.js\n\nFaltan 5.",
+    "comprueba": [
+     "Un proyecto nace con su equipo y tres columnas",
+     "Con las columnas que digas, y para un equipo que ya está",
+     "Las funciones apuntan, y nada se envía hasta `flush`",
+     "O todo, o nada",
+     "Borrar un proyecto se lleva sus columnas, y no el equipo"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Cada tarea nueva, al final de su columna\n    Falta escribir y exportar crearTarea() en src/tablero.js\n  ✗ `tablero`: el proyecto listo para pintar\n    Falta escribir y exportar crearTarea() en src/tablero.js\n  ✗ Solo se asigna a alguien del equipo\n    La clase del error («Falta escribir y exportar crearTarea() en src/tablero.js»): \"NoSePuede\"\n    Y sale: \"Error\"\n  ✗ Con sesenta tareas, las mismas consultas\n    relation \"tareas\" does not exist\n  ✗ Si una persona se va, sus tareas se quedan\n    Falta escribir y exportar crearTarea() en src/tablero.js\n\nFaltan 5.",
+    "comprueba": [
+     "Cada tarea nueva, al final de su columna",
+     "`tablero`: el proyecto listo para pintar",
+     "Solo se asigna a alguien del equipo",
+     "Con sesenta tareas, las mismas consultas",
+     "Si una persona se va, sus tareas se quedan"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Mover dentro de su columna\n    Falta escribir y exportar mover() en src/tablero.js\n  ✗ A otra columna, en medio o al final\n    Falta escribir y exportar mover() en src/tablero.js\n  ✗ Lo que no existe, o es de otro proyecto\n    La clase del error («Falta escribir y exportar mover() en src/tablero.js»): \"NoExiste\"\n    Y sale: \"Error\"\n  ✗ Una columna con `limite` no admite más\n    column \"limite\" of relation \"columnas\" does not exist\n  ✗ Doce personas moviendo a la vez: no se pierde ni se repite ningún puesto\n    Falta escribir y exportar mover() en src/tablero.js\n\nFaltan 5.",
+    "comprueba": [
+     "Mover dentro de su columna",
+     "A otra columna, en medio o al final",
+     "Lo que no existe, o es de otro proyecto",
+     "Una columna con `limite` no admite más",
+     "Doce personas moviendo a la vez: no se pierde ni se repite ningún puesto"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Cinco cambios distintos, de una vez\n    Falta escribir y exportar aplicar() en src/tablero.js\n  ✗ Falla el último: no se guarda ninguno, y dice cuál\n    La clase del error («Falta escribir y exportar aplicar() en src/tablero.js»): \"NoSePuede\"\n    Y sale: \"Error\"\n  ✗ Un cambio cuenta con el anterior\n    La clase del error («Falta escribir y exportar aplicar() en src/tablero.js»): \"NoSePuede\"\n    Y sale: \"Error\"\n  ✗ No se cuelan tareas ni columnas de otro proyecto\n    La clase del error («Falta escribir y exportar aplicar() en src/tablero.js»): \"NoExiste\"\n    Y sale: \"Error\"\n\nFaltan 4.",
+    "comprueba": [
+     "Cinco cambios distintos, de una vez",
+     "Falla el último: no se guarda ninguno, y dice cuál",
+     "Un cambio cuenta con el anterior",
+     "No se cuelan tareas ni columnas de otro proyecto"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Cada persona, los proyectos de sus equipos\n    Falta escribir y exportar misProyectos() en src/tablero.js\n  ✗ El historial se escribe solo\n    Falta escribir y exportar historial() en src/tablero.js\n  ✗ Lo que se deshace no deja rastro\n    relation \"apuntes\" does not exist\n  ✗ Borrar una tarea se lleva su historial\n    relation \"apuntes\" does not exist\n  ✗ `carga`: cuántas sin terminar lleva cada miembro, en una consulta\n    Falta escribir y exportar carga() en src/tablero.js\n\nFaltan 5.",
+    "comprueba": [
+     "Cada persona, los proyectos de sus equipos",
+     "El historial se escribe solo",
+     "Lo que se deshace no deja rastro",
+     "Borrar una tarea se lleva su historial",
+     "`carga`: cuántas sin terminar lleva cada miembro, en una consulta"
+    ]
+   }
+  ]
+ },
+ "inventario-de-una-tienda": {
+  "huella": "1cdccb09c1f22b18",
+  "pasos": [
+   {
+    "antes": "Paso 1\nTodavía no hay migraciones: npm run migracion -- --name productos\n  ✗ La migración crea la tabla con sus reglas\n    relation \"productos\" does not exist\n  ✗ `alta` y `ver`\n    Falta escribir y exportar alta() en src/inventario.js\n  ✗ Dar de alta otra vez cambia los datos, no lo que hay\n    Falta escribir y exportar alta() en src/inventario.js\n  ✗ Lo que no existe: `NoExiste`\n    La clase del error («Falta escribir y exportar ver() en src/inventario.js»): \"NoExiste\"\n    Y sale: \"Error\"\n\nFaltan 4.",
+    "comprueba": [
+     "La migración crea la tabla con sus reglas",
+     "`alta` y `ver`",
+     "Dar de alta otra vez cambia los datos, no lo que hay",
+     "Lo que no existe: `NoExiste`"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Comprar suma, sacar resta, y cada cosa deja su movimiento\n    Falta escribir y exportar comprar() en src/inventario.js\n  ✗ No se saca lo que no hay, y no queda ningún apunte\n    La clase del error («Falta escribir y exportar sacar() en src/inventario.js»): \"SinExistencias\"\n    Y sale: \"Error\"\n  ✗ Cantidades sin sentido: `NoVale`\n    La clase del error («Falta escribir y exportar comprar() en src/inventario.js»): \"NoVale\"\n    Y sale: \"Error\"\n  ✗ Treinta a la vez por diez tazas: diez salen\n    Falta escribir y exportar sacar() en src/inventario.js\n  ✓ Un movimiento de cero no entra en la base\n\nFaltan 4.",
+    "comprueba": [
+     "Comprar suma, sacar resta, y cada cosa deja su movimiento",
+     "No se saca lo que no hay, y no queda ningún apunte",
+     "Cantidades sin sentido: `NoVale`",
+     "Treinta a la vez por diez tazas: diez salen",
+     "Un movimiento de cero no entra en la base"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Una venta con varias cosas\n    Falta escribir y exportar vender() en src/inventario.js\n  ✗ Todo o nada\n    La clase del error («Falta escribir y exportar vender() en src/inventario.js»): \"SinExistencias\"\n    Y sale: \"Error\"\n  ✗ El mismo producto en dos líneas cuenta junto\n    La clase del error («Falta escribir y exportar vender() en src/inventario.js»): \"SinExistencias\"\n    Y sale: \"Error\"\n  ✗ Sin líneas, o con una mala: `NoVale`\n    La clase del error («Falta escribir y exportar vender() en src/inventario.js»): \"NoVale\"\n    Y sale: \"Error\"\n  ✗ Veinte cajas a la vez, con los productos en distinto orden\n    Falta escribir y exportar vender() en src/inventario.js\n\nFaltan 5.",
+    "comprueba": [
+     "Una venta con varias cosas",
+     "Todo o nada",
+     "El mismo producto en dos líneas cuenta junto",
+     "Sin líneas, o con una mala: `NoVale`",
+     "Veinte cajas a la vez, con los productos en distinto orden"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Devolver repone y dice cuánto dinero, al precio de aquel día\n    Falta escribir y exportar devolver() en src/inventario.js\n  ✗ Nunca más de lo que se llevaron, aunque vengan en varias veces\n    Falta escribir y exportar devolver() en src/inventario.js\n  ✗ Diez devoluciones a la vez de una misma taza: una\n    Falta escribir y exportar devolver() en src/inventario.js\n  ✗ Contar la estantería apunta la diferencia, si la hay\n    Falta escribir y exportar contar() en src/inventario.js\n  ✗ Contar mientras se vende también cuadra\n    Falta escribir y exportar contar() en src/inventario.js\n\nFaltan 5.",
+    "comprueba": [
+     "Devolver repone y dice cuánto dinero, al precio de aquel día",
+     "Nunca más de lo que se llevaron, aunque vengan en varias veces",
+     "Diez devoluciones a la vez de una misma taza: una",
+     "Contar la estantería apunta la diferencia, si la hay",
+     "Contar mientras se vende también cuadra"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Qué hay que reponer, primero lo que más falta\n    Falta escribir y exportar porReponer() en src/inventario.js\n  ✗ Lo más vendido entre dos fechas, sin lo devuelto\n    Falta escribir y exportar masVendidos() en src/inventario.js\n  ✗ El historial dice cuánto quedaba tras cada movimiento\n    Falta escribir y exportar historial() en src/inventario.js\n  ✗ `descuadres` está vacía, y si alguien toca la base a mano, lo dice\n    Falta escribir y exportar descuadres() en src/inventario.js\n  ✗ Lo calcula la base: una consulta por informe\n    Falta escribir y exportar porReponer() en src/inventario.js\n\nFaltan 5.",
+    "comprueba": [
+     "Qué hay que reponer, primero lo que más falta",
+     "Lo más vendido entre dos fechas, sin lo devuelto",
+     "El historial dice cuánto quedaba tras cada movimiento",
+     "`descuadres` está vacía, y si alguien toca la base a mano, lo dice",
+     "Lo calcula la base: una consulta por informe"
+    ]
+   }
+  ]
+ },
+ "laboratorio-de-orm": {
+  "huella": "6c871c94068f600f",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Los últimos pedidos, con su cliente, sus líneas y su total\n    Debe salir: [\n      {\n        id: 25,\n        cliente: 'Ana',\n        creado: '2026-03-02T10:00:00.123Z',\n        total: 0,\n        lineas: []\n      },\n  ✗ De un cliente, o de todos; veinte si no se dice\n    Cannot read properties of undefined (reading 'length')\n  ✗ Con dos consultas como mucho, y `mirar` las ve\n    mirar() no ha recibido ninguna consulta\n  ✗ `crear` guarda el pedido con los precios de hoy\n    (intermediate value) is not iterable\n  ✗ Con un producto que no existe, no queda nada\n    crear() no ha lanzado\n\nFaltan 5.",
+    "comprueba": [
+     "Los últimos pedidos, con su cliente, sus líneas y su total",
+     "De un cliente, o de todos; veinte si no se dice",
+     "Con dos consultas como mucho, y `mirar` las ve",
+     "`crear` guarda el pedido con los precios de hoy",
+     "Con un producto que no existe, no queda nada"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Los últimos pedidos, con su cliente, sus líneas y su total\n    Cannot find module 'src\\con-kysely.js' imported from pruebas\\ayuda.mjs\n  ✗ De un cliente, o de todos; veinte si no se dice\n    Cannot find module 'src\\con-kysely.js' imported from pruebas\\ayuda.mjs\n  ✗ Con dos consultas como mucho, y `mirar` las ve\n    Cannot find module 'src\\con-kysely.js' imported from pruebas\\ayuda.mjs\n  ✗ `crear` guarda el pedido con los precios de hoy\n    Cannot find module 'src\\con-kysely.js' imported from pruebas\\ayuda.mjs\n  ✗ Con un producto que no existe, no queda nada\n    Cannot find module 'src\\con-kysely.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Los últimos pedidos, con su cliente, sus líneas y su total",
+     "De un cliente, o de todos; veinte si no se dice",
+     "Con dos consultas como mucho, y `mirar` las ve",
+     "`crear` guarda el pedido con los precios de hoy",
+     "Con un producto que no existe, no queda nada"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Los últimos pedidos, con su cliente, sus líneas y su total\n    Cannot find module 'src\\con-drizzle.js' imported from pruebas\\ayuda.mjs\n  ✗ De un cliente, o de todos; veinte si no se dice\n    Cannot find module 'src\\con-drizzle.js' imported from pruebas\\ayuda.mjs\n  ✗ Con dos consultas como mucho, y `mirar` las ve\n    Cannot find module 'src\\con-drizzle.js' imported from pruebas\\ayuda.mjs\n  ✗ `crear` guarda el pedido con los precios de hoy\n    Cannot find module 'src\\con-drizzle.js' imported from pruebas\\ayuda.mjs\n  ✗ Con un producto que no existe, no queda nada\n    Cannot find module 'src\\con-drizzle.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Los últimos pedidos, con su cliente, sus líneas y su total",
+     "De un cliente, o de todos; veinte si no se dice",
+     "Con dos consultas como mucho, y `mirar` las ve",
+     "`crear` guarda el pedido con los precios de hoy",
+     "Con un producto que no existe, no queda nada"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Los últimos pedidos, con su cliente, sus líneas y su total\n    Cannot find module 'src\\con-prisma.js' imported from pruebas\\ayuda.mjs\n  ✗ De un cliente, o de todos; veinte si no se dice\n    Cannot find module 'src\\con-prisma.js' imported from pruebas\\ayuda.mjs\n  ✗ Con dos consultas como mucho, y `mirar` las ve\n    Cannot find module 'src\\con-prisma.js' imported from pruebas\\ayuda.mjs\n  ✗ `crear` guarda el pedido con los precios de hoy\n    Cannot find module 'src\\con-prisma.js' imported from pruebas\\ayuda.mjs\n  ✗ Con un producto que no existe, no queda nada\n    Cannot find module 'src\\con-prisma.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Los últimos pedidos, con su cliente, sus líneas y su total",
+     "De un cliente, o de todos; veinte si no se dice",
+     "Con dos consultas como mucho, y `mirar` las ve",
+     "`crear` guarda el pedido con los precios de hoy",
+     "Con un producto que no existe, no queda nada"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Los últimos pedidos, con su cliente, sus líneas y su total\n    Cannot find module 'src\\con-typeorm.js' imported from pruebas\\ayuda.mjs\n  ✗ De un cliente, o de todos; veinte si no se dice\n    Cannot find module 'src\\con-typeorm.js' imported from pruebas\\ayuda.mjs\n  ✗ Con dos consultas como mucho, y `mirar` las ve\n    Cannot find module 'src\\con-typeorm.js' imported from pruebas\\ayuda.mjs\n  ✗ `crear` guarda el pedido con los precios de hoy\n    Cannot find module 'src\\con-typeorm.js' imported from pruebas\\ayuda.mjs\n  ✗ Con un producto que no existe, no queda nada\n    Cannot find module 'src\\con-typeorm.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Los últimos pedidos, con su cliente, sus líneas y su total",
+     "De un cliente, o de todos; veinte si no se dice",
+     "Con dos consultas como mucho, y `mirar` las ve",
+     "`crear` guarda el pedido con los precios de hoy",
+     "Con un producto que no existe, no queda nada"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ `mide` calienta, y da la mediana y el p95\n    Cannot find module 'src\\medir.js' imported from pruebas\\ayuda.mjs\n  ✗ Las cinco responden lo mismo\n    Cannot find module 'src\\medir.js' imported from pruebas\\ayuda.mjs\n  ✗ Señala un N+1\n    Cannot find module 'src\\medir.js' imported from pruebas\\ayuda.mjs\n  ✗ Quien responde otra cosa no se mide: gana haciendo trampa\n    Cannot find module 'src\\medir.js' imported from pruebas\\ayuda.mjs\n\nFaltan 4.",
+    "comprueba": [
+     "`mide` calienta, y da la mediana y el p95",
+     "Las cinco responden lo mismo",
+     "Señala un N+1",
+     "Quien responde otra cosa no se mide: gana haciendo trampa"
+    ]
+   }
+  ]
+ },
+ "miniaturas-en-paralelo": {
+  "huella": "f9acd8a8478fb8ce",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Respeta las proporciones\n    Debe salir: [ 50, 30, 6000 ]\n    Y sale: [ 100, 60, 24000 ]\n  ✓ Un color liso sigue siendo el mismo\n  ✗ Cada punto es la media de los que sustituye\n    Debe salir: [\n      100, 0, 0, 255,\n        8, 8, 8, 255\n    ]\n    Y sale: [\n        0,   0,   0, 255, 100,   0,   0, 255, 8,\n        8,   8, 255,   8,   8,   8, 255, 100, 0,\n        0, 255, 200,   0,   0, 255,   8,   8, 8,\n  ✗ Nunca queda sin alto\n    Debe salir: 1\n    Y sale: 2\n  ✓ Una que ya es pequeña no se agranda, y la original no cambia\n\nFaltan 3.",
+    "comprueba": [
+     "Respeta las proporciones",
+     "Un color liso sigue siendo el mismo",
+     "Cada punto es la media de los que sustituye",
+     "Nunca queda sin alto",
+     "Una que ya es pequeña no se agranda, y la original no cambia"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ `hacerMiniatura(de, a, ancho)` lee, reduce y guarda\n    Cannot find module 'src\\miniatura.js' imported from pruebas\\ayuda.mjs\n  ✗ Un archivo que no es una foto lanza un error, y no deja nada a medias\n    Cannot find module 'src\\miniatura.js' imported from pruebas\\ayuda.mjs\n  ✗ `src/obrero.js`, en un hilo, hace la que le pidas y contesta `{ bien: true }`\n    Cannot find module 'src\\obrero.js'\n  ✗ Si falla, contesta `{ bien: false, motivo }` y sigue vivo\n    Cannot find module 'src\\obrero.js'\n\nFaltan 4.",
+    "comprueba": [
+     "`hacerMiniatura(de, a, ancho)` lee, reduce y guarda",
+     "Un archivo que no es una foto lanza un error, y no deja nada a medias",
+     "`src/obrero.js`, en un hilo, hace la que le pidas y contesta `{ bien: true }`",
+     "Si falla, contesta `{ bien: false, motivo }` y sigue vivo"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ `pedir(tarea)` da una promesa con lo que contesta el hilo\n    Cannot find module 'src\\grupo.js' imported from pruebas\\ayuda.mjs\n  ✗ Cada promesa recibe su respuesta, aunque acaben en otro orden\n    Cannot find module 'src\\grupo.js' imported from pruebas\\ayuda.mjs\n  ✗ Usa todos los hilos, y ni uno más\n    Cannot find module 'src\\grupo.js' imported from pruebas\\ayuda.mjs\n  ✗ Mientras trabajan, el hilo principal sigue libre\n    Cannot find module 'src\\grupo.js' imported from pruebas\\ayuda.mjs\n  ✗ Al cerrar, el programa puede terminar\n    Debe salir: [ 0, 'fin' ]\n    Y sale: [ 1, '' ]\n\nFaltan 5.",
+    "comprueba": [
+     "`pedir(tarea)` da una promesa con lo que contesta el hilo",
+     "Cada promesa recibe su respuesta, aunque acaben en otro orden",
+     "Usa todos los hilos, y ni uno más",
+     "Mientras trabajan, el hilo principal sigue libre",
+     "Al cerrar, el programa puede terminar"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Si un hilo muere, su tarea falla: no se queda esperando\n    La promesa se queda esperando para siempre\n  ✗ Y otro ocupa su sitio\n    La promesa se queda esperando para siempre\n  ✗ Las que esperaban en la cola se hacen igual\n    La promesa se queda esperando para siempre\n  ✗ Al cerrar con tareas pendientes, se rechazan\n    La promesa se queda esperando para siempre\n\nFaltan 4.",
+    "comprueba": [
+     "Si un hilo muere, su tarea falla: no se queda esperando",
+     "Y otro ocupa su sitio",
+     "Las que esperaban en la cola se hacen igual",
+     "Al cerrar con tareas pendientes, se rechazan"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ `hacerTodas` hace la miniatura de cada foto\n    Cannot find module 'src\\todas.js' imported from pruebas\\ayuda.mjs\n  ✗ Una rota no detiene a las demás, y se dice cuál\n    Cannot find module 'src\\todas.js' imported from pruebas\\ayuda.mjs\n  ✗ La orden: `node src/cli.js fotos miniaturas --ancho 20`\n    ENOENT: no such file or directory, open 'C:\\Users\\rovdev\\AppData\\Local\\Temp\\domina-ItPrXX\\m\\f03.png'\n  ✗ Con un número que no vale, o sin destino: código 2\n    Código de salida: 2\n    Y sale: 0\n  ✗ `--compara` mide con 1, 2 y 4 hilos\n    Falta la línea de «1 hilo», con sus ms\n\nFaltan 5.",
+    "comprueba": [
+     "`hacerTodas` hace la miniatura de cada foto",
+     "Una rota no detiene a las demás, y se dice cuál",
+     "La orden: `node src/cli.js fotos miniaturas --ancho 20`",
+     "Con un número que no vale, o sin destino: código 2",
+     "`--compara` mide con 1, 2 y 4 hilos"
+    ]
+   }
+  ]
+ },
+ "organizador-de-archivos": {
+  "huella": "252cb0eaecfb726a",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ `tipoDe` mira la extensión, en mayúsculas o en minúsculas\n    Debe salir: [ 'imagenes', 'documentos', 'audio', 'comprimidos' ]\n    Y sale: [ 'otros', 'otros', 'otros', 'otros' ]\n  ✓ Lo que no conoce va a `otros`\n  ✗ `planear` dice de dónde a dónde, en orden alfabético\n    Debe salir: [ 'a.png → imagenes/a.png', 'b.pdf → documentos/b.pdf', 'c.xyz → otros/c.xyz' ]\n    Y sale: []\n  ✗ Deja en paz las carpetas y los archivos ocultos\n    Debe salir: [ 'a.png → imagenes/a.png' ]\n    Y sale: []\n  ✗ Planear no mueve nada\n    Debe salir: [ 1, [ 'a.png' ] ]\n    Y sale: [ 0, [ 'a.png' ] ]\n\nFaltan 4.",
+    "comprueba": [
+     "`tipoDe` mira la extensión, en mayúsculas o en minúsculas",
+     "Lo que no conoce va a `otros`",
+     "`planear` dice de dónde a dónde, en orden alfabético",
+     "Deja en paz las carpetas y los archivos ocultos",
+     "Planear no mueve nada"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Con `por: 'fecha'`, cada archivo va a su año y su mes\n    Debe salir: [ 'a.png → 2026/07/a.png', 'b.txt → 2025/12/b.txt', 'c.txt → 2026/01/c.txt' ]\n    Y sale: [\n      'a.png → imagenes/a.png',\n      'b.txt → documentos/b.txt',\n      'c.txt → documentos/c.txt'\n    ]\n  ✓ Por tipo sigue igual\n  ✗ Otra forma de ordenar es un error que lo explica\n    Debe lanzar un error que diga «color»\n\nFaltan 2.",
+    "comprueba": [
+     "Con `por: 'fecha'`, cada archivo va a su año y su mes",
+     "Por tipo sigue igual",
+     "Otra forma de ordenar es un error que lo explica"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Si el nombre está ocupado, busca otro\n    Debe salir: [ 'a.png → imagenes/a (2).png' ]\n    Y sale: [ 'a.png → imagenes/a.png' ]\n  ✗ Y si ese también, el siguiente\n    Debe salir: [ 'a.png → imagenes/a (3).png' ]\n    Y sale: [ 'a.png → imagenes/a.png' ]\n  ✗ Tampoco chocan dos del mismo plan\n    Debe salir: [ 'a (2).png → imagenes/a (2).png', 'a.png → imagenes/a (3).png' ]\n    Y sale: [ 'a (2).png → imagenes/a (2).png', 'a.png → imagenes/a.png' ]\n  ✗ `A.png` y `a.png` son el mismo nombre en Windows y en macOS\n    Debe salir: [ 'A.png → imagenes/A (2).png' ]\n    Y sale: [ 'A.png → imagenes/A.png' ]\n\nFaltan 4.",
+    "comprueba": [
+     "Si el nombre está ocupado, busca otro",
+     "Y si ese también, el siguiente",
+     "Tampoco chocan dos del mismo plan",
+     "`A.png` y `a.png` son el mismo nombre en Windows y en macOS"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `aplicar` mueve cada archivo a su sitio, con su contenido\n    src/organizar.js todavía no exporta «aplicar»\n  ✗ Devuelve cuántos movió y cuáles no pudo\n    src/organizar.js todavía no exporta «aplicar»\n  ✗ No pisa un archivo que apareció después de planear\n    src/organizar.js todavía no exporta «aplicar»\n  ✗ Con un plan vacío no crea nada\n    src/organizar.js todavía no exporta «aplicar»\n\nFaltan 4.",
+    "comprueba": [
+     "`aplicar` mueve cada archivo a su sitio, con su contenido",
+     "Devuelve cuántos movió y cuáles no pudo",
+     "No pisa un archivo que apareció después de planear",
+     "Con un plan vacío no crea nada"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Sin `--hazlo` solo enseña el plan\n    Debe enseñar «a.png → imagenes/a.png». Y enseña: Todavía no hago nada. Me escribes en el paso 5.\n  ✗ Con `--hazlo`, mueve\n    Debe salir: [ 0, [ 'imagenes/a.png' ] ]\n    Y sale: [ 0, [ 'a.png' ] ]\n  ✗ `--por fecha`\n    Debe salir: [ '2026/07/a.png' ]\n    Y sale: [ 'a.png' ]\n  ✗ Sin carpeta, o con una opción que no existe, código 2 y cómo se usa\n    Código de salida con «»: 2\n    Y sale: 0\n  ✗ Si la carpeta no existe, lo dice y sale con 1\n    Código de salida: 1\n    Y sale: 0\n  ✗ Con todo en orden, también lo dice\n    Debe decir «Nada que mover»\n\nFaltan 6.",
+    "comprueba": [
+     "Sin `--hazlo` solo enseña el plan",
+     "Con `--hazlo`, mueve",
+     "`--por fecha`",
+     "Sin carpeta, o con una opción que no existe, código 2 y cómo se usa",
+     "Si la carpeta no existe, lo dice y sale con 1",
+     "Con todo en orden, también lo dice"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ `deshacer` lo deja todo como estaba, sin carpetas vacías\n    src/organizar.js todavía no exporta «deshacer»\n  ✗ Deshace la última vez; y otra vez, la anterior\n    src/organizar.js todavía no exporta «deshacer»\n  ✗ No pisa lo que haya ahora en el sitio de antes\n    src/organizar.js todavía no exporta «deshacer»\n  ✗ Si ya no está uno, devuelve los demás\n    src/organizar.js todavía no exporta «deshacer»\n  ✗ Sin nada que deshacer, no falla\n    src/organizar.js todavía no exporta «deshacer»\n  ✗ La orden `--deshacer`\n    Debe salir: [ 0, [ 'a.png' ] ]\n    Y sale: [ 2, [ 'imagenes/a.png' ] ]\n\nFaltan 6.",
+    "comprueba": [
+     "`deshacer` lo deja todo como estaba, sin carpetas vacías",
+     "Deshace la última vez; y otra vez, la anterior",
+     "No pisa lo que haya ahora en el sitio de antes",
+     "Si ya no está uno, devuelve los demás",
+     "Sin nada que deshacer, no falla",
+     "La orden `--deshacer`"
+    ]
+   }
+  ]
+ },
+ "panel-de-gastos": {
+  "huella": "30561157115d59e3",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ `euros` y `dia` hablan en español\n    Debe salir: [ '12,50 €', '1234,56 €' ]\n    Y sale: [ '1250', '123456' ]\n  ✗ La página enseña los gastos, primero el más nuevo\n    En la página falta \"9 de marzo\"\n    Se lee: Todavía no hay panel\n  ✗ Usa el marco común, con su título\n    Debe salir: 200\n    Y sale: 501\n  ✗ Hay un total\n    En la página falta \"Total: 75,50 €\"\n    Se lee: Todavía no hay panel\n  ✗ Sin gastos, lo dice\n    En la página falta \"No hay ningún gasto\"\n    Se lee: Todavía no hay panel\n  ✗ Un concepto con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Todavía no hay panel\n\nFaltan 6.",
+    "comprueba": [
+     "`euros` y `dia` hablan en español",
+     "La página enseña los gastos, primero el más nuevo",
+     "Usa el marco común, con su título",
+     "Hay un total",
+     "Sin gastos, lo dice",
+     "Un concepto con HTML no se ejecuta"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ `aCentimos` entiende cómo escribe la gente\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Y lo que no se entiende es `null`\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Se apunta un gasto y se vuelve a la lista\n    Debe salir: 303\n    Y sale: 404\n  ✗ Con un dato malo: 400, y lo demás sigue escrito\n    Debe salir: 400\n    Y sale: 404\n  ✗ Un día que no existe o un tipo inventado: 400\n    {\"fecha\":\"2026-02-30\"}: 400\n    Y sale: 404\n  ✗ La fecha de hoy viene puesta\n    En la página falta \"value=\\\"2026-03-15\\\"\"\n    Se lee: Mis gastos Mis gastos Mis gastos 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n\nFaltan 6.",
+    "comprueba": [
+     "`aCentimos` entiende cómo escribe la gente",
+     "Y lo que no se entiende es `null`",
+     "Se apunta un gasto y se vuelve a la lista",
+     "Con un dato malo: 400, y lo demás sigue escrito",
+     "Un día que no existe o un tipo inventado: 400",
+     "La fecha de hoy viene puesta"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ `masMeses` cruza los años\n    Cannot find module 'src\\meses.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin decir nada, sale el mes de hoy\n    En la página falta \"marzo de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ `/?mes=2025-12` enseña solo ese\n    En la página falta \"diciembre de 2025\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ Con enlaces al de antes y al de después\n    En la página falta \"mes=2025-12\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ Un mes que no existe: 400\n    2026-13: 400\n    Y sale: 200\n  ✗ Al apuntar algo de otro mes, te lleva a ese mes\n    En la página falta \"enero de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 20 de enero Teatro ocio 20,00 € 31 de diciembre Cena oc\n\nFaltan 6.",
+    "comprueba": [
+     "`masMeses` cruza los años",
+     "Sin decir nada, sale el mes de hoy",
+     "`/?mes=2025-12` enseña solo ese",
+     "Con enlaces al de antes y al de después",
+     "Un mes que no existe: 400",
+     "Al apuntar algo de otro mes, te lleva a ese mes"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `porTipo` suma cada tipo, de más a menos\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Los porcentajes son enteros y siempre suman 100\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ La página del informe enseña cada tipo con su barra\n    Debe salir: 200\n    Y sale: 404\n  ✗ Un mes vacío no rompe nada\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Se llega desde la lista, sin perder el mes\n    En la página falta \"/informe?mes=2026-02\"\n    Se lee: Mis gastos Mis gastos Mis gastos ← enero de 2026 febrero de 2026 marzo de 2026 → Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 4 de febrero Panadería comida 12,35 € Total: 12,35 €\n\nFaltan 5.",
+    "comprueba": [
+     "`porTipo` suma cada tipo, de más a menos",
+     "Los porcentajes son enteros y siempre suman 100",
+     "La página del informe enseña cada tipo con su barra",
+     "Un mes vacío no rompe nada",
+     "Se llega desde la lista, sin perder el mes"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ El informe compara con el mes anterior\n    En la página falta \"708,15 € más\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Total: 720,50 €\n  ✗ Y enseña seis meses, también los vacíos\n    En la página falta \"octubre de 2025\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Total: 720,50 €\n  ✗ `/gastos.csv` se descarga con su nombre\n    Debe salir: 200\n    Y sale: 404\n  ✗ Excel lo abre bien: marca inicial, `;` y coma decimal\n    Los tres primeros bytes: \"efbbbf\"\n    Y sale: \"3c2144\"\n  ✗ Comillas, `;` y saltos no rompen las columnas\n    src/informes.js todavía no exporta «celda»\n  ✗ Una fórmula escrita como concepto no se ejecuta en Excel\n    src/informes.js todavía no exporta «celda»\n\nFaltan 6.",
+    "comprueba": [
+     "El informe compara con el mes anterior",
+     "Y enseña seis meses, también los vacíos",
+     "`/gastos.csv` se descarga con su nombre",
+     "Excel lo abre bien: marca inicial, `;` y coma decimal",
+     "Comillas, `;` y saltos no rompen las columnas",
+     "Una fórmula escrita como concepto no se ejecuta en Excel"
+    ]
+   }
+  ]
+ },
+ "paquete-en-npm": {
+  "huella": "2897f31d3d4e08b9",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Una unidad: `45s`, `2h`, `1d`, `250ms`\n    Por hacer\n  ✗ Varias, con espacios o sin ellos\n    Por hacer\n  ✗ Con decimales, y en mayúsculas\n    Por hacer\n  ✗ `5m` son minutos, y `5ms`, milisegundos\n    Por hacer\n  ✗ Lo que no se entiende lanza un `RangeError` que lo nombra\n    aMs(\"\") debe lanzar un RangeError que diga «»\n  ✗ Lo que no es texto, un `TypeError`\n    aMs(5) debe lanzar un TypeError\n\nFaltan 6.",
+    "comprueba": [
+     "Una unidad: `45s`, `2h`, `1d`, `250ms`",
+     "Varias, con espacios o sin ellos",
+     "Con decimales, y en mayúsculas",
+     "`5m` son minutos, y `5ms`, milisegundos",
+     "Lo que no se entiende lanza un `RangeError` que lo nombra",
+     "Lo que no es texto, un `TypeError`"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ De mayor a menor, sin las que valen cero\n    src/index.js todavía no exporta «aTexto»\n  ✗ Cero es `0ms`\n    src/index.js todavía no exporta «aTexto»\n  ✗ Los decimales se redondean, y no sale `60s`\n    src/index.js todavía no exporta «aTexto»\n  ✗ Un número negativo o que no es finito lanza un `RangeError`\n    aTexto(-1) debe lanzar un RangeError\n  ✗ Lo que escribe una, lo lee la otra\n    src/index.js todavía no exporta «aTexto»\n\nFaltan 5.",
+    "comprueba": [
+     "De mayor a menor, sin las que valen cero",
+     "Cero es `0ms`",
+     "Los decimales se redondean, y no sale `60s`",
+     "Un número negativo o que no es finito lanza un `RangeError`",
+     "Lo que escribe una, lo lee la otra"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ El nombre lleva tu usuario delante, y ya no es privado\n    «duracion» debe tener la forma @tu-usuario/duracion\n  ✗ La versión empieza en 1.0.0, y dice qué es, su licencia y su Node\n    Lo primero que se publica en serio es la 1.0.0, y pone 0.0.0\n  ✗ Un paquete con ámbito se publica en abierto\n    publishConfig.access debe ser: \"public\"\n    Y sale: undefined\n  ✗ Dentro va lo justo: ni pruebas, ni demo\n    Archivos de más: []\n    Y sale: [\n      'src/demo.js',\n      'test/duracion.test.js',\n      'pruebas/ayuda.mjs',\n      'comprobar.mjs',\n      'pruebas/paquete.mjs',\n      'pruebas/paso1.mjs',\n  ✗ Instalado en otro proyecto, funciona\n    Debe salir: [ 0, '1h 30m' ]\n    Y sale: [ 1, '' ]\n  ✗ Solo hay una entrada: lo de dentro no se puede importar\n    Se puede importar src/index.js desde fuera. Falta «exports»\n\nFaltan 6.",
+    "comprueba": [
+     "El nombre lleva tu usuario delante, y ya no es privado",
+     "La versión empieza en 1.0.0, y dice qué es, su licencia y su Node",
+     "Un paquete con ámbito se publica en abierto",
+     "Dentro va lo justo: ni pruebas, ni demo",
+     "Instalado en otro proyecto, funciona",
+     "Solo hay una entrada: lo de dentro no se puede importar"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `src/index.d.ts` va dentro del paquete\n    No está src/index.d.ts: ¿existe, y está en «files»?\n  ✗ `exports` dice dónde están los tipos, y van primero\n    exports → types debe ser: \"./src/index.d.ts\"\n    Y sale: undefined\n  ✗ Declara `aMs` y `aTexto`, con lo que reciben y lo que devuelven\n    aMs recibe un string y devuelve un number\n  ✗ Cada función explica qué hace con `/** … */`\n    El editor enseña ese comentario a quien usa tu paquete\n  ✓ Y sigue funcionando una vez instalado\n\nFaltan 4.",
+    "comprueba": [
+     "`src/index.d.ts` va dentro del paquete",
+     "`exports` dice dónde están los tipos, y van primero",
+     "Declara `aMs` y `aTexto`, con lo que reciben y lo que devuelven",
+     "Cada función explica qué hace con `/** … */`",
+     "Y sigue funcionando una vez instalado"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✓ Tus pruebas pasan con tu paquete\n  ✓ Y también con otro que hace lo mismo de otra manera\n  ✗ Cazan uno que confunde `5m` con `5ms`\n    Tus pruebas dan por bueno un paquete con este defecto\n  ✗ Cazan uno que no lee los decimales\n    Tus pruebas dan por bueno un paquete con este defecto\n  ✗ Cazan uno que acepta `1h y pico`\n    Tus pruebas dan por bueno un paquete con este defecto\n  ✗ Cazan uno que devuelve un texto vacío con 0\n    Tus pruebas dan por bueno un paquete con este defecto\n  ✗ Cazan uno que acepta duraciones negativas\n    Tus pruebas dan por bueno un paquete con este defecto\n\nFaltan 5.",
+    "comprueba": [
+     "Tus pruebas pasan con tu paquete",
+     "Y también con otro que hace lo mismo de otra manera",
+     "Cazan uno que confunde `5m` con `5ms`",
+     "Cazan uno que no lee los decimales",
+     "Cazan uno que acepta `1h y pico`",
+     "Cazan uno que devuelve un texto vacío con 0",
+     "Cazan uno que acepta duraciones negativas"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ `aTexto(ms, { largo: true })` escribe las palabras\n    Debe salir: [ '1 hora 30 minutos', '1 día 1 segundo', '0 milisegundos' ]\n    Y sale: [ '1h 30m', '1d 1s', '0ms' ]\n  ✗ Los tipos también lo saben\n    En index.d.ts falta «largo?: boolean»\n  ✗ Es algo nuevo que no rompe nada: 1.1.0\n    version debe ser: \"1.1.0\"\n    Y sale: \"1.0.0\"\n  ✗ `CHANGELOG.md` lo cuenta, con lo nuevo arriba\n    Falta CHANGELOG.md, o no está en «files»\n  ✗ El flujo prueba antes de publicar\n    Falta .github/workflows/publicar.yml\n  ✗ Publica sin ninguna clave guardada\n    Falta .github/workflows/publicar.yml\n  ✗ Solo se pone en marcha con una etiqueta de versión\n    Falta .github/workflows/publicar.yml\n\nFaltan 7.",
+    "comprueba": [
+     "`aTexto(ms, { largo: true })` escribe las palabras",
+     "Los tipos también lo saben",
+     "Es algo nuevo que no rompe nada: 1.1.0",
+     "`CHANGELOG.md` lo cuenta, con lo nuevo arriba",
+     "El flujo prueba antes de publicar",
+     "Publica sin ninguna clave guardada",
+     "Solo se pone en marcha con una etiqueta de versión"
+    ]
+   }
+  ]
+ },
+ "plataforma-de-cursos": {
+  "huella": "2ef3e16433a6552e",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Hay una migración nueva, y va con el contrato\n    Falta: npm run prisma -- contract emit, y después npm run prisma -- migration plan --name cursos\n  ✗ `crearCurso` guarda el curso y sus lecciones, en orden\n    Falta escribir y exportar crearCurso() en src/cursos.js\n  ✗ `verCurso` no trae los textos: pesan. `leer`, sí\n    Falta escribir y exportar crearCurso() en src/cursos.js\n  ✗ Un curso puede empezar sin lecciones\n    Falta escribir y exportar crearCurso() en src/cursos.js\n  ✗ Lo que no existe es `null`\n    Falta escribir y exportar verCurso() en src/cursos.js\n  ✗ Dos cursos no se llaman igual, y no queda nada a medias\n    Falta escribir y exportar crearCurso() en src/cursos.js\n  ✗ Dos lecciones no pueden tener el mismo puesto\n    Falta escribir y exportar crearCurso() en src/cursos.js\n\nFaltan 7.",
+    "comprueba": [
+     "Hay una migración nueva, y va con el contrato",
+     "`crearCurso` guarda el curso y sus lecciones, en orden",
+     "`verCurso` no trae los textos: pesan. `leer`, sí",
+     "Un curso puede empezar sin lecciones",
+     "Lo que no existe es `null`",
+     "Dos cursos no se llaman igual, y no queda nada a medias",
+     "Dos lecciones no pueden tener el mismo puesto"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Subir, bajar y dejar igual\n    Falta escribir y exportar mover() en src/cursos.js\n  ✗ Un puesto que se pasa es el último, y los números quedan seguidos\n    Falta escribir y exportar mover() en src/cursos.js\n  ✗ No toca los demás cursos\n    Falta escribir y exportar mover() en src/cursos.js\n  ✗ Ocho personas moviendo a la vez no lo rompen\n    Falta escribir y exportar mover() en src/cursos.js\n  ✗ Una lección que no existe: `null`\n    Falta escribir y exportar mover() en src/cursos.js\n\nFaltan 5.",
+    "comprueba": [
+     "Subir, bajar y dejar igual",
+     "Un puesto que se pasa es el último, y los números quedan seguidos",
+     "No toca los demás cursos",
+     "Ocho personas moviendo a la vez no lo rompen",
+     "Una lección que no existe: `null`"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Otra migración, y las de antes siguen igual\n    Falta la migración de las tablas nuevas\n  ✗ Apuntarse dos veces es estar apuntada\n    Falta escribir y exportar apuntar() en src/cursos.js\n  ✗ Marcar lecciones mueve el porcentaje, una sola vez cada una\n    Falta escribir y exportar apuntar() en src/cursos.js\n  ✗ Un curso sin lecciones va al 0 %, no a `NaN`\n    Falta escribir y exportar apuntar() en src/cursos.js\n  ✗ `NoExiste` y `NoApuntada`\n    La clase del error: \"NoExiste\"\n    Y sale: \"Error\"\n  ✗ Con treinta cursos, `avance` no hace treinta consultas\n    Falta escribir y exportar apuntar() en src/cursos.js\n\nFaltan 6.",
+    "comprueba": [
+     "Otra migración, y las de antes siguen igual",
+     "Apuntarse dos veces es estar apuntada",
+     "Marcar lecciones mueve el porcentaje, una sola vez cada una",
+     "Un curso sin lecciones va al 0 %, no a `NaN`",
+     "`NoExiste` y `NoApuntada`",
+     "Con treinta cursos, `avance` no hace treinta consultas"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `catalogo` cuenta lecciones y personas, y ordena por gente\n    Falta escribir y exportar catalogo() en src/cursos.js\n  ✗ Busca por el título, sin mirar mayúsculas\n    Falta escribir y exportar catalogo() en src/cursos.js\n  ✗ Con veinte cursos, una o dos consultas\n    Falta escribir y exportar catalogo() en src/cursos.js\n  ✗ `sinEmpezar`: quien se apuntó y no ha abierto nada **de ese curso**\n    Falta escribir y exportar sinEmpezar() en src/cursos.js\n\nFaltan 4.",
+    "comprueba": [
+     "`catalogo` cuenta lecciones y personas, y ordena por gente",
+     "Busca por el título, sin mirar mayúsculas",
+     "Con veinte cursos, una o dos consultas",
+     "`sinEmpezar`: quien se apuntó y no ha abierto nada **de ese curso**"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ `texto` pasa a ser `contenido`, **con lo que había dentro**\n    Falta la migración del cambio de nombre\n  ✓ El contrato y las migraciones van juntos\n  ✗ El código usa los nombres nuevos\n    null value in column \"texto\" of relation \"lecciones\" violates not-null constraint\n  ✓ Y lo demás sigue igual\n\nFaltan 2.",
+    "comprueba": [
+     "`texto` pasa a ser `contenido`, **con lo que había dentro**",
+     "El contrato y las migraciones van juntos",
+     "El código usa los nombres nuevos",
+     "Y lo demás sigue igual"
+    ]
+   }
+  ]
+ },
+ "recetario-con-comentarios": {
+  "huella": "2633dab713752406",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ Una receta entera, en un documento\n    Falta escribir y exportar crear() en src/recetas.js\n  ✗ Lo que no vale lo dice, campo a campo\n    La clase del error («Falta escribir y exportar crear() en src/recetas.js»): \"ValidationError\"\n    Y sale: \"Error\"\n  ✗ Lo que no existe es `null`, también con un id absurdo\n    Falta escribir y exportar ver() en src/recetas.js\n  ✗ Si se borra a quien la escribió, la receta sigue\n    Falta escribir y exportar crear() en src/recetas.js\n  ✗ Para otras raciones, sin cambiar la guardada\n    Falta escribir y exportar crear() en src/recetas.js\n\nFaltan 5.",
+    "comprueba": [
+     "Una receta entera, en un documento",
+     "Lo que no vale lo dice, campo a campo",
+     "Lo que no existe es `null`, también con un id absurdo",
+     "Si se borra a quien la escribió, la receta sigue",
+     "Para otras raciones, sin cambiar la guardada"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Cambiar una parte deja lo demás, y sube la versión\n    Falta escribir y exportar cambiar() en src/recetas.js\n  ✗ Con una versión vieja: `Anticuada`, y no pisa nada\n    Falta escribir y exportar cambiar() en src/recetas.js\n  ✗ Diez a la vez con la misma versión: gana una\n    Falta escribir y exportar cambiar() en src/recetas.js\n  ✗ También se valida al cambiar\n    La clase del error («Falta escribir y exportar cambiar() en src/recetas.js»): \"ValidationError\"\n    Y sale: \"Error\"\n  ✗ No se cuela otro campo, y lo que no existe, `NoExiste`\n    Falta escribir y exportar cambiar() en src/recetas.js\n\nFaltan 5.",
+    "comprueba": [
+     "Cambiar una parte deja lo demás, y sube la versión",
+     "Con una versión vieja: `Anticuada`, y no pisa nada",
+     "Diez a la vez con la misma versión: gana una",
+     "También se valida al cambiar",
+     "No se cuela otro campo, y lo que no existe, `NoExiste`"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Comentar suma a la receta y calcula la media\n    Debe salir: [ 0, null ]\n    Y sale: [ undefined, undefined ]\n  ✗ Uno por persona, aunque pulse cinco veces\n    Falta escribir y exportar comentar() en src/recetas.js\n  ✗ Veinte personas a la vez: veinte\n    Falta escribir y exportar comentar() en src/recetas.js\n  ✗ Si algo falla, ni comentario ni suma\n    La clase del error («Falta escribir y exportar comentar() en src/recetas.js»): \"ValidationError\"\n    Y sale: \"Error\"\n  ✗ Por páginas, sin una consulta por cada autor\n    Falta escribir y exportar comentar() en src/recetas.js\n  ✗ Comentar no cambia la versión de la receta\n    Falta escribir y exportar comentar() en src/recetas.js\n\nFaltan 6.",
+    "comprueba": [
+     "Comentar suma a la receta y calcula la media",
+     "Uno por persona, aunque pulse cinco veces",
+     "Veinte personas a la vez: veinte",
+     "Si algo falla, ni comentario ni suma",
+     "Por páginas, sin una consulta por cada autor",
+     "Comentar no cambia la versión de la receta"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ `buscar` encuentra palabras en el título y en los ingredientes\n    Falta escribir y exportar buscar() en src/recetas.js\n  ✗ `conLoQueTengo`: primero lo que ya puedes hacer\n    Falta escribir y exportar conLoQueTengo() en src/recetas.js\n  ✗ Con un límite de lo que puede faltar\n    Falta escribir y exportar conLoQueTengo() en src/recetas.js\n  ✗ Lo calcula la base, en una consulta\n    Falta escribir y exportar conLoQueTengo() en src/recetas.js\n  ✗ Hay un índice para los ingredientes\n    Falta el índice de ingredientes.nombre\n\nFaltan 5.",
+    "comprueba": [
+     "`buscar` encuentra palabras en el título y en los ingredientes",
+     "`conLoQueTengo`: primero lo que ya puedes hacer",
+     "Con un límite de lo que puede faltar",
+     "Lo calcula la base, en una consulta",
+     "Hay un índice para los ingredientes"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Dentro de la receta, los tres últimos comentarios, y ninguno más\n    Debe salir: []\n    Y sale: undefined\n  ✗ La portada: por media, y a igualdad, la más comentada\n    Falta escribir y exportar portada() en src/recetas.js\n  ✗ Con una sola consulta\n    Falta escribir y exportar portada() en src/recetas.js\n  ✗ Borrar una receta se lleva sus comentarios, y solo los suyos\n    Falta escribir y exportar borrar() en src/recetas.js\n\nFaltan 4.",
+    "comprueba": [
+     "Dentro de la receta, los tres últimos comentarios, y ninguno más",
+     "La portada: por media, y a igualdad, la más comentada",
+     "Con una sola consulta",
+     "Borrar una receta se lleva sus comentarios, y solo los suyos"
+    ]
+   }
+  ]
+ },
+ "reportes-de-ventas": {
+  "huella": "55e15802a33c43b1",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ `porMes`: todos los meses, también los vacíos\n    src/consultas.js todavía no exporta «porMes»\n  ✗ El mes empieza a medianoche en Madrid, y no en Londres\n    src/consultas.js todavía no exporta «porMes»\n  ✗ `porProducto`: este mes y el anterior, sin devoluciones\n    src/consultas.js todavía no exporta «porProducto»\n  ✗ `detalle`: cada venta del mes, en orden\n    src/consultas.js todavía no exporta «detalle»\n  ✗ Con veinte mil ventas, una consulta y todo cuadra\n    src/consultas.js todavía no exporta «porMes»\n\nFaltan 5.",
+    "comprueba": [
+     "`porMes`: todos los meses, también los vacíos",
+     "El mes empieza a medianoche en Madrid, y no en Londres",
+     "`porProducto`: este mes y el anterior, sin devoluciones",
+     "`detalle`: cada venta del mes, en orden",
+     "Con veinte mil ventas, una consulta y todo cuadra"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ El título ya dice lo importante\n    Cannot find module 'src\\resumen.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin mes anterior no hay comparación, y si es igual lo dice\n    Cannot find module 'src\\resumen.js' imported from pruebas\\ayuda.mjs\n  ✗ El producto que más pesa, esté donde esté en la lista\n    Cannot find module 'src\\resumen.js' imported from pruebas\\ayuda.mjs\n  ✗ El pie dice de qué son los números\n    Cannot find module 'src\\resumen.js' imported from pruebas\\ayuda.mjs\n  ✗ `agrupar`: los primeros y «Otros», sin perder un céntimo\n    Cannot find module 'src\\resumen.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "El título ya dice lo importante",
+     "Sin mes anterior no hay comparación, y si es igual lo dice",
+     "El producto que más pesa, esté donde esté en la lista",
+     "El pie dice de qué son los números",
+     "`agrupar`: los primeros y «Otros», sin perder un céntimo"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Cada barra mide lo que vale, desde cero\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n  ✗ Destaca solo la primera\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n  ✗ Los valores están escritos, y todo cabe dentro\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n  ✗ Un nombre con < o & no rompe el dibujo\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n  ✗ La línea sube lo que sube el dato, desde cero\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n  ✗ Con todo a cero, o un solo dato, tampoco falla\n    Cannot find module 'src\\graficos.js' imported from pruebas\\ayuda.mjs\n\nFaltan 6.",
+    "comprueba": [
+     "Cada barra mide lo que vale, desde cero",
+     "Destaca solo la primera",
+     "Los valores están escritos, y todo cabe dentro",
+     "Un nombre con < o & no rompe el dibujo",
+     "La línea sube lo que sube el dato, desde cero",
+     "Con todo a cero, o un solo dato, tampoco falla"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ La primera página lo dice todo\n    Cannot find module 'src\\pdf.js' imported from pruebas\\ayuda.mjs\n  ✗ Los gráficos van dentro\n    Cannot find module 'src\\pdf.js' imported from pruebas\\ayuda.mjs\n  ✗ Con ciento veinte productos, el encabezado se repite en cada hoja\n    Cannot find module 'src\\pdf.js' imported from pruebas\\ayuda.mjs\n  ✗ Un mes sin ventas también es un reporte\n    Cannot find module 'src\\pdf.js' imported from pruebas\\ayuda.mjs\n  ✗ Los nombres de fuera se escriben bien\n    Cannot find module 'src\\pdf.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "La primera página lo dice todo",
+     "Los gráficos van dentro",
+     "Con ciento veinte productos, el encabezado se repite en cada hoja",
+     "Un mes sin ventas también es un reporte",
+     "Los nombres de fuera se escriben bien"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Tres hojas: `Productos`, `Ventas` y `Notas`\n    Cannot find module 'src\\excel.js' imported from pruebas\\ayuda.mjs\n  ✗ Las fechas son fechas, con la hora de Madrid\n    Cannot find module 'src\\excel.js' imported from pruebas\\ayuda.mjs\n  ✗ El total es una fórmula que respeta el filtro, y lo demás es texto\n    Cannot find module 'src\\excel.js' imported from pruebas\\ayuda.mjs\n  ✗ Un mes vacío no da un archivo roto\n    Cannot find module 'src\\excel.js' imported from pruebas\\ayuda.mjs\n  ✗ Y las descargas funcionan\n    Debe salir: [\n      200,\n      'application/pdf',\n      200,\n      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'\n    ]\n    Y sale: [ 200, 'application/pdf', 501, 'application/json' ]\n\nFaltan 5.",
+    "comprueba": [
+     "Tres hojas: `Productos`, `Ventas` y `Notas`",
+     "Las fechas son fechas, con la hora de Madrid",
+     "El total es una fórmula que respeta el filtro, y lo demás es texto",
+     "Un mes vacío no da un archivo roto",
+     "Y las descargas funcionan"
+    ]
+   }
+  ]
+ },
+ "servidor-desde-tcp": {
+  "huella": "8ceecbe074b0e3f2",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ La primera línea: método, ruta y versión\n    Por hacer\n  ✗ Las cabeceras, en un `Map`, con el nombre en minúsculas\n    Por hacer\n  ✗ Una primera línea mal escrita lanza `ErrorHttp` 400\n    \"HOLA\": debe lanzar un ErrorHttp con estado: 400\n    Y sale: undefined\n  ✗ Una cabecera sin `:`, o con espacio antes, también\n    Sin dos puntos: debe lanzar un ErrorHttp con estado: 400\n    Y sale: undefined\n  ✗ Falta `Host`: en HTTP/1.1 es obligatoria\n    Sin Host: debe lanzar un ErrorHttp con estado: 400\n    Y sale: undefined\n\nFaltan 5.",
+    "comprueba": [
+     "La primera línea: método, ruta y versión",
+     "Las cabeceras, en un `Map`, con el nombre en minúsculas",
+     "Una primera línea mal escrita lanza `ErrorHttp` 400",
+     "Una cabecera sin `:`, o con espacio antes, también",
+     "Falta `Host`: en HTTP/1.1 es obligatoria"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Una petición sin cuerpo\n    src/mensajes.js todavía no exporta «leerPeticiones»\n  ✗ Una con cuerpo: tantos bytes como dice `Content-Length`\n    src/mensajes.js todavía no exporta «leerPeticiones»\n  ✗ Da igual por dónde la corte la red\n    src/mensajes.js todavía no exporta «leerPeticiones»\n  ✗ Varias seguidas en el mismo trozo\n    src/mensajes.js todavía no exporta «leerPeticiones»\n  ✗ Entrega la primera sin esperar a que llegue otra\n    src/mensajes.js todavía no exporta «leerPeticiones»\n\nFaltan 5.",
+    "comprueba": [
+     "Una petición sin cuerpo",
+     "Una con cuerpo: tantos bytes como dice `Content-Length`",
+     "Da igual por dónde la corte la red",
+     "Varias seguidas en el mismo trozo",
+     "Entrega la primera sin esperar a que llegue otra"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ `escribirRespuesta` da los bytes exactos\n    src/mensajes.js todavía no exporta «escribirRespuesta»\n  ✗ Por defecto, 200 y sin cuerpo\n    src/mensajes.js todavía no exporta «escribirRespuesta»\n  ✗ Una cabecera con un salto dentro no cuela otra\n    src/mensajes.js todavía no exporta «escribirRespuesta»\n  ✗ `fetch` se entiende con tu servidor\n    Cannot find module 'src\\servidor.js' imported from pruebas\\ayuda.mjs\n  ✗ Si tu función falla, 500\n    Cannot find module 'src\\servidor.js' imported from pruebas\\ayuda.mjs\n  ✗ Una petición mal escrita: 400 y cierra\n    Cannot find module 'src\\servidor.js' imported from pruebas\\ayuda.mjs\n  ✗ Un cliente que se va a medias no tumba el servidor\n    Cannot find module 'src\\servidor.js' imported from pruebas\\ayuda.mjs\n\nFaltan 7.",
+    "comprueba": [
+     "`escribirRespuesta` da los bytes exactos",
+     "Por defecto, 200 y sin cuerpo",
+     "Una cabecera con un salto dentro no cuela otra",
+     "`fetch` se entiende con tu servidor",
+     "Si tu función falla, 500",
+     "Una petición mal escrita: 400 y cierra",
+     "Un cliente que se va a medias no tumba el servidor"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ La conexión sigue abierta para la siguiente petición\n    Debe salir: [ [ 200, 200 ], false ]\n    Y sale: [ [ 200 ], true ]\n  ✗ Con `Connection: close`, responde y cierra\n    La respuesta también debe decir Connection: close\n  ✗ En HTTP/1.0 se cierra, salvo que pidan `keep-alive`\n    Debe salir: false\n    Y sale: true\n  ✗ Varias de golpe se responden en el mismo orden\n    Debe salir: [ '/lenta', '/2', '/3' ]\n    Y sale: [ '/lenta' ]\n  ✗ HEAD: las mismas cabeceras, sin cuerpo\n    Debe llevar Content-Length: 4 y nada detrás. Y llega: \"HTTP/1.1 200 OK\\r\\nContent-Length: 4\\r\\n\\r\\n[/a]\"\n\nFaltan 5.",
+    "comprueba": [
+     "La conexión sigue abierta para la siguiente petición",
+     "Con `Connection: close`, responde y cierra",
+     "En HTTP/1.0 se cierra, salvo que pidan `keep-alive`",
+     "Varias de golpe se responden en el mismo orden",
+     "HEAD: las mismas cabeceras, sin cuerpo"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Una cabecera que no acaba nunca: 431\n    Estados, y si cerró. Debe salir: [ [ 431 ], true ]\n    Y sale: [ [], false ]\n  ✗ Un cuerpo que se anuncia enorme: 413, sin leerlo\n    Estados, y si cerró. Debe salir: [ [ 413 ], true ]\n    Y sale: [ [], false ]\n  ✗ Un `Content-Length` que no es un número: 400\n    Estados, y si cerró. Debe salir: [ [ 400 ], true ]\n    Y sale: [ [ 200 ], false ]\n  ✗ Dos `Content-Length` distintos: 400\n    Estados, y si cerró. Debe salir: [ [ 400 ], true ]\n    Y sale: [ [], false ]\n  ✗ `Transfer-Encoding`, que no sabes leer: 501\n    Estados, y si cerró. Debe salir: [ [ 501 ], true ]\n    Y sale: [ [ 200, 400 ], true ]\n  ✗ Quien empieza y no termina: 408\n    Estados, y si cerró. Debe salir: [ [ 408 ], true ]\n    Y sale: [ [], false ]\n  ✗ Quien no dice nada: se cierra sin más\n    Debe salir: [ [ 200 ], true ]\n    Y sale: [ [ 200 ], false ]\n  ✓ Y las peticiones normales siguen bien\n\nFaltan 7.",
+    "comprueba": [
+     "Una cabecera que no acaba nunca: 431",
+     "Un cuerpo que se anuncia enorme: 413, sin leerlo",
+     "Un `Content-Length` que no es un número: 400",
+     "Dos `Content-Length` distintos: 400",
+     "`Transfer-Encoding`, que no sabes leer: 501",
+     "Quien empieza y no termina: 408",
+     "Quien no dice nada: se cierra sin más",
+     "Y las peticiones normales siguen bien"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ `/` es `index.html`, con su tipo\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n  ✗ Cada archivo, con su tipo y sus bytes\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n  ✗ Los nombres con espacios\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n  ✗ Lo que no está, o es una carpeta: 404\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n  ✗ Nadie sale de la carpeta\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n  ✗ Solo GET y HEAD: lo demás, 405\n    Cannot find module 'src\\archivos.js' imported from pruebas\\ayuda.mjs\n\nFaltan 6.",
+    "comprueba": [
+     "`/` es `index.html`, con su tipo",
+     "Cada archivo, con su tipo y sus bytes",
+     "Los nombres con espacios",
+     "Lo que no está, o es una carpeta: 404",
+     "Nadie sale de la carpeta",
+     "Solo GET y HEAD: lo demás, 405"
+    ]
+   }
+  ]
+ },
+ "tienda-pequena": {
+  "huella": "f23320678592267a",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ `euros(1250)` es «12,50 €»\n    Debe salir: [ '12,50 €', '0,05 €', '0,00 €', '4900,00 €' ]\n    Y sale: [ '1250', '5', '0', '490000' ]\n  ✗ La portada enseña los productos, con su precio y su enlace\n    Debe salir: 200\n    Y sale: 501\n  ✗ Lo que no queda, dice «Agotado»\n    Veces que sale en la portada: 1\n    Y sale: undefined\n  ✗ Cada producto tiene su página, con su título\n    En la página falta \"Luz cálida\"\n    Se lee: Todavía no hay tienda\n  ✗ Un producto que no existe: 404\n    Debe salir: 404\n    Y sale: 501\n  ✗ Un nombre con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Todavía no hay tienda\n\nFaltan 6.",
+    "comprueba": [
+     "`euros(1250)` es «12,50 €»",
+     "La portada enseña los productos, con su precio y su enlace",
+     "Lo que no queda, dice «Agotado»",
+     "Cada producto tiene su página, con su título",
+     "Un producto que no existe: 404",
+     "Un nombre con HTML no se ejecuta"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Desde la página de un producto se añade al carrito\n    En /productos/taza no hay ningún formulario con action=\"/carrito\"\n  ✗ Añadir otra vez suma\n    Añadir taza responde 404, y se espera 303\n  ✗ En todas las páginas se ve cuántas cosas llevas\n    En la página falta \"Carrito (0)\"\n    Se lee: Tienda Tienda Todo lo que tenemos Botella de acero 18,90 € Libreta de rayas 6,90 € Lámpara de mesa 49,00 € Mochila gris 59,00 € Paraguas rojo 22,00 € Agotado Taza de barro 12,50 €\n  ✗ Cada persona tiene el suyo\n    Añadir taza responde 404, y se espera 303\n  ✗ Sobrevive a cerrar la pestaña: la cookie dura 30 días, es `HttpOnly` y no dice nada\n    La cookie: ninguna\n  ✓ Mirar no crea carritos\n  ✗ Un producto que no existe o una cantidad rara: 400\n    {\"producto\":\"nave\",\"cantidad\":1}: 400\n    Y sale: 404\n\nFaltan 6.",
+    "comprueba": [
+     "Desde la página de un producto se añade al carrito",
+     "Añadir otra vez suma",
+     "En todas las páginas se ve cuántas cosas llevas",
+     "Cada persona tiene el suyo",
+     "Sobrevive a cerrar la pestaña: la cookie dura 30 días, es `HttpOnly` y no dice nada",
+     "Mirar no crea carritos",
+     "Un producto que no existe o una cantidad rara: 400"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ Se cambia la cantidad\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Con 0 se quita\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Nunca más de las que hay\n    En la página falta \"Total: 236,00 €\"\n    Se lee: Tu carrito Tienda Carrito (6) Tu carrito Producto Cantidad Importe Mochila gris 6 354,00 € Total: 354,00 €\n  ✗ Lo agotado no se añade: 409\n    Debe salir: 409\n    Y sale: 303\n  ✗ Una cantidad vacía o negativa: 400, y no borra nada\n    «»: 400\n    Y sale: 404\n  ✓ El precio es el de ahora, no el de cuando lo añadió\n\nFaltan 5.",
+    "comprueba": [
+     "Se cambia la cantidad",
+     "Con 0 se quita",
+     "Nunca más de las que hay",
+     "Lo agotado no se añade: 409",
+     "Una cantidad vacía o negativa: 400, y no borra nada",
+     "El precio es el de ahora, no el de cuando lo añadió"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Te lleva a `/pedidos/…`, con un número que nadie adivina\n    Redirige a null. Usa randomBytes o randomUUID, no 1, 2, 3…\n  ✗ Con un dato malo: 400, y no se pierde lo escrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409\n    Debe salir: 303\n    Y sale: 404\n  ✗ Pulsar dos veces el botón no compra dos veces\n    Debe salir: [ 303, 303 ]\n    Y sale: [ 404, 404 ]\n\nFaltan 5.",
+    "comprueba": [
+     "Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito",
+     "Te lleva a `/pedidos/…`, con un número que nadie adivina",
+     "Con un dato malo: 400, y no se pierde lo escrito",
+     "Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409",
+     "Pulsar dos veces el botón no compra dos veces"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ El pedido se puede ver, con sus líneas y su total\n    Debe salir: 200\n    Y sale: 404\n  ✗ Aunque después suba el precio o cambie el nombre, el pedido sigue igual\n    En la página falta \"Taza de barro\"\n    Se lee: No está aquí Tienda Carrito (0) No está aquí Volver a la tienda\n  ✓ Un número inventado: 404\n  ✗ Nadie lo guarda por el camino: `Cache-Control: no-store`\n    La página tiene datos personales\n\nFaltan 3.",
+    "comprueba": [
+     "El pedido se puede ver, con sus líneas y su total",
+     "Aunque después suba el precio o cambie el nombre, el pedido sigue igual",
+     "Un número inventado: 404",
+     "Nadie lo guarda por el camino: `Cache-Control: no-store`"
+    ]
+   }
+  ]
+ },
+ "tienda-y-almacen": {
+  "huella": "82fa4319c4f5ecef",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ El contrato tiene `Ver` y sus mensajes\n    src/contrato.js: Cannot find module 'src\\contrato.js' imported from pruebas\\paso1.mjs\n  ✗ El cliente pregunta y el almacén contesta\n    Cannot find module 'src\\almacen.js' imported from pruebas\\ayuda.mjs\n  ✗ Cero también es una respuesta\n    Cannot find module 'src\\almacen.js' imported from pruebas\\ayuda.mjs\n  ✗ Lo que no existe: `NOT_FOUND`\n    Cannot find module 'src\\almacen.js' imported from pruebas\\ayuda.mjs\n  ✗ Si el almacén no contesta, el cliente no espera para siempre\n    Cannot find module 'src\\cliente.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "El contrato tiene `Ver` y sus mensajes",
+     "El cliente pregunta y el almacén contesta",
+     "Cero también es una respuesta",
+     "Lo que no existe: `NOT_FOUND`",
+     "Si el almacén no contesta, el cliente no espera para siempre"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Reservar aparta, y lo apartado ya no se ofrece\n    c.reservar is not a function\n  ✗ Todo o nada\n    c.reservar is not a function\n  ✗ El mismo producto en dos líneas cuenta junto\n    c.reservar is not a function\n  ✗ Repetir la llamada con el mismo pedido no aparta dos veces\n    c.reservar is not a function\n  ✗ Cancelar lo devuelve, una sola vez; confirmar lo deja fijo\n    c.reservar is not a function\n  ✗ Lo que nadie confirma caduca y vuelve\n    c.reservar is not a function\n  ✗ Una cancelación que llega antes que su reserva también vale\n    c.cancelar is not a function\n  ✗ Datos sin sentido: `INVALID_ARGUMENT`\n    c.reservar is not a function\n\nFaltan 8.",
+    "comprueba": [
+     "Reservar aparta, y lo apartado ya no se ofrece",
+     "Todo o nada",
+     "El mismo producto en dos líneas cuenta junto",
+     "Repetir la llamada con el mismo pedido no aparta dos veces",
+     "Cancelar lo devuelve, una sola vez; confirmar lo deja fijo",
+     "Lo que nadie confirma caduca y vuelve",
+     "Una cancelación que llega antes que su reserva también vale",
+     "Datos sin sentido: `INVALID_ARGUMENT`"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ La página pregunta en JSON, y por dentro va por gRPC\n    Cannot find module 'src\\tienda.js' imported from pruebas\\ayuda.mjs\n  ✗ `NOT_FOUND` es un 404\n    Cannot find module 'src\\tienda.js' imported from pruebas\\ayuda.mjs\n  ✗ Con el almacén apagado: 503, pronto y sin detalles\n    Cannot find module 'src\\tienda.js' imported from pruebas\\ayuda.mjs\n  ✗ Cada código, con su estado\n    Cannot find module 'src\\tienda.js' imported from pruebas\\ayuda.mjs\n\nFaltan 4.",
+    "comprueba": [
+     "La página pregunta en JSON, y por dentro va por gRPC",
+     "`NOT_FOUND` es un 404",
+     "Con el almacén apagado: 503, pronto y sin detalles",
+     "Cada código, con su estado"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ Un pedido aparta, cobra y confirma\n    Cannot read properties of undefined (reading 'estado')\n  ✗ Si no quedan: 409, y no se cobra\n    Debe salir: 409\n    Y sale: 404\n  ✗ Si no se puede cobrar: 402, y vuelve a la estantería\n    Debe salir: 402\n    Y sale: 404\n  ✗ Si la respuesta se pierde, se repite sin apartar dos veces\n    Debe salir: 201\n    Y sale: 404\n  ✗ Si no hay manera: 504, sin cobrar y sin dejar nada apartado\n    Debe salir: 504\n    Y sale: 404\n  ✗ Cobrado pero sin confirmar: 202, «pendiente». No se devuelve ni se cobra otra vez\n    Cannot read properties of undefined (reading 'estado')\n  ✗ Los errores de verdad no se repiten\n    Debe salir: 409\n    Y sale: 404\n\nFaltan 7.",
+    "comprueba": [
+     "Un pedido aparta, cobra y confirma",
+     "Si no quedan: 409, y no se cobra",
+     "Si no se puede cobrar: 402, y vuelve a la estantería",
+     "Si la respuesta se pierde, se repite sin apartar dos veces",
+     "Si no hay manera: 504, sin cobrar y sin dejar nada apartado",
+     "Cobrado pero sin confirmar: 202, «pendiente». No se devuelve ni se cobra otra vez",
+     "Los errores de verdad no se repiten"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ Al vigilar, llega primero todo lo que hay\n    c.vigilar is not a function\n  ✗ Y después, cada cambio\n    c.vigilar is not a function\n  ✗ `/productos` está al día sin preguntar cada vez\n    Cannot find module 'src\\vigia.js' imported from pruebas\\ayuda.mjs\n  ✗ Con el almacén apagado sigue contestando, y dice que no está al día\n    Cannot find module 'src\\vigia.js' imported from pruebas\\ayuda.mjs\n  ✗ Cuando vuelve, se reconecta sola\n    Cannot find module 'src\\vigia.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Al vigilar, llega primero todo lo que hay",
+     "Y después, cada cambio",
+     "`/productos` está al día sin preguntar cada vez",
+     "Con el almacén apagado sigue contestando, y dice que no está al día",
+     "Cuando vuelve, se reconecta sola"
+    ]
+   }
+  ]
+ },
+ "una-api-dos-bases": {
+  "huella": "2f793a8b8a6825e0",
+  "pasos": [
+   {
+    "antes": "Paso 1\n  ✗ PostgreSQL: `ponProducto` guarda, y si ya está lo cambia\n    Debe salir: [\n      { id: 'lampara', nombre: 'Lámpara', precio: 3490, hay: 1 },\n      { id: 'libreta', nombre: 'Libreta', precio: 450, hay: 20 },\n      { id: 'taza', nombre: 'Taza azul', precio: 900, hay: 3 }\n    ]\n    Y sale: []\n  ✗ PostgreSQL: un pedido resta, suma el total y se puede leer\n    a.pedir is not a function\n  ✗ PostgreSQL: el pedido recuerda el precio de aquel día\n    a.pedir is not a function\n  ✗ PostgreSQL: todo o nada: si falta una cosa, no se resta ninguna\n    Se esperaba SinExistencias, y sale: TypeError: a.pedir is not a function\n  ✗ PostgreSQL: treinta a la vez para ocho tazas: ocho pedidos\n    a.pedir is not a function\n\nFaltan 5.",
+    "comprueba": [
+     "PostgreSQL: `ponProducto` guarda, y si ya está lo cambia",
+     "PostgreSQL: un pedido resta, suma el total y se puede leer",
+     "PostgreSQL: el pedido recuerda el precio de aquel día",
+     "PostgreSQL: todo o nada: si falta una cosa, no se resta ninguna",
+     "PostgreSQL: treinta a la vez para ocho tazas: ocho pedidos"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ Se compra y se consulta por HTTP\n    Cannot find module 'src\\app.js' imported from pruebas\\ayuda.mjs\n  ✗ No quedan: 409. No existe: 404\n    Cannot find module 'src\\app.js' imported from pruebas\\ayuda.mjs\n  ✗ Datos malos: 400, y no llegan al almacén\n    Cannot find module 'src\\app.js' imported from pruebas\\ayuda.mjs\n  ✗ Las rutas no saben qué base hay: vale cualquier almacén\n    Cannot find module 'src\\app.js' imported from pruebas\\ayuda.mjs\n  ✗ Un fallo de la base es un 500 sin detalles\n    Cannot find module 'src\\app.js' imported from pruebas\\ayuda.mjs\n\nFaltan 5.",
+    "comprueba": [
+     "Se compra y se consulta por HTTP",
+     "No quedan: 409. No existe: 404",
+     "Datos malos: 400, y no llegan al almacén",
+     "Las rutas no saben qué base hay: vale cualquier almacén",
+     "Un fallo de la base es un 500 sin detalles"
+    ]
+   },
+   {
+    "antes": "Paso 3\n  ✗ MongoDB: `ponProducto` guarda, y si ya está lo cambia\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n  ✗ MongoDB: un pedido resta, suma el total y se puede leer\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n  ✗ MongoDB: el pedido recuerda el precio de aquel día\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n  ✗ MongoDB: todo o nada: si falta una cosa, no se resta ninguna\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n  ✗ MongoDB: treinta a la vez para ocho tazas: ocho pedidos\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n  ✗ Y las rutas de antes sirven sin tocarlas\n    Cannot find module 'src\\mongo.js' imported from pruebas\\ayuda.mjs\n\nFaltan 6.",
+    "comprueba": [
+     "MongoDB: `ponProducto` guarda, y si ya está lo cambia",
+     "MongoDB: un pedido resta, suma el total y se puede leer",
+     "MongoDB: el pedido recuerda el precio de aquel día",
+     "MongoDB: todo o nada: si falta una cosa, no se resta ninguna",
+     "MongoDB: treinta a la vez para ocho tazas: ocho pedidos",
+     "Y las rutas de antes sirven sin tocarlas"
+    ]
+   },
+   {
+    "antes": "Paso 4\n  ✗ PostgreSQL: los pedidos de una persona, primero el último, por páginas\n    a.pedidosDe is not a function\n  ✗ PostgreSQL: cancelar devuelve las unidades, una sola vez\n    a.cancelar is not a function\n  ✗ MongoDB: los pedidos de una persona, primero el último, por páginas\n    a.pedidosDe is not a function\n  ✗ MongoDB: cancelar devuelve las unidades, una sola vez\n    a.cancelar is not a function\n  ✗ PostgreSQL: por HTTP\n    Cannot read properties of undefined (reading 'length')\n  ✗ MongoDB: por HTTP\n    Cannot read properties of undefined (reading 'length')\n\nFaltan 6.",
+    "comprueba": [
+     "PostgreSQL: los pedidos de una persona, primero el último, por páginas",
+     "PostgreSQL: cancelar devuelve las unidades, una sola vez",
+     "MongoDB: los pedidos de una persona, primero el último, por páginas",
+     "MongoDB: cancelar devuelve las unidades, una sola vez",
+     "PostgreSQL: por HTTP",
+     "MongoDB: por HTTP"
+    ]
+   },
+   {
+    "antes": "Paso 5\n  ✗ PostgreSQL: unidades y total por producto, entre dos fechas\n    a.ventas is not a function\n  ✗ PostgreSQL: el total es el de lo que se cobró, no el de hoy\n    a.ventas is not a function\n  ✗ MongoDB: unidades y total por producto, entre dos fechas\n    a.ventas is not a function\n  ✗ MongoDB: el total es el de lo que se cobró, no el de hoy\n    a.ventas is not a function\n  ✗ PostgreSQL: por HTTP, de un día a otro sin incluir el último\n    Debe salir: [ { producto: 'taza', unidades: 2, total: 1780 } ]\n    Y sale: undefined\n  ✗ MongoDB: por HTTP, de un día a otro sin incluir el último\n    Debe salir: [ { producto: 'taza', unidades: 2, total: 1780 } ]\n    Y sale: undefined\n\nFaltan 6.",
+    "comprueba": [
+     "PostgreSQL: unidades y total por producto, entre dos fechas",
+     "PostgreSQL: el total es el de lo que se cobró, no el de hoy",
+     "MongoDB: unidades y total por producto, entre dos fechas",
+     "MongoDB: el total es el de lo que se cobró, no el de hoy",
+     "PostgreSQL: por HTTP, de un día a otro sin incluir el último",
+     "MongoDB: por HTTP, de un día a otro sin incluir el último"
+    ]
+   },
+   {
+    "antes": "Paso 6\n  ✗ De PostgreSQL a MongoDB: llega todo, igual\n    Cannot find module 'src\\mudar.js' imported from pruebas\\ayuda.mjs\n  ✗ De MongoDB a PostgreSQL: llega todo, igual\n    Cannot find module 'src\\mudar.js' imported from pruebas\\ayuda.mjs\n  ✗ Si se corta a la mitad, se empieza otra vez y acaba bien\n    Cannot find module 'src\\mudar.js' imported from pruebas\\ayuda.mjs\n  ✗ Doscientos cincuenta pedidos: ninguno se queda por el camino\n    Cannot find module 'src\\mudar.js' imported from pruebas\\ayuda.mjs\n\nFaltan 4.",
+    "comprueba": [
+     "De PostgreSQL a MongoDB: llega todo, igual",
+     "De MongoDB a PostgreSQL: llega todo, igual",
+     "Si se corta a la mitad, se empieza otra vez y acaba bien",
+     "Doscientos cincuenta pedidos: ninguno se queda por el camino"
+    ]
+   }
+  ]
+ }
+}

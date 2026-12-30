@@ -1,0 +1,45 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Cliente {
+  id      Int      @id @default(autoincrement())
+  nombre  String
+  pedidos Pedido[]
+
+  @@map("clientes")
+}
+
+model Producto {
+  id     Int     @id @default(autoincrement())
+  nombre String
+  precio Int
+  lineas Linea[]
+
+  @@map("productos")
+}
+
+model Pedido {
+  id        Int      @id @default(autoincrement())
+  creado    DateTime @default(now())
+  clienteId Int      @map("cliente_id")
+  cliente   Cliente  @relation(fields: [clienteId], references: [id])
+  lineas    Linea[]
+
+  @@map("pedidos")
+}
+
+model Linea {
+  pedidoId   Int      @map("pedido_id")
+  productoId Int      @map("producto_id")
+  cantidad   Int
+  precio     Int
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id])
+  producto   Producto @relation(fields: [productoId], references: [id])
+
+  @@id([pedidoId, productoId])
+  @@map("lineas")
+}

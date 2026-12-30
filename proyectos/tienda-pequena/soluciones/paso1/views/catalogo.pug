@@ -1,0 +1,14 @@
+extends base
+
+mixin tarjeta(p)
+  article
+    h2: a(href=`/productos/${p.slug}`)= p.nombre
+    p= euros(p.precio)
+    if !p.hay
+      p.agotado Agotado
+
+block contenido
+  h1 Todo lo que tenemos
+  .rejilla
+    each p in productos
+      +tarjeta(p)

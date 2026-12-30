@@ -1,0 +1,2 @@
+ALTER TABLE "lineas_venta" ADD COLUMN "devueltas" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+ALTER TABLE "lineas_venta" ADD CONSTRAINT "lineas_devueltas_validas" CHECK ("lineas_venta"."devueltas" between 0 and "lineas_venta"."cantidad");

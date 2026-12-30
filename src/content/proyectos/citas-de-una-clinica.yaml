@@ -1,0 +1,82 @@
+minutos: 240
+instala: true
+pregunta: 'La agenda de la clínica tarda cuatro segundos en abrirse. El código es corto y se entiende. ¿Dónde está el problema, si no hay nada mal escrito?'
+probar: npm start
+pasos:
+  - titulo: Unas tablas que ya existían
+    explica:
+      - 'Llegas a un proyecto en marcha. Las tablas llevan años ahí, en `tablas.sql`, y no las vas a cambiar: los modelos de Sequelize se adaptan a ellas.'
+      - 'Sequelize tiene costumbres propias: busca plurales en inglés, y columnas `createdAt` que aquí no hay. Se lo tienes que decir.'
+    haz:
+      - 'En `src/modelos.js`, los modelos `Medico`, `Paciente` y `Cita`, y que `abrir` los devuelva.'
+      - 'Sus relaciones, con los nombres `medico`, `paciente` y `citas`.'
+      - 'En JavaScript, `medicoId` y `notaPrivada`; en la base, `medico_id` y `nota_privada`.'
+      - 'La nota privada no sale si no se pide. Un correo que no lo es no llega a la base.'
+    repasa: ['28-2', '28-3', '28-6', '28-8']
+    pistas:
+      - '`define: { timestamps: false, underscored: true }` al crear la conexión, y `tableName` en cada modelo.'
+      - '`Cita.belongsTo(Medico, { as: "medico", foreignKey: "medicoId" })`, y al otro lado `Medico.hasMany(Cita, { as: "citas", foreignKey: "medicoId" })`.'
+      - 'No reutilices el mismo objeto `{ type, allowNull }` en dos campos: Sequelize escribe dentro, y acabarías leyendo el nombre donde va la especialidad.'
+      - 'Para esconder un campo: `defaultScope: { attributes: { exclude: ["notaPrivada"] } }`.'
+    bien: 'La función `agenda` ya estaba escrita, y ahora funciona. Mírala bien antes de seguir.'
+  - titulo: De 201 consultas a una
+    explica:
+      - 'La agenda pide las citas, y después, por **cada** cita, su médico y su paciente. Con cien citas son 201 viajes a la base. Se llama N+1, y es el fallo más común con un ORM.'
+      - 'No da error. Con tres citas ni se nota. Por eso llega a producción.'
+    haz:
+      - 'Reescribe `agenda(m, dia)` para que responda lo mismo con dos consultas como mucho, y sin traer columnas que nadie usa.'
+      - '`porMedico(m, dia)`: `[{ medico, citas: ["09:00 Ana"] }]`, los médicos en activo por nombre. También los que no tienen citas ese día.'
+    repasa: ['28-7', '24-5']
+    pistas:
+      - 'Pon `logging: console.log` un momento y mira pasar las consultas. Es la mejor forma de entenderlo.'
+      - '`include: [{ association: "medico", attributes: ["nombre"] }]`.'
+      - 'Un `where` dentro de un `include` quita los médicos sin citas. `required: false` los conserva.'
+    bien: 'La misma respuesta, cien veces más barata. Y no has tocado nada más.'
+  - titulo: Pedir cita
+    explica:
+      - 'Mirar si la hora está libre y guardar después no basta: dos personas miran a la vez, y las dos ven que sí.'
+      - 'Lo decide la base, con un índice único que solo cuenta las citas no canceladas.'
+    haz:
+      - 'En `tablas.sql`, un índice que impida dos citas del mismo médico a la misma hora. Las canceladas no estorban.'
+      - '`libres(m, medicoId, dia)`: las horas libres, de `09:00` a `13:30` cada media hora.'
+      - '`pedir(m, { medicoId, pacienteId, dia, hora, motivo })` devuelve el `id`. Si no hay sitio, `Ocupada`; si el médico no atiende o el paciente no existe, `NoExiste`. Exporta las dos clases.'
+      - 'Una hora fuera de horario la rechaza el modelo, con su validación.'
+    repasa: ['28-8', '28-5', '23-11']
+    pistas:
+      - '`CREATE UNIQUE INDEX IF NOT EXISTS … ON citas (medico_id, inicio) WHERE estado <> ''cancelada''`.'
+      - 'Sequelize traduce los errores de la base: `UniqueConstraintError` y `ForeignKeyConstraintError`.'
+      - 'Una validación tuya es una función con nombre dentro de `validate`, que lanza si no le gusta.'
+    bien: 'Veinte personas pulsan a la vez, y solo una se lleva la hora.'
+  - titulo: Que quede escrito
+    explica:
+      - '«Yo no cancelé esa cita». Con un historial, se mira. Cada cambio de estado se apunta solo, con un gancho.'
+      - 'Hay una trampa: `Cita.update({…}, { where })` cambia muchas de golpe y **no llama a los ganchos**. El historial se quedaría sin saberlo, y sin ningún aviso.'
+    haz:
+      - 'El modelo `Historial`, y ganchos que apunten el estado al crear y al cambiar. En la misma transacción que el cambio.'
+      - '`cambiar(m, id, estado)`: de `pedida` a `hecha`, `cancelada` o `falta`; de `falta` a `hecha`, por si llegó tarde. Lo demás, `NoSePuede`.'
+      - '`cancelarDia(m, medicoId, dia)`: cancela lo pedido de ese día y devuelve los correos a los que avisar, por hora.'
+      - '`historia(m, citaId)`: `["pedida", "pedida → hecha"]`.'
+    repasa: ['28-8', '28-10']
+    pistas:
+      - 'El gancho recibe la fila y las opciones. Saca de ahí la `transaction` y pásala a `Historial.create`.'
+      - '`cita.changed("estado")` y `cita.previous("estado")` dicen si cambió y qué había.'
+      - 'Para bloquear la fila: `findByPk(id, { transaction, lock: true })`.'
+    bien: 'El correo de aviso no va en el gancho, sino después de confirmar. Si la transacción se deshace, un correo ya no vuelve.'
+  - titulo: Los números del mes
+    explica:
+      - 'Contar en JavaScript obliga a traer todas las citas. Que cuente la base, y que vuelvan solo los totales.'
+      - 'Aquí Sequelize se pone cuesta arriba. Es normal: con informes, a veces se lee mejor el SQL a mano. Pruébalo de las dos formas.'
+    haz:
+      - '`resumen(m, { desde, hasta })`: `[{ medico, mes: "2030-03", total, hechas, faltaron: "33 %" }]`, sin las canceladas. Por médico y mes. `hasta` no entra.'
+      - '`faltones(m, veces)`: `[{ nombre, faltas }]` de quien ha faltado al menos `veces` (2 si no se dice). Primero, quien más.'
+      - 'Una consulta para cada uno.'
+    repasa: ['28-5', '28-7', '23-9']
+    pistas:
+      - '`fn("COUNT", col("Cita.id"))` en `attributes`, con un nombre, y `group`. Con `raw: true` llegan objetos sueltos.'
+      - 'Contar solo algunas: `SUM(CASE WHEN estado = ''hecha'' THEN 1 ELSE 0 END)`, con `literal`. Nunca metas ahí algo que escriba una persona.'
+      - '`m.db.query(sql, { type: "SELECT", replacements: { … } })` también vale.'
+    bien: 'Los totales llegan como texto: `"3" / "10"` funciona por casualidad, y `"3" + "10"` no. Conviértelos siempre.'
+ideas:
+  - 'Horarios distintos para cada médico, y vacaciones.'
+  - 'Un recordatorio la víspera, con tu cola de correos.'
+  - 'Una prueba que falle si la agenda pasa de dos consultas. Así el N+1 no vuelve.'

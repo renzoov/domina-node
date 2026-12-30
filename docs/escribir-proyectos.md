@@ -1,0 +1,60 @@
+# Cómo escribir un proyecto
+
+Un proyecto se descarga y se hace en la computadora de quien aprende. Cada paso se comprueba con `npm run paso N`.
+
+## Dónde va cada cosa
+
+| Archivo | Qué es |
+|---|---|
+| `src/datos/proyectos.ts` | La tarjeta: título, resumen, temas y dibujo. Con `slug` y guía, deja de estar «En camino» |
+| `src/content/proyectos/<slug>.yaml` | La guía: qué se explica, qué se hace, lecciones para repasar, pistas e ideas |
+| `proyectos/comun/` | El comprobador y sus ayudas. Va en todas las descargas |
+| `proyectos/comun-web/`, `comun-postgres/`, `comun-mongo/`, `comun-redis/`, `comun-bases/` | Piezas que se añaden solas según las `dependencies` del proyecto (`src/util/descargables.ts`) |
+| `proyectos/<slug>/base/` | Lo que se descarga |
+| `proyectos/<slug>/base/pruebas/pasoN.mjs` | `export default [['qué se comprueba', fn], …]`. El nombre se ve en la web |
+| `proyectos/<slug>/soluciones/pasoN/` | Solo los archivos que cambian en ese paso, enteros |
+
+## Reglas
+
+- Cada paso falla antes de su solución y se supera después, y los pasos anteriores siguen pasando. Si un paso cambia la versión o un texto, los anteriores no pueden exigir el valor exacto.
+- Las comprobaciones miran lo que hace el programa, no cómo está escrito. El mensaje de error dice qué falta.
+- Puertos libres (`0`) y carpetas temporales (`enCarpeta`): nunca tocan nada de quien aprende.
+- Valen con Node 24 y con el más nuevo.
+
+## Bases de datos
+
+- La base va dentro del proyecto: `embedded-postgres` y `mongodb-memory-server-core`. Nada que instalar aparte, y en puertos al azar: nunca 5432 ni 27017.
+- `conBase(usa, prepara?)` da una base vacía a cada comprobación. Con `prepara(url)` la deja lista una vez y las demás son copias: úsalo si crear las tablas es lento.
+- `consultas(f)` cuenta las consultas de `pg`. En Mongoose se cuentan con `conexion.set('debug', …)`.
+- `npm start` guarda los datos en `datos/`. El arranque es `pruebas/arranca.mjs`.
+- `src/app.js` se da hecho y responde 501 con lo que falta. Quien aprende escribe modelos, migraciones y funciones, que reciben la base como primer dato.
+
+### Archivos generados
+
+- `plataforma-de-cursos`: el contrato y las migraciones los escribe Prisma. `laboratorio-de-orm`: `src/prisma/contract.json` y `.d.ts`.
+- `inventario-de-una-tienda`: `migraciones/` las escribe `drizzle-kit`, que no está en este repositorio.
+- Si cambias un modelo, vuelve a generarlos con su herramienta para la base y para cada paso. La web no los enseña en las soluciones.
+
+## Comprobar
+
+```
+npm run proyectos -- <slug> [otro…]                      # con Node 26, y guarda el resultado
+CON="$(node -p process.execPath)" npm run proyectos     # con el Node del sistema; después, repite sin CON
+npm run build && npm run enlaces && npm run apoyo
+```
+
+Nunca dos `npm run proyectos` a la vez: escriben el mismo archivo. Los 25 tardan unos 9 minutos.
+
+La web no se construye si un proyecto cambió y no se volvió a probar.
+
+## Trampas conocidas
+
+- En Windows, Node 24 falla si se llama a `process.exit()` justo después de usar `fetch`. El comprobador deja que el programa termine solo.
+- Un *worker* hereda las opciones de Node: con `node --input-type=module -e` no arranca. Usa un archivo.
+- Abrir un stream antes de saber si el archivo existe deja un error suelto.
+- `fetch` rechaza algunos puertos, como el 6000 o el 6666. Las pruebas usan `abre()`, que elige entre 30000 y 49999.
+- En Windows, matar PostgreSQL deja procesos sueltos: se cierra con `pg_ctl stop`.
+- Los números de proceso se repiten: no sirven para dar nombre a una base. Usa letras al azar.
+- Sequelize escribe dentro del objeto que describe una columna: no compartas el mismo entre dos campos.
+- Dentro de `node_modules` Node no quita los tipos: los proyectos van en JavaScript. TypeORM, con `EntitySchema`; MikroORM, con `defineEntity`.
+- Un `Proxy` que se devuelve desde una función `async` recibe una pregunta por `then`: contesta `undefined`.

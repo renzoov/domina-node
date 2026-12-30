@@ -1,0 +1,11 @@
+import { igual } from './ayuda.mjs';
+import { conObrero, deWeb, hasta } from './correo.mjs';
+const B = { asunto: 'a', texto: 'b', para: ['ana@a.com', 'luis@a.com', 'eva@a.com'] }, crea = async (v) => (await v.manda('POST', '/boletines', B)).json.envio, ve = async (v, e) => (await v.pide(`/boletines/${e}`)).json;
+export default [
+  ['Recién creado, está todo pendiente', () => deWeb(async (v) => igual(await ve(v, await crea(v)), { total: 3, enviados: 0, fallidos: 0, pendientes: 3 }))],
+  ['Cuenta los enviados y los fallidos', () => deWeb(async (v, c) => { const e = await crea(v); await conObrero({ cola: c, trabaja: async (t) => { if (t.para === 'eva@a.com') throw Object.assign(new Error('no existe'), { permanente: true }); } }, () => hasta(async () => (await c.pendientes()) === 0, 'quedan pendientes')); igual(await ve(v, e), { total: 3, enviados: 2, fallidos: 1, pendientes: 0 }); })],
+  ['Cada boletín lleva su cuenta', () => deWeb(async (v, c) => { const a = await crea(v), b = await crea(v); await c.termina(await c.toma()); igual([(await ve(v, a)).enviados, (await ve(v, b)).enviados], [1, 0]); })],
+  ['Los fallidos se pueden volver a mandar', () => deWeb(async (v, c) => { const e = await crea(v), otro = await crea(v); let roto = true, van = 0; await conObrero({ cola: c, trabaja: async () => { if (roto) throw Object.assign(new Error('x'), { permanente: true }); van++; } }, async () => { await hasta(async () => (await c.pendientes()) === 0, 'quedan pendientes'); roto = false; const r = await v.manda('POST', `/boletines/${e}/reintentar`); igual([r.estado, r.json.correos], [202, 3]); await hasta(async () => van === 3 && (await c.pendientes()) === 0, `se han mandado ${van} de 3`); }); igual([await ve(v, e), (await ve(v, otro)).fallidos], [{ total: 3, enviados: 3, fallidos: 0, pendientes: 0 }, 3]); })],
+  ['Repetir el envío con la misma clave no cambia la cuenta', () => deWeb(async (v) => { const k = { 'Idempotency-Key': 'boletin-marzo' }; await v.manda('POST', '/boletines', B, k); igual((await v.manda('POST', '/boletines', B, k)).estado, 202); igual((await ve(v, 'boletin-marzo')).total, 3); })],
+  ['Un envío que no existe: 404', () => deWeb(async (v) => igual((await v.pide('/boletines/nada')).estado, 404))],
+];

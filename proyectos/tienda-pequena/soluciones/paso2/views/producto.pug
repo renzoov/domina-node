@@ -1,0 +1,17 @@
+extends base
+
+block titulo
+  = p.nombre
+
+block contenido
+  h1= p.nombre
+  p= p.descripcion
+  p.precio= euros(p.precio)
+  if p.hay
+    form(method="post" action="/carrito")
+      input(type="hidden" name="producto" value=p.slug)
+      label Cantidad
+        input(type="number" name="cantidad" value="1" min="1" max=p.hay)
+      button Añadir al carrito
+  else
+    p.agotado Agotado

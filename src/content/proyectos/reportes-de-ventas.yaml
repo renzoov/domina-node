@@ -1,0 +1,83 @@
+minutos: 260
+instala: true
+pregunta: 'Veinte mil ventas. Alguien abre tu reporte un lunes a las nueve, con prisa. ¿Qué tiene que saber en los primeros cinco segundos?'
+probar: npm start
+pasos:
+  - titulo: Los números
+    explica:
+      - 'Las ventas se guardan en UTC, pero marzo empieza a medianoche **en Madrid**. Una hora de diferencia mueve ventas de un mes a otro, y ya nadie cree el reporte.'
+      - 'Un mes sin ventas es un cero, no un hueco: si falta en la lista, el gráfico miente.'
+    haz:
+      - 'En `src/consultas.js`, con Kysely. Un mes es un texto, `2026-03`. Las devueltas no cuentan.'
+      - '`porMes(db, mes, cuantos)`: `[{ mes, centimos, ventas, cambio }]`, los meses que acaban en ese, 12 si no se dice. `cambio` es la diferencia con el anterior, y `null` en el primero.'
+      - '`porProducto(db, mes)`: `[{ producto, unidades, centimos, antes }]`; `antes` son los céntimos del mes anterior. Entra lo vendido en cualquiera de los dos. Primero, lo que más vende.'
+      - '`detalle(db, mes)`: `[{ id, creado, producto, cantidad, centimos }]`, por fecha.'
+    repasa: ['39-2', '25-4', '25-5']
+    pistas:
+      - 'El principio de un mes allí: `(''2026-03-01''::date::timestamp AT TIME ZONE ''Europe/Madrid'')`. El final es el principio del siguiente, con `<`.'
+      - '`generate_series` para los meses, `LEFT JOIN` con las sumas y `lag(…) OVER (ORDER BY mes)` para el cambio.'
+      - 'Las sumas llegan como texto: `::int`. Y Kysely deja mezclar SQL con la plantilla `sql`, sin perder los parámetros.'
+    bien: 'El último domingo de marzo cambia la hora. Has usado el nombre de la zona, y no «+1», así que da igual.'
+  - titulo: La frase
+    explica:
+      - '«12.480 €» no dice nada. «Un 8 % más que el mes anterior», sí. La parte más útil del reporte es una frase, y cabe en una función pura.'
+    haz:
+      - 'En `src/resumen.js`, `resumir({ mes, productos })` devuelve `{ total, titulo, destacado, pie }`.'
+      - '`titulo`: `Ventas de marzo de 2026: 12.480 €, un 8 % más que el mes anterior`. O `menos`, o `, igual que el mes anterior`, o nada si antes no hubo ventas.'
+      - '`destacado`: `Tarta es el 60 % de lo vendido.` o `No hubo ventas.`'
+      - '`pie`: `marzo de 2026, hora de Madrid. IVA incluido, sin devoluciones.`'
+      - '`agrupar(productos, cuantos)`: los que más venden y, si no caben, el último es `Otros (7)`. Sin los que no vendieron. 6 si no se dice.'
+    repasa: ['39-1', '39-5', '6-2']
+    pistas:
+      - '`src/formato.js` ya sabe escribir el dinero y los meses.'
+      - 'Suma céntimos exactos, y redondea solo al escribir.'
+      - 'Dividir entre cero da `Infinity`. ¿Qué pasa si el mes pasado no hubo ventas?'
+    bien: 'Si alguien lee solo el título, ya sabe lo importante.'
+  - titulo: Los dibujos
+    explica:
+      - 'Un SVG es texto. Con dos funciones cortas tienes un gráfico que sirve en la web y en el PDF, sin ninguna biblioteca.'
+      - 'La regla que no se rompe: la longitud **es** el dato, así que se empieza en cero.'
+    haz:
+      - 'En `src/graficos.js`, `barras({ titulo, datos })` y `linea({ titulo, datos })`, con `datos` como `[{ nombre, valor }]` en céntimos. Devuelven el texto de un `<svg>`.'
+      - 'Cada barra es un `<rect>` con `data-valor`, y cada punto de la línea, un `<circle>` con `data-valor`. Así se pueden comprobar.'
+      - 'En las barras, el nombre y el valor escritos, y solo la primera destacada.'
+      - 'El `<svg>` lleva `width`, `height`, `role="img"` y `aria-label` con el título.'
+    repasa: ['39-6', '39-7']
+    pistas:
+      - '`largo = valor / maximo * espacio`. Deja sitio a la derecha para escribir el valor.'
+      - 'En un SVG, la `y` crece hacia abajo: `y = abajo - valor / maximo * alto`.'
+      - 'Escapa todo texto que venga de fuera. Y con todo a cero, que `maximo` sea al menos 1.'
+    bien: 'Con `npm start`, abre `/reportes/2026-03/grafico.svg` en el navegador.'
+  - titulo: Para leer
+    explica:
+      - 'El PDF es para quien lee, imprime o archiva. Imagina que las hojas se caen al suelo: cada una tiene que decir de qué es y qué número lleva.'
+    haz:
+      - 'En `src/pdf.js`, `crearPdf({ mes, meses, productos, generado })` devuelve un `Buffer`.'
+      - 'El título del resumen, también como título del documento; la línea de los meses, con `03/26` debajo de cada punto; las barras con `agrupar`; y la tabla.'
+      - 'La tabla: `Producto`, `Unidades`, `Importe` y `Cambio` (`+17 %`, `−25 %` o `nuevo`), con una fila `Total`. El encabezado se repite en cada hoja. Sin los productos que no se vendieron.'
+      - 'En cada página, el pie del resumen, `Generado el 2026-01-02 09:30 UTC` y `Página 1 de 3`.'
+    repasa: ['39-3', '39-5', '39-10']
+    pistas:
+      - '`table: { headerRows: 1, dontBreakRows: true, widths: ["*", "auto", "auto", "auto"], body }`.'
+      - 'Los gráficos entran con `{ svg: barras(…) }`.'
+      - '`footer: (pagina, paginas) => …`. Y cierra las dos puertas: `setUrlAccessPolicy` y `setLocalAccessPolicy`.'
+    bien: 'Un mes sin ventas también tiene su PDF. «No hubo ventas» es una respuesta; un error 500, no.'
+  - titulo: Para seguir trabajando
+    explica:
+      - 'El Excel es para quien va a filtrar, sumar y comparar. Ahí cada cosa va con su tipo: un número es un número y una fecha es una fecha.'
+      - 'Excel no sabe de zonas horarias. Enseña la hora que le des, así que dale la de Madrid.'
+    haz:
+      - 'En `src/excel.js`, `crearExcel({ mes, productos, ventas, generado })` devuelve un `Buffer` con tres hojas.'
+      - '`Productos`: `Producto`, `Unidades`, `Importe`, `Mes anterior`, en euros, y al final los totales con una fórmula `SUBTOTAL`.'
+      - '`Ventas`: `Número`, `Fecha`, `Producto`, `Unidades`, `Importe`. `Notas`: el título y el pie del resumen.'
+      - 'La primera fila fija y con filtros, en las dos primeras.'
+    repasa: ['39-8', '39-9', '39-10']
+    pistas:
+      - '`{ formula: "SUBTOTAL(109,C2:C9)" }`: el 109 suma solo lo que deja ver el filtro.'
+      - 'Un producto llamado `=1+1` tiene que seguir siendo un texto. Pásalo como valor, nunca como fórmula.'
+      - 'Con cero filas, `C2:C1` incluye la propia celda del total. Ese caso, aparte.'
+    bien: 'Los mismos números, tres formas: una página, un PDF y un Excel. Y una sola fuente, así que siempre cuadran.'
+ideas:
+  - 'Que llegue solo el día 1, por correo, con tu cola de trabajos.'
+  - 'Un reporte de un año entero, guardado al hacerlo: así el de marzo no cambia si alguien corrige una venta en junio.'
+  - 'Compara con el mismo mes del año pasado: en una panadería, enero siempre pierde contra diciembre.'

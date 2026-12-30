@@ -1,0 +1,88 @@
+minutos: 100
+pregunta: 'Tu carpeta de descargas tiene 800 archivos. Un programa puede ordenarla en un segundo. También puede borrarte uno para siempre. ¿Cómo lo haces sin miedo?'
+probar: npm run ejemplo
+pasos:
+  - titulo: Primero, un plan
+    explica:
+      - 'La idea que lo hace seguro: separar **decidir** de **hacer**. Primero se calcula una lista de movimientos, sin tocar nada. Después, si te gusta, se aplica.'
+      - 'Un plan es una lista de `{ de, a }`, con rutas relativas a la carpeta. Se puede enseñar, comprobar y probar.'
+    haz:
+      - '`tipoDe(nombre)` busca la extensión en `TIPOS`, sin distinguir mayúsculas. Lo que no conozca es `otros`.'
+      - '`planear(carpeta)` devuelve un movimiento por archivo, en orden alfabético. Las carpetas y los archivos que empiezan por punto se quedan donde están.'
+    repasa: ['5-2', '5-3']
+    pistas:
+      - '`extname("playa.JPG")` da `.JPG`. Pásala a minúsculas y busca con `Object.keys(TIPOS).find(…)`.'
+      - '`readdir(carpeta, { withFileTypes: true })` te da entradas con `isFile()` y `name`: no hay que preguntar por cada una.'
+    bien: 'Todavía no has movido nada, y ya sabes qué pasaría.'
+  - titulo: También por fecha
+    explica:
+      - 'Para fotos y facturas, el año y el mes ayudan más que el tipo. La fecha está en los datos del archivo: `mtime` es la última vez que cambió su contenido.'
+      - 'Es otra manera de elegir la carpeta. El resto de `planear` no cambia.'
+    haz:
+      - '`planear(carpeta, { por: "fecha" })` propone `2026/07/a.png`.'
+      - 'Con cualquier otra forma, lanza un error que la nombre.'
+    repasa: ['5-4', '5-2']
+    pistas:
+      - 'Un objeto con una función por cada forma, `tipo` y `fecha`, evita los `if`.'
+      - '`const { mtime } = await stat(ruta);`. `getMonth()` empieza en 0, y el mes lleva dos cifras: `padStart(2, "0")`.'
+    bien: 'Añadir «por tamaño» sería añadir una función.'
+  - titulo: Nadie pisa a nadie
+    explica:
+      - 'Si en `imagenes` ya hay una `a.png`, mover otra encima la borra, sin preguntar. Hay que buscar un nombre libre: `a (2).png`.'
+      - 'Hay dos sitios donde mirar: lo que ya está en la carpeta, y lo que **este mismo plan** va a poner en ella.'
+      - 'En Windows y en macOS, `A.png` y `a.png` son el mismo archivo. En Linux, no. Lo prudente es tratarlos siempre como iguales.'
+    haz:
+      - 'Si el nombre está ocupado, prueba con `(2)`, `(3)`… antes de la extensión.'
+    repasa: ['5-3', '5-7']
+    pistas:
+      - 'Un `Map` con un `Set` de nombres ocupados por cada carpeta de destino. La primera vez se llena con `readdir`; si la carpeta no existe, está vacía.'
+      - 'Guarda y compara los nombres en minúsculas, y apunta también cada uno que elijas.'
+      - '`parse("a.png")` da `{ name: "a", ext: ".png" }`.'
+    bien: 'Es el tipo de fallo que no se ve en las pruebas y aparece con los archivos de verdad.'
+  - titulo: Mover, de verdad
+    explica:
+      - 'Entre el plan y el movimiento pasa tiempo. Alguien puede borrar un archivo o crear otro. Por eso, al mover **también** hay que protegerse.'
+      - '`rename` sustituye lo que haya en el destino. En cambio, `link` crea un segundo nombre para el mismo archivo, y **falla** si está ocupado. Después se borra el primero. Comprobar y mover en un solo paso: nadie puede colarse en medio.'
+      - 'Que falle uno no detiene a los demás.'
+    haz:
+      - '`aplicar(carpeta, plan)` crea las carpetas que hagan falta y mueve cada archivo.'
+      - 'Devuelve `{ movidos, fallos }`. Cada fallo es `{ de, a, motivo }`, y `motivo` es el código del error, como `ENOENT`.'
+    repasa: ['5-6', '5-7']
+    pistas:
+      - '`await mkdir(dirname(destino), { recursive: true })` no se queja si ya existe.'
+      - '`await link(de, a); await unlink(de);`. Algunos discos, como muchas memorias USB, no admiten enlaces: ahí `link` da `EPERM` o `ENOTSUP`.'
+      - 'El `try` va dentro del bucle, no fuera.'
+    bien: 'Si el programa se corta entre las dos operaciones, tendrás el archivo con dos nombres. Nunca con ninguno.'
+  - titulo: La orden
+    explica:
+      - 'Un buen programa de consola **ensaya por defecto**. Lo peligroso se pide con su nombre: `--hazlo`.'
+      - 'El código de salida es su respuesta para otros programas: 0, bien; 1, algo falló; 2, la orden está mal escrita.'
+    haz:
+      - '`node src/cli.js <carpeta>` enseña cada movimiento, `a.png → imagenes/a.png`, y recuerda que falta `--hazlo`.'
+      - 'Con `--hazlo`, mueve. Con `--por fecha`, ordena por fecha.'
+      - 'Si la orden está mal, el error y una línea que empiece por `Uso:` van a `stderr`, con código 2.'
+      - 'Si la carpeta no existe, di «No existe…», con código 1. Si no hay nada que hacer, «Nada que mover».'
+    repasa: ['9-4', '1-5', '7-3']
+    pistas:
+      - '`parseArgs({ allowPositionals: true, options: { por: { type: "string", default: "tipo" }, hazlo: { type: "boolean" } } })` ya lanza un error con las opciones que no existen.'
+      - 'Dos `try`: uno para leer la orden, que sale con 2, y otro para el trabajo, que sale con 1.'
+    bien: 'Pruébalo: `npm run ordena -- desorden`. Y cuando te convenza, `npm run ordena -- desorden --hazlo`.'
+  - titulo: Deshacer
+    explica:
+      - 'Para poder volver atrás hay que apuntar lo hecho. Un **diario** es un archivo con una línea por movimiento. Se escribe a medida que avanzas: si se va la luz, sabes hasta dónde llegaste.'
+      - 'Deshacer es leer el diario al revés y mover en sentido contrario, con el mismo cuidado de no pisar nada.'
+    haz:
+      - '`aplicar` apunta cada movimiento en `.organizador.jsonl`, dentro de la carpeta.'
+      - '`deshacer(carpeta)` devuelve a su sitio lo de la última vez. Llamarla de nuevo deshace la anterior.'
+      - 'Quita las carpetas que queden vacías, y solo esas.'
+      - 'La orden acepta `--deshacer`.'
+    repasa: ['5-1', '5-6']
+    pistas:
+      - 'Una línea por movimiento: `appendFile(diario, JSON.stringify({ vez, de, a }) + "\n")`. `vez` es igual para todos los de una misma ejecución.'
+      - '`rmdir` falla si la carpeta tiene algo dentro. Aquí es justo lo que quieres: nunca borrará nada tuyo.'
+      - 'Un archivo que ya no esté va a `fallos`, y se sigue con los demás.'
+    bien: 'Un programa que sabe deshacer es un programa que la gente se atreve a usar.'
+ideas:
+  - 'Encontrar repetidos: dos archivos con el mismo tamaño y el mismo resumen SHA-256.'
+  - 'Un `--vigila` que ordene cada archivo nuevo. Cuidado con los que aún se están descargando.'
+  - 'Reglas propias en un archivo: `{ "facturas": "factura-*.pdf" }`.'

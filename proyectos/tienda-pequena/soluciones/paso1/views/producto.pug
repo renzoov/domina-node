@@ -1,0 +1,11 @@
+extends base
+
+block titulo
+  = p.nombre
+
+block contenido
+  h1= p.nombre
+  p= p.descripcion
+  p.precio= euros(p.precio)
+  if !p.hay
+    p.agotado Agotado

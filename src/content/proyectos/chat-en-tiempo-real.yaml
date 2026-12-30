@@ -1,0 +1,94 @@
+minutos: 260
+instala: true
+pregunta: 'Escribes «hola» y le aparece a otra persona sin que recargue nada. Hacerlo con diez es fácil. ¿Y si una perdió la señal, otra envía mil mensajes por segundo y las demás están conectadas a otro servidor?'
+probar: npm start
+pasos:
+  - titulo: Hola a todo el mundo
+    explica:
+      - 'Un WebSocket es una conexión que se queda abierta y por la que hablan los dos. Lo que tú decides es **qué se dicen**: aquí, objetos JSON con un `tipo`.'
+      - '`src/chat-ws.js` ya acepta conexiones en `/ws`. Falta escuchar y repartir.'
+    haz:
+      - 'Un mensaje válido es `{ "tipo": "mensaje", "texto": "…" }`, de 1 a 1000 letras. Envíaselo a todos los conectados, también a quien lo escribió, sin los espacios de los lados.'
+      - 'Lo que no se entienda no se reparte. Responde solo a quien lo envió `{ tipo: "error", mensaje: "…" }`.'
+    repasa: ['21-3', '21-4', '21-6']
+    pistas:
+      - '`ws.on("message", (crudo) => …)` recibe un `Buffer`. `JSON.parse` lo convierte, y lanza si está mal escrito.'
+      - '`wss.clients` son todas las conexiones. Envía solo a las que tengan `readyState === WebSocket.OPEN`.'
+      - 'Cuidado: `JSON.parse("null")` funciona y da `null`. Usa `m?.tipo`.'
+    bien: 'Abre `http://localhost:3000` en dos ventanas y habla contigo.'
+  - titulo: Quién habla, y dónde
+    explica:
+      - 'El nombre y la sala van en la dirección al conectarse: `/ws?nombre=Ana&sala=casa`. Desde ahí, es el servidor quien dice de quién es cada mensaje. Si lo dijera el mensaje, cualquiera firmaría como otra persona.'
+      - 'Las salas no existen en `ws`: son una propiedad que tú pones en cada conexión.'
+    haz:
+      - 'Un nombre de 1 a 30 letras y una sala de 1 a 30 letras, números o guiones. Si no, rechaza la conexión con un 400.'
+      - 'Los mensajes llegan solo a su sala, como `{ tipo: "mensaje", de, texto }`.'
+      - 'Al entrar y al salir alguien, la sala recibe `{ tipo: "gente", nombres: […] }`, en orden y sin repetir.'
+    repasa: ['21-6', '21-9']
+    pistas:
+      - 'El rechazo se escribe a mano, antes de `handleUpgrade`: `socket.end("HTTP/1.1 400 Bad Request\r\n…\r\n\r\n")`.'
+      - '`Object.assign(ws, { nombre, sala })` guarda los datos en la conexión.'
+      - 'Una persona con dos pestañas son dos conexiones y un solo nombre: `new Set`.'
+    bien: 'Prueba `/?nombre=Ana&sala=casa` y `/?nombre=Luis&sala=trabajo`.'
+  - titulo: La gente se va sin despedirse
+    explica:
+      - 'Si un teléfono pierde la señal, nadie avisa: la conexión parece viva durante minutos. Hay que preguntar. `ping()` pregunta, y el navegador contesta solo, con un `pong`.'
+      - 'Y hay quien abusa: un mensaje de 100 MB, o mil por segundo. Cada uno lo multiplicas por toda la sala.'
+    haz:
+      - 'Cada `cada` milisegundos (30 segundos si no se dice), haz `ping` a todos. A quien no contestó al anterior, `terminate()`.'
+      - 'Mensajes de 4 KB como mucho. La opción `maxPayload` cierra con el código 1009.'
+      - 'Diez mensajes cada 5 segundos. Al siguiente, cierra con el código 1008.'
+      - 'Cuando el servidor se cierre, para el reloj.'
+    repasa: ['21-5', '21-11']
+    pistas:
+      - 'Una marca en cada conexión: `vive`. El `pong` la pone a `true` y el reloj a `false` antes de preguntar.'
+      - '`ponerChat(servidor, { cada = 30_000 } = {})`: las comprobaciones lo aceleran.'
+      - '`servidor.on("close", () => clearInterval(reloj))`.'
+    bien: 'Llevas unas 70 líneas para un chat sencillo. Falta reconectar, confirmar… Es el momento de mirar una librería.'
+  - titulo: Lo mismo, con Socket.IO
+    explica:
+      - 'Socket.IO trae salas, nombres de evento y **confirmaciones**: envías algo y recibes una respuesta. No es un WebSocket corriente, así que necesita su propio cliente en la página.'
+      - 'Vive en el mismo puerto que el anterior: `/ws` es tuyo y `/socket.io` es suyo.'
+    haz:
+      - 'En `src/salas.js`, `ponerSalas(servidor)`. El nombre llega en `socket.handshake.auth.nombre`. Si no vale, no se conecta.'
+      - '`entra` (sala) confirma `{ gente }`. Solo se está en una sala a la vez. Al entrar o salir alguien, la sala recibe `gente`.'
+      - '`mensaje` (texto) llega a la sala como `{ de, texto }` y confirma `{ ok: true }`, o `{ error }`.'
+      - '`escribe` les llega a los **demás**, con el nombre.'
+    repasa: ['21-7', '21-8', '21-9']
+    pistas:
+      - 'Pon `destroyUpgrade: false` en las opciones. Si no, Socket.IO corta al segundo las conexiones de `/ws`.'
+      - '`io.use((socket, sigue) => …)` decide quién se conecta: `sigue(new Error("…"))` lo rechaza.'
+      - '`socket.to(sala)` es «los demás»; `io.to(sala)`, todos. Y la confirmación puede no venir: comprueba `typeof listo === "function"`.'
+    bien: 'Menos código tuyo, y más cosas resueltas. A cambio, 40 KB en la página y un protocolo propio.'
+  - titulo: Lo que te perdiste
+    explica:
+      - 'Hasta ahora, lo que se dijo antes de entrar no existe. Y si se corta la conexión diez segundos, esos diez segundos se pierden.'
+      - 'Guarda cada mensaje con un número que crece. Quien vuelve dice «el último que vi es el 41» y recibe lo demás.'
+      - 'Si no llega la confirmación, el cliente envía otra vez. Con una **clave** por mensaje, el servidor nota que es el mismo.'
+    haz:
+      - '`crearHistorial(archivo)`, en `src/historial.js`, con SQLite: `guarda({ sala, de, texto, clave })` devuelve `{ nuevo, mensaje }`; `ultimos(sala)`, los 30 más recientes, del más viejo al más nuevo; `cierra()`, cierra la base.'
+      - '`ponerSalas(servidor, { historial })`. Ahora `entra` recibe `{ sala, desde }` y confirma también `mensajes`: los 30 últimos, o los posteriores a `desde`.'
+      - '`mensaje` recibe `{ texto, clave }`. Llega a la sala con su `id`, y repetir la clave no lo repite. `anteriores` (id) confirma `{ mensajes }`.'
+    repasa: ['9-1', '21-5', '12-7']
+    pistas:
+      - '`UNIQUE (sala, de, clave)` e `INSERT … ON CONFLICT DO NOTHING`. `changes` dice si era nuevo.'
+      - 'Los últimos 30 se piden con `ORDER BY id DESC LIMIT 30`, y después se les da la vuelta.'
+      - 'Para ir hacia atrás, `WHERE id < ?`. Con `OFFSET`, un mensaje nuevo lo descolocaría todo.'
+    bien: 'Abre `/salas.html`, corta el servidor un momento y vuelve a encenderlo. No falta nada.'
+  - titulo: Dos servidores, una conversación
+    explica:
+      - 'Con dos copias del servidor, Ana está en una y Luis en otra. Cada copia solo ve a los suyos.'
+      - 'Redis hace de pregonero: en vez de repartir, cada copia **publica** en un canal. Todas están suscritas, y cada una lo entrega a sus conectados.'
+    haz:
+      - '`await ponerSalas(servidor, { historial, redis })`. Los mensajes, `gente` y `escribe` cruzan de una copia a otra, y llegan **una** vez.'
+      - 'La lista de quién está también es de todos: guárdala en Redis.'
+    repasa: ['21-10', '23-14', '37-6']
+    pistas:
+      - 'Una conexión suscrita no puede hacer otra cosa: `const escucha = redis.duplicate()`.'
+      - 'Quien publica también recibe lo suyo. Así que nunca repartas directamente: solo publica. Al recibir, `io.local.to(sala).emit(…)`.'
+      - 'Quién está: un *hash* por sala, con el id de la conexión y el nombre. Dos pestañas son dos entradas. Publica solo «ha cambiado», y que cada copia lea la lista: si mandas la lista, puede llegar una vieja.'
+    bien: 'Socket.IO tiene un adaptador que hace esto por ti. Ya sabes qué hay debajo.'
+ideas:
+  - 'Si una copia muere de golpe, su gente se queda en la lista. Dale a cada entrada una caducidad, y renuévala.'
+  - 'Pide entrar con una cuenta, y saca el nombre de la sesión (21.9).'
+  - 'Mensajes leídos: cada persona dice cuál es el último que vio.'

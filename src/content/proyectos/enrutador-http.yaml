@@ -1,0 +1,97 @@
+minutos: 120
+pregunta: 'Express, Fastify y Hono hacen algo que parece magia: escribes `/notas/:id` y tu función recibe el `id`. En realidad son unas cien líneas. ¿Las escribes tú?'
+probar: npm run notas
+pasos:
+  - titulo: Cada dirección, a su función
+    explica:
+      - 'Un enrutador es una **lista**. Cada entrada guarda un método, una dirección y una función. Cuando llega una petición, busca la entrada que coincide y llama a su función.'
+      - '`app.atiende(req, res)` es la pieza central: `http.createServer` la llama con cada petición, y las comprobaciones también.'
+    haz:
+      - 'En `src/app.js`, da a la app los métodos `get`, `post`, `put`, `patch` y `delete`. Cada uno recibe una dirección y una función, y las guarda.'
+      - '`res.json(datos, estado = 200)` pone el estado, la cabecera `Content-Type: application/json` y el cuerpo.'
+      - 'Lo que va detrás de `?` no cuenta para buscar.'
+      - 'Si nadie coincide, responde 404 con `{ "error": "…" }`.'
+    repasa: ['8-4', '8-5', '8-7', '10-2']
+    pistas:
+      - 'La lista: `const rutas = [];`. Y `app.get = (camino, funcion) => { rutas.push({ metodo: "GET", camino, funcion }); };`. Los cinco métodos se crean igual, con un bucle.'
+      - 'Al empezar `atiende`, añade `json` a la respuesta: `res.json = (datos, estado = 200) => { … }`.'
+      - 'La dirección sin consulta: `req.url.split("?")[0]`. Después, `rutas.find(…)`.'
+    bien: 'Ya tienes un enrutador. Descomenta la parte del paso 1 en `src/notas.js` y abre `http://localhost:3000/notas`.'
+  - titulo: 'Direcciones con huecos: `/notas/:id`'
+    explica:
+      - 'No puedes escribir una ruta por cada nota. `:id` es un **hueco**: acepta cualquier trozo y te dice cuál era.'
+      - 'Lo más claro es partir las dos direcciones por `/` y compararlas trozo a trozo. Un hueco siempre coincide; lo demás debe ser igual.'
+      - 'En una dirección, un espacio viaja como `%20` y una `é` como `%C3%A9`. Hay que descodificarlo. Si está mal escrito, `decodeURIComponent` lanza un error, y eso no puede tumbar tu servidor.'
+    haz:
+      - 'Los huecos llegan en `req.params`, ya descodificados.'
+      - '`req.consulta` es un `URLSearchParams` con lo que va detrás de `?`.'
+      - 'Si varias rutas coinciden, gana la primera que se declaró.'
+      - 'Un parámetro mal codificado responde 400.'
+    repasa: ['8-5', '10-2']
+    pistas:
+      - 'Guarda la ruta ya partida: `camino.split("/")`. Si las dos listas no miden lo mismo, no coincide.'
+      - 'Escribe una función `encaja(patron, trozos)` que devuelva los parámetros, o `null` si no es esa ruta.'
+      - '`decodeURIComponent` lanza un `URIError`. Atrápalo en `atiende` y responde 400.'
+    bien: 'Comparar trozos evita un problema clásico de las expresiones regulares: que el punto de `/v1.0` acepte cualquier letra.'
+  - titulo: Existe, pero así no
+    explica:
+      - 'Hay dos formas de equivocarse. Pedir algo que no existe es un **404**. Pedir algo que existe con un método que no admite es un **405**, y la respuesta debe decir cuáles valen, en la cabecera `Allow`.'
+      - '`HEAD` pide lo mismo que `GET`, pero solo las cabeceras. Sirve para saber si algo existe o cuánto pesa, sin descargarlo.'
+    haz:
+      - 'Si la dirección coincide y el método no, responde 405. En `Allow`, los métodos en orden alfabético: `DELETE, GET, HEAD`.'
+      - 'Quien tiene `GET` tiene `HEAD`, sin declararlo.'
+      - '`res.json` también pone `Content-Length`, en bytes.'
+    repasa: ['8-3', '8-7']
+    pistas:
+      - 'Mientras recorres las rutas, apunta en un `Set` los métodos de las que coinciden en dirección pero no en método.'
+      - 'Al terminar el bucle: si el `Set` está vacío, 404. Si no, 405.'
+      - 'Con `HEAD`, busca como si fuera `GET`. Node ya se encarga de no enviar el cuerpo. Para contar bytes: `Buffer.byteLength(cuerpo)`.'
+    bien: 'Quien use tu API sabrá si se equivocó de dirección o de método. Muchos servidores responden 404 a las dos cosas.'
+  - titulo: Lo que pasa antes de la ruta
+    explica:
+      - 'Medir el tiempo, comprobar quién llama, leer el cuerpo: son tareas de **todas** las rutas. Se ponen una vez, delante. A cada una se la llama *middleware*.'
+      - 'Cada función recibe `(req, res, sigue)`. `sigue()` llama a la siguiente. Si no la llama, ahí termina el camino.'
+      - '`await sigue()` espera a que acabe todo lo que hay después. Por eso una misma función puede actuar a la ida y a la vuelta.'
+    haz:
+      - '`app.usa(funcion)` la añade a la cadena. Se ejecutan en orden, y al final se busca la ruta.'
+      - 'También pasan por ellas las peticiones que acaban en 404.'
+    repasa: ['4-1', '10-6']
+    pistas:
+      - 'Guarda las funciones en otra lista, `capas`.'
+      - 'Una función que se llama a sí misma lo resuelve: `pasa(i)` ejecuta la capa `i` y le da, como `sigue`, `() => pasa(i + 1)`.'
+      - 'Cuando `i` llega al final de la lista, toca buscar la ruta. Devuelve siempre la promesa: si no, `await sigue()` no espera a nadie.'
+    bien: 'Es el mismo modelo que usan Koa y Hono. Prueba una que mida: guarda `performance.now()`, `await sigue()`, y resta.'
+  - titulo: Cuando algo falla
+    explica:
+      - 'Un error en una ruta no puede dejar al cliente esperando, ni enseñarle tus secretos. Los errores **inesperados** responden 500 con un mensaje general, y el detalle va a tu consola.'
+      - 'Los errores **previstos** llevan un `estado`. Esos sí se cuentan: «No existe esa nota», 404.'
+      - 'El cuerpo de una petición llega a trozos y sin límite. Si no pones uno, cualquiera puede llenar tu memoria.'
+    haz:
+      - 'Atrapa todo lo que lancen las capas y las rutas. Con `error.estado`, responde ese estado y su mensaje. Sin él, 500, y `console.error(error)`.'
+      - 'Exporta `cuerpoJson({ limite })`: una función para `app.usa` que lee el cuerpo y lo deja en `req.cuerpo`.'
+      - 'Si no es `application/json`, 415. Si pasa del límite, 413. Si está mal escrito, 400. `GET`, `HEAD` y `DELETE` pasan sin mirar.'
+      - 'Si el error llega con la respuesta ya empezada, corta la conexión con `res.destroy()`.'
+    repasa: ['8-6', '10-4', '10-6']
+    pistas:
+      - 'Un ayudante para los errores previstos: `Object.assign(new Error(mensaje), { estado })`.'
+      - 'Lee con `for await` y suma `trozo.length`. Lanza en cuanto te pases, sin esperar al final.'
+      - 'Salir de un `for await` cierra la petición, y ya no podrías responder. Recorre `req.iterator({ destroyOnReturn: false })`.'
+    bien: 'Con la respuesta a medias ya no se puede cambiar el estado. Cortar es lo honesto: el cliente nota que falta algo.'
+  - titulo: Una app dentro de otra
+    explica:
+      - 'Cuando la API crece, cada parte merece su archivo: las notas en uno, las personas en otro. Cada archivo crea su app, y la principal las **cuelga** de una dirección.'
+      - 'La de dentro no sabe dónde está colgada. Para ella, `/api/notas/7` es `/7`. Así puedes moverla sin tocarla.'
+    haz:
+      - '`app.usa("/api/notas", otra)`: lo que empiece por ahí pasa a la otra app, con `req.url` recortada.'
+      - '`/api/notas-viejas` no empieza por `/api/notas`: es otra dirección.'
+      - 'Las capas de la app de dentro solo se aplican dentro.'
+    repasa: ['8-5', '10-10']
+    pistas:
+      - 'Es una capa más: si la dirección no empieza por el prefijo, `return sigue();`.'
+      - 'Después del prefijo solo puede venir `/`, `?` o nada. Compruébalo antes de recortar.'
+      - 'Lo recortado siempre empieza por `/`: si no queda nada, es `/`. Al terminar, devuelve a `req.url` su valor.'
+    bien: 'Has escrito el corazón de un framework. La próxima vez que uses Express sabrás qué hace, y qué no.'
+ideas:
+  - 'Un final comodín: `/archivos/*ruta` que acepte varios trozos de una vez.'
+  - 'Con mil rutas, recorrer la lista es lento. Prueba con un árbol, trozo a trozo, y mide la diferencia.'
+  - 'Una capa que comprima las respuestas largas con `node:zlib`.'

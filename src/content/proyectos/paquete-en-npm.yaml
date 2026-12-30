@@ -1,0 +1,86 @@
+minutos: 120
+pregunta: '`npm install` descarga el trabajo de otra persona. Esta vez, la otra persona eres tú. ¿Qué hay que cuidar para que alguien pueda confiar en tu paquete?'
+probar: npm run demo
+pasos:
+  - titulo: Algo útil
+    explica:
+      - 'Los tiempos límite, las cachés y las tareas programadas se escriben en milisegundos: `5400000`. Nadie lee eso. Tu paquete entiende `1h 30m`.'
+      - 'Un paquete bueno es estricto con lo que recibe. Si alguien escribe `1h y pico`, es mejor un error claro hoy que una espera equivocada en producción.'
+    haz:
+      - '`aMs(texto)` suma las unidades `d`, `h`, `m`, `s` y `ms`. Admite decimales, mayúsculas, y que haya espacios o no.'
+      - 'Lo que no se entienda **entero** lanza un `RangeError` que lo muestre entre comillas: `«1h y pico»`. Lo que no es texto, un `TypeError`.'
+    repasa: ['4-8', '3-1']
+    pistas:
+      - 'Dos expresiones: una comprueba el texto completo, de `^` a `$`; la otra saca cada parte, con `matchAll`.'
+      - 'En `(ms|[dhms])`, `ms` va primero. Al revés, `5ms` se leería como 5 minutos.'
+    bien: 'El mensaje enseña lo que llegó. A quien use tu paquete le ahorrará media hora.'
+  - titulo: Y la vuelta
+    explica:
+      - 'Si lees `1h 30m`, también deberías poder escribirlo. Dos funciones que se deshacen la una a la otra se prueban muy bien: ida y vuelta, y debe salir lo mismo.'
+    haz:
+      - '`aTexto(ms)` va de la unidad mayor a la menor, sin las que valen cero. `0` es `0ms`.'
+      - 'Los decimales se redondean. Un número negativo, `NaN` o infinito lanza un `RangeError`.'
+    repasa: ['4-8']
+    pistas:
+      - 'Recorre las unidades de mayor a menor: `Math.floor(queda / vale)` son las que caben, y `queda %= vale`, lo que falta.'
+      - 'Redondea **antes** de repartir. Si no, 59 999,7 ms acaba en `60s`.'
+    bien: 'La función está lista. Lo que sigue es lo que convierte una función en un paquete.'
+  - titulo: La ficha del paquete
+    explica:
+      - '`package.json` es lo primero que ven npm y Node. `exports` dice por dónde se entra: **lo que no esté ahí es privado**, y podrás cambiarlo sin romper a nadie.'
+      - '`files` es la lista de lo que viaja. Es mejor decir qué va que recordar qué no: así nunca publicarás un `.env`.'
+      - 'Las comprobaciones empaquetan con `npm pack`, abren el archivo y lo instalan en una carpeta vacía. Nada sale de tu equipo.'
+    haz:
+      - 'El nombre, con tu usuario delante: `@tu-usuario/duracion`. Quita `private`, y pon la versión 1.0.0.'
+      - 'Añade `description`, `license`, `repository` y `engines.node`.'
+      - '`exports` con una sola entrada, y `files` con lo justo.'
+      - 'Los paquetes con `@` son privados por defecto: `"publishConfig": { "access": "public" }`.'
+    repasa: ['3-4', '3-9', '3-3']
+    pistas:
+      - '`"exports": "./src/index.js"` y `"files": ["src/index.js"]`. `README.md` y `package.json` van siempre.'
+      - 'Mira tú lo que se enviaría: `npm pack --dry-run`.'
+    bien: 'Quien lo instale recibirá tres archivos. Hay paquetes muy usados que envían miles, con sus pruebas y todo.'
+  - titulo: Tipos, sin escribir TypeScript
+    explica:
+      - 'Muchos de tus usuarios escribirán en TypeScript, y a los demás el editor les ayuda igual. Un archivo `.d.ts` cuenta qué recibe y qué devuelve cada función, sin código.'
+      - 'El comentario `/** … */` aparece al pasar el ratón por encima. Es la documentación que de verdad se lee.'
+    haz:
+      - 'Crea `src/index.d.ts`, con `aMs`, `aTexto` y un comentario en cada una.'
+      - 'En `exports`, un objeto con `types` y `default`. `types` va **primero**.'
+      - 'Añádelo a `files`.'
+    repasa: ['3-4', '1-8']
+    pistas:
+      - 'Se declara sin cuerpo: `export function aMs(texto: string): number;`.'
+      - '`"exports": { "types": "./src/index.d.ts", "default": "./src/index.js" }`. Se lee de arriba abajo, y gana la primera condición que encaja.'
+    bien: 'Las comprobaciones leen tu archivo, pero no ejecutan TypeScript. Para verlo en acción, abre `src/demo.js` en tu editor y pasa el ratón por `aMs`.'
+  - titulo: Pruebas que sirven
+    explica:
+      - 'Unas pruebas que siempre pasan no prueban nada. ¿Cómo saber si las tuyas son buenas? **Rompiendo el código** a propósito y mirando si se enteran.'
+      - 'Aquí se cambian los papeles: tus pruebas son el alumno. Se ejecutan contra un paquete correcto y contra cinco con un defecto cada uno.'
+    haz:
+      - 'Completa `test/duracion.test.js`. Debe pasar con tu paquete y con el correcto, y fallar con los cinco defectuosos.'
+      - 'No mires el texto exacto de los errores: el README no lo promete. El tipo, `RangeError`, sí.'
+    repasa: ['10-8']
+    pistas:
+      - 'El nombre de cada comprobación dice qué defecto tiene. Escribe al menos una prueba para cada uno.'
+      - 'Para los errores: `assert.throws(() => aMs("1h y pico"), RangeError)`.'
+      - 'Los casos del borde son los que más cazan: `0`, `-1`, `5ms` junto a `5m`, `1.5h`.'
+    bien: 'Se llama *mutation testing*. Hay herramientas que inventan cientos de defectos ellas solas.'
+  - titulo: 'La 1.1.0, y publicar sin claves'
+    explica:
+      - 'Llega una petición: que también escriba `1 hora 30 minutos`. Es algo **nuevo** que no rompe nada, así que sube el número del medio. Un arreglo subiría el último; un cambio que rompe, el primero.'
+      - 'Publicar desde tu equipo obliga a guardar una clave, y las claves se roban. Con *trusted publishing*, npm se fía de **tu flujo** de GitHub Actions, sin clave ninguna.'
+    haz:
+      - '`aTexto(ms, { largo: true })` escribe las palabras, en singular o en plural. También en los tipos y en el README.'
+      - 'Versión 1.1.0, y un `CHANGELOG.md` que la explique, con `## 1.1.0` encima de `## 1.0.0`. Añádelo a `files`.'
+      - 'Crea `.github/workflows/publicar.yml`: arranca con las etiquetas `v*`, ejecuta `npm test` y, después, `npm publish`. Necesita el permiso `id-token: write`.'
+    repasa: ['3-5', '3-9']
+    pistas:
+      - 'El segundo parámetro, con valores por defecto para que nadie tenga que cambiar nada: `aTexto(ms, { largo = false } = {})`.'
+      - 'Los nombres, por parejas: `h: ["hora", "horas"]`.'
+      - 'En el flujo: `on: push: tags: ["v*"]`, y `permissions` con `contents: read` e `id-token: write`.'
+    bien: 'Lo que queda es tuyo. Cambia `tu-usuario` por el de verdad, sube el código a GitHub y crea una cuenta en npm. La primera vez, publica a mano con `npm publish`. Después, en los ajustes del paquete en npmjs.com, añade tu repositorio y `publicar.yml` como *trusted publisher*. Desde entonces, basta con enviar una etiqueta.'
+ideas:
+  - 'Otros idiomas: `{ idioma: "en" }`. Mira antes `Intl.DurationFormat`.'
+  - 'Una orden de consola con el campo `bin`: `npx @tu-usuario/duracion 90m`.'
+  - 'Úsalo en otro proyecto tuyo durante una semana. Lo que te moleste será la versión 1.2.0.'

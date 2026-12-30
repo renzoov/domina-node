@@ -1,0 +1,16 @@
+// La cola, en Redis. Las tareas son objetos y viajan como texto.
+import { randomUUID } from 'node:crypto';
+
+const ESPERA = 'cola:espera';
+
+export function crearCola(redis) {
+  const cola = {
+    /** Añade tareas al final. Todas en un solo viaje. */
+    async pon(tareas) {
+      if (!tareas.length) return;
+      await redis.rPush(ESPERA, tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t })));
+    },
+    cuantas: () => redis.lLen(ESPERA),
+  };
+  return cola;
+}

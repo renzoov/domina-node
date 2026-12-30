@@ -1,0 +1,79 @@
+minutos: 110
+pregunta: 'Hacer 24 miniaturas con un hilo tarda 6 segundos en nuestro equipo. Con cuatro, 2. ¿Por qué no 1,5? ¿Y por qué mientras tanto el programa sigue respondiendo?'
+probar: npm run fotos
+pasos:
+  - titulo: Hacer pequeña una imagen
+    explica:
+      - 'Una imagen es una lista de números: cuatro por punto, rojo, verde, azul y opacidad. Fila tras fila. Leer y escribir PNG ya está hecho, en `src/png.js`.'
+      - 'Para reducirla, cada punto nuevo sustituye a un cuadro de puntos viejos. Si coges uno cualquiera, salen dientes de sierra. Si haces la **media** de todos, sale bien.'
+      - 'Son millones de sumas. Es trabajo de procesador, sin esperas: justo lo que bloquea a Node.'
+    haz:
+      - '`reducir(imagen, ancho)` devuelve otra `{ ancho, alto, pixeles }` con las mismas proporciones. El alto se redondea, y es 1 como mínimo.'
+      - 'Cada valor es la media redondeada de los que sustituye.'
+      - 'Si ya es más pequeña, no la agrandes. Y no cambies la original.'
+    repasa: ['6-1', '2-6']
+    pistas:
+      - 'El punto `(x, y)` empieza en `(y * ancho + x) * 4`.'
+      - 'El cuadro que sustituye `x` va de `Math.floor((x * viejo) / nuevo)` a lo mismo con `x + 1`, sin incluirlo.'
+      - 'Cuatro bucles: filas nuevas, columnas nuevas, y las filas y columnas de su cuadro.'
+    bien: 'Un detalle: con zonas transparentes habría que dar más peso a los puntos opacos. Aquí todas las fotos lo son.'
+  - titulo: Un hilo aparte
+    explica:
+      - 'Un *worker* es otro hilo, con su propio event loop y su propia memoria. No comparte variables contigo: habláis con **mensajes**.'
+      - 'Lo que se envía se copia. Copiar una foto entera cuesta; copiar su ruta, nada. Por eso el encargo lleva rutas, y el hilo lee y escribe él.'
+    haz:
+      - 'En `src/miniatura.js`, `hacerMiniatura(de, a, ancho)` lee un PNG, lo reduce y lo guarda.'
+      - '`src/obrero.js` espera mensajes `{ de, a, ancho }`, hace el trabajo y contesta `{ bien: true }`.'
+      - 'Si algo falla, contesta `{ bien: false, motivo }`, con el mensaje del error, y sigue vivo para el siguiente.'
+    repasa: ['7-4', '5-1']
+    pistas:
+      - 'Dentro del hilo, `parentPort.on("message", async (encargo) => { … })`, de `node:worker_threads`.'
+      - 'Un `try` alrededor de todo el trabajo. Un error sin atrapar mata el hilo.'
+    bien: 'Una foto rota es algo previsto: se contesta. Morirse queda para lo que nadie esperaba.'
+  - titulo: Un grupo de hilos
+    explica:
+      - 'Crear un hilo cuesta decenas de milisegundos y varios megas. Uno por foto sería un desastre con mil fotos. Se crean unos pocos y se **reutilizan**.'
+      - 'Hay dos listas: tareas que esperan y hilos libres. Cada vez que cambia una, se reparte.'
+    haz:
+      - 'En `src/grupo.js`, `new Grupo(archivo, hilos)` crea los hilos.'
+      - '`pedir(tarea)` devuelve una promesa con lo que conteste el hilo.'
+      - '`cerrar()` los termina. Si no, el programa no acabaría nunca.'
+      - 'Las comprobaciones usan un hilo de mentira, `src/obrero-de-prueba.js`: tu grupo no debe saber nada de fotos.'
+    repasa: ['7-6', '4-6']
+    pistas:
+      - 'En la cola guarda `{ encargo, listo, falla }`, con las dos funciones de `new Promise((listo, falla) => …)`.'
+      - '`reparte()`: mientras haya cola y haya hilos libres, saca uno de cada y `postMessage`.'
+      - 'Apunta en cada hilo qué tarea tiene. Al llegar el mensaje, resuelve **esa** promesa, márcalo libre y reparte otra vez.'
+    bien: 'Es la misma idea que un grupo de conexiones a una base de datos.'
+  - titulo: Cuando un hilo muere
+    explica:
+      - 'Un hilo puede quedarse sin memoria o morir por un error. Si no haces nada, su promesa queda esperando para siempre, y el programa también. Es el peor fallo: el que no dice nada.'
+    haz:
+      - 'Si un hilo termina con una tarea entre manos, su promesa se rechaza.'
+      - 'Otro hilo ocupa su sitio, y la cola sigue.'
+      - 'Al cerrar, todo lo pendiente se rechaza, y no se crean hilos nuevos.'
+    repasa: ['7-6', '4-8']
+    pistas:
+      - 'Escucha dos avisos: `error`, que trae la causa, y `exit`, que siempre llega después. Actúa en `exit`.'
+      - 'Saca la creación de un hilo a su propio método. Así lo usan el constructor y la sustitución.'
+      - 'Una marca `cerrado` evita contratar a otro cuando los terminas tú.'
+    bien: 'La tarea que mató al hilo no se repite: podría matar al siguiente, y al otro.'
+  - titulo: Todas, y medir
+    explica:
+      - '¿Cuántos hilos? `availableParallelism()` dice cuántos pueden trabajar a la vez de verdad. Más hilos que eso solo se estorban.'
+      - 'Doblar los hilos no dobla la velocidad: hay que crearlos, y todos comparten disco y memoria. La única forma de saber cuánto ganas es **medir**, y hacerlo en tu equipo.'
+    haz:
+      - 'En `src/todas.js`, `hacerTodas(carpeta, destino, { ancho, hilos })` hace la miniatura de cada `.png`, y devuelve `{ hechas, fallos }`. Cada fallo es `{ archivo, motivo }`.'
+      - 'La orden: `node src/cli.js fotos miniaturas --ancho 200 --hilos 4`. Al acabar, dice cuántas miniaturas hizo y en cuánto tiempo.'
+      - '`--compara` repite el trabajo con 1, 2 y 4 hilos, y enseña los milisegundos de cada uno.'
+      - 'Con una orden mal escrita, `Uso:` en `stderr` y código 2, sin crear nada.'
+    repasa: ['7-6', '7-8', '9-4']
+    pistas:
+      - 'Pide todas a la vez, con `Promise.all`: la cola del grupo ya se encarga de que no trabajen todas juntas.'
+      - '`cerrar()` va en un `finally`.'
+      - 'Al comparar, haz antes una vuelta que no cuente: la primera lee del disco, y las demás, de la memoria.'
+    bien: 'Pruébalo: `npm run miniaturas -- fotos miniaturas --compara`. En nuestro equipo, de 4 núcleos: 6 049, 3 186 y 2 033 ms.'
+ideas:
+  - 'Enseñar el avance en una sola línea: `12 de 24`.'
+  - 'No repetir trabajo: si la miniatura es más nueva que la foto, sáltala.'
+  - 'Cambia `src/miniatura.js` para usar `sharp` y compara. Está hecho en C, y ya reparte el trabajo solo.'

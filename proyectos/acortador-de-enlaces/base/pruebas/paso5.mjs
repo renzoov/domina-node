@@ -1,0 +1,12 @@
+import { cierto, igual, trae } from './ayuda.mjs';
+import { DIA, corto, espia } from './corto.mjs';
+const nueva = async (o) => (await trae('src/cache.js', 'crearCache'))(o);
+export default [
+  ['La caché recuerda, y olvida cuando pasa su tiempo', async () => { let t = 0; const c = await nueva({ vive: 100, ahora: () => t }); c.pon('a', 1); igual([c.toma('a'), c.toma('b')], [1, undefined]); t = 100; igual(c.toma('a'), undefined, 'A los 100 ms'); }],
+  ['Cuando se llena, sale el que lleva más sin usarse', async () => { const c = await nueva({ maximo: 3 }); for (const x of ['a', 'b', 'c']) c.pon(x, x); c.toma('a'); c.pon('d', 'd'); igual(['a', 'b', 'c', 'd'].map((x) => c.toma(x)), ['a', undefined, 'c', 'd'], '«a» se acaba de usar: sale «b». Debe quedar'); }],
+  ['Nunca crece de más', async () => { const c = await nueva({ maximo: 100 }); for (let i = 0; i < 5000; i++) c.pon(i, i); igual([c.cuantos, c.toma(4999), c.toma(4899)], [100, 4999, undefined]); }],
+  ['Mil visitas al mismo enlace leen la base una vez', async () => { const [crearApp, abrirDatos] = [await trae('src/app.js', 'crearApp'), await trae('src/datos.js', 'abrirDatos')], { con } = await import('./web.mjs'), db = abrirDatos(), n = espia(db); await con(crearApp({ db, publica: 'https://cor.to', limite: { fichas: 1e6 } }), async (v) => { const { codigo } = (await v.manda('POST', '/enlaces', { url: 'https://a.com/' })).json, antes = n(); for (let i = 0; i < 20; i++) await Promise.all(Array.from({ length: 50 }, () => v.pide(`/${codigo}`))); cierto(n() - antes <= 1, `Se ha leído la tabla enlaces ${n() - antes} veces`); }); }],
+  ['Lo borrado deja de funcionar al momento', () => corto(async (v, { crea }) => { const e = await crea(); await v.pide(`/${e.codigo}`); await v.pide(`/enlaces/${e.codigo}`, { method: 'DELETE' }); igual((await v.pide(`/${e.codigo}`)).estado, 404); })],
+  ['Y lo caducado también, aunque esté en la caché', () => corto(async (v, { crea, reloj }) => { const e = await crea({ dias: 1 }); reloj.t += DIA - 1000; igual((await v.pide(`/${e.codigo}`)).estado, 302); reloj.t += 2000; igual((await v.pide(`/${e.codigo}`)).estado, 410); })],
+  ['Un nombre que no existía se puede estrenar', () => corto(async (v, { crea }) => { igual((await v.pide('/mi-boda')).estado, 404); await crea({ alias: 'mi-boda' }); igual((await v.pide('/mi-boda')).estado, 302, 'Si recuerdas los 404, olvídalos al crear el enlace. El estado'); })],
+];

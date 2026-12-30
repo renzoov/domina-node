@@ -1,0 +1,89 @@
+minutos: 300
+instala: true
+pregunta: 'El mismo pedido, en tablas y en un documento. Las rutas no cambian, y las pruebas tampoco. ¿Qué es entonces lo que cambia cuando cambias de base de datos?'
+probar: npm start
+pasos:
+  - titulo: La tienda, en tablas
+    explica:
+      - 'Vas a escribir un **almacén de datos**: un objeto con funciones como `pedir` o `productos`. Quien lo use no tiene que saber si dentro hay SQL.'
+      - 'Empieza con PostgreSQL. Viene con el proyecto y arranca solo.'
+      - 'Las comprobaciones están en `pruebas/contrato.mjs`. Léelas: dentro de dos pasos, las mismas probarán MongoDB.'
+    haz:
+      - '`abrirPostgres(url, { ahora })`, en `src/postgres.js`, con `prepara()`, `cierra()`, `productos()` y `ponProducto({ id, nombre, precio, hay })`. Repetir `prepara` no rompe nada.'
+      - '`pedir({ cliente, lineas: [{ producto, cantidad }] })` resta y devuelve `{ id, cliente, cuando, total, estado: "hecho", lineas }`. Cada línea lleva también el `nombre` y el `precio` de ese momento.'
+      - '`pedido(id)`: el pedido, o `null`.'
+      - 'Si no quedan, `SinExistencias`; si el producto no existe, `NoExiste` (en `src/errores.js`). Todo o nada, aunque compren treinta a la vez.'
+    repasa: ['23-7', '23-8', '24-4']
+    pistas:
+      - '`UPDATE productos SET hay = hay - $2 WHERE id = $1 AND hay >= $2 RETURNING …` mira y resta en la misma orden. Si no devuelve nada, no quedaban.'
+      - 'Resta los productos siempre en el mismo orden, por ejemplo alfabético. Si no, dos pedidos pueden esperarse el uno al otro para siempre.'
+      - 'Para leer el pedido con sus líneas de una vez: `json_agg(json_build_object(…) ORDER BY orden)`.'
+    bien: 'El `id` lo creas tú, con `randomUUID()`, y no la base. En el último paso lo agradecerás.'
+  - titulo: Las rutas, sin saber qué hay debajo
+    explica:
+      - '`crearApp({ almacen })` recibe el almacén ya abierto. No importa `pg`, ni escribe SQL.'
+      - 'Los errores del almacén son tuyos, `SinExistencias` y `NoExiste`, y aquí se convierten en estados HTTP. Si dejaras salir los de `pg`, las rutas ya sabrían demasiado.'
+    haz:
+      - '`GET /productos`, `POST /pedidos` (201 y `Location`) y `GET /pedidos/:id`.'
+      - 'No quedan: 409 `sin_existencias`. No existe: 404 `no_existe`. Datos malos, o un producto repetido: 400. Otro fallo: 500 sin detalles.'
+      - 'Los errores son `{ error: { codigo, mensaje } }`.'
+    repasa: ['14-1', '14-3', '12-7']
+    pistas:
+      - 'Un solo manejador de errores al final, con `instanceof`.'
+      - 'En las comprobaciones, el almacén a veces es un objeto de mentira con una función. Si tu app funciona con él, está bien separada.'
+    bien: 'Esa frontera es lo que hace posible el resto del proyecto.'
+  - titulo: La misma tienda, en documentos
+    explica:
+      - 'Ahora MongoDB. Un pedido cabe entero en **un documento**, con sus líneas dentro: no hay segunda tabla ni nada que unir.'
+      - 'Pero vender toca varios documentos: cada producto y el pedido. También aquí hace falta una transacción.'
+    haz:
+      - '`abrirMongo(url, { ahora })`, en `src/mongo.js`, con las mismas funciones. Lo que devuelven tiene que ser **idéntico**: `id` y no `_id`, y `cuando` como texto.'
+      - 'No toques `src/app.js`.'
+    repasa: ['25-3', '25-9', '31-8']
+    pistas:
+      - 'El gemelo de `WHERE hay >= $2`: `findOneAndUpdate({ _id, hay: { $gte: n } }, { $inc: { hay: -n } }, { session })`.'
+      - '`cliente.withSession((session) => session.withTransaction(async () => …))`. Pasa `{ session }` a **cada** operación: la que lo olvide queda fuera.'
+      - '`withTransaction` puede repetir tu función si dos chocan. Que no haga nada más que hablar con la base.'
+    bien: 'Con `npm start` tienes dos tiendas, en el 3000 y en el 3001. Desde fuera no se distinguen.'
+  - titulo: Páginas y cancelaciones
+    explica:
+      - 'La misma pregunta, en dos idiomas. PostgreSQL compara parejas, `(cuando, id) < (…)`. En MongoDB hay que decirlo con palabras: antes, o a la vez y con un `id` menor.'
+    haz:
+      - '`pedidosDe(cliente, { cuantos, despues })`: primero el más nuevo. `despues` es el `id` del último que viste.'
+      - '`cancelar(id)`: devuelve el pedido con `estado: "cancelado"` y repone las unidades, una sola vez aunque llegue cuatro veces.'
+      - '`GET /pedidos?cliente=ana&cuantos=10&despues=…` (de 1 a 50) y `DELETE /pedidos/:id`.'
+    repasa: ['23-12', '25-5', '25-6']
+    pistas:
+      - 'Cancela con condición: solo si `estado` es `hecho`. Si no cambió nada, no repongas.'
+      - 'Dos pedidos pueden ser del mismo milisegundo. Por eso el `id` va en el orden.'
+      - 'Un índice para esa consulta en cada base, en `prepara()`.'
+    bien: 'Dos bases, dos formas de escribirlo y una sola respuesta.'
+  - titulo: Cuánto se ha vendido
+    explica:
+      - 'Aquí cada base enseña su carácter. En SQL, sumar es lo suyo. En MongoDB montas una cadena de etapas.'
+      - 'No traigas los pedidos para sumarlos en JavaScript: con cien mil, moverías cien mil para obtener tres números.'
+    haz:
+      - '`ventas({ desde, hasta })`: `[{ producto, unidades, total }]`, de más dinero a menos. `hasta` no se incluye, y los cancelados no cuentan.'
+      - '`GET /ventas?desde=2026-03-01&hasta=2026-04-01`.'
+    repasa: ['23-9', '25-8', '31-11']
+    pistas:
+      - 'En PostgreSQL, `sum` devuelve un número grande que `pg` da como texto. `::int` lo arregla.'
+      - 'En MongoDB: `$match`, `$unwind: "$lineas"`, `$group`, `$sort`, `$project`. El `$match`, primero.'
+      - 'Las agregaciones no convierten tipos: compara `cuando` con un `Date`, no con un texto.'
+    bien: '¿Cuál te ha costado menos? Apúntalo. Esa respuesta vale más que cualquier comparativa.'
+  - titulo: La mudanza
+    explica:
+      - 'Un día querrás cambiar de base de verdad, con los pedidos dentro. Una mudanza larga se corta alguna vez, así que tiene que poder **repetirse** sin duplicar nada.'
+    haz:
+      - 'En los dos almacenes: `todos()`, un generador asíncrono que da los pedidos sin tenerlos todos en memoria, y `guarda(pedido)`, que lo guarda tal cual o pone al día el que ya está.'
+      - '`mudar(de, a)`, en `src/mudar.js`: copia pedidos y productos, y devuelve `{ pedidos }`. Vale en los dos sentidos.'
+    repasa: ['7-8', '25-4', '24-6']
+    pistas:
+      - 'En PostgreSQL, de cien en cien: `WHERE id > $1 ORDER BY id LIMIT 100`. En MongoDB, el cursor ya se recorre con `for await`.'
+      - 'En MongoDB, `updateOne({ _id }, { $set: { estado }, $setOnInsert: resto }, { upsert: true })`.'
+      - 'Los productos, al final: son lo que más cambia mientras copias.'
+    bien: 'Los `id` viajan con sus pedidos porque no los puso ninguna base. Los enlaces de tus clientes siguen valiendo.'
+ideas:
+  - 'Un tercer almacén con `node:sqlite`. Las comprobaciones ya las tienes.'
+  - 'Escribe en las dos bases a la vez durante unos días y compara lo que responden: así se cambia de base sin parar.'
+  - 'Mide lo que tarda cada una en `pedidosDe` y en `ventas` con cien mil pedidos.'

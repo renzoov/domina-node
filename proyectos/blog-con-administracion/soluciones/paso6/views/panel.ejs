@@ -1,0 +1,29 @@
+<%- include('partes/arriba') %>
+<h1>Panel</h1>
+<p><a href="/panel/articulos/nuevo">Escribir uno nuevo</a></p>
+<ul>
+  <% for (const a of articulos) { %>
+    <li>
+      <a href="/panel/articulos/<%= a.id %>"><%= a.titulo %></a> <small><%= a.publicado ? 'publicado' : 'borrador' %></small>
+      <form method="post" action="/panel/articulos/<%= a.id %>/<%= a.publicado ? 'retirar' : 'publicar' %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button><%= a.publicado ? 'Retirar' : 'Publicar' %></button>
+      </form>
+      <form method="post" action="/panel/articulos/<%= a.id %>/borrar">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <button>Borrar</button>
+      </form>
+    </li>
+  <% } %>
+</ul>
+<h2>Comentarios por revisar</h2>
+<% for (const c of pendientes) { %>
+  <blockquote><p><%= c.texto %></p><cite><%= c.nombre %>, en «<%= c.titulo %>»</cite></blockquote>
+  <% for (const que of ['aprobar', 'borrar']) { %>
+    <form method="post" action="/panel/comentarios/<%= c.id %>/<%= que %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button><%= que === 'aprobar' ? 'Aprobar' : 'Borrar' %></button>
+    </form>
+  <% } %>
+<% } %>
+<%- include('partes/abajo') %>

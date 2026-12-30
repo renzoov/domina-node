@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package almacen.v1;
+
+service Almacen {
+  // Escribe aquí las funciones
+}

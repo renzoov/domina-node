@@ -150,9 +150,13 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
   - Las fichas salen de «En resumen» de cada lección. **Si cambia un resumen: `npm run build && npm run fichas`**; `npm run enlaces` avisa si un PDF quedó viejo.
   - `npm run apoyo` prueba en un navegador el buscador, los filtros, copiar y plegar, y que nada se desborde.
   - Novedades lleva la fecha de revisión en `novedades.yaml`: hay que repasarla con cada versión de Node. La próxima, la 27, el 22 de abril de 2027.
-- [ ] **6. Los seis proyectos.**
+- [ ] **6. Los proyectos**: 25 en `/proyectos`, por línea (6, 10 y 9). Hechos **los 25**, en local (2026-12-30): los seis de la línea 1, sin ningún paquete de npm; los demás instalan los suyos con `npm install`. Falta que el usuario los revise. Cómo se hace uno: [`escribir-proyectos.md`](escribir-proyectos.md).
+  - La página de proyectos usa la misma cabecera que las líneas, sin menú lateral. Un proyecto sin guía sale como «En camino».
+  - Botones de línea de la cabecera: número en un círculo, nombre, lecciones leídas y una vía que se llena. Al lado, «Proyectos».
+  - Los de datos traen su PostgreSQL, su MongoDB o su Redis dentro de la carpeta, en puertos al azar.
+  - **Sin ejecutar:** el flujo de GitHub Actions del paquete de npm y su publicación real. Los tipos se comprueban leyendo el texto, no con TypeScript.
 - [ ] **7. Revisión final y publicación.**
 
 ## Para más adelante
 
-WebContainers y proyectos de las líneas 2 a 4.
+WebContainers y un proyecto de la línea 4.

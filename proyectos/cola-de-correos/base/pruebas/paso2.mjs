@@ -1,0 +1,10 @@
+import { cierto, igual, pausa } from './ayuda.mjs';
+import { T, conObrero, deCola, hasta } from './correo.mjs';
+export default [
+  ['Tomar una tarea la pasa a «en curso»; terminarla, la quita', () => deCola(async (c) => { await c.pon(T(2)); const t = await c.toma(); igual([t.para, await c.cuantas(), await c.enCurso()], ['p1@a.com', 1, 1]); await c.termina(t); igual([await c.cuantas(), await c.enCurso()], [1, 0]); })],
+  ['Con la cola vacía, `toma` da null', () => deCola(async (c) => igual(await c.toma(), null))],
+  ['El obrero las hace todas, y sigue esperando más', () => deCola(async (c) => { const hechas = []; await c.pon(T(20)); await conObrero({ cola: c, trabaja: async (t) => { hechas.push(t.para); } }, async () => { await hasta(() => hechas.length === 20, 'faltan tareas'); await c.pon(T(1, 'e2')); await hasta(() => hechas.length === 21, 'no hizo la que llegó después'); }); igual(await c.enCurso(), 0); })],
+  ['Hace varias a la vez, pero no más de `aLaVez`', () => deCola(async (c) => { let ahora = 0, mayor = 0, n = 0; await c.pon(T(12)); await conObrero({ cola: c, aLaVez: 4, trabaja: async () => { mayor = Math.max(mayor, ++ahora); await pausa(20); ahora--; n++; } }, () => hasta(() => n === 12, 'faltan tareas')); igual(mayor, 4, 'A la vez, como mucho'); })],
+  ['Dos obreros nunca toman la misma', () => deCola(async (c) => { const hechas = [], trabaja = async (t) => { hechas.push(t.para); await pausa(1); }; await c.pon(T(60)); await conObrero({ cola: c, trabaja }, () => conObrero({ cola: c, trabaja }, () => hasta(() => hechas.length >= 60, 'faltan tareas'))); igual([hechas.length, new Set(hechas).size], [60, 60]); })],
+  ['`para()` espera a que acabe lo que tiene entre manos', () => deCola(async (c) => { let empezo = 0, acabo = 0; await c.pon(T(10)); await conObrero({ cola: c, aLaVez: 2, trabaja: async () => { empezo++; await pausa(50); acabo++; } }, async (b) => { await hasta(() => empezo === 2, 'no empieza'); await b.para(); igual([empezo, acabo], [2, 2], 'Empezadas y acabadas'); }); cierto(await c.cuantas() === 8, 'Las demás deben seguir en la cola'); })],
+];

@@ -1,0 +1,8 @@
+import { cierto, igual } from './ayuda.mjs';
+import { bien, falla, foro } from './foro.mjs';
+export default [
+  ['Las preguntas, primero la más nueva', () => foro(async (pide) => igual(bien(await pide('{ preguntas { nodos { id titulo votos } } }')).preguntas.nodos.map((p) => [p.id, p.titulo, p.votos]), [['3', '¿Cómo comparo dos fechas?', 0], ['2', '¿Por qué await no espera en forEach?', 0], ['1', '¿Qué es un cierre?', 0]]))],
+  ['Solo las que se piden, entre 1 y 50', () => foro(async (pide) => { igual(bien(await pide('{ preguntas(primeras: 2) { nodos { id } } }')).preguntas.nodos.length, 2); for (const n of [0, -1, 51]) falla(await pide(`{ preguntas(primeras: ${n}) { nodos { id } } }`), 'DATOS_INCORRECTOS'); })],
+  ['Una, por su id', () => foro(async (pide) => { igual(bien(await pide('query ($id: ID!) { pregunta(id: $id) { titulo texto } }', { id: '2' })).pregunta, { titulo: '¿Por qué await no espera en forEach?', texto: 'Con un for normal sí funciona.' }); for (const id of ['99', 'hola', '99999999999']) igual(bien(await pide(`{ pregunta(id: "${id}") { titulo } }`)).pregunta, null, `pregunta(id: "${id}")`); })],
+  ['Un fallo inesperado no cuenta tus secretos', () => foro(async (pide, { sql }) => { await sql('ALTER TABLE preguntas RENAME TO oculta'); const r = await pide('{ preguntas { nodos { id } } }'), t = JSON.stringify(r); cierto(r.errors?.length, 'Se esperaba un error'); cierto(!/relation|preguntas"|stacktrace|node_modules/i.test(JSON.stringify(r.errors.map((e) => [e.message, e.extensions]))), `La respuesta enseña detalles de dentro: ${t.slice(0, 200)}`); falla(r, 'INTERNO'); })],
+];

@@ -1,0 +1,57 @@
+---
+// Los proyectos, por línea. Mismo formato que en las webs hermanas: número, dibujo, temas, estado y sección para prepararse.
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { PROYECTOS, lineaDe } from '../../datos/proyectos';
+import { lineas, plano, secciones } from '../../datos/temario';
+import { enLinea, solo } from '../../util/render';
+const guias = new Map((await getCollection('proyectos')).map((g) => [g.id, g.data.pasos.length]));
+const lista = PROYECTOS.map((p, i) => { const s = secciones[p.antes]; return { ...p, n: i + 1, linea: lineaDe(i), listo: !!p.slug && guias.has(p.slug), a: { url: `/${lineas[s.linea].slug}#${s.slug}`, titulo: plano(s.titulo) } }; });
+const listos = lista.filter((p) => p.listo).length;
+---
+<Base proyectos titulo="Proyectos de Node.js para practicar · domina.node" descripcion={`${lista.length} proyectos de Node.js para construir paso a paso: un enrutador HTTP, un blog con Express, un chat en tiempo real y más.`}>
+  <main id="contenido" class="apo py">
+    <h1>Ahora, <em>constrúyelo</em></h1>
+    <p class="intro">{lista.length} programas completos, para hacer paso a paso en tu computadora. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < lista.length ? `Ya puedes construir ${listos}; los demás están en camino.` : 'Cada uno trae su guía, sus pruebas y sus soluciones.'}</p>
+    {[0, 1, 2].map((k) => (
+      <section style={`--c:var(--a${k + 1})`} aria-labelledby={`linea-${k + 1}`}>
+        <h2 id={`linea-${k + 1}`}><i aria-hidden="true">{k + 1}</i>{lineas[k].titulo}</h2>
+        <ul class="mis">{lista.filter((p) => p.linea === k).map((p) => (
+          <li class={p.talla}>
+            <p class="cima"><b><span class="oculto">Proyecto </span>{p.n}</b><span>En tu computadora</span>{!p.listo && <small>En camino</small>}</p>
+            <svg class="dibu" viewBox="0 0 240 130" aria-hidden="true" set:html={p.dibujo} />
+            <h3 set:html={enLinea(p.titulo)} />
+            <p class="re" set:html={enLinea(p.resumen)} />
+            {p.muestra && <div class="mues"><Fragment set:html={solo(p.muestra.codigo, k === 1 ? 'vista.ejs' : 'uso.mjs')} /><p set:html={enLinea(p.muestra.dice)} /></div>}
+            <ul class="tem" aria-label="Qué practicas">{p.temas.map((x) => <li set:html={enLinea(x)} />)}</ul>
+            <p class="pre">{p.listo && <a class="bt" href={`/proyectos/${p.slug}`} data-slug={p.slug} data-pasos={guias.get(p.slug!)}><span data-rotulo>Empezar</span><span class="oculto">: {plano(p.titulo)}</span></a>}<a class="sec" href={p.a.url}>Prepárate: sección {p.antes}<span class="oculto">, {p.a.titulo}</span></a></p>
+          </li>
+        ))}</ul>
+      </section>
+    ))}
+  </main>
+</Base>
+<style>
+  .py{padding-top:36px}h1{font-size:clamp(34px,5vw,68px)!important}h1 em{font-style:normal;color:var(--a1)}.py section{margin-top:48px}
+  h2{display:flex;align-items:center;gap:14px;margin-bottom:18px}h2 i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--c);color:var(--fondo);font:800 17px/1 var(--fh);font-style:normal}h2::after{content:"";flex:1;height:8px;background:repeating-linear-gradient(90deg,var(--linea) 0 4px,transparent 4px 13px)}
+  .mis{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:dense}
+  .mis>li{display:flex;flex-direction:column;gap:12px;padding:18px 20px;border:1.5px solid var(--linea);border-top:6px solid var(--c);border-radius:4px;background:var(--lado);transition:border-color .2s}.mis>li:hover{border-color:var(--c)}.mis p{margin:0}
+  .cima{display:flex;flex-wrap:wrap;align-items:center;gap:6px 11px;font-size:14px;color:var(--tenue)}.cima b{display:grid;place-items:center;min-width:34px;height:34px;border:2px solid var(--c);border-radius:4px;color:var(--c);font:700 14px/1 var(--fm)}.cima small{margin-left:auto;padding:4px 11px;border:1.5px dashed var(--c);border-radius:4px;color:var(--c);font:400 11.5px var(--fm)}
+  h3{font-size:19px!important;line-height:1.2!important}.re{color:var(--suave);line-height:1.5}.tem{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:auto 0 0;padding:0}.tem li{padding:3px 10px;border:1px solid var(--linea);border-radius:4px;background:var(--caja);font-size:13.5px;font-weight:600;color:var(--suave)}.tem :global(code){font:400 12px var(--fm)}.tem :global(em){font-style:normal}
+  .pre{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}.pre .bt{background:var(--c);border-color:var(--c);color:var(--fondo)}.sec{display:inline-flex;align-items:center;min-height:44px;color:var(--c);font-weight:700;text-underline-offset:4px}
+  .dibu{width:100%;height:150px;padding:12px;overflow:visible;border-radius:4px;background:var(--codigo);fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .gran{grid-column:span 2;grid-row:span 2}.gran .dibu{flex:1 1 clamp(170px,17vw,230px);height:auto;min-height:170px}.gran h3{font-size:clamp(23px,2.4vw,32px)!important}.gran .re{font-size:18px}
+  .mues{border:1.5px solid var(--linea);border-radius:4px;overflow:hidden;background:var(--codigo)}.mues>p{padding:10px 16px;border-top:1.5px solid var(--linea);color:var(--suave);font-size:15px}
+  @media(min-width:1181px){.ancha{grid-column:span 2;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto;column-gap:22px!important}.ancha .dibu{grid-column:2;grid-row:1/-1;height:100%;min-height:200px}.ancha>:not(.dibu){grid-column:1}}
+  .dibu :global(:is(.l,.c,.b,.ok,.no,.s)){stroke-width:3}.dibu :global(.l){stroke:#5f7bc0}.dibu :global(.c){stroke:var(--c);fill:var(--fondo)}.dibu :global(path.c){fill:none}.dibu :global(.r){fill:var(--c)}.dibu :global(path.r.an){fill:none;stroke:var(--c)}.dibu :global(.b){stroke:#fff}.dibu :global(.s){stroke:var(--fondo)}.dibu :global(.ok){stroke:var(--a1)}.dibu :global(.no){stroke:var(--mal)}.dibu :global(.an){stroke-width:9}
+  .dibu :global(text){fill:#fff;stroke:none;font:600 13px var(--fm)}.dibu :global(text.k){fill:var(--c)}.dibu :global(text.s){stroke:none;fill:var(--fondo);font-weight:800}
+  .dibu :global(.mv){transition:transform .35s}.mis>li:hover .dibu :global(.mv){transform:translateY(-4px)}
+  @media(max-width:1180px){.mis{grid-template-columns:repeat(2,minmax(0,1fr))}.gran{grid-row:auto}.mis>li:last-child:nth-child(even){grid-column:span 2}}
+  @media(max-width:700px){.mis{grid-template-columns:minmax(0,1fr)}.mis>li{grid-column:auto!important;padding:16px}.dibu{height:140px}}
+</style>
+<script>
+  import { lee, CAMBIO } from '../../guiones/progreso';
+  // Quien ya empezó un proyecto ve por dónde va
+  const pinta = () => { const { ejercicios } = lee(); document.querySelectorAll<HTMLElement>('[data-slug]').forEach((a) => { const n = (ejercicios[`proyecto/${a.dataset.slug}`] ?? []).length, t = Number(a.dataset.pasos); a.querySelector('[data-rotulo]')!.textContent = !n ? 'Empezar' : n >= t ? 'Terminado: volver a verlo' : `Seguir: ${n} de ${t} pasos`; }); };
+  document.addEventListener(CAMBIO, pinta); pinta();
+</script>

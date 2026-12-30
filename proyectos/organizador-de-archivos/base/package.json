@@ -1,0 +1,11 @@
+{
+  "name": "organizador-de-archivos",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "ejemplo": "node src/ejemplo.js",
+    "ordena": "node src/cli.js",
+    "paso": "node comprobar.mjs"
+  }
+}

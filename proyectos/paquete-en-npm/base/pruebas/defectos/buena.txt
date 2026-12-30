@@ -1,0 +1,25 @@
+const VALE = { d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000, ms: 1, };
+const parte = '(\\d+(?:\\.\\d+)?)(ms|[dhms])';
+const forma = {
+  fullmatch: (t) => new RegExp(`^\\s*(?:${parte}\\s*)+$`, 'i').test(t),
+  search: (t) => new RegExp(parte, 'i').test(t),
+};
+export function aMs(texto) {
+  if (typeof texto !== 'string') throw new TypeError('Debe ser un texto');
+  if (!forma.fullmatch(texto)) throw new RangeError(`No entiendo «${texto}»`);
+  let suma = 0;
+  for (const [, n, u] of texto.matchAll(new RegExp(parte, 'gi'))) suma += Number(n) * VALE[u.toLowerCase()];
+  return Math.round(suma);
+}
+export function aTexto(ms, { largo = false } = {}) {
+  if (ms < 0 || !Number.isFinite(ms)) throw new RangeError(`No es una duración: ${ms}`);
+  const nombres = { d: ['día', 'días'], h: ['hora', 'horas'], m: ['minuto', 'minutos'], s: ['segundo', 'segundos'], ms: ['milisegundo', 'milisegundos'] };
+  let queda = Math.round(ms);
+  const partes = [];
+  for (const [u, vale] of Object.entries(VALE)) {
+    const n = Math.floor(queda / vale);
+    queda -= n * vale;
+    if (n) partes.push(largo ? `${n} ${nombres[u][n === 1 ? 0 : 1]}` : `${n}${u}`);
+  }
+  return partes.join(' ') || (largo ? '0 milisegundos' : '0ms');
+}

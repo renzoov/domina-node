@@ -1,0 +1,97 @@
+minutos: 300
+instala: true
+pregunta: 'Queda una mesa. Ana y Luis pulsan «Reservar» en el mismo segundo, y tu programa mira a la vez para las dos: «sí, está libre». ¿Cuántas mesas has prometido?'
+probar: npm start
+pasos:
+  - titulo: Las tablas y las mesas libres
+    explica:
+      - 'Con el proyecto viene un PostgreSQL de verdad. Arranca solo con `npm start`, guarda sus datos en `datos/` y no usa el puerto de siempre: si ya tienes uno, no se tocan.'
+      - 'Las tablas se crean con **migraciones**: archivos `.sql` numerados que se aplican una vez y en orden. La primera ya está escrita.'
+      - 'Dos ratos se pisan si cada uno empieza antes de que acabe el otro. Esa es toda la fórmula.'
+    haz:
+      - '`migrar(db, carpeta)`, en `src/migrar.js`: aplica los `.sql` que falten y apunta cuáles van. Si uno falla, se deshace entero y el error dice su nombre.'
+      - 'Si arrancan dos copias de tu programa a la vez, cada archivo se aplica una sola vez.'
+      - '`GET /disponibilidad?dia=2026-03-10&hora=21:00&personas=2`: las mesas libres `{ id, sillas }` donde caben, primero la más pequeña. Una reserva ocupa 90 minutos.'
+      - 'Se reserva de 13:00 a 15:30 y de 20:00 a 22:30, cada media hora, para 1 a 6 personas. Lo demás, 400.'
+    repasa: ['24-6', '23-3', '23-6']
+    pistas:
+      - 'Cada archivo, en su transacción: `BEGIN`, el archivo, `INSERT INTO migraciones`, `COMMIT`. Usa siempre la misma conexión, la que da `db.connect()`.'
+      - '`SELECT pg_advisory_lock(7201)` es un candado con un número que eliges tú. La segunda copia espera a que lo sueltes.'
+      - '`NOT EXISTS (SELECT 1 FROM reservas r WHERE r.mesa = m.id AND r.inicio < fin AND r.fin > inicio)`. Las canceladas no cuentan.'
+    bien: 'Las 22:30 valen aunque alguien acabe justo a las 22:30: por eso es `<` y no `<=`.'
+  - titulo: Reservar
+    explica:
+      - 'La persona dice cuándo y cuántos; la mesa la eliges tú. Si das la de seis a una pareja, pierdes una cena.'
+      - '`src/personas.js` ya sabe quién es cada token. Para probar: `Authorization: Bearer ana-secreto`.'
+      - '`ahora()` da la hora del restaurante como texto, `2026-03-09T12:00:00`. En ese formato, comparar textos es comparar fechas.'
+    haz:
+      - '`POST /reservas` con `{ dia, hora, personas }`: 201, `Location` y `{ id, mesa, personas, estado, dia, hora, hasta }`.'
+      - '`GET /reservas/:id` la enseña.'
+      - 'Sin sitio, 409 con el código `completo`. Datos malos, 400. Sin token, 401.'
+      - 'Todos los errores son `{ "error": { "codigo", "mensaje" } }`.'
+    repasa: ['23-4', '14-3', '17-9']
+    pistas:
+      - 'Reutiliza la consulta del paso anterior: la primera mesa libre es la buena.'
+      - '`to_char(inicio, ''HH24:MI'')` devuelve la hora como texto. Si dejas que `pg` haga un `Date`, le aplicará la zona de tu equipo.'
+      - 'Una clase `ErrorApi` con `estado` y `codigo`, y un solo manejador al final.'
+    bien: 'Funciona. Con una persona cada vez.'
+  - titulo: En el mismo segundo
+    explica:
+      - 'Entre «está libre» y «la reservo» pasa un instante, y ahí caben otras veinte peticiones. Todas ven la mesa libre.'
+      - 'No se arregla mirando mejor. Se arregla con una regla **en la base**: dos reservas activas de la misma mesa no pueden cruzarse. PostgreSQL lo llama restricción de exclusión.'
+      - 'Si la base te dice que no, quizá quede otra mesa. Prueba la siguiente antes de rendirte.'
+    haz:
+      - 'Una migración nueva con la restricción. La primera no se toca: ya está aplicada.'
+      - 'Al reservar, si la base rechaza una mesa, prueba con la siguiente. Solo si no queda ninguna, 409.'
+    repasa: ['23-8', '23-11', '24-6']
+    pistas:
+      - '`ALTER TABLE reservas ADD CONSTRAINT … EXCLUDE USING gist (int4range(mesa, mesa, ''[]'') WITH &&, tsrange(inicio, fin) WITH &&) WHERE (estado = ''activa'')`.'
+      - 'El error trae `code: "23P01"`. Cualquier otro error, lánzalo otra vez.'
+      - '`tsrange` incluye el principio y no el final. Es justo lo que quieres.'
+    bien: 'Treinta a la vez, y solo una la consigue. Aunque mañana alguien escriba un `INSERT` a mano.'
+  - titulo: Quién puede qué
+    explica:
+      - 'Cambiar el número en la dirección es el ataque más viejo y el más común: `/reservas/7`, `/reservas/8`… Tener un token no basta. La reserva tiene que ser tuya.'
+      - 'Si no lo es, responde 404 y no 403. Un 403 ya cuenta que existe.'
+    haz:
+      - '`GET /reservas`: un cliente ve las suyas; la sala, todas. `?dia=` filtra. Cada una lleva `de`, el nombre.'
+      - '`DELETE /reservas/:id` la cancela: 204. La fila se queda, con `estado: "cancelada"`. Cancelar dos veces no es un error.'
+      - 'Un cliente cancela hasta dos horas antes; después, 409 con el código `tarde`. La sala, cuando quiera.'
+    repasa: ['17-9', '36-3', '12-7']
+    pistas:
+      - 'Pon el permiso en la consulta: `WHERE r.id = $1 AND ($2 OR r.persona = $3)`. Así no se puede olvidar en una ruta.'
+      - 'El plazo también va en el `UPDATE`. Si no cambia ninguna fila, mira por qué.'
+    bien: 'Una sola función decide quién ve qué, y la usan todas las rutas.'
+  - titulo: Mejor a otra hora
+    explica:
+      - 'Cambiar una reserva parece «cancelar y reservar». Pero si cancelas y no hay sitio a la nueva hora, la persona se quedó sin nada.'
+      - 'Las dos cosas van en una transacción: o tienes la nueva, o conservas la vieja.'
+      - 'En PostgreSQL, un error estropea la transacción entera. Si quieres seguir probando mesas, pon antes un `SAVEPOINT`.'
+    haz:
+      - '`PUT /reservas/:id` con `{ dia, hora, personas }`: 200 y la reserva cambiada, con el mismo `id`.'
+      - 'Moverla media hora en su misma mesa tiene que poderse.'
+      - 'Sin sitio: 409 `completo`, y la reserva sigue como estaba. Una cancelada: 409.'
+    repasa: ['23-7', '23-8']
+    pistas:
+      - 'Empieza con `SELECT … FOR UPDATE`: si llegan dos cambios de la misma reserva, el segundo espera.'
+      - 'Dentro de la transacción, márcala como cancelada, busca mesas libres y vuelve a activarla en la nueva. Desde fuera nadie lo ve.'
+      - 'Cuando una mesa choca: `ROLLBACK TO intento`, y la siguiente.'
+    bien: 'Eso es lo que hace buena a una transacción: puedes hacer cosas feas a mitad sin que nadie las vea.'
+  - titulo: Que otros la sepan usar
+    explica:
+      - 'OpenAPI describe tu API en un JSON que entienden las personas y los programas. Con él se generan páginas, clientes y pruebas.'
+      - 'Escrito a mano, a la semana ya miente. Sácalo de los mismos esquemas que validan.'
+    haz:
+      - '`GET /openapi.json`: OpenAPI 3.1, con todas las rutas, lo que reciben y **cada** respuesta que pueden dar, también los errores.'
+      - 'Di que hace falta un token *bearer*, menos en `/disponibilidad`.'
+      - 'Las comprobaciones comparan lo que dice con lo que responde de verdad.'
+    repasa: ['16-6', '12-6']
+    pistas:
+      - '`z.toJSONSchema(esquema, { io: "input" })` da el esquema de lo que se envía. Quita `$schema`.'
+      - 'Pon lo que se repite en `components.schemas` y cítalo: `{ "$ref": "#/components/schemas/Reserva" }`.'
+      - 'En OpenAPI la ruta se escribe `/reservas/{id}`. Y `security: []` en una operación quiere decir «esta, sin token».'
+    bien: 'Pega tu documento en el editor de Swagger y tendrás una página para probar la API.'
+ideas:
+  - 'Una lista de espera: al cancelar una reserva, se avisa a la primera persona que cabe.'
+  - 'Junta mesas: dos de dos sirven para cuatro.'
+  - 'Un recordatorio la víspera, con tu cola de correos.'

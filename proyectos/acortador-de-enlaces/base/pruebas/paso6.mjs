@@ -1,0 +1,10 @@
+import { cierto, igual, trae } from './ayuda.mjs';
+import { corto } from './corto.mjs';
+const pide = (v) => v.manda('POST', '/enlaces', { url: 'https://a.com' }), limite = { fichas: 3, cadaSegundo: 0.5 };
+export default [
+  ['Tres seguidas pasan, y la cuarta espera: 429', () => corto(async (v) => { const e = []; for (let i = 0; i < 4; i++) e.push(await pide(v)); igual(e.map((r) => r.estado), [201, 201, 201, 429]); igual(e[3].cabeceras.get('retry-after'), '2', 'Retry-After, en segundos'); }, { limite })],
+  ['Las fichas vuelven poco a poco, y sin pasarse', () => corto(async (v, { reloj }) => { for (let i = 0; i < 3; i++) await pide(v); reloj.t += 2000; igual([(await pide(v)).estado, (await pide(v)).estado], [201, 429], 'A los 2 segundos'); reloj.t += 3600_000; const e = []; for (let i = 0; i < 4; i++) e.push((await pide(v)).estado); igual(e, [201, 201, 201, 429], 'Una hora después'); }, { limite })],
+  ['Abrir enlaces no gasta', () => corto(async (v, { crea }) => { const e = await crea(); for (let i = 0; i < 20; i++) igual((await v.pide(`/${e.codigo}`)).estado, 302); }, { limite })],
+  ['Cada persona tiene su cubo, y no se guardan para siempre', async () => { const crearLimite = await trae('src/limite.js', 'crearLimite'); let t = 0; const m = crearLimite({ fichas: 1, cadaSegundo: 1, ahora: () => t }), pasa = (ip) => { let si = false; const res = { set: () => res, status: () => res, json: () => res }; m({ ip }, res, () => { si = true; }); return si; }; igual([pasa('a'), pasa('b'), pasa('a')], [true, true, false]); const suyo = Map.prototype.set; let mapa; Map.prototype.set = function (...a) { mapa = this; return suyo.apply(this, a); }; try { for (let i = 0; i < 2000; i++) { t += 10; pasa(`ip${i}`); } } finally { Map.prototype.set = suyo; } cierto(!mapa || mapa.size < 500, `Tras 2000 personas distintas guardas ${mapa?.size} cubos. Olvida los que ya estén llenos`); }],
+  ['Un enlace corto no se puede acortar otra vez', () => corto(async (v, { crea }) => { const e = await crea(); for (const url of [e.corto, 'https://COR.TO/x', 'http://cor.to/']) igual((await v.manda('POST', '/enlaces', { url })).estado, 400, url); })],
+];

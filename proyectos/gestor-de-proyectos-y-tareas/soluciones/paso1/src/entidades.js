@@ -1,0 +1,35 @@
+import { defineEntity, p } from '@mikro-orm/postgresql';
+
+export const Persona = defineEntity({
+  name: 'Persona', tableName: 'personas',
+  properties: { id: p.integer().primary(), nombre: p.text().unique() },
+});
+
+export const Equipo = defineEntity({
+  name: 'Equipo', tableName: 'equipos',
+  properties: {
+    id: p.integer().primary(),
+    nombre: p.text(),
+    miembros: () => p.manyToMany(Persona).pivotTable('equipos_personas'),
+  },
+});
+export const Proyecto = defineEntity({
+  name: 'Proyecto', tableName: 'proyectos',
+  properties: {
+    id: p.integer().primary(),
+    nombre: p.text(),
+    equipo: () => p.manyToOne(Equipo),
+    columnas: () => p.oneToMany(Columna).mappedBy('proyecto'),
+  },
+});
+export const Columna = defineEntity({
+  name: 'Columna', tableName: 'columnas',
+  properties: {
+    id: p.integer().primary(),
+    nombre: p.text(),
+    puesto: p.integer(),
+    proyecto: () => p.manyToOne(Proyecto).deleteRule('cascade'),
+  },
+});
+
+export const entidades = [Persona, Equipo, Proyecto, Columna];

@@ -1,0 +1,102 @@
+minutos: 240
+instala: true
+pregunta: 'Un blog parece sencillo, hasta que lo abres al público: alguien escribe HTML en un comentario, otro sube un archivo que no es una foto y un tercero intenta publicar por ti. ¿El tuyo aguanta?'
+probar: npm start
+pasos:
+  - titulo: Lo que ve todo el mundo
+    explica:
+      - 'El servidor arma cada página y la envía ya hecha. El navegador no necesita JavaScript para leerla.'
+      - 'Los datos ya están resueltos en `src/datos.js`: `datos.publicados()` y `datos.porSlug(slug)`. Lo tuyo son las rutas, en `src/app.js`, y las vistas, en `views/`.'
+      - '`<%= %>` escapa el texto y `<%- %>` no. Todo lo que escribió una persona va con el primero.'
+    haz:
+      - '`GET /`: los artículos publicados, cada uno con un enlace a `/articulos/<slug>`.'
+      - '`GET /articulos/:slug`: el título y el texto. Una línea en blanco separa párrafos: cada uno va en su `<p>`.'
+      - 'Un borrador responde 404, como si no existiera. Todo lo demás, 404 con una página tuya.'
+    repasa: ['14-4', '15-3', '15-4', '15-9']
+    pistas:
+      - '`res.render("portada", { titulo, articulos: datos.publicados() })`. En la vista, un `for` dentro de `<% %>`.'
+      - '`datos.porSlug` devuelve también los borradores. Mira `a?.publicado` y, si no vale, `return next()`.'
+      - 'Los párrafos: `a.cuerpo.split(/\r?\n\s*\r?\n/)`. Los formularios envían `\r\n`, así que acepta los dos.'
+    bien: 'Ya se puede leer. Abre `http://localhost:3000` y mira el código de la página: es HTML, sin más.'
+  - titulo: 'Una puerta con llave'
+    explica:
+      - 'Solo hay una persona que escribe: su correo y su huella llegan en `admin`. `src/claves.js` ya sabe comprobarla.'
+      - 'Al entrar se cambia el número de sesión con `req.session.regenerate`. Así, quien conociera el número de antes no entra contigo.'
+      - 'Si el correo no existe y respondes enseguida, se nota. Comprueba siempre contra alguna huella, aunque sea de relleno.'
+    haz:
+      - 'Pon `express-session` con una cookie llamada `sid`, `httpOnly` y `sameSite: "lax"`.'
+      - '`/entrar` enseña un formulario con `correo` y `clave`. Si algo falla: 401, el correo sigue escrito y el mensaje es el mismo en los dos casos.'
+      - '`/panel` enseña **todos** los artículos. Sin sesión, redirige con un 303 a `/entrar`.'
+      - '`POST /salir` destruye la sesión.'
+    repasa: ['17-1', '17-2', '17-3', '17-4']
+    pistas:
+      - '`crearApp` es `async`: puedes preparar la huella de relleno al principio, con `await guardar("…")`.'
+      - '`regenerate` recibe una función. Dentro de ella marca `req.session.dentro = true` y redirige.'
+      - 'Para el botón «Salir», `partes/arriba.ejs` mira `locals.dentro`. Dáselo a todas las vistas con `res.locals.dentro` en un middleware.'
+    bien: 'La contraseña nunca vuelve en la página, y la cookie no la puede leer ningún script.'
+  - titulo: Escribir y publicar
+    explica:
+      - 'Un artículo nace como **borrador**. Publicarlo es otra acción.'
+      - 'Después de guardar se redirige con un 303. Si la persona recarga, repite un `GET` y no crea otro artículo.'
+      - 'Si algo no vale, se dibuja el mismo formulario con lo que ya había escrito. Perder media hora de texto no se perdona.'
+    haz:
+      - '`/panel/articulos/nuevo` enseña el formulario (`titulo`, `cuerpo`), y `POST /panel/articulos` lo guarda.'
+      - '`/panel/articulos/:id` lo edita, y se envía a esa misma dirección.'
+      - 'Al guardar, redirige a `/panel/articulos/<id>`. Sin título o sin texto: 400, y el mensaje «Escribe un título» o «Escribe algo».'
+      - 'En el panel, un botón por artículo que envía a `/panel/articulos/<id>/publicar` o a `…/retirar`.'
+    repasa: ['14-5', '15-10', '12-5']
+    pistas:
+      - 'Crear y editar son casi lo mismo: una sola función para los dos `POST`, y una sola vista.'
+      - 'Con zod: `z.string().trim().min(1, "Escribe un título")`, y `z.flattenError(r.error).fieldErrors` para los mensajes.'
+      - 'Un botón que cambia algo va en un `<form method="post">`, nunca en un enlace.'
+    bien: 'Escribe uno, publícalo y ábrelo en otra ventana, sin sesión. Después retíralo.'
+  - titulo: Nadie publica por ti
+    explica:
+      - 'Otra web puede tener un formulario oculto que envía a **tu** blog. Si tu navegador adjunta la cookie, el servidor cree que eres tú. Se llama CSRF.'
+      - '`SameSite=Lax` ya para casi todo. La segunda barrera es un código al azar, guardado en la sesión y escrito en cada formulario: la otra web no puede leerlo.'
+      - 'Y un `GET` nunca cambia nada. Los navegadores y los buscadores abren enlaces sin preguntar.'
+    haz:
+      - 'Con la sesión abierta, crea un código al azar y ponlo en cada formulario del panel: `<input type="hidden" name="_csrf" value="…">`. También en el de salir.'
+      - 'Todo `POST` del panel sin ese código, o con otro, responde 403 y no cambia nada.'
+      - 'Añade `POST /panel/articulos/:id/borrar`, con su botón.'
+    repasa: ['17-1', '36-4', '13-5']
+    pistas:
+      - '`randomBytes(24).toString("hex")`, guardado en `req.session.csrf`. A las vistas, con `res.locals.csrf`.'
+      - 'Junta las comprobaciones en una lista y ponla en cada ruta: `const escribe = [exigeSesion, formulario, csrf];`. El orden importa: sin leer el cuerpo no hay código que mirar.'
+      - 'Compara con `timingSafeEqual`, que exige la misma longitud: compruébala antes, **en bytes**.'
+    bien: 'Dos barreras. Si mañana alguien cambia la cookie sin querer, la otra sigue ahí.'
+  - titulo: Etiquetas e imágenes
+    explica:
+      - 'Un archivo subido es lo menos fiable que recibirás: el nombre, el tipo y el tamaño los dice quien lo sube.'
+      - 'Los primeros bytes de un PNG son siempre `89 50 4e 47`, y los de un JPEG, `ff d8 ff`. Mira eso, no la extensión.'
+      - 'Una subida usa otro formato, `multipart/form-data`. Hasta que `multer` no lee el cuerpo, no existe `req.body._csrf`.'
+    haz:
+      - 'El campo `etiquetas` acepta varias, separadas por comas. Guarda una lista en minúsculas, sin vacías ni repetidas.'
+      - 'En el artículo, un enlace a `/etiquetas/<etiqueta>`, que enseña solo los publicados con ella.'
+      - '`POST /panel/articulos/:id/imagen` recibe `imagen`: PNG o JPEG, 1 MB como mucho. Si no es una imagen, 415. Si se pasa, 413.'
+      - 'Guárdala en la carpeta `subidas` con un nombre tuyo, y publícala en `/subidas/…`.'
+    repasa: ['18-1', '11-5', '14-1']
+    pistas:
+      - 'En una dirección, `sin prisa` se escribe `sin%20prisa`: usa `encodeURIComponent`.'
+      - 'El orden de la ruta: `exigeSesion, subida.single("imagen"), csrf, …`. Solo lee archivos quien tiene sesión.'
+      - 'Multer lanza un `MulterError` con `code: "LIMIT_FILE_SIZE"`. Conviértelo en un 413 en un manejador de errores.'
+    bien: 'Un nombre como `../../servidor.js` ya no puede hacer daño: ni lo miras.'
+  - titulo: Que los demás opinen
+    explica:
+      - 'Un formulario abierto a todo el mundo recibe basura desde el primer día. Dos defensas sencillas: nada se ve hasta que lo apruebas, y nadie envía cincuenta seguidos.'
+      - 'Quien comenta no tiene sesión, así que aquí no hace falta el código del paso 4: no hay ningún permiso que robar.'
+    haz:
+      - 'En cada artículo, los comentarios aprobados y un formulario (`nombre`, `texto`) que envía a `/articulos/<slug>/comentarios`.'
+      - 'Al enviar, redirige al artículo y da las gracias. Vacío: 400, sin perder lo escrito.'
+      - 'En el panel, los que esperan, con dos botones: `/panel/comentarios/<id>/aprobar` y `…/borrar`.'
+      - 'Cinco comentarios por minuto y persona. Al sexto, 429.'
+    repasa: ['13-6', '15-9', '15-10']
+    pistas:
+      - 'La redirección puede llevar `?gracias=1`. Enseña un texto fijo, nunca el que venga en la dirección.'
+      - '`rateLimit({ windowMs: 60_000, limit: 5 })`, delante de esa ruta y de ninguna otra.'
+      - 'Un artículo en borrador tampoco acepta comentarios: usa la misma comprobación en las dos rutas.'
+    bien: 'Es un blog completo, y aguanta lo que le echen. Prueba a comentar `<script>alert(1)</script>`.'
+ideas:
+  - 'Escribe en Markdown, con el paquete `marked`. Ojo: su salida es HTML, así que tendrás que limpiarla antes de usar `<%- %>`.'
+  - 'Un canal RSS en `/rss.xml`, para quien te lee desde un lector.'
+  - 'Guarda las sesiones en SQLite: ahora se pierden cada vez que reinicias.'

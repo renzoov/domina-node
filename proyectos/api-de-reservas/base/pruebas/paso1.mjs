@@ -1,0 +1,15 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cierto, enCarpeta, igual, lanza, trae } from './ayuda.mjs';
+import { DIA, api } from './mesa.mjs';
+import { conBase } from './postgres.mjs';
+const carpeta = (archivos, f) => enCarpeta((d) => { const c = join(d, 'm'); mkdirSync(c); for (const [n, t] of Object.entries(archivos)) writeFileSync(join(c, n), t); return f(c); });
+export default [
+  ['`migrar` crea las tablas, y repetirlo no hace nada', () => conBase(async ({ pool, sql }) => { const m = await trae('src/migrar.js', 'migrar'); await m(pool); await m(pool); igual((await sql('SELECT count(*)::int AS n FROM mesas'))[0].n, 4); })],
+  ['Las aplica en orden, y solo las nuevas', () => conBase(({ pool, sql }) => carpeta({ '002-b.sql': 'INSERT INTO x VALUES (2)', '001-a.sql': 'CREATE TABLE x (n int); INSERT INTO x VALUES (1)', 'notas.txt': 'nada' }, async (c) => { const m = await trae('src/migrar.js', 'migrar'); await m(pool, c); writeFileSync(join(c, '003-c.sql'), 'INSERT INTO x VALUES (3)'); await m(pool, c); igual((await sql('SELECT n FROM x')).map((f) => f.n), [1, 2, 3]); }))],
+  ['Si una falla, no queda a medias, y dice cuál', () => conBase(({ pool, sql }) => carpeta({ '001-a.sql': 'CREATE TABLE x (n int)', '002-mala.sql': 'INSERT INTO x VALUES (1); INSERT INTO y VALUES (1)' }, async (c) => { const m = await trae('src/migrar.js', 'migrar'), e = await lanza(() => m(pool, c)); cierto(/002-mala/.test(e?.message ?? ''), `El error debe nombrar el archivo. Dice: ${e?.message}`); igual((await sql('SELECT n FROM x')).length, 0, 'Filas de la migración a medias'); }))],
+  ['Si arrancan tres copias a la vez, se aplica una sola vez', () => conBase(async ({ pool, sql }) => { const m = await trae('src/migrar.js', 'migrar'); await Promise.all([m(pool), m(pool), m(pool)]); igual((await sql('SELECT count(*)::int AS n FROM mesas'))[0].n, 4); })],
+  ['`/disponibilidad` da las mesas donde caben, primero la más pequeña', () => api(async (v) => { const ve = async (n) => (await v.pide(`/disponibilidad?dia=${DIA}&hora=21:00&personas=${n}`)).json; igual(await ve(2), [{ id: 1, sillas: 2 }, { id: 2, sillas: 2 }, { id: 3, sillas: 4 }, { id: 4, sillas: 6 }]); igual((await ve(5)).map((m) => m.id), [4]); })],
+  ['Una mesa ocupada 90 minutos no sale, y al irse esa gente, sí', () => api(async (v, { sql }) => { await sql(`INSERT INTO reservas (mesa, persona, personas, inicio, fin) VALUES (4, 1, 6, '${DIA} 20:30', '${DIA} 22:00'), (3, 1, 4, '${DIA} 21:00', '${DIA} 22:30')`); await sql("UPDATE reservas SET estado = 'cancelada' WHERE mesa = 3"); const ve = async (h) => (await v.pide(`/disponibilidad?dia=${DIA}&hora=${h}&personas=4`)).json.map((m) => m.id); igual([await ve('20:00'), await ve('21:30'), await ve('22:00')], [[3], [3], [3, 4]], 'A las 20:00, 21:30 y 22:00'); })],
+  ['Una consulta que no vale: 400', () => api(async (v) => { for (const q of ['', `dia=${DIA}&hora=21:00`, `dia=${DIA}&hora=17:00&personas=2`, `dia=2026-02-30&hora=21:00&personas=2`, `dia=${DIA}&hora=21:00&personas=0`, `dia=${DIA}&hora=21:00&personas=7`]) igual((await v.pide(`/disponibilidad?${q}`)).estado, 400, `?${q}`); })],
+];

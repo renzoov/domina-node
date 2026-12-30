@@ -1,0 +1,26 @@
+extends base
+
+block titulo
+  | Tu carrito
+
+block contenido
+  h1 Tu carrito
+  if !lineas.length
+    p Está vacío. 
+      a(href="/") Mira lo que hay
+  else
+    table
+      thead: tr
+        th Producto
+        th Cantidad
+        th Importe
+      tbody
+        each l in lineas
+          tr
+            td= l.nombre
+            td
+              form(method="post" action=`/carrito/${l.slug}`)
+                input(type="number" name="cantidad" value=l.cantidad min="0" max="99" aria-label=`Cantidad de ${l.nombre}`)
+                button Cambiar
+            td= euros(l.importe)
+    p.precio Total: #{euros(total)}

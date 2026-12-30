@@ -1,0 +1,10 @@
+<%- include('partes/arriba') %>
+<h1>Panel</h1>
+<ul>
+  <% for (const a of articulos) { %>
+    <li>
+      <%= a.titulo %> <small><%= a.publicado ? 'publicado' : 'borrador' %></small>
+    </li>
+  <% } %>
+</ul>
+<%- include('partes/abajo') %>

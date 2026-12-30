@@ -1,0 +1,58 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Persona {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+  inscripciones Inscripcion[]
+  vistas        Vista[]
+
+  @@map("personas")
+}
+
+model Curso {
+  id        Int       @id @default(autoincrement())
+  titulo    String    @unique
+  lecciones Leccion[]
+  inscripciones Inscripcion[]
+
+  @@map("cursos")
+}
+
+model Leccion {
+  id      Int    @id @default(autoincrement())
+  titulo  String
+  texto   String
+  orden   Int
+  cursoId Int    @map("curso_id")
+  curso   Curso  @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+  vistas  Vista[]
+
+  @@unique([cursoId, orden])
+  @@map("lecciones")
+}
+
+model Inscripcion {
+  personaId Int      @map("persona_id")
+  cursoId   Int      @map("curso_id")
+  desde     DateTime @default(now())
+  persona   Persona  @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  curso     Curso    @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+  @@id([personaId, cursoId])
+  @@map("inscripciones")
+}
+
+model Vista {
+  personaId Int     @map("persona_id")
+  leccionId Int     @map("leccion_id")
+  persona   Persona @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  leccion   Leccion @relation(fields: [leccionId], references: [id], onDelete: Cascade)
+
+  @@id([personaId, leccionId])
+  @@map("vistas")
+}

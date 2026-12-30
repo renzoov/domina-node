@@ -1,0 +1,84 @@
+minutos: 260
+instala: true
+pregunta: 'El programa dice que quedan tres tazas, y en la estantería hay dos. ¿Quién tiene razón? ¿Y cómo averiguas cuándo dejaron de coincidir?'
+probar: npm start
+pasos:
+  - titulo: Los productos
+    explica:
+      - 'Con Drizzle las tablas se escriben en JavaScript, en `src/esquema.js`. De ahí salen las consultas y las migraciones.'
+      - 'La base también tiene reglas propias. Un «hay» de −1 no puede existir, lo intente quien lo intente.'
+      - 'Las rutas ya están en `src/app.js`. Tú haces las tablas y las funciones de `src/inventario.js`.'
+    haz:
+      - 'La tabla `productos`: `sku` (el código, que no se repite), `nombre`, `precio` en céntimos, `minimo` y `hay`, los dos con 0 por defecto. Ni `hay` ni `precio` pueden ser negativos.'
+      - '`npm run migracion -- --name productos` escribe el SQL en `migraciones/`. Léelo.'
+      - '`alta(db, { sku, nombre, precio, minimo })`: crea el producto o, si ya existe, le cambia los datos. **Nunca** `hay`.'
+      - '`ver(db, sku)`: `{ sku, nombre, precio, minimo, hay }`, o lanza `NoExiste`.'
+    repasa: ['27-3', '27-4', '27-8']
+    pistas:
+      - 'Las reglas van en la lista del final, `(t) => [ … ]`, con `check("productos_hay_no_negativo", …)`. El segundo dato es un trozo de `sql` que compara `t.hay` con 0.'
+      - '`.onConflictDoUpdate({ target: productos.sku, set: { nombre, precio, minimo } })`.'
+      - 'Si cambias el esquema antes de terminar el paso, borra la carpeta `migraciones/` y genérala otra vez. Cuando haya datos de verdad, ya no podrás.'
+    bien: 'Los precios en céntimos y enteros: así 0,1 + 0,2 no te dará sorpresas.'
+  - titulo: Cada movimiento, apuntado
+    explica:
+      - 'Guardar solo «quedan 8» no explica nada. Aquí cada unidad que entra o sale deja una línea que **no se borra nunca**. Lo que hay tiene que ser la suma.'
+      - 'Son dos cambios, el número y el apunte. Van juntos, o no va ninguno.'
+    haz:
+      - 'La tabla `movimientos`: `producto_id`, `cantidad` con signo y nunca 0, `motivo` (`compra`, `venta`, `devolucion` o `ajuste`) y `creado`. Y su migración.'
+      - '`comprar(db, sku, cantidad)` y `sacar(db, sku, cantidad)`, que apunta una `venta`. Devuelven el producto.'
+      - 'No quedan: `SinExistencias`. Una cantidad que no es un entero de 1 a un millón: `NoVale`.'
+      - 'Aunque treinta saquen a la vez.'
+    repasa: ['27-9', '23-8', '27-4']
+    pistas:
+      - 'Mirar y restar en la misma orden: en `set`, un trozo de `sql` que suma `n` a `productos.hay`; en `where`, `and(eq(…), gte(productos.hay, -n))`.'
+      - 'Escribe una sola función que mueva y apunte, y que la usen todas. Es la única puerta.'
+      - 'Los motivos: `pgEnum("motivo", […])`. Expórtalo también, o la migración no lo verá.'
+    bien: 'Ahora, si algo no cuadra, puedes leer la historia hasta encontrar el día.'
+  - titulo: La caja
+    explica:
+      - 'Una venta tiene varias líneas. Si falta una cosa, no se vende ninguna: el dinero del tique tiene que ser el de lo que sale.'
+      - 'Con dos cajas aparece otro peligro. Una bloquea las tazas y espera las libretas; la otra, al revés. Ninguna puede seguir. PostgreSQL corta una con un error.'
+    haz:
+      - 'Las tablas `ventas` (`total`, `creada`) y `lineas_venta` (`venta_id`, `producto_id`, `cantidad`, `precio`), y `venta_id` en `movimientos`, que puede faltar.'
+      - '`vender(db, [{ sku, cantidad }])`: `{ id, total, lineas: [{ sku, cantidad, precio }] }`. Todo o nada.'
+      - 'El mismo producto dos veces cuenta junto. Sin líneas: `NoVale`.'
+      - 'Veinte cajas a la vez, sin errores raros.'
+    repasa: ['27-9', '23-7', '23-8']
+    pistas:
+      - 'Junta las líneas repetidas **antes** de empezar, con un `Map`.'
+      - 'Para que no se bloqueen, todas las cajas tienen que ir en el mismo orden. Ordena por `sku`.'
+      - 'Pasa siempre `tx`. Una sola consulta con `db` se queda fuera de la transacción.'
+    bien: 'Guardas el precio en cada línea porque mañana cambiará, y el tique de hoy no.'
+  - titulo: Devoluciones y recuento
+    explica:
+      - 'Se llevaron tres y devuelven dos. Mañana vuelven con otras dos. ¿Las aceptas? Hay que saber cuántas van ya devueltas.'
+      - 'Y una vez al mes alguien cuenta la estantería. Lo que diga esa persona es la verdad; tú apuntas la diferencia.'
+    haz:
+      - '`devolver(db, ventaId, lineas)`: repone y devuelve `{ dinero }`, al precio de aquel día. Más de lo que queda por devolver: `NoVale`. Necesitas una columna nueva.'
+      - '`contar(db, sku, contado)`: `{ antes, ahora, diferencia }`. Si hay diferencia, apunta un `ajuste`.'
+      - 'Que cuadre aunque alguien venda mientras cuentas.'
+    repasa: ['27-9', '27-10', '27-8']
+    pistas:
+      - 'Una columna `devueltas` en `lineas_venta`, con 0 por defecto y un `check` entre 0 y `cantidad`.'
+      - 'El mismo truco de siempre: suma las devueltas solo si `cantidad - devueltas >= n`, en el `where` del `update`.'
+      - 'En `contar` sí necesitas leer antes de escribir. Bloquea la fila: `.for("update")`.'
+    bien: 'Un ajuste de −3 no arregla el problema, pero lo deja escrito, con fecha.'
+  - titulo: Los informes
+    explica:
+      - 'Drizzle deja escribir SQL de verdad, con ventanas y grupos, sin perder los nombres de tus columnas.'
+      - 'El último informe es para ti: dice si tu programa se ha equivocado alguna vez.'
+    haz:
+      - '`porReponer(db)`: `{ sku, hay, minimo, faltan }` de lo que está por debajo del mínimo. Primero lo que más falta; a igualdad, por `sku`.'
+      - '`masVendidos(db, { desde, hasta })`: `{ sku, unidades, dinero }`, sin lo devuelto y de más dinero a menos.'
+      - '`historial(db, sku)`: `{ cantidad, motivo, queda }`, con lo que quedaba tras cada movimiento.'
+      - '`descuadres(db)`: `{ sku, hay, suma }` de los productos cuyo `hay` no es la suma de sus movimientos.'
+    repasa: ['27-6', '27-10', '23-13']
+    pistas:
+      - 'La suma acumulada es una ventana: `sum(cantidad) over (order by id)`.'
+      - '`sum` llega como texto. `.mapWith(Number)` lo convierte.'
+      - 'Un producto sin movimientos también cuenta: `leftJoin` y `coalesce(…, 0)`.'
+    bien: 'Pon `descuadres` en una tarea de cada noche. El día que no salga vacía, sabrás dónde mirar.'
+ideas:
+  - 'Varios almacenes, y traslados de uno a otro.'
+  - 'Lotes con fecha de caducidad: se vende primero lo que caduca antes.'
+  - 'Un pedido automático al proveedor cuando algo baja del mínimo.'

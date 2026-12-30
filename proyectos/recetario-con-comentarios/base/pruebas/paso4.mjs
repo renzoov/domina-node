@@ -1,0 +1,10 @@
+import { cierto, igual } from './ayuda.mjs';
+import { arroz, cocina, envia } from './cocina.mjs';
+const I = (...n) => n.map((nombre) => ({ nombre, cantidad: 1 })), llena = async (t, p) => { for (const [titulo, ...i] of [['Tortilla de patatas', 'huevo', 'patata', 'cebolla', 'aceite'], ['Huevo frito', 'huevo', 'aceite'], ['Ensalada', 'tomate', 'cebolla', 'aceite'], ['Pan', 'harina', 'levadura', 'agua']]) await t.crear(arroz(p.ana, { titulo, ingredientes: I(...i) })); };
+export default [
+  ['`buscar` encuentra palabras en el título y en los ingredientes', () => cocina(async (t, { p }) => { await llena(t, p); const b = async (q) => (await t.buscar(q)).map((r) => r.titulo); igual(await b('cebolla').then((l) => l.sort()), ['Ensalada', 'Tortilla de patatas']); igual((await b('huevo'))[0], 'Huevo frito', 'Lo que está en el título pesa más. La primera'); igual([await b('HARINA'), await b('nave'), await b('  '), await b({ $ne: null })], [['Pan'], [], [], []]); })],
+  ['`conLoQueTengo`: primero lo que ya puedes hacer', () => cocina(async (t, { p }) => { await llena(t, p); const r = await t.conLoQueTengo([' Huevo', 'aceite', 'cebolla']); igual(r.map(({ titulo, falta }) => ({ titulo, falta })), [{ titulo: 'Huevo frito', falta: [] }, { titulo: 'Ensalada', falta: ['tomate'] }, { titulo: 'Tortilla de patatas', falta: ['patata'] }]); })],
+  ['Con un límite de lo que puede faltar', () => cocina(async (t, { p }) => { await llena(t, p); igual((await t.conLoQueTengo(['aceite'], { faltan: 1 })).map((r) => r.titulo), ['Huevo frito']); igual(await t.conLoQueTengo([]), []); })],
+  ['Lo calcula la base, en una consulta', () => cocina(async (t, { m, p }) => { await llena(t, p); const { hechas } = await envia(m, () => t.conLoQueTengo(['aceite'])); igual(hechas.length, 1, 'Consultas'); })],
+  ['Hay un índice para los ingredientes', () => cocina(async (t, { m }) => cierto(Object.values(await m.Receta.collection.indexes()).some((i) => i.key['ingredientes.nombre'] === 1), 'Falta el índice de ingredientes.nombre')) ],
+];

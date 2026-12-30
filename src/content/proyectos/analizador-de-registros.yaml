@@ -1,0 +1,92 @@
+minutos: 100
+pregunta: 'Un servidor lento, un registro de 50 GB y una computadora con 8 GB de memoria. ¿Qué ruta falla? ¿Cuánto espera la gente? Se puede saber sin cargar el archivo.'
+probar: npm run crea
+pasos:
+  - titulo: Entender una línea
+    explica:
+      - 'Un registro es un texto muy largo con una línea por petición: hora, IP, método, ruta, estado y tiempo. Antes de contar nada, hay que convertir cada línea en un objeto.'
+      - 'En un millón de líneas siempre hay alguna rota. Una línea que no se entiende no es un error del programa: se cuenta aparte y se sigue.'
+    haz:
+      - '`leerLinea(texto)` devuelve `{ hora, ip, metodo, ruta, estado, ms }`, con el estado y el tiempo como números.'
+      - 'La ruta va sin lo que hay detrás de `?`. Si no, cada búsqueda sería una ruta distinta.'
+      - 'Si no se entiende, devuelve `null`.'
+    repasa: ['8-3', '8-5']
+    pistas:
+      - 'Una expresión regular con un grupo por dato. Empieza así: `/^(\S+) (\S+) ([A-Z]+) …$/`.'
+      - 'La ruta sin consulta: `([^\s?]+)\S*`. El primer grupo se detiene en `?`, y lo demás se descarta.'
+    bien: 'Ancla siempre la expresión con `^` y `$`. Sin ellas aceptaría líneas a medias.'
+  - titulo: De trozos a líneas
+    explica:
+      - 'Un archivo no llega por líneas. Llega en trozos de 64 KB, cortados por donde sea: en medio de una línea, y hasta en medio de una letra, porque `é` ocupa dos bytes.'
+      - 'Hay que guardar lo que sobra de cada trozo y unirlo al siguiente. Aquí lo haces tú, una vez, para saber qué hace `readline` por dentro.'
+    haz:
+      - '`lineas(trozos)` es un generador asíncrono. Recibe trozos de bytes y entrega líneas enteras, sin el salto.'
+      - 'La última vale aunque no termine en salto. Los finales de Windows, `\r\n`, también.'
+      - 'Entrega cada línea en cuanto la tiene, sin leerlo todo antes.'
+    repasa: ['6-2', '6-4', '6-9']
+    pistas:
+      - '`async function* lineas(trozos)`, con un `for await` dentro y un `yield` por línea.'
+      - 'Parte por `\n`. El último pedazo está a medias: guárdalo con `partes.pop()`.'
+      - 'Para las letras cortadas, `new TextDecoder()` y `decode(trozo, { stream: true })`: él guarda los bytes sueltos.'
+    bien: 'El error de la letra cortada es de los peores: solo aparece a veces, y con tildes.'
+  - titulo: Resumir sin guardar
+    explica:
+      - 'Para contar no hace falta recordar. Un millón de peticiones con diez rutas distintas son diez contadores, no un millón de objetos.'
+      - 'Esa es la diferencia entre un programa que aguanta 50 MB y uno que aguanta 50 GB.'
+    haz:
+      - '`resumir(lineas, { top = 10 })` recorre las líneas una sola vez.'
+      - 'Devuelve `peticiones`, `ilegibles`, `estados` (`2xx`, `3xx`, `4xx` y `5xx`) y `rutas`.'
+      - '`rutas` son las `top` más pedidas, como `{ ruta, veces, fallos }`. Un fallo es un estado de 500 en adelante. En caso de empate, orden alfabético.'
+    repasa: ['6-3', '6-9']
+    pistas:
+      - 'Las rutas, en un `Map`. Con un objeto normal, una ruta que se llame igual que una propiedad heredada daría sorpresas.'
+      - 'La familia del estado: `Math.floor(estado / 100) + "xx"`.'
+      - 'Ordena al final, una vez: `b.veces - a.veces || (a.ruta < b.ruta ? -1 : 1)`.'
+    bien: 'Ojo: si las rutas llevan un número dentro, `/notas/1`, `/notas/2`…, el `Map` sí crece. Habría que agruparlas.'
+  - titulo: '¿Cuánto espera la gente?'
+    explica:
+      - 'La media engaña: con 99 respuestas de 10 ms y una de 10 segundos, da 110 ms, y nadie esperó eso. Los **percentiles** cuentan la verdad. El p95 es el tiempo que el 95 % no supera.'
+      - 'Lo normal es ordenar todos los tiempos, pero eso obliga a guardarlos. El truco: una casilla por cada milisegundo, y contar cuántas veces sale. Es un **histograma**, y ocupa siempre lo mismo.'
+    haz:
+      - 'En `src/tiempos.js`, exporta la clase `Tiempos`, con `apunta(ms)`, `cuantos` y `percentil(p)`.'
+      - '`percentil(p)` es el menor tiempo que cubre a ese tanto por ciento. Sin datos, `null`.'
+      - 'Por encima de 60 000 ms, todos van a la última casilla.'
+      - '`resumir` añade `tiempos: { p50, p95, p99 }`.'
+    repasa: ['6-1', '7-5']
+    pistas:
+      - '`new Uint32Array(60_001)` son 60 001 contadores a cero, y solo 240 KB.'
+      - 'La meta es `Math.ceil((p / 100) * cuantos)`. Suma casillas desde el 0 hasta alcanzarla.'
+    bien: 'Las herramientas de monitorización hacen algo muy parecido, con casillas más anchas a medida que crece el tiempo.'
+  - titulo: El archivo, comprimido o no
+    explica:
+      - 'Los registros viejos se guardan comprimidos. No hay que descomprimirlos antes: se descomprimen **mientras** se leen, trozo a trozo.'
+      - 'No te fíes del nombre. Todo archivo gzip empieza por los bytes `1f 8b`.'
+      - 'La última comprobación crea un registro de unos 26 MB y te deja solo 24 MB para tus objetos. Si guardas algo de más, se nota.'
+    haz:
+      - 'En `src/analizar.js`, exporta `analizar(ruta, opciones)`. Lee el archivo, lo descomprime si hace falta y devuelve el resumen.'
+      - 'Si no existe, o está dañado, debe lanzar el error. Nunca un resumen a medias.'
+    repasa: ['6-6', '6-8', '9-3']
+    pistas:
+      - 'Lee los dos primeros bytes con `open` y `read`, y cierra el archivo.'
+      - '`pipeline` admite una función al final, y devuelve lo que ella devuelva: `pipeline(lectura, (trozos) => resumir(lineas(trozos)))`.'
+      - 'Con gzip, `createGunzip()` va en medio. `pipeline` pasa los errores y lo cierra todo.'
+    bien: 'La **contrapresión** trabaja sola: si contar es más lento que leer, el disco espera.'
+  - titulo: Para personas y para programas
+    explica:
+      - 'El mismo resumen tiene dos lectores. Una persona quiere una tabla. Otro programa quiere JSON, y nada más: ni saludos, ni avisos.'
+      - 'Los errores van a `stderr`. Así, aunque alguien guarde la salida en un archivo, los ve en pantalla.'
+    haz:
+      - '`node src/cli.js acceso.log` enseña las peticiones, los estados, los tiempos y las rutas.'
+      - 'Con `--json`, solo el JSON en una línea.'
+      - 'Sin archivo, lee la entrada estándar: `cat acceso.log | node src/cli.js`.'
+      - 'Si no existe, el error nombra el archivo, y el código de salida es 1.'
+    repasa: ['9-4', '7-3', '1-5']
+    pistas:
+      - '`process.stdin` también entrega trozos: `resumir(lineas(process.stdin))`.'
+      - 'Para alinear columnas, `padEnd` en los nombres y `padStart` en los números. Para los miles, `Intl.NumberFormat("es")`.'
+      - 'Usa `process.exitCode = 1` en lugar de `process.exit(1)`: deja que termine de escribir.'
+    bien: 'Pruébalo con el millón de líneas: `npm run analiza -- acceso.log`. ¿Ves qué ruta falla? ¿Y por qué el p99 es tan alto?'
+ideas:
+  - 'Los tiempos por ruta: un `Tiempos` para cada una. Descubrirás cuál es la lenta.'
+  - 'Un `--desde` y un `--hasta` para mirar solo una hora.'
+  - 'Una gráfica en la terminal: peticiones por minuto, con bloques `▁▃▇`.'

@@ -1,0 +1,12 @@
+<%- include('partes/arriba') %>
+<article>
+  <h1><%= a.titulo %></h1>
+  <% if (a.imagen) { %><img src="/subidas/<%= a.imagen %>" alt=""><% } %>
+  <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
+    <p><%= parrafo %></p>
+  <% } %>
+  <p>
+    <% for (const e of a.etiquetas) { %><a href="/etiquetas/<%= encodeURIComponent(e) %>">#<%= e %></a> <% } %>
+  </p>
+</article>
+<%- include('partes/abajo') %>

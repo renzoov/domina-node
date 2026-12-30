@@ -1,0 +1,10 @@
+body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 system-ui, sans-serif; color: #1c1c28; }
+header { display: flex; justify-content: space-between; border-bottom: 3px solid #0a7f5a; padding-bottom: .6rem; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+article { border: 1px solid #ccc; border-radius: 6px; padding: 0 1rem; }
+.precio { font-size: 1.4rem; font-weight: 700; }
+.agotado, .error { color: #b00020; }
+form { display: grid; gap: .7rem; max-width: 26rem; }
+td form { display: flex; }
+input, button { font: inherit; padding: .5rem; }
+table { width: 100%; text-align: left; }

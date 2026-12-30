@@ -1,0 +1,18 @@
+{
+  "name": "laboratorio-de-orm",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node pruebas/arranca.mjs src/comparar.js",
+    "paso": "node comprobar.mjs"
+  },
+  "dependencies": {
+    "@prisma/orm-postgres": "^8.0.1",
+    "drizzle-orm": "^0.45.4",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1",
+    "typeorm": "^1.1.4"
+  }
+}

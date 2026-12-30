@@ -1,0 +1,11 @@
+{
+  "name": "duracion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "demo": "node src/demo.js",
+    "test": "node --test",
+    "paso": "node comprobar.mjs"
+  }
+}

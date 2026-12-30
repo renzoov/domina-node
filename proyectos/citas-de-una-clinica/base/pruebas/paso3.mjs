@@ -1,0 +1,10 @@
+import { cierto, igual, lanza } from './ayuda.mjs';
+import { DIA, clinica, falla } from './consulta.mjs';
+const cita = (o = {}) => ({ medicoId: 1, pacienteId: 1, dia: DIA, hora: '09:00', motivo: 'Revisión', ...o });
+export default [
+  ['Las horas libres: de 9:00 a 13:30, menos las ocupadas', () => clinica(async (t, { pon }) => { await pon(1, 1, '09:00'); await pon(1, 2, '13:30', 'hecha'); await pon(1, 2, '10:00', 'cancelada'); await pon(2, 2, '11:00'); igual(await t.libres(1, DIA), ['09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00']); igual((await t.libres(1, '2030-03-12')).length, 10); })],
+  ['Pedir una cita la guarda, y esa hora deja de estar libre', () => clinica(async (t, { sql }) => { const id = await t.pedir(cita()); igual((await sql('SELECT medico_id, paciente_id, motivo, estado FROM citas WHERE id = $1', [id]))[0], { medico_id: 1, paciente_id: 1, motivo: 'Revisión', estado: 'pedida' }); cierto(!(await t.libres(1, DIA)).includes('09:00')); await falla(() => t.pedir(cita({ pacienteId: 2 })), 'Ocupada'); await t.pedir(cita({ medicoId: 2 })); })],
+  ['Veinte a la vez por la misma hora: una', () => clinica(async (t) => { const r = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => t.pedir(cita({ pacienteId: 1 + (i % 3) })))); igual(r.filter((x) => x.status === 'fulfilled').length, 1); igual([...new Set(r.filter((x) => x.status === 'rejected').map((x) => x.reason.constructor.name))], ['Ocupada']); })],
+  ['Lo impide la base, y una cancelada no estorba', () => clinica(async (t, { pon }) => { await pon(1, 1, '09:00', 'cancelada'); await pon(1, 1, '09:00'); cierto(await lanza(() => pon(1, 2, '09:00')), 'Un INSERT a mano ha podido repetir hora: falta un índice único en tablas.sql'); })],
+  ['Fuera de horario, no; ni con quien no existe o ya no trabaja', () => clinica(async (t) => { for (const hora of ['08:30', '14:00', '09:15']) await falla(() => t.pedir(cita({ hora })), 'SequelizeValidationError'); await falla(() => t.pedir(cita({ medicoId: 99 })), 'NoExiste'); await falla(() => t.pedir(cita({ medicoId: 3 })), 'NoExiste'); await falla(() => t.pedir(cita({ pacienteId: 99 })), 'NoExiste'); })],
+];

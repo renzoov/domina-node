@@ -1,0 +1,96 @@
+minutos: 260
+instala: true
+pregunta: 'Pulsas «Enviar» y hay que mandar mil correos. Cada uno tarda medio segundo, el proveedor se cae a ratos y tu servidor se reinicia a mitad. ¿Cuántas personas lo reciben dos veces? ¿Y cuántas, ninguna?'
+probar: npm start
+pasos:
+  - titulo: Apuntar, y responder ya
+    explica:
+      - 'Mil correos de medio segundo son más de ocho minutos. Nadie espera eso delante de una página. Apunta el trabajo, responde **202** («aceptado, lo haré») y hazlo después.'
+      - 'La cola es una lista de Redis: se pone por un lado y se toma por el otro. Con el proyecto viene un Redis pequeño que arranca solo. No necesitas instalar nada.'
+    haz:
+      - 'En `src/cola.js`, `pon(tareas)` las añade a la lista `cola:espera`, como JSON. A cada una le pone un `id` al azar e `intento: 1`. `cuantas()` dice cuántas esperan.'
+      - '`POST /boletines` recibe `{ asunto, texto, para: [correos] }` y pone una tarea por persona: `{ envio, para, asunto, texto }`. `envio` es un id para todo el boletín.'
+      - 'Responde 202 con `{ envio, correos }`. Los repetidos cuentan una vez. Un dato malo, 400.'
+    repasa: ['18-4', '23-14', '14-5']
+    pistas:
+      - '`redis.rPush(lista, [a, b, c])` manda todas en un solo viaje. De una en una, diez mil tardan mucho más.'
+      - 'Compara los correos en minúsculas y sin espacios. `new Set(lista)` quita los repetidos.'
+      - '`express.json` rechaza cuerpos de más de 100 KB. Ya está subido a 1 MB: diez mil correos caben.'
+    bien: 'La página responde al momento. Falta quien haga el trabajo.'
+  - titulo: El obrero
+    explica:
+      - 'Un **obrero** repite siempre lo mismo: toma una tarea, la hace y la da por terminada.'
+      - 'Si la sacas de la lista y mueres antes de hacerla, se perdió. `LMOVE` la pasa a otra lista, «en las manos de alguien», en una sola orden. Solo se borra al terminar.'
+    haz:
+      - '`toma()` pasa la primera de `cola:espera` a `cola:manos` y la devuelve, o `null`. `termina(tarea)` la quita de ahí. `enCurso()` dice cuántas hay.'
+      - '`crearObrero({ cola, trabaja, aLaVez, cada })`, en `src/obrero.js`, hace hasta `aLaVez` tareas a la vez. Si no hay, vuelve a mirar en `cada` milisegundos.'
+      - '`para()` deja de tomar tareas y espera a las que ya empezó.'
+    repasa: ['4-6', '18-4', '38-2']
+    pistas:
+      - '`redis.lMove(de, a, "LEFT", "RIGHT")`. Guarda también el texto original: lo necesitas para borrarla con `redis.lRem(lista, 1, texto)`.'
+      - 'Para hacer cinco a la vez, arranca cinco bucles iguales: `Array.from({ length: aLaVez }, uno)`.'
+      - '`para()` pone una variable a `false` y espera con `Promise.all` a los bucles.'
+    bien: 'Actívalo también en `src/servidor.js` y mira la terminal: los correos salen solos.'
+  - titulo: Si falla, otra vez
+    explica:
+      - 'El proveedor falla a ratos. Insistir enseguida lo empeora: se espera 1 segundo, después 2, 4, 8…'
+      - 'Si mil tareas fallan a la vez y todas esperan justo 1 segundo, vuelven a la vez. Un poco de azar las separa.'
+      - 'Y hay fallos que no se arreglan insistiendo, como una dirección que no existe.'
+    haz:
+      - '`falla(tarea, error)`: la aparta entre `base * 2 ** (intento - 1)` y una vez y media eso, y suma uno a `intento`.'
+      - 'Tras `intentos` intentos, o si `error.permanente`, va a las fallidas, con el mensaje en `error`. `fallidas()` las devuelve.'
+      - '`despierta()` devuelve a la fila las que ya esperaron. El obrero la llama cada poco.'
+      - '`pendientes()` cuenta todo lo que falta: en la fila, en las manos y apartadas.'
+    repasa: ['37-7', '18-4', '23-14']
+    pistas:
+      - 'Un conjunto ordenado de Redis, con la hora de vuelta como puntuación: `zAdd(LUEGO, { value, score })` y `zRangeByScore(LUEGO, "-inf", ahora())`.'
+      - 'Si dos obreros despiertan la misma, `zRem` devuelve 1 a uno y 0 al otro. Solo el primero la pone en la fila.'
+      - 'Apartar una y quitarla de las manos van juntas: `redis.multi()…exec()`.'
+    bien: 'En la terminal verás que el proveedor falla uno de cada cinco, y aun así acaban saliendo todos.'
+  - titulo: Que no se pierda ninguna
+    explica:
+      - 'Cortan la luz con cinco correos en las manos. Nadie va a terminarlos, y siguen ahí para siempre.'
+      - 'La solución es un **plazo**: quien toma una tarea la tiene 30 segundos. Si no la termina, otro la recoge.'
+    haz:
+      - '`toma()` apunta hasta cuándo es suya. `termina` y `falla` borran ese apunte.'
+      - '`rescata()` devuelve a la fila las que se pasaron del plazo. El obrero también la llama cada poco.'
+      - 'Si alguien murió después de tomarla y antes de apuntar el plazo, empieza a contar cuando la encuentres.'
+    repasa: ['7-3', '23-8', '4-8']
+    pistas:
+      - 'Otro conjunto ordenado, `cola:plazos`, con el `id` y la hora límite.'
+      - 'Recorre `cola:manos` y mira el plazo de cada una con `zScore`. Si es `null`, ponle uno.'
+      - 'Para que dos no la rescaten a la vez, el que consigue borrar el plazo (`zRem` da 1) es quien la devuelve.'
+    bien: 'Ya no se pierde nada. A cambio, algo podría hacerse dos veces: si tardó de más, pero acabó.'
+  - titulo: Ni que salga dos veces
+    explica:
+      - 'Una cola fiable promete **al menos una vez**. «Exactamente una» la consigues tú, con una marca por correo.'
+      - 'Queda una rendija: envías, y mueres antes de escribir la marca. Por eso la clave viaja también al proveedor. Muchos aceptan una, y descartan el segundo.'
+    haz:
+      - '`enviador({ redis, proveedor })`, en `src/correos.js`, devuelve la función que hace una tarea. Llama a `proveedor.envia({ para, asunto, texto, clave })`.'
+      - 'Un correo ya enviado (mismo `envio` y misma persona) no se envía otra vez.'
+      - 'Si otro lo está enviando ahora, lanza un error: se volverá a mirar más tarde. Si el proveedor falla, se tiene que poder repetir.'
+      - '`POST /boletines` acepta la cabecera `Idempotency-Key` y la usa como `envio`. Así, dos clics son el mismo boletín.'
+    repasa: ['12-7', '23-14', '18-3']
+    pistas:
+      - '`redis.set(clave, "enviando", { NX: true, EX: 60 })` solo funciona para el primero. Al acabar, `"hecho"`, y que dure una semana.'
+      - 'Si no la consigues, mira qué dice: `hecho` es que ya está; otra cosa, que hay alguien en ello.'
+      - 'Al fallar, borra la marca antes de volver a lanzar el error.'
+    bien: 'Guardar primero la marca y enviar después perdería correos. Enviar y después marcar puede repetirlos. Los dos estados resuelven casi todo.'
+  - titulo: ¿Cómo va?
+    explica:
+      - 'Un 202 sin más deja a la persona a ciegas. Dale una dirección donde mirar.'
+      - 'Contar recorriendo la cola sería lento. Lleva la cuenta: cada tarea que termina suma uno.'
+    haz:
+      - '`GET /boletines/:envio` responde `{ total, enviados, fallidos, pendientes }`. Si no existe, 404.'
+      - 'Si llega otra vez la misma `Idempotency-Key`, no apuntes las tareas de nuevo.'
+      - '`POST /boletines/:envio/reintentar` devuelve a la fila sus fallidos, desde el primer intento, y responde 202 con `{ correos }`.'
+    repasa: ['12-6', '23-14', '35-4']
+    pistas:
+      - 'Un *hash* por envío: `hIncrBy("envio:…", "enviados", 1)`. Hazlo en el mismo `multi` en que terminas la tarea.'
+      - '`hGetAll` devuelve textos, y un objeto vacío si no existe.'
+      - 'Al reintentar, resta de `fallidos`. Y mira que sean de ese envío: las fallidas están todas juntas.'
+    bien: 'Manda un boletín desde la página y mira la barra. BullMQ hace todo esto y más: ahora sabes qué hay dentro.'
+ideas:
+  - 'Cambia el proveedor de mentira por `nodemailer` y un buzón de prueba.'
+  - 'Pon el obrero en su propio programa, `src/obrero-suelto.js`, y arranca tres. Mata uno a mitad.'
+  - 'Un límite de velocidad: muchos proveedores solo aceptan diez correos por segundo.'

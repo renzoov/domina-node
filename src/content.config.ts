@@ -28,4 +28,16 @@ const lecciones = defineCollection({
     ejercicios: z.array(ejercicio).min(3).refine((e) => new Set(e.map((x) => x.id)).size === e.length, 'Dos ejercicios con el mismo id'),
   }),
 });
-export const collections = { lecciones };
+/** Guías de los proyectos. El código está en proyectos/<slug> */
+const proyectos = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/proyectos' }),
+  schema: z.object({
+    minutos: z.number(),
+    pregunta: z.string(),
+    /** La orden que enseña el programa funcionando */ probar: z.string(),
+    /** Si hace falta `npm install` */ instala: z.boolean().default(false),
+    pasos: z.array(z.object({ titulo: z.string(), explica: z.array(z.string()).min(1), haz: z.array(z.string()).min(1), /** Lecciones que ayudan, como 8-3 */ repasa: z.array(z.string()).default([]), pistas: z.array(z.string()).min(2), bien: z.string() })).min(3),
+    ideas: z.array(z.string()).min(2),
+  }),
+});
+export const collections = { lecciones, proyectos };

@@ -1,0 +1,72 @@
+// Todo lo que se puede hacer con las citas. Cada función recibe primero lo que devuelve abrir().
+import { ForeignKeyConstraintError, Op, UniqueConstraintError } from 'sequelize';
+import { HORAS } from './modelos.js';
+export class Ocupada extends Error {}
+export class NoExiste extends Error {}
+export class NoSePuede extends Error {}
+
+const elDia = (dia) => { const desde = new Date(`${dia}T00:00:00Z`); return { [Op.gte]: desde, [Op.lt]: new Date(+desde + 86_400_000) }; };
+
+/** La agenda de un día, en una sola consulta. */
+export async function agenda(m, dia) {
+  const citas = await m.Cita.findAll({
+    attributes: ['id', 'inicio', 'estado'],
+    where: { inicio: elDia(dia), estado: { [Op.ne]: 'cancelada' } }, order: ['inicio', 'id'],
+    include: [{ association: 'medico', attributes: ['nombre'] }, { association: 'paciente', attributes: ['nombre'] }],
+  });
+  return citas.map((c) => ({ id: c.id, hora: c.inicio.toISOString().slice(11, 16), medico: c.medico.nombre, paciente: c.paciente.nombre, estado: c.estado }));
+}
+
+/** Los médicos en activo, con sus citas de ese día (o ninguna). */
+export async function porMedico(m, dia) {
+  const medicos = await m.Medico.findAll({
+    attributes: ['id', 'nombre'], where: { activo: true }, order: ['nombre', [{ model: m.Cita, as: 'citas' }, 'inicio']],
+    // Sin required: false, los médicos sin citas desaparecen
+    include: { association: 'citas', attributes: ['inicio'], where: { inicio: elDia(dia), estado: { [Op.ne]: 'cancelada' } }, required: false, include: { association: 'paciente', attributes: ['nombre'] } },
+  });
+  return medicos.map((x) => ({ medico: x.nombre, citas: x.citas.map((c) => `${c.inicio.toISOString().slice(11, 16)} ${c.paciente.nombre}`) }));
+}
+
+/** Las horas en que ese médico está libre. */
+export async function libres(m, medicoId, dia) {
+  const citas = await m.Cita.findAll({ attributes: ['inicio'], where: { medicoId, inicio: elDia(dia), estado: { [Op.ne]: 'cancelada' } }, raw: true });
+  const ocupadas = new Set(citas.map((c) => c.inicio.toISOString().slice(11, 19)));
+  return HORAS.filter((h) => !ocupadas.has(h)).map((h) => h.slice(0, 5));
+}
+
+/** Pide una cita. Si alguien se adelantó, lo dice la base. */
+export async function pedir(m, { medicoId, pacienteId, dia, hora, motivo }) {
+  const medico = await m.Medico.findByPk(medicoId, { attributes: ['activo'] });
+  if (!medico?.activo) throw new NoExiste('Ese médico no atiende');
+  try {
+    // El gancho apunta en el historial con esta misma transacción
+    return await m.db.transaction(async (transaction) => (await m.Cita.create({ medicoId, pacienteId, inicio: new Date(`${dia}T${hora}:00Z`), motivo }, { transaction })).id);
+  } catch (error) {
+    if (error instanceof UniqueConstraintError) throw new Ocupada('Esa hora ya no está libre');
+    if (error instanceof ForeignKeyConstraintError) throw new NoExiste('Ese paciente no existe');
+    throw error;
+  }
+}
+
+const PASOS = { pedida: ['hecha', 'cancelada', 'falta'], hecha: [], cancelada: [], falta: ['hecha'] };
+
+/** Cambia el estado de una cita, si ese paso tiene sentido. */
+export const cambiar = (m, id, estado) => m.db.transaction(async (transaction) => {
+  const cita = await m.Cita.findByPk(id, { transaction, lock: true });        // dos personas a la vez: una espera
+  if (!cita) throw new NoExiste('Esa cita no existe');
+  if (!PASOS[cita.estado].includes(estado)) throw new NoSePuede(`Una cita ${cita.estado} no puede pasar a ${estado}`);
+  await cita.update({ estado }, { transaction });
+});
+
+/** Un médico se pone enfermo: se cancelan sus citas pedidas de ese día. Devuelve a quién hay que avisar. */
+export const cancelarDia = (m, medicoId, dia) => m.db.transaction(async (transaction) => {
+  const donde = { medicoId, inicio: elDia(dia), estado: 'pedida' };
+  const citas = await m.Cita.findAll({ where: donde, transaction, lock: { level: transaction.LOCK.UPDATE, of: m.Cita }, order: ['inicio'], include: { association: 'paciente', attributes: ['correo'] } });
+  // Cita.update({ … }, { where }) sería una consulta, pero no llama a los ganchos: el historial se quedaría sin saberlo
+  for (const cita of citas) await cita.update({ estado: 'cancelada' }, { transaction });
+  return citas.map((c) => c.paciente.correo);
+});
+
+export async function historia(m, citaId) {
+  return (await m.Historial.findAll({ where: { citaId }, order: ['id'], raw: true })).map((h) => (h.de ? `${h.de} → ${h.a}` : h.a));
+}

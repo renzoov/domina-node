@@ -1,0 +1,96 @@
+minutos: 280
+instala: true
+pregunta: 'Una página del foro enseña cuarenta preguntas, cada una con su autor, sus etiquetas y sus respuestas. Con GraphQL se pide en una línea. ¿Y en la base? Si no miras, son más de cien consultas.'
+probar: npm start
+pasos:
+  - titulo: Las primeras preguntas
+    explica:
+      - 'Hay dos archivos que van juntos: el **esquema** dice qué se puede pedir (`src/esquema.js`) y los **resolutores**, cómo se consigue (`src/resolutores.js`).'
+      - 'Apollo y Express ya están conectados en `src/app.js`, y las tablas están hechas. Con `npm start` tienes una página para escribir consultas en `/graphql`.'
+    haz:
+      - 'El tipo `Pregunta` con `id`, `titulo`, `texto` y `votos`.'
+      - '`pregunta(id: ID!)`: una, o `null` si no existe. `preguntas(primeras: Int = 10)`: un objeto con `nodos`, primero la más nueva.'
+      - 'Se piden entre 1 y 50. Si no, un error con el código `DATOS_INCORRECTOS`.'
+      - 'Un error inesperado responde «Algo falló» con el código `INTERNO`. El detalle, a tu consola.'
+    repasa: ['20-2', '20-4', '20-6']
+    pistas:
+      - 'Un resolutor recibe `(padre, argumentos, contexto)`. La base está en el contexto: `(_, { id }, { db }) => …`.'
+      - 'Un error con código: `new GraphQLError(mensaje, { extensions: { code } })`.'
+      - '`formatError` recibe cada error antes de salir. El código de los inesperados es `INTERNAL_SERVER_ERROR`.'
+    bien: '`nodos` parece un rodeo. En el paso 5 verás por qué conviene tenerlo desde el principio.'
+  - titulo: Todo conectado, sin cien consultas
+    explica:
+      - 'GraphQL llama al resolutor de `autor` una vez **por pregunta**. Con cuarenta preguntas, cuarenta consultas iguales. Es el problema N+1.'
+      - 'DataLoader espera un instante, junta todos los `id` que le pidieron y hace una sola consulta: `WHERE id = ANY($1)`.'
+    haz:
+      - 'Añade `autor`, `etiquetas` (textos, en orden) y `respuestas` a `Pregunta`, y `autor` a `Respuesta`.'
+      - 'Los cargadores, en `src/cargadores.js`. Se crean nuevos en **cada petición**.'
+      - 'Cuarenta preguntas con todo dentro: seis consultas como mucho.'
+    repasa: ['20-8', '20-9', '24-5']
+    pistas:
+      - 'La función de DataLoader recibe una lista de `id` y devuelve otra **del mismo tamaño y en el mismo orden**. Los que faltan, `null`.'
+      - 'Para las listas: `Map.groupBy(filas, (f) => f.pregunta_id)`, y después `ids.map((id) => grupos.get(id) ?? [])`.'
+      - 'Mételos en el contexto: `context: async () => ({ db, cargadores: crearCargadores(db) })`.'
+    bien: 'Si los cargadores vivieran siempre, una persona vería datos viejos. O los de otra.'
+  - titulo: Preguntar y responder
+    explica:
+      - 'Las mutaciones cambian cosas. `quienEs`, en `src/tablas.js`, dice de quién es el token. Para probar: `Authorization: Bearer ana-secreto`.'
+      - 'GraphQL ya comprueba los tipos, pero `""` es un `String!` perfecto. Lo demás lo compruebas tú.'
+    haz:
+      - '`preguntar(titulo, texto, etiquetas)` y `responder(pregunta, texto)`. Devuelven lo que crearon.'
+      - 'El título, de 1 a 150 letras; los textos, de 1 a 5000; hasta 5 etiquetas de 30, en minúsculas y sin repetir.'
+      - 'Los códigos: `SIN_SESION`, `DATOS_INCORRECTOS` y `NO_EXISTE`.'
+      - 'La pregunta y sus etiquetas se guardan juntas o no se guardan.'
+    repasa: ['20-7', '20-10', '23-7']
+    pistas:
+      - 'La persona va al contexto: `context: async ({ req }) => ({ persona: await quienEs(db, req.get("Authorization")), … })`.'
+      - 'Varias etiquetas en una sola orden: `INSERT INTO etiquetas SELECT $1, unnest($2::text[])`.'
+      - 'Una función `transaccion(db, hacer)` te servirá otra vez en el próximo paso.'
+    bien: 'Quien llama recibe un código que su programa entiende y un mensaje que entiende una persona.'
+  - titulo: Un voto por persona
+    explica:
+      - 'Contar los votos en cada lectura sería lento, así que `preguntas.votos` guarda la suma. A cambio, dos sitios dicen lo mismo, y tienen que cuadrar siempre.'
+      - 'Si treinta personas votan a la vez y cada una lee «5» y escribe «6», pierdes veintinueve votos.'
+    haz:
+      - '`votar(pregunta, valor)`: 1, -1, o 0 para quitarlo. Votar otra vez cambia el voto, no suma otro.'
+      - 'Añade `miVoto` a `Pregunta`: el tuyo, o 0. También con un cargador.'
+      - '`aceptar(respuesta)`: solo quien hizo la pregunta. Se ve en `Pregunta.aceptada`.'
+      - 'No se puede votar lo propio: `NO_PUEDES`.'
+    repasa: ['23-8', '20-10', '23-7']
+    pistas:
+      - '`SELECT … FOR UPDATE` sobre la pregunta: los votos de esa pregunta entran de uno en uno.'
+      - 'Quita el voto anterior con `DELETE … RETURNING valor`, pon el nuevo y suma la diferencia: `votos = votos + (valor - antes)`.'
+      - 'El cargador de `miVoto` necesita saber quién pregunta: pásale la persona al crearlos.'
+    bien: 'La suma y los votos cambian en la misma transacción. No pueden decir cosas distintas.'
+  - titulo: La página siguiente
+    explica:
+      - 'Con `OFFSET 10`, si alguien pregunta mientras lees, la última de la página 1 sale otra vez en la 2.'
+      - 'Un **cursor** dice «sigue después de esta». Da igual lo que entre por arriba.'
+      - 'Ordenando por votos hay empates. El cursor necesita los dos datos: los votos y el `id`.'
+    haz:
+      - '`preguntas` recibe también `despues`, `etiqueta` y `orden` (`RECIENTES` o `VOTADAS`), y devuelve `siguiente`: el cursor, o `null` si no hay más.'
+      - 'Un cursor que no es tuyo: `DATOS_INCORRECTOS`.'
+    repasa: ['20-8', '23-12', '23-11']
+    pistas:
+      - 'Pide una de más. Si llega, hay otra página, y esa no la enseñes.'
+      - 'PostgreSQL compara parejas: `(votos, id) < ($1, $2)`.'
+      - 'El cursor puede ser `JSON` en `base64url`. Compruébalo al leerlo: lo escribe cualquiera.'
+    bien: 'Aquí se ve la ventaja de `nodos`: has añadido `siguiente` sin romper a quien ya usaba la consulta.'
+  - titulo: Que nadie pida la luna
+    explica:
+      - 'En REST tú decides lo que cuesta cada ruta. En GraphQL lo decide quien pregunta: con una consulta de tres líneas puede pedirte un millón de datos.'
+      - 'Se frena **antes** de ejecutar, mirando la forma de la consulta.'
+    haz:
+      - '`maxHondura(n)` y `maxCoste(n)`, en `src/frenos.js`: dos reglas de validación. Más de 6 niveles, `MUY_HONDA`. Más de 1500 puntos, `MUY_CARA`.'
+      - 'Cada campo cuesta 1, y lo que va dentro de una lista se multiplica por cuántos pides. Sin saberlo, cuenta 5 en las listas sin límite.'
+      - 'Si el número viene en una variable, cuenta el máximo. Los fragmentos también cuentan. Lo que empieza por `__` no: es el editor leyendo el esquema.'
+    repasa: ['20-12', '36-8']
+    pistas:
+      - 'Una regla recibe un contexto y devuelve un visitante: `{ Field: { enter(campo) {…}, leave() {…} } }`.'
+      - 'Guarda el multiplicador en una pila: al entrar en un campo lo apilas, y al salir lo recuperas.'
+      - 'Van en `validationRules`, y avisan con `contexto.reportError(error)`. Apollo les pone su propio código: en `formatError`, el tuyo está en `original.cause.extensions.code`.'
+    bien: 'La consulta cara se rechaza sin tocar la base. Y la página normal ni lo nota.'
+ideas:
+  - 'Una suscripción: la página de una pregunta se entera al momento de una respuesta nueva (20.11).'
+  - 'Un buscador por texto, con el índice de PostgreSQL (23.13).'
+  - 'Haz la misma página con REST, y compara cuántas peticiones y cuántos bytes cuesta.'

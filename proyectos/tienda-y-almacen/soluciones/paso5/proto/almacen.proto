@@ -1,0 +1,42 @@
+syntax = "proto3";
+
+package almacen.v1;
+
+service Almacen {
+  rpc Ver (VerRequest) returns (Existencias);
+  // Aparta lo que pide un pedido, todo o nada. Llamar otra vez con el mismo pedido no aparta más
+  rpc Reservar (ReservarRequest) returns (Reserva);
+  rpc Confirmar (PedidoRequest) returns (Reserva);
+  rpc Cancelar (PedidoRequest) returns (Reserva);
+  // Empieza con todo lo que hay, y sigue con cada cambio
+  rpc Vigilar (VigilarRequest) returns (stream Existencias);
+}
+
+message VerRequest { string producto = 1; }
+
+message Existencias {
+  string producto = 1;
+  int32 hay = 2;
+}
+
+message Linea {
+  string producto = 1;
+  int32 cantidad = 2;
+}
+message ReservarRequest {
+  string pedido = 1;
+  repeated Linea lineas = 2;
+}
+message PedidoRequest { string pedido = 1; }
+
+enum Estado {
+  ESTADO_SIN_DECIR = 0;
+  APARTADA = 1;
+  CONFIRMADA = 2;
+  CANCELADA = 3;
+}
+message Reserva {
+  string pedido = 1;
+  Estado estado = 2;
+}
+message VigilarRequest {}

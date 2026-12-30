@@ -1,0 +1,297 @@
+[
+  {
+    "id": "table.cursos",
+    "label": "Create table \"cursos\"",
+    "summary": "Creates table \"cursos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "cursos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"cursos\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"cursos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"cursos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"cursos\"",
+        "sql": "CREATE TABLE \"public\".\"cursos\" (\n  \"id\" SERIAL NOT NULL,\n  \"titulo\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"cursos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"cursos\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"cursos\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.lecciones",
+    "label": "Create table \"lecciones\"",
+    "summary": "Creates table \"lecciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"lecciones\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"lecciones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"lecciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"lecciones\"",
+        "sql": "CREATE TABLE \"public\".\"lecciones\" (\n  \"curso_id\" int4 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"orden\" int4 NOT NULL,\n  \"texto\" text NOT NULL,\n  \"titulo\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"lecciones\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"lecciones\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"lecciones\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.cursos.cursos_titulo_key",
+    "label": "Add unique constraint on \"cursos\" (titulo)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "cursos_titulo_key",
+        "table": "cursos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"cursos_titulo_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "cursos_titulo_key",
+          "public",
+          "\"public\".\"cursos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"cursos_titulo_key\" on \"cursos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"cursos_titulo_key\"",
+        "sql": "ALTER TABLE \"public\".\"cursos\" ADD CONSTRAINT \"cursos_titulo_key\" UNIQUE (\"titulo\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"cursos_titulo_key\" exists on (titulo)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "cursos_titulo_key",
+          "public",
+          "\"public\".\"cursos\"",
+          "u",
+          "[\"titulo\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.lecciones.lecciones_curso_id_orden_key",
+    "label": "Add unique constraint on \"lecciones\" (curso_id, orden)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "lecciones_curso_id_orden_key",
+        "table": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"lecciones_curso_id_orden_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "lecciones_curso_id_orden_key",
+          "public",
+          "\"public\".\"lecciones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"lecciones_curso_id_orden_key\" on \"lecciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"lecciones_curso_id_orden_key\"",
+        "sql": "ALTER TABLE \"public\".\"lecciones\" ADD CONSTRAINT \"lecciones_curso_id_orden_key\" UNIQUE (\"curso_id\", \"orden\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"lecciones_curso_id_orden_key\" exists on (curso_id, orden)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "lecciones_curso_id_orden_key",
+          "public",
+          "\"public\".\"lecciones\"",
+          "u",
+          "[\"curso_id\",\"orden\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.lecciones.lecciones_curso_id_idx_647fc86e",
+    "label": "Create index \"lecciones_curso_id_idx_647fc86e\" on \"lecciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "lecciones_curso_id_idx_647fc86e",
+        "table": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"lecciones_curso_id_idx_647fc86e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"lecciones_curso_id_idx_647fc86e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"lecciones_curso_id_idx_647fc86e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"lecciones_curso_id_idx_647fc86e\"",
+        "sql": "CREATE INDEX \"lecciones_curso_id_idx_647fc86e\" ON \"public\".\"lecciones\" (\"curso_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"lecciones_curso_id_idx_647fc86e\" exists on \"lecciones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"lecciones_curso_id_idx_647fc86e\"",
+          "i",
+          "I",
+          "\"public\".\"lecciones\"",
+          "btree",
+          "[\"curso_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.lecciones.lecciones_curso_id_fkey",
+    "label": "Add foreign key \"lecciones_curso_id_fkey\" on \"lecciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "lecciones_curso_id_fkey",
+        "table": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"lecciones_curso_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "lecciones_curso_id_fkey",
+          "public",
+          "\"public\".\"lecciones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"lecciones_curso_id_fkey\" on \"lecciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"lecciones_curso_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"lecciones\"\nADD CONSTRAINT \"lecciones_curso_id_fkey\"\nFOREIGN KEY (\"curso_id\")\nREFERENCES \"public\".\"cursos\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"lecciones_curso_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "lecciones_curso_id_fkey",
+          "public",
+          "\"public\".\"lecciones\"",
+          "f",
+          "[\"curso_id\"]",
+          "\"public\".\"cursos\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  }
+]

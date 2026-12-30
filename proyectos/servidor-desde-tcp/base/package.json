@@ -1,0 +1,10 @@
+{
+  "name": "servidor-desde-tcp",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "servidor": "node --watch src/principal.js",
+    "paso": "node comprobar.mjs"
+  }
+}

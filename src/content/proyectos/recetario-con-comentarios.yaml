@@ -1,0 +1,84 @@
+minutos: 250
+instala: true
+pregunta: 'Los ingredientes de una receta van dentro de su documento. ¿Y los comentarios? Los diez primeros caben. Los diez mil de la receta famosa, no.'
+probar: npm start
+pasos:
+  - titulo: Una receta, un documento
+    explica:
+      - 'Los ingredientes y los pasos se leen siempre con la receta, son solo suyos y no crecen sin fin. Van **dentro**. En tablas harían falta tres.'
+      - 'MongoDB acepta cualquier cosa. Las reglas las pones tú, en el esquema de Mongoose.'
+      - 'Cuidado con quien la escribió: es solo una referencia, y nadie impide borrar a esa persona.'
+    haz:
+      - 'En `src/modelos.js`, el modelo `Receta`: `titulo`, `autor` (una `Persona`), `raciones` (4 si no se dice), `ingredientes` (`nombre` en minúsculas, `cantidad` y `unidad`: `g`, `ml`, `unidad` o `cucharada`) y `pasos`. Sin ingredientes o sin pasos no hay receta.'
+      - 'En `src/recetas.js`: `crear(m, datos)` y `ver(m, id)`, que devuelven `{ id, titulo, autor, raciones, ingredientes, pasos }`. `autor` es el nombre, o `anónimo`.'
+      - '`para(m, id, raciones)`: la misma receta con las cantidades calculadas, a dos decimales como mucho. No se guarda.'
+      - 'Lo que no existe es `null`, aunque el id sea absurdo.'
+    repasa: ['31-3', '31-4', '31-7', '31-8']
+    pistas:
+      - 'El ingrediente es otro `Schema`, con `{ _id: false }`: no necesita uno propio.'
+      - 'Que una lista no esté vacía no lo dice `required`: usa `validate: [(l) => l.length > 0, "mensaje"]`.'
+      - '`mongoose.isValidObjectId(id)` antes de buscar. Si no, `hola` lanza un `CastError`.'
+    bien: 'Una lectura, un documento. No hay nada que unir.'
+  - titulo: Dos personas editando
+    explica:
+      - 'Ana y Luis abren la misma receta. Ana guarda. Luis guarda después y, sin saberlo, borra lo de Ana.'
+      - 'Cada documento lleva una versión, `__v`. Quien cambia dice qué versión leyó: si ya es otra, se le avisa.'
+    haz:
+      - '`ver` y `crear` devuelven también `version`.'
+      - '`cambiar(m, id, version, cambios)`: cambia `titulo`, `raciones`, `ingredientes` y `pasos`, solo los que lleguen, y valida. Devuelve la receta.'
+      - 'Exporta dos clases: `Anticuada`, si la versión ya no es esa, y `NoExiste`.'
+    repasa: ['31-7', '31-4', '31-5']
+    pistas:
+      - 'En las opciones del esquema, `optimisticConcurrency: true`: así `save()` comprueba la versión siempre, y no solo al tocar listas.'
+      - 'Compara al leer **y** atrapa el `VersionError` de `save()`: entre las dos cosas cabe otra persona.'
+      - 'No hagas `Object.assign(receta, cambios)`: alguien podría cambiar el autor.'
+    bien: 'Nadie espera a nadie, y nadie pisa a nadie. Quien llega tarde vuelve a leer.'
+  - titulo: Los comentarios, fuera
+    explica:
+      - 'Los comentarios crecen sin fin, y un documento no puede pasar de 16 MB. Van en su propia colección.'
+      - 'Pero enseñar «128 comentarios, 4,3 estrellas» no puede obligar a leer 128. La receta guarda la cuenta y la suma.'
+      - 'Son dos documentos que cambian a la vez: hace falta una transacción.'
+    haz:
+      - 'El modelo `Comentario`: `receta`, `autor`, `texto` y `estrellas`, de 1 a 5 y enteras. Uno por persona y receta.'
+      - '`comentar(m, id, { autor, texto, estrellas })`. Si repite, lanza `YaComentaste`.'
+      - '`comentarios(m, id, { cuantos, despues })`: `[{ id, autor, texto, estrellas }]`, primero el último.'
+      - '`ver` devuelve también `comentarios`, cuántos hay, y `media`, con un decimal, o `null` si no hay.'
+    repasa: ['31-8', '31-10', '25-9']
+    pistas:
+      - 'Uno por persona lo asegura un índice: `comentario.index({ receta: 1, autor: 1 }, { unique: true })`. El error trae `code: 11000`.'
+      - '`m.conexion.transaction(async (session) => …)`, y `{ session }` en cada llamada. Con sesión, `create` recibe una **lista**.'
+      - 'Suma con `$inc`. Si lees, sumas y guardas, veinte a la vez pierden cuentas.'
+    bien: 'Dentro lo que se lee junto; fuera lo que crece; y un resumen para no ir a buscarlo.'
+  - titulo: ¿Qué cocino hoy?
+    explica:
+      - '«Tengo huevos y aceite» es una pregunta al revés: no buscas una receta, buscas las que **casi** puedes hacer.'
+      - 'Se resuelve dentro de la base, con una cadena de etapas.'
+    haz:
+      - '`buscar(m, palabras)`: `[{ id, titulo }]`. Mira en el título y en los ingredientes, y el título pesa más.'
+      - '`conLoQueTengo(m, lista, { faltan })`: `[{ id, titulo, falta }]` de las recetas a las que les faltan, como mucho, `faltan` cosas (2 si no se dice). Primero a las que menos les falta; a igualdad, por título.'
+      - 'Un índice para los ingredientes.'
+    repasa: ['31-11', '31-10', '31-6']
+    pistas:
+      - 'Un índice de texto: `receta.index({ titulo: "text", "ingredientes.nombre": "text" }, { default_language: "spanish", weights: { titulo: 5 } })`. Se consulta con `$text`.'
+      - '`$setDifference: ["$ingredientes.nombre", lista]` da justo lo que falta.'
+      - 'Empieza con un `$match` que descarte las recetas sin nada tuyo. Ese sí usa el índice.'
+    bien: 'El índice de texto sabe español: «patata» y «patatas» son lo mismo para él.'
+  - titulo: La portada
+    explica:
+      - 'La portada enseña diez recetas con sus tres últimos comentarios. Ir a buscarlos son diez consultas más, en la página que más se visita.'
+      - 'Solución: esos tres van **también** dentro de la receta. Es una copia, y la mantienes tú.'
+      - 'MongoDB tampoco borra lo que cuelga de una receta. También es cosa tuya.'
+    haz:
+      - 'En la receta, `ultimos`: los tres últimos, `{ nombre, texto, creado }`. `ver` los devuelve.'
+      - '`portada(m, { minimo, cuantas })`: `[{ id, titulo, comentarios, media, ultimos }]` de las recetas con al menos `minimo` comentarios. Por media, después por número de comentarios y después por título. `ultimos` son textos: `Ana: Rico`.'
+      - '`borrar(m, id)`: la receta y sus comentarios. `true`, o `false` si no estaba.'
+    repasa: ['31-11', '23-10', '25-6']
+    pistas:
+      - '`$push: { ultimos: { $each: [nuevo], $position: 0, $slice: 3 } }`: lo pone el primero y corta la lista en tres.'
+      - 'Ordena por la división exacta, y redondea solo al enseñar.'
+      - 'La media no está guardada: calcúlala con `$set` y `$divide` antes de `$sort`.'
+    bien: 'Es una copia a propósito: escribir cuesta un poco más, y leer, muchísimo menos. Aquí se lee mil veces por cada comentario.'
+ideas:
+  - 'Si Ana cambia de nombre, los `ultimos` dicen el viejo. ¿Lo arreglas, o lo aceptas?'
+  - 'Fotos de cada paso, guardadas fuera de la base.'
+  - 'La lista de la compra de varias recetas, con las cantidades sumadas.'

@@ -1,0 +1,15 @@
+extends base
+
+block titulo
+  | Tu pedido
+
+block contenido
+  h1 Gracias, #{pedido.nombre}
+  p Lo enviaremos a #{pedido.direccion}. Guarda esta dirección para volver a verlo.
+  table
+    each l in pedido.lineas
+      tr
+        td= l.nombre
+        td #{l.cantidad} × #{euros(l.precio)}
+        td= euros(l.precio * l.cantidad)
+  p.precio Total: #{euros(pedido.total)}

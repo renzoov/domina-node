@@ -1,0 +1,11 @@
+import { createClient } from 'redis';
+import { cierto, igual, pausa, trae } from './ayuda.mjs';
+import { T, conObrero, deCola, hasta } from './correo.mjs';
+export default [
+  ['Si un obrero muere, su tarea vuelve cuando pasa el plazo', () => { let t = 0; return deCola(async (c) => { await c.pon(T(1)); await c.toma(); await c.rescata(); t = 999; await c.rescata(); igual([await c.cuantas(), await c.enCurso()], [0, 1], 'Antes del plazo'); t = 1001; await c.rescata(); igual([await c.cuantas(), await c.enCurso()], [1, 0], 'Después del plazo'); }, { plazo: 1000, ahora: () => t }); }],
+  ['El obrero que queda la recoge solo', () => deCola(async (c) => { const hechas = []; await c.pon(T(3)); await c.toma(); await conObrero({ cola: c, trabaja: async (t) => { hechas.push(t.para); } }, () => hasta(() => hechas.length === 3, `solo se han hecho ${hechas.length} de 3`)); igual(await c.pendientes(), 0); }, { plazo: 100 })],
+  ['Lo que terminó a tiempo no se repite', () => { let t = 0; return deCola(async (c) => { await c.pon(T(1)); await c.termina(await c.toma()); t = 5000; await c.rescata(); igual(await c.pendientes(), 0); }, { plazo: 1000, ahora: () => t }); }],
+  ['También si murió justo al tomarla, sin apuntar el plazo', () => { let t = 0; return deCola(async (c, redis) => { await c.pon(T(1)); await redis.lMove('cola:espera', 'cola:manos', 'LEFT', 'RIGHT'); await c.rescata(); t = 1001; await c.rescata(); igual(await c.cuantas(), 1); }, { plazo: 1000, ahora: () => t }); }],
+  ['Dos que rescatan a la vez no la duplican', () => { let t = 0; return deCola(async (c, redis, url) => { await c.pon(T(5)); for (let i = 0; i < 5; i++) await c.toma(); t = 1001; const otro = await createClient({ url }).on('error', () => {}).connect(), d = (await trae('src/cola.js', 'crearCola'))(otro, { plazo: 1000, ahora: () => t }); await Promise.all([c.rescata(), d.rescata(), c.rescata()]); otro.destroy(); igual(await c.cuantas(), 5); }, { plazo: 1000, ahora: () => t }); }],
+  ['Al fallar tampoco queda rastro', () => { let t = 0; return deCola(async (c) => { await c.pon(T(1)); await c.falla(await c.toma(), Object.assign(new Error('x'), { permanente: true })); t = 9999; await c.rescata(); await pausa(1); igual(await c.pendientes(), 0); cierto((await c.fallidas()).length === 1); }, { plazo: 1000, ahora: () => t }); }],
+];

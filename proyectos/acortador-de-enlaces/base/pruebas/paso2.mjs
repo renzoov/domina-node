@@ -1,0 +1,13 @@
+import crypto from 'node:crypto';
+import { syncBuiltinESMExports } from 'node:module';
+import { cierto, igual, trae } from './ayuda.mjs';
+import { corto } from './corto.mjs';
+export default [
+  ['Los códigos tienen seis letras, sin las que se confunden', async () => { const f = await trae('src/codigos.js', 'codigoNuevo'), hay = new Set(); for (let i = 0; i < 3000; i++) { const c = f(); cierto(/^[a-zA-Z2-9]{6}$/.test(c) && !/[0O1lI]/.test(c), `Sale ${c}`); hay.add(c); } cierto(hay.size > 2995, `De 3000 códigos, solo ${hay.size} son distintos`); }],
+  ['Y se usan todas por igual', async () => { const f = await trae('src/codigos.js', 'codigoNuevo'), n = {}; for (let i = 0; i < 20_000; i++) for (const l of f()) n[l] = (n[l] ?? 0) + 1; const v = Object.values(n); cierto(v.length >= 50, `Solo se usan ${v.length} letras`); cierto(Math.max(...v) / Math.min(...v) < 1.35, 'Unas letras salen mucho más que otras. Usa randomInt, no el resto de una división'); }],
+  ['No los adivina nadie: nada de `Math.random`', async () => { const f = await trae('src/codigos.js', 'codigoNuevo'), suyo = Math.random; try { Math.random = () => 0.5; cierto(new Set(Array.from({ length: 20 }, f)).size > 10, 'Tus códigos salen de Math.random'); } finally { Math.random = suyo; } }],
+  ['Si un código ya existe, prueba con otro', () => corto(async (v, { db, crea }) => { const suyo = crypto.randomInt; let n = 0; crypto.randomInt = (...a) => { const max = a.find((x) => typeof x === 'number'); return n++ < 12 ? 3 % max : suyo(max); }; syncBuiltinESMExports(); try { const a = await crea(), b = await crea(); cierto(a.codigo !== b.codigo, 'Dos enlaces con el mismo código'); igual(db.prepare('SELECT count(*) AS n FROM enlaces').get().n, 2); } finally { crypto.randomInt = suyo; syncBuiltinESMExports(); } })],
+  ['Se puede elegir el nombre', () => corto(async (v, { crea }) => { const e = await crea({ alias: 'mi-boda' }); igual(e.corto, 'https://cor.to/mi-boda'); igual((await v.pide('/mi-boda')).a, 'https://ejemplo.com/muy/largo'); })],
+  ['Si ya está cogido, 409, y el primero no cambia', () => corto(async (v, { crea }) => { await crea({ alias: 'mi-boda' }); igual((await v.manda('POST', '/enlaces', { url: 'https://malo.com', alias: 'mi-boda' })).estado, 409); igual((await v.pide('/mi-boda')).a, 'https://ejemplo.com/muy/largo'); })],
+  ['Un nombre raro: 400. Uno que usa la web: 409', () => corto(async (v) => { for (const alias of ['a', 'con espacio', '../x', 'ñandú', '', 7]) igual((await v.manda('POST', '/enlaces', { url: 'https://a.com', alias })).estado, 400, JSON.stringify(alias)); for (const alias of ['enlaces', 'API']) igual((await v.manda('POST', '/enlaces', { url: 'https://a.com', alias })).estado, 409, alias); })],
+];

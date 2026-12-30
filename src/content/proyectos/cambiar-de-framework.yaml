@@ -1,0 +1,75 @@
+minutos: 180
+instala: true
+pregunta: 'Tu API está en Express y quieres pasarla a Fastify. Son las once de la mañana y hay gente usándola. ¿Cómo cambias el motor sin parar el tren?'
+probar: npm start
+pasos:
+  - titulo: Separar lo tuyo de lo suyo
+    explica:
+      - 'Mira `src/express.js`: funciona, pero las reglas, los datos y Express están mezclados. Así no se puede cambiar una pieza sin tocar las demás.'
+      - 'Lo que hace tu API —crear una tarea, rechazar un título vacío— no depende de Express. Llévalo a un **servicio** que no sepa qué es una petición.'
+      - 'Las comprobaciones «Contrato: …» son las promesas de tu API. Serán las mismas hasta el final. Ese es el truco.'
+    haz:
+      - '`crearServicio()`, en `src/servicio.js`, con `listar(consulta)`, `ver(id)`, `crear(datos)`, `cambiar(id, datos)` y `borrar(id)`. Ahí también se validan los datos.'
+      - 'Cuando algo va mal, lanza un error con `estado`, `codigo` y su mensaje.'
+      - '`crearExpress({ servicio })` solo traduce: saca los datos de la petición, llama al servicio y responde.'
+    repasa: ['16-4', '14-3', '33-1']
+    pistas:
+      - 'Empieza por una clase `ErrorApi` con `estado` y `codigo`. El manejador de errores de Express la convierte en respuesta.'
+      - 'Con zod, `z.strictObject` rechaza los campos que sobran. En la consulta, todo llega como texto.'
+      - 'Exporta también lo que usarán los tres frameworks: comprobar la clave y convertir un error en `[estado, cuerpo]`.'
+    bien: 'Las rutas de Express caben ahora en unas pocas líneas. Es lo único que vas a cambiar.'
+  - titulo: Los dos a la vez
+    explica:
+      - 'No hace falta migrar todo de golpe. Fastify se pone delante, atiende lo que ya sabe y le pasa lo demás a Express. Se mueve una ruta, se comprueba y se publica.'
+      - 'Leer es lo primero: si algo sale mal, no se estropea ningún dato.'
+    haz:
+      - '`crearFastify({ servicio, viejo })`, en `src/fastify.js`, atiende `GET /tareas` y `GET /tareas/:id`.'
+      - 'Lo que no conoce se lo da a `viejo(req, res)`, la app de Express, con el cuerpo sin leer.'
+      - 'Los dos comparten el mismo `servicio`. Enciéndelo así en `src/servidor.js`.'
+    repasa: ['19-2', '19-3', '38-7']
+    pistas:
+      - 'Fastify lee el cuerpo antes de llegar a su manejador de 404, y Express se quedaría esperando. El *hook* `onRequest` va antes de esa lectura.'
+      - 'Dentro del hook, `req.is404` dice si Fastify conoce la ruta.'
+      - '`reply.hijack()` le dice a Fastify que no responda. Después: `viejo(req.raw, reply.raw)`.'
+    bien: 'Nadie ha notado nada, y la mitad del tráfico ya pasa por el nuevo.'
+  - titulo: Lo que escribe
+    explica:
+      - 'Los errores son lo que más cambia entre frameworks. Fastify tiene los suyos, con otros nombres y otra forma. Quien usa tu API no tiene por qué enterarse.'
+      - 'Y tiene costumbres propias: acepta `text/plain`, y con sus esquemas convierte `7` en `"7"`. Tu contrato dice otra cosa.'
+    haz:
+      - 'Pasa `POST`, `PATCH` y `DELETE` a Fastify.'
+      - 'Sin la clave, 401. JSON roto, 400. Otro tipo de cuerpo, o ninguno, 415. Más de 100 KB, 413. Siempre con `{ error: { codigo, mensaje } }`.'
+    repasa: ['19-4', '14-1', '12-6']
+    pistas:
+      - '`setErrorHandler` recibe todos los errores. Los de Fastify traen un `code`, como `FST_ERR_CTP_INVALID_JSON_BODY`. Haz una tabla.'
+      - '`bodyLimit` va en las opciones de `Fastify()`, en bytes.'
+      - '`app.removeContentTypeParser("text/plain")` deja solo JSON. Un `POST` sin cuerpo no trae `Content-Type`: míralo tú, en un hook.'
+    bien: 'Si las comprobaciones del contrato no existieran, ¿cuántas de estas diferencias habrías visto antes que tus usuarios?'
+  - titulo: Adiós, Express
+    explica:
+      - 'Cuando a la app vieja no le llega nada, se puede quitar. Es el paso que se olvida: muchos equipos se quedan años con los dos.'
+    haz:
+      - '`crearFastify({ servicio })` funciona sola, sin `viejo`. Las direcciones que no existen también responden con la forma de siempre.'
+      - '`src/servidor.js` ya no nombra a Express.'
+    repasa: ['19-4', '33-5']
+    pistas:
+      - 'Quita el hook que reenviaba y pon un `setNotFoundHandler` que lance tu error de 404.'
+      - 'En un proyecto real quedaría `npm uninstall express`. Aquí no lo hagas: las comprobaciones de los pasos anteriores lo usan.'
+    bien: 'Un framework entero cambiado, y el contrato no se ha movido.'
+  - titulo: Y ahora, Hono
+    explica:
+      - 'Si de verdad separaste lo tuyo, un tercer framework es una tarde. Hono usa las piezas de la web, `Request` y `Response`, y por eso funciona también fuera de Node.'
+      - 'Aquí no hay `req` ni `res`: hay un contexto `c`, y cada función **devuelve** la respuesta.'
+    haz:
+      - '`crearHono({ servicio })`, en `src/hono.js`, con todas las rutas.'
+      - 'Cumple el mismo contrato, incluidos el 413 y el 415.'
+    repasa: ['19-5', '19-7', '19-8']
+    pistas:
+      - '`c.req.json()` lanza si el JSON está roto. Atrápalo y lanza tu error.'
+      - 'El límite está en `hono/body-limit`: `bodyLimit({ maxSize, onError })`.'
+      - '`app.onError((error, c) => …)` y `app.notFound((c) => …)`. Un 204 es `c.body(null, 204)`.'
+    bien: 'Tres frameworks y un solo servicio. Elige por lo que ofrecen, no por miedo a cambiar.'
+ideas:
+  - 'Mide los tres con `autocannon` (37.1). ¿La diferencia se nota cuando cada petición consulta una base de datos?'
+  - 'Pasa también las pruebas del contrato a `node:test`, y ejecútalas contra tu servidor de verdad con una variable `URL`.'
+  - 'Manda solo el 10 % del tráfico a la versión nueva, y compara los errores.'

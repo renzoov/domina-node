@@ -1,0 +1,8 @@
+<%- include('partes/arriba') %>
+<article>
+  <h1><%= a.titulo %></h1>
+  <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
+    <p><%= parrafo %></p>
+  <% } %>
+</article>
+<%- include('partes/abajo') %>

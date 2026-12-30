@@ -1,0 +1,34 @@
+import path from 'node:path';
+import { randomUUID } from 'node:crypto';
+import express from 'express';
+import { z } from 'zod';
+
+const Boletin = z.object({
+  asunto: z.string().trim().min(1).max(150),
+  texto: z.string().trim().min(1),
+  para: z.array(z.string().trim().toLowerCase().pipe(z.email())).min(1).max(10_000).transform((l) => [...new Set(l)]),
+});
+
+export function crearApp({ cola }) {
+  const app = express();
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.static(path.join(import.meta.dirname, '../public')));
+
+  app.post('/boletines', async (req, res) => {
+    const r = Boletin.safeParse(req.body);
+    if (!r.success) return res.status(400).json({ error: 'Revisa el boletín', campos: z.flattenError(r.error).fieldErrors });
+    const { asunto, texto, para } = r.data, trae = req.get('Idempotency-Key');
+    if (trae !== undefined && !/^[\w-]{8,64}$/.test(trae)) return res.status(400).json({ error: 'La Idempotency-Key lleva de 8 a 64 letras, números o guiones' });
+    const envio = trae ?? randomUUID();
+    if (trae && (await cola.progreso(envio))) return res.status(202).json({ envio, correos: para.length });   // ya lo teníamos
+    await cola.pon(para.map((p) => ({ envio, para: p, asunto, texto })));
+    res.status(202).json({ envio, correos: para.length });
+  });
+
+  app.get('/boletines/:envio', async (req, res) => {
+    const p = await cola.progreso(req.params.envio);
+    p ? res.json(p) : res.status(404).json({ error: 'No existe ese envío' });
+  });
+  app.post('/boletines/:envio/reintentar', async (req, res) => res.status(202).json({ correos: await cola.reintenta(req.params.envio) }));
+  return app;
+}

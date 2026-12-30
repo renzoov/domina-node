@@ -1,0 +1,5 @@
+import { igual, trae } from './ayuda.mjs';
+import { con } from './web.mjs';
+export const DIA = 24 * 3600_000;
+export const corto = async (usa, opciones = {}) => { const [crearApp, abrirDatos] = await Promise.all([trae('src/app.js', 'crearApp'), trae('src/datos.js', 'abrirDatos')]), db = abrirDatos(), reloj = { t: Date.UTC(2026, 2, 9, 12) }; const app = crearApp({ db, publica: 'https://cor.to', ahora: () => reloj.t, limite: { fichas: 1e6 }, ...opciones }); return con(app, (v) => usa(v, { db, reloj, app, crea: async (datos) => { const r = await v.manda('POST', '/enlaces', { url: 'https://ejemplo.com/muy/largo', ...datos }); igual(r.estado, 201, `POST /enlaces con ${JSON.stringify(datos ?? {})} responde (${r.texto})`); return r.json; } })); };
+export const espia = (db) => { let n = 0; const suya = db.prepare.bind(db); db.prepare = (q) => { const s = suya(q); for (const m of ['get', 'all', 'run']) { const f = s[m].bind(s); s[m] = (...a) => { if (/enlaces/i.test(q)) n++; return f(...a); }; } return s; }; return () => n; };

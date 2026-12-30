@@ -1,0 +1,19 @@
+<%- include('partes/arriba') %>
+<h1><%= titulo %></h1>
+<form method="post" action="/panel/articulos<%= valores.id ? `/${valores.id}` : '' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label>Título <input name="titulo" value="<%= valores.titulo ?? '' %>"></label>
+  <% if (errores.titulo) { %><p class="error"><%= errores.titulo[0] %></p><% } %>
+  <label>Texto <textarea name="cuerpo" rows="12"><%= valores.cuerpo ?? '' %></textarea></label>
+  <% if (errores.cuerpo) { %><p class="error"><%= errores.cuerpo[0] %></p><% } %>
+  <label>Etiquetas, separadas por comas <input name="etiquetas" value="<%= valores.etiquetas ?? '' %>"></label>
+  <button>Guardar</button>
+</form>
+<% if (valores.id) { %>
+  <form method="post" action="/panel/articulos/<%= valores.id %>/imagen" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label>Imagen <input type="file" name="imagen" accept="image/png,image/jpeg"></label>
+    <button>Subir</button>
+  </form>
+<% } %>
+<%- include('partes/abajo') %>

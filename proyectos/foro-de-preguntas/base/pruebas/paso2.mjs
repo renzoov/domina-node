@@ -1,0 +1,10 @@
+import { cierto, igual } from './ayuda.mjs';
+import { bien, foro } from './foro.mjs';
+const TODO = '{ preguntas(primeras: 50) { nodos { id autor { nombre } etiquetas respuestas { texto autor { nombre } } } } }';
+export default [
+  ['Cada pregunta trae su autor, sus etiquetas y sus respuestas', () => foro(async (pide) => { const [, , p] = bien(await pide(TODO)).preguntas.nodos; igual([p.autor.nombre, p.etiquetas, p.respuestas.map((r) => [r.texto, r.autor.nombre])], ['Ana', ['funciones'], [['Una función que recuerda las variables de donde nació.', 'Luis'], ['Piensa en una mochila.', 'Eva']]]); })],
+  ['Sin respuestas ni etiquetas, listas vacías', () => foro(async (pide, { sql }) => { await sql("INSERT INTO preguntas (persona_id, titulo, texto) VALUES (3, 'x', 'y')"); const [p] = bien(await pide(TODO)).preguntas.nodos; igual([p.etiquetas, p.respuestas], [[], []]); })],
+  ['Cuarenta preguntas con todo dentro no son cien consultas', () => foro(async (pide, { sql, cuenta }) => { await sql("INSERT INTO preguntas (persona_id, titulo, texto) SELECT 1 + i % 3, 'p' || i, 'x' FROM generate_series(1, 37) i"); await sql("INSERT INTO respuestas (pregunta_id, persona_id, texto) SELECT id, 1 + id % 3, 'r' FROM preguntas"); cuenta.n = 0; igual(bien(await pide(TODO)).preguntas.nodos.length, 40); cierto(cuenta.n <= 6, `Se han hecho ${cuenta.n} consultas. Con DataLoader bastan cinco o seis`); })],
+  ['Lo que no se pide no se busca', () => foro(async (pide, { cuenta }) => { cuenta.n = 0; cuenta.hechas = []; bien(await pide('{ preguntas { nodos { titulo } } }')); igual(cuenta.hechas.filter((q) => /FROM (respuestas|etiquetas) WHERE pregunta_id/.test(q)), []); })],
+  ['Una petición no recuerda lo de otra', () => foro(async (pide, { sql }) => { bien(await pide(TODO)); await sql("UPDATE personas SET nombre = 'Ana María' WHERE id = 1"); igual(bien(await pide('{ pregunta(id: "1") { autor { nombre } } }')).pregunta.autor.nombre, 'Ana María', 'Los cargadores se crean nuevos en cada petición. El nombre'); })],
+];

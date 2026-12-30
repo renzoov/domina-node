@@ -1,0 +1,82 @@
+minutos: 200
+instala: true
+pregunta: '¿En qué se te fue el dinero en marzo? Para saberlo hay que apuntar rápido, sumar sin perder un céntimo y mirar los meses juntos. Hazte tu panel.'
+probar: npm start
+pasos:
+  - titulo: Números y fechas que se entienden
+    explica:
+      - 'Handlebars casi no deja escribir lógica en las plantillas. Lo que falte se añade con un *helper*: una función tuya que se usa por su nombre, `{{euros importe}}`.'
+      - '`src/app.js` ya conecta Handlebars y le pasa todo lo que exporte `src/helpers.js`. El marco común está en `views/layouts/main.handlebars`.'
+    haz:
+      - 'Completa `euros` (`1250` es «12,50 €») y `dia` (`2026-03-09` es «9 de marzo»).'
+      - '`GET /`: una tabla con los gastos, primero el más nuevo, y «Total: …» al final.'
+      - 'Si no hay, escribe «No hay ningún gasto» en lugar de la tabla.'
+    repasa: ['15-7', '15-8', '15-9']
+    pistas:
+      - '`Intl.NumberFormat` e `Intl.DateTimeFormat` saben español: `new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })`.'
+      - 'Sin `timeZone: "UTC"`, en América `2026-03-09` se convierte en el día 8.'
+      - 'En la plantilla: `{{#each gastos}} … {{/each}}`, y `{{#if gastos.length}} … {{else}} … {{/if}}`.'
+    bien: 'La plantilla dice **qué** enseña y el helper, **cómo**. Si cambias de moneda, tocas una línea.'
+  - titulo: Apuntar sin pelearse con la coma
+    explica:
+      - 'La gente escribe `12,50`, `12.5`, `1.234,50` o `3 €`. `Number("12,50")` es `NaN`.'
+      - 'Y ojo con los decimales: `19.99 * 100` da `1998.9999999999998`. Para no perder un céntimo, trabaja con el texto.'
+    haz:
+      - '`aCentimos(texto)`, en `src/importe.js`: devuelve céntimos, o `null` si no se entiende. Un punto con tres cifras detrás separa miles: `1.234` son mil doscientos treinta y cuatro.'
+      - 'En `/`, un formulario con `fecha`, `tipo`, `concepto` e `importe` que envía a `/gastos`. Los tipos están en `TIPOS`.'
+      - 'Con errores: 400, y todo lo escrito sigue ahí, también el tipo elegido. Si va bien, 303 a la lista.'
+      - 'La fecha de hoy viene ya puesta. Usa `ahora()`, que recibe `crearApp`.'
+    repasa: ['15-10', '14-5', '15-8']
+    pistas:
+      - 'Separa los euros de los céntimos con `split(".")` y completa con `padEnd(2, "0")`: así no hay decimales de por medio.'
+      - 'Para el `selected` necesitas comparar, y Handlebars no sabe. Escribe un helper de bloque: `{{#si a b}}…{{/si}}`.'
+      - '`z.iso.date()` rechaza también el 30 de febrero.'
+    bien: 'Apunta el café de hoy: `1,40`.'
+  - titulo: Mes a mes
+    explica:
+      - 'Una lista con todo no sirve de mucho. El mes va en la dirección, `/?mes=2026-03`, y así cada uno se puede guardar o compartir.'
+      - 'Lo que llega en la dirección lo escribe cualquiera: puede ser `2026-13`, o venir repetido, y entonces es una lista.'
+    haz:
+      - '`masMeses(mes, cuantos)`, en `src/meses.js`: `masMeses("2026-01", -1)` es `2025-12`.'
+      - '`/` enseña solo el mes pedido, o el de hoy. Con su nombre («marzo de 2026») y enlaces al anterior y al siguiente.'
+      - 'Un mes que no existe responde 400.'
+      - 'Al apuntar un gasto, vuelve al mes de ese gasto.'
+    repasa: ['12-3', '15-4', '13-5']
+    pistas:
+      - '`new Date(Date.UTC(año, mes - 1 + cuantos, 1))` ya sabe cruzar los años.'
+      - 'Un middleware `leeMes` comprueba el mes y lo deja en `req.mes`. Te servirá en las tres páginas que vienen.'
+      - 'El nombre del mes, con otro helper: `{{nombreMes mes}}`. No le pongas el mismo nombre que a un dato: se confunden.'
+    bien: 'El navegador ya sabe ir atrás: cada mes es una dirección.'
+  - titulo: ¿En qué se va?
+    explica:
+      - 'Sumar por tipo es trabajo de la base de datos: `GROUP BY tipo`. Traer todas las filas para sumarlas tú funciona con cien, y se arrastra con un millón.'
+      - 'Tres partes iguales son 33, 33 y 33: falta uno. Para que siempre sumen 100, da los puntos que faltan a quien más decimales perdió.'
+    haz:
+      - '`porTipo(db, mes)`, en `src/informes.js`: `[{ tipo, total, cuantos, porciento }]`, de más a menos.'
+      - '`GET /informe?mes=…`: cada tipo con su total, su porcentaje y una barra, `style="width: 86%"`.'
+      - 'Un enlace al informe desde todas las páginas, sin perder el mes.'
+    repasa: ['25-4', '39-2', '39-6']
+    pistas:
+      - '`SELECT tipo, SUM(importe) AS total, COUNT(*) AS cuantos … GROUP BY tipo ORDER BY total DESC`.'
+      - 'Redondea todos hacia abajo, mira cuántos faltan hasta 100 y repártelos según `exacto % 1`.'
+      - 'Un mes sin gastos divide entre cero. Con una lista vacía no hay nada que dividir.'
+    bien: 'Una barra es un `<div>` con ancho. No hacía falta ninguna librería.'
+  - titulo: Seis meses, y a Excel
+    explica:
+      - 'Un número solo dice poco. Al lado del mes anterior, dice mucho.'
+      - 'Agrupar por mes no devuelve los meses vacíos: tienes que ponerlos tú, o el gráfico miente.'
+      - 'Un CSV parece inocente, pero si un concepto empieza por `=`, Excel lo ejecuta.'
+    haz:
+      - 'En el informe: «… más que el mes anterior» o «… menos», y los seis últimos meses, con una columna cada uno (`height: …%`).'
+      - '`GET /gastos.csv?mes=…` descarga `gastos-2026-03.csv`, del día 1 en adelante: `;` entre columnas, coma decimal y la marca `\uFEFF` al principio.'
+      - '`celda(valor)`: entre comillas si lleva `;`, comillas o saltos. Con un apóstrofo delante si empieza por `=`, `+`, `-` o `@`.'
+    repasa: ['11-4', '39-2', '39-8']
+    pistas:
+      - 'Haz la lista de seis meses con `masMeses` y rellena cada uno con lo que diga la base, o 0.'
+      - 'La altura es el tanto por ciento del mes más caro.'
+      - '`res.attachment(nombre)` pone la cabecera de descarga.'
+    bien: 'Tienes tus gastos en una página y en una hoja. El mes que viene, sabrás.'
+ideas:
+  - 'Un presupuesto por tipo, y un aviso cuando te pases.'
+  - 'Gastos que se repiten: el alquiler se apunta solo el día 1.'
+  - 'Lee el CSV de tu banco y apunta todos los movimientos de una vez, sin repetir los que ya estaban.'

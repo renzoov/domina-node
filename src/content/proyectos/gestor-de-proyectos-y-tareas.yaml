@@ -1,0 +1,83 @@
+minutos: 270
+instala: true
+pregunta: 'Arrastras una tarea, cambias otra de nombre, borras una tercera y pulsas «Guardar». La segunda falla. ¿Qué debería quedar guardado?'
+probar: npm start
+pasos:
+  - titulo: Apuntar no es guardar
+    explica:
+      - 'En MikroORM cambias objetos, y al final `flush` envía todo junto, en el orden correcto y en una transacción. Se llama **unidad de trabajo**.'
+      - 'Por eso, en este proyecto hay una norma: las funciones de `src/tablero.js` reciben un `em`, cambian cosas y **no** llaman a `flush` para guardar. Lo decide quien las usa, porque solo quien las usa sabe si el trabajo ha terminado.'
+    haz:
+      - 'En `src/entidades.js`, `Equipo` (con sus `miembros`), `Proyecto` y `Columna`, y añádelas a `entidades`. Las tablas: `equipos`, `equipos_personas`, `proyectos` y `columnas`.'
+      - '`crearEquipo(em, { nombre, miembros })`, con los `id` de las personas.'
+      - '`crearProyecto(em, { nombre, equipo, columnas })`: `equipo` es un `id` o un equipo recién creado. Si no se dicen columnas, `Por hacer`, `En curso` y `Hecho`. Cada una con su `puesto`, desde 0.'
+      - 'Las dos devuelven el objeto. Al borrar un proyecto, sus columnas van detrás.'
+    repasa: ['30-3', '30-5', '30-7']
+    pistas:
+      - '`miembros: () => p.manyToMany(Persona).pivotTable("equipos_personas")`. Las relaciones van dentro de una función.'
+      - '`em.create(Columna, { nombre, puesto, proyecto })` acepta un proyecto que aún no tiene `id`. MikroORM lo pondrá.'
+      - '`.deleteRule("cascade")` en la relación que tiene la columna.'
+    bien: 'Veinticinco filas y un puñado de consultas. No has escrito ni el orden ni la transacción.'
+  - titulo: El tablero
+    explica:
+      - 'Las tareas se ordenan a mano, así que cada una guarda su `puesto`.'
+      - 'Pintar el tablero necesita el proyecto, sus columnas, sus tareas y quién las lleva. Pedido con cuidado, son dos o tres consultas. En un bucle, son sesenta.'
+    haz:
+      - 'La entidad `Tarea`, tabla `tareas`: `titulo`, `puesto`, `columna` y `asignada`, que puede faltar. Si se borra a la persona, la tarea se queda sin nadie.'
+      - '`crearTarea(em, { columna, titulo, asignada })`: al final de su columna. Solo se asigna a miembros del equipo.'
+      - '`tablero(em, id)`: `{ nombre, equipo, columnas: [{ id, nombre, tareas: [{ id, titulo, asignada }] }] }`, en orden. `asignada` es el nombre o `null`. Sin proyecto, `null`.'
+      - 'Exporta `NoSePuede` y `NoExiste`.'
+    repasa: ['30-7', '30-4', '30-8']
+    pistas:
+      - '`populate: ["equipo", "columnas.tareas.asignada"]`.'
+      - 'Para saber si alguien está en el equipo: `em.count(Equipo, { id, miembros: persona })`.'
+      - 'No busques con un valor que pueda ser `undefined`: MikroORM lo entiende como `IS NULL`.'
+    bien: 'Pide todo lo que vas a pintar, de una vez. Es la misma regla con cualquier ORM.'
+  - titulo: Arrastrar y soltar
+    explica:
+      - 'Mover una tarea cambia el puesto de las que aparta. Tú recolocas la lista entera; MikroORM compara y escribe **solo** los puestos que han cambiado.'
+      - 'Si dos personas arrastran a la vez, las dos parten de la misma lista vieja. Por eso se bloquea el proyecto y, con el turno en la mano, se vuelve a leer.'
+    haz:
+      - '`mover(em, id, { columna, puesto })`: la lleva a ese puesto, y las demás se apartan. Sin puesto, o si es demasiado grande, al final. Devuelve la tarea.'
+      - 'Los puestos quedan siempre seguidos: 0, 1, 2…'
+      - '`limite` en `Columna`, que puede faltar. Una columna llena no admite más, ni moviendo ni creando.'
+      - 'A una columna de otro proyecto no se puede: `NoExiste`.'
+    repasa: ['30-10', '30-6', '23-8']
+    pistas:
+      - '`em.findOneOrFail(Proyecto, id, { lockMode: LockMode.PESSIMISTIC_WRITE })`. Las comprobaciones ya te dan un `em` dentro de una transacción.'
+      - 'Después de bloquear, `em.find(Columna, …, { populate: ["tareas"], refresh: true })`. Sin `refresh` te devuelve los objetos que ya tenía, con los datos viejos. Y como `refresh` pisa lo que aún no enviaste, haz antes un `em.flush()`: dentro de la transacción no confirma nada.'
+      - 'Saca la tarea de su lista, métela en la otra con `splice`, y pon a cada una su posición.'
+    bien: 'Si mueves la última al final, no se escribe nada. Nadie ha tenido que programar ese caso.'
+  - titulo: Diez cambios, o ninguno
+    explica:
+      - 'La pantalla junta los cambios y los envía de golpe. Si el séptimo no vale, no puede quedar guardada la mitad.'
+      - 'Aquí se nota la norma del primer paso: como ninguna función confirma por su cuenta, se pueden juntar sin tocarlas.'
+    haz:
+      - '`aplicar(em, proyectoId, cambios)`. Cada cambio es `{ hacer: "crear", columna, titulo, asignada }`, `{ hacer: "mover", tarea, columna, puesto }`, `{ hacer: "titulo", tarea, titulo }`, `{ hacer: "asignar", tarea, persona }` o `{ hacer: "borrar", tarea }`. Devuelve cuántos eran.'
+      - 'Si uno falla, el error conserva su clase y su mensaje empieza por `Cambio 3: …`.'
+      - 'Todo tiene que ser de ese proyecto.'
+    repasa: ['30-5', '30-10', '30-4']
+    pistas:
+      - 'Un objeto con una función por palabra. Mira si existe con `Object.hasOwn`: `constructor` también es una palabra.'
+      - 'Un `em.flush()` tras cada cambio hace que el siguiente lo vea. Dentro de una transacción, enviar no es confirmar.'
+      - 'No atrapes el error para seguir: cámbiale el mensaje y vuelve a lanzarlo. Es lo que deshace todo.'
+    bien: 'Cinco operaciones que ya tenías, juntas en una sola. Todas o ninguna.'
+  - titulo: Quién ve, y qué pasó
+    explica:
+      - 'Dos cosas que no deberían depender de que alguien se acuerde: que cada persona vea solo lo de sus equipos, y que los cambios queden apuntados.'
+      - 'Lo primero es un **filtro con nombre**. Lo segundo, un objeto que mira cada `flush` y sabe qué ha cambiado.'
+    haz:
+      - 'Un filtro `mios` en `Proyecto`, y con él `misProyectos(em, persona)`: `[{ id, nombre, equipo }]` por nombre; y `puede(em, persona, proyecto)`: `true` o `false`.'
+      - 'La entidad `Apunte`, tabla `apuntes`, y en `src/historial.js` una clase `Historial` con `onFlush`. `src/orm.js` ya la usa si existe.'
+      - '`historial(em, tarea)`: los textos en orden. `creada en Por hacer`, `pasa a En curso`, `título: a → A`, `la lleva Luis`, `sin nadie`. Un cambio de puesto no se apunta.'
+      - '`carga(em, equipo)`: `[{ nombre, tareas }]`, las que lleva cada miembro en los proyectos de ese equipo sin estar en la última columna. Primero, quien más. Una consulta.'
+    repasa: ['30-8', '30-5', '30-7']
+    pistas:
+      - '`filters: { mios: { name: "mios", cond: ({ persona }) => ({ equipo: { miembros: persona } }), default: false } }`, y al buscar `{ filters: { mios: { persona } } }`.'
+      - '`onFlush({ em, uow })`: `uow.getChangeSets()` da `{ type, meta, entity, payload, originalEntity }`. Para añadir algo a ese mismo envío: `uow.computeChangeSet(em.create(Apunte, {…}, { persist: false }))`.'
+      - 'La carga se lee mejor en SQL, con `em.execute` y la plantilla `sql` que exporta `@mikro-orm/postgresql`. Quien no lleva nada tiene que salir, con 0.'
+    bien: 'El historial va en el mismo `flush` que el cambio. O están los dos, o no está ninguno.'
+ideas:
+  - 'Quién hizo cada cambio: pásale la persona al historial con `AsyncLocalStorage`.'
+  - 'Los cambios en directo para todo el equipo, con WebSockets.'
+  - 'Un botón de deshacer que use el historial.'

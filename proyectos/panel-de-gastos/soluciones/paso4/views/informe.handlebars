@@ -1,0 +1,17 @@
+<h1>{{titulo}}</h1>
+{{> meses}}
+{{#if tipos.length}}
+  <table>
+    {{#each tipos}}
+      <tr>
+        <td>{{tipo}}</td>
+        <td class="ancho"><div class="barra" style="width: {{porciento}}%"></div></td>
+        <td>{{porciento}} %</td>
+        <td>{{euros total}}</td>
+      </tr>
+    {{/each}}
+  </table>
+  <p class="total">Total: {{euros total}}</p>
+{{else}}
+  <p>No hay ningún gasto.</p>
+{{/if}}

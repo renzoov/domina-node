@@ -1,0 +1,17 @@
+{
+  "name": "cambiar-de-framework",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --watch src/servidor.js",
+    "paso": "node comprobar.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "express": "^5.3.0",
+    "fastify": "^5.12.10",
+    "hono": "^5.0.6",
+    "zod": "^4.6.7"
+  }
+}

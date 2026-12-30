@@ -1,0 +1,86 @@
+minutos: 270
+instala: true
+pregunta: '«Ese ORM es lento». ¿Comparado con qué, para qué consulta y medido cómo? Hoy lo compruebas tú, con cinco herramientas y la misma pregunta.'
+probar: npm start
+pasos:
+  - titulo: A mano, con SQL
+    explica:
+      - 'Las cinco herramientas van a cumplir el mismo **contrato**: `abrir(url, mirar)` devuelve `{ pedidos, crear, cerrar }`. Las comprobaciones son las mismas para todas.'
+      - 'Empieza por SQL. Así sabrás qué deberían escribir las demás.'
+    haz:
+      - '`pedidos({ clienteId, cuantos })`: `[{ id, cliente, creado, total, lineas: [{ producto, cantidad }] }]`, primero el último. `cliente` es el nombre, `creado` un texto ISO, y las líneas van por nombre. Veinte pedidos si no se dice.'
+      - '`crear({ clienteId, lineas: [{ productoId, cantidad }] })`: guarda el pedido con el precio que tiene hoy cada producto, y devuelve el `id`. Todo o nada.'
+      - '`mirar(sql)` recibe el texto de cada consulta. Dos como mucho para la lista.'
+    repasa: ['23-4', '24-4', '23-7']
+    pistas:
+      - 'Las líneas, en la misma consulta: `json_agg(json_build_object(…) ORDER BY …)` dentro de un `LATERAL`.'
+      - 'Un pedido sin líneas da `null`: `coalesce(…, ''[]'')`.'
+      - 'Un `sum` llega como texto: `::int`.'
+    bien: 'Es la más larga y la que menos esconde. Será la referencia de las otras cuatro.'
+  - titulo: Con Kysely
+    explica:
+      - 'Kysely escribe SQL por ti, pero **sigues pensando en SQL**: uniones, subconsultas y grupos. Lo que ganas es poder armar la consulta por partes.'
+    haz:
+      - '`src/con-kysely.js`, con el mismo contrato.'
+      - 'El filtro por cliente se añade solo si hace falta.'
+    repasa: ['24-7', '32-1']
+    pistas:
+      - 'Trae un ayudante para las listas: `import { jsonArrayFrom } from "kysely/helpers/postgres"`.'
+      - '`.$if(condición, (q) => q.where(…))`.'
+      - 'Para ver las consultas: `log: (e) => mirar(e.query.sql)` al crear `Kysely`.'
+    bien: 'Compárala con la tuya. ¿Cuál entenderías mejor dentro de un año?'
+  - titulo: Con Drizzle
+    explica:
+      - 'Drizzle quiere conocer las tablas, y las relaciones entre ellas. A cambio, pides un árbol y te da un árbol: `with: { cliente, lineas }`.'
+      - 'El árbol no tiene la forma del contrato. Alguien tiene que traducir, y las dos siguientes necesitan lo mismo.'
+    haz:
+      - '`src/con-drizzle.js`, con sus tablas y sus relaciones.'
+      - '`aPedido(p)`, en `src/forma.js`: del árbol a la forma del contrato.'
+    repasa: ['27-3', '27-7', '27-9']
+    pistas:
+      - 'Importa `aPedido` desde `./forma.js`, y úsala con `filas.map(aPedido)`.'
+      - '`relations()` no toca la base: solo enseña el camino. Pasa todo en `{ schema }` al crear la conexión.'
+      - '`timestamp({ withTimezone: true })` da un `Date`. Para ver el SQL: `logger: { logQuery: mirar }`.'
+    bien: 'Mira con `npm start` el SQL que escribe. Es una consulta, pero no se parece a la tuya.'
+  - titulo: Con Prisma
+    explica:
+      - 'El contrato con los modelos ya está hecho y generado, en `src/prisma`. Aquí solo lo usas.'
+    haz:
+      - '`src/con-prisma.js`, con el mismo contrato y la misma `aPedido`.'
+    repasa: ['26-7', '26-9', '26-5']
+    pistas:
+      - '`.include("lineas", (l) => l.select("cantidad", "precio").include("producto", …))`.'
+      - 'Un filtro que puede faltar: `.with((q) => clienteId !== undefined && q.where({ clienteId }))`.'
+      - 'Para ver las consultas, un `middleware` con `{ name, familyId: "sql", beforeEncode(plan) { mirar(plan.sql); } }`.'
+    bien: 'Cuatro formas de decir lo mismo. Ya puedes notar qué se repite y qué cambia.'
+  - titulo: Con TypeORM
+    explica:
+      - 'En las lecciones, las entidades de TypeORM llevaban decoradores, que necesitan un compilador. En JavaScript se usa `EntitySchema`: lo mismo, escrito como un objeto.'
+      - 'Un aviso: en la versión 1, un `undefined` dentro de `where` **lanza**. Es a propósito.'
+    haz:
+      - '`src/con-typeorm.js`, con el mismo contrato.'
+    repasa: ['29-3', '29-7', '29-10']
+    pistas:
+      - '`new EntitySchema({ name: "Pedido", tableName: "pedidos", columns: {…}, relations: { cliente: { type: "many-to-one", target: "Cliente", joinColumn: { name: "cliente_id" } } } })`.'
+      - '`Linea` tiene dos columnas `primary: true`, y las mismas columnas en sus dos relaciones.'
+      - 'Con `take` y una lista dentro hace dos consultas: primero qué pedidos, después sus datos. Es correcto.'
+    bien: 'Las cinco hechas. Ahora sí se puede hablar de velocidad.'
+  - titulo: Medir sin engañarse
+    explica:
+      - 'Las primeras vueltas siempre son lentas: Node aún no ha optimizado el código. Se tiran.'
+      - 'La media engaña, porque una sola pausa la cambia. Se miran la **mediana** y el **p95**, el tiempo que solo superan 5 de cada 100.'
+      - 'Y antes de medir, una pregunta: ¿responden lo mismo? Quien trae menos datos gana haciendo trampa.'
+    haz:
+      - 'En `src/medir.js`, `mide(hacer, { calienta, vueltas, reloj })`: `{ mediana, p95 }` en milisegundos. `reloj()` es `performance.now()` si no se dice.'
+      - '`compara(url, { nombre: abrir }, opciones)`: una fila por herramienta, `{ nombre, consultas, igual, sospechoso, mediana, p95 }`, de la más rápida a la más lenta. La primera es la referencia.'
+      - 'Si no responde igual, `igual: false` y no se mide. Si hace más consultas que pedidos devuelve, `sospechoso: true`.'
+    repasa: ['32-2', '38-8']
+    pistas:
+      - 'Ordena los tiempos. La mediana es el que queda en la mitad; el p95, el de la posición `Math.ceil(n * 0.95) - 1`.'
+      - '`isDeepStrictEqual`, de `node:util`, compara dos respuestas enteras.'
+      - 'Haz una petición antes de contar: la primera vez, algunas preguntan cosas a la base.'
+    bien: 'Ejecuta `npm start` y mira tu tabla. Después escribe un N+1 a propósito y vuelve a mirarla: ahí está la diferencia de verdad.'
+ideas:
+  - 'Añade otra consulta: un pedido por su `id`. ¿Cambia el orden de la tabla?'
+  - 'Mide con diez peticiones a la vez, y no de una en una.'
+  - 'Mete MikroORM y Sequelize: el contrato ya lo tienes.'

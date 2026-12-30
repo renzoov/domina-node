@@ -1,0 +1,99 @@
+import path from 'node:path';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import express from 'express';
+import session from 'express-session';
+import { z } from 'zod';
+import { comprobar, guardar } from './claves.js';
+
+const raiz = path.join(import.meta.dirname, '..');
+
+const Articulo = z.object({
+  titulo: z.string('Escribe un título').trim().min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
+  cuerpo: z.string('Escribe algo').trim().min(1, 'Escribe algo'),
+});
+
+export async function crearApp({ datos, admin, secreto, subidas }) {
+  const relleno = await guardar('nadie usa esta clave');
+  const app = express();
+  app.set('views', path.join(raiz, 'views'));
+  app.set('view engine', 'ejs');
+  app.use(express.static(path.join(raiz, 'public')));
+
+  app.use(session({
+    name: 'sid', secret: secreto, resave: false, saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', secure: 'auto' },
+  }));
+  app.use((req, res, next) => {
+    res.locals.dentro = Boolean(req.session.dentro);
+    if (req.session.dentro) req.session.csrf ??= randomBytes(24).toString('hex');
+    res.locals.csrf = req.session.csrf;
+    next();
+  });
+
+  const formulario = express.urlencoded();
+  const exigeSesion = (req, res, next) => (req.session.dentro ? next() : res.redirect(303, '/entrar'));
+  const csrf = (req, res, next) => {
+    const trae = Buffer.from(String(req.body?._csrf ?? '')), espera = Buffer.from(req.session.csrf ?? '');
+    if (!espera.length || trae.length !== espera.length || !timingSafeEqual(trae, espera)) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
+    next();
+  };
+  const escribe = [exigeSesion, formulario, csrf];
+
+  app.get('/', (req, res) => {
+    res.render('portada', { titulo: 'Mi blog', articulos: datos.publicados() });
+  });
+
+  app.get('/articulos/:slug', (req, res, next) => {
+    const a = datos.porSlug(req.params.slug);
+    if (!a?.publicado) return next();               // un borrador no existe para los demás
+    res.render('articulo', { titulo: a.titulo, a });
+  });
+
+  // --- Entrar y salir ---
+  app.get('/entrar', (req, res) => res.render('entrar', { titulo: 'Entrar', correo: '', error: null }));
+
+  app.post('/entrar', formulario, async (req, res, next) => {
+    const correo = String(req.body?.correo ?? '').trim().toLowerCase(), clave = String(req.body?.clave ?? '');
+    const existe = correo === admin.correo;
+    const vale = await comprobar(clave, existe ? admin.huella : relleno);     // siempre tarda lo mismo
+    if (!existe || !vale) return res.status(401).render('entrar', { titulo: 'Entrar', correo, error: 'El correo o la contraseña no coinciden' });
+    req.session.regenerate((error) => {
+      if (error) return next(error);
+      req.session.dentro = true;
+      res.redirect(303, '/panel');
+    });
+  });
+
+  app.post('/salir', escribe, (req, res, next) => {
+    req.session.destroy((error) => (error ? next(error) : res.clearCookie('sid').redirect(303, '/')));
+  });
+
+  // --- El panel ---
+  app.get('/panel', exigeSesion, (req, res) => {
+    res.render('panel', { titulo: 'Panel', articulos: datos.todos() });
+  });
+
+  const editor = (res, valores, errores = {}) => res.render('editor', { titulo: valores.id ? 'Editar' : 'Nuevo artículo', valores, errores });
+  app.param('id', (req, res, next, id) => {
+    req.a = /^\d+$/.test(id) ? datos.porId(Number(id)) : undefined;
+    next(req.a ? undefined : 'route');
+  });
+
+  app.get('/panel/articulos/nuevo', exigeSesion, (req, res) => editor(res, {}));
+  app.get('/panel/articulos/:id', exigeSesion, (req, res) => editor(res, req.a));
+
+  const guarda = (req, res) => {
+    const r = Articulo.safeParse(req.body ?? {}), id = req.a?.id;
+    if (!r.success) return editor(res.status(400), { ...req.a, ...req.body, id }, z.flattenError(r.error).fieldErrors);
+    const { id: hecho } = datos.guardar({ id, ...r.data });
+    res.redirect(303, `/panel/articulos/${hecho}`);
+  };
+  app.post('/panel/articulos', escribe, guarda);
+  app.post('/panel/articulos/:id', escribe, guarda);
+  app.post('/panel/articulos/:id/publicar', escribe, (req, res) => { datos.publicar(req.a.id); res.redirect(303, '/panel'); });
+  app.post('/panel/articulos/:id/retirar', escribe, (req, res) => { datos.retirar(req.a.id); res.redirect(303, '/panel'); });
+  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => { datos.borrar(req.a.id); res.redirect(303, '/panel'); });
+
+  app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
+  return app;
+}

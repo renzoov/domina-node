@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package almacen.v1;
+
+service Almacen {
+  rpc Ver (VerRequest) returns (Existencias);
+}
+
+message VerRequest { string producto = 1; }
+
+message Existencias {
+  string producto = 1;
+  int32 hay = 2;
+}

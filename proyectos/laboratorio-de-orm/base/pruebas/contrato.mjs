@@ -1,0 +1,14 @@
+import { readFileSync } from 'node:fs';
+import { cierto, igual, lanza, trae } from './ayuda.mjs';
+import { conBase } from './postgres.mjs';
+export const datos = (usa) => conBase(async (b) => { await b.sql(readFileSync('tablas.sql', 'utf8')); await b.sql("INSERT INTO clientes (nombre) VALUES ('Ana'), ('Luis'), ('Eva')"); await b.sql("INSERT INTO productos (nombre, precio) VALUES ('Taza', 890), ('Libreta', 450), ('Bolígrafo', 120)"); await b.sql("INSERT INTO pedidos (cliente_id, creado) SELECT 1 + i % 2, timestamptz '2026-03-01T10:00:00.123Z' + i * interval '1 hour' FROM generate_series(0, 24) i"); await b.sql('INSERT INTO lineas SELECT p, x, x, 100 * x FROM generate_series(1, 24) p, generate_series(1, 3) x'); return usa(b); });
+const con = (n, usa) => datos(async (b) => { const abrir = await trae(`src/con-${n}.js`, 'abrir'), q = [], x = await abrir(b.url, (t) => q.push(String(t))); try { return await usa(x, { ...b, q }); } finally { await x.cerrar(); } });
+const LINEAS = [{ producto: 'Bolígrafo', cantidad: 3 }, { producto: 'Libreta', cantidad: 2 }, { producto: 'Taza', cantidad: 1 }];
+/** El mismo contrato, para cualquier herramienta */
+export const contrato = (n) => [
+  ['Los últimos pedidos, con su cliente, sus líneas y su total', () => con(n, async (x) => { const l = await x.pedidos({ cuantos: 3 }); igual(l, [{ id: 25, cliente: 'Ana', creado: '2026-03-02T10:00:00.123Z', total: 0, lineas: [] }, { id: 24, cliente: 'Luis', creado: '2026-03-02T09:00:00.123Z', total: 1400, lineas: LINEAS }, { id: 23, cliente: 'Ana', creado: '2026-03-02T08:00:00.123Z', total: 1400, lineas: LINEAS }]); })],
+  ['De un cliente, o de todos; veinte si no se dice', () => con(n, async (x) => { igual((await x.pedidos({ clienteId: 2, cuantos: 50 })).length, 12); igual([(await x.pedidos()).length, (await x.pedidos({ clienteId: 3 })).length], [20, 0]); })],
+  ['Con dos consultas como mucho, y `mirar` las ve', () => con(n, async (x, { q }) => { await x.pedidos(); q.length = 0; await x.pedidos(); cierto(q.length >= 1, 'mirar() no ha recibido ninguna consulta'); cierto(q.length <= 2, `Salen ${q.length} consultas para veinte pedidos`); cierto(/select/i.test(q[0]), `mirar() debe recibir el texto del SQL, y recibe: ${q[0].slice(0, 80)}`); })],
+  ['`crear` guarda el pedido con los precios de hoy', () => con(n, async (x) => { const id = await x.crear({ clienteId: 3, lineas: [{ productoId: 1, cantidad: 2 }, { productoId: 3, cantidad: 1 }] }); const [p] = await x.pedidos({ clienteId: 3 }); igual([p.id, p.cliente, p.total, p.lineas], [id, 'Eva', 1900, [{ producto: 'Bolígrafo', cantidad: 1 }, { producto: 'Taza', cantidad: 2 }]]); })],
+  ['Con un producto que no existe, no queda nada', () => con(n, async (x, { sql }) => { cierto(await lanza(() => x.crear({ clienteId: 3, lineas: [{ productoId: 1, cantidad: 2 }, { productoId: 99, cantidad: 1 }] })), 'crear() no ha lanzado'); igual((await sql('SELECT 1 FROM pedidos')).length, 25, 'Pedidos guardados'); })],
+];

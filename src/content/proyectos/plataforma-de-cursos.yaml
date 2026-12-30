@@ -1,0 +1,80 @@
+minutos: 260
+instala: true
+pregunta: 'La plataforma ya tiene cursos y gente dentro. Hoy hace falta un campo nuevo, y mañana otro cambia de nombre. ¿Cómo cambias las tablas sin perder lo que hay?'
+probar: npm start
+pasos:
+  - titulo: Cursos y lecciones
+    explica:
+      - 'Con Prisma escribes tus modelos en un archivo, `src/prisma/contract.prisma`, y de él salen dos cosas: el cliente y las migraciones. Ya hay un modelo, `Persona`, con la suya.'
+      - 'Aquí las órdenes son `npm run prisma -- …`. Son las mismas que `npx prisma …`, sin descargar la parte que habla con su nube.'
+      - 'Las rutas ya están escritas en `src/app.js`. Tú haces los modelos y las funciones que usan.'
+    haz:
+      - 'Los modelos `Curso` (tabla `cursos`: `titulo`, que no se repite) y `Leccion` (tabla `lecciones`: `titulo`, `texto`, `orden` y `cursoId`, en la columna `curso_id`). Dos lecciones de un curso no pueden tener el mismo `orden`.'
+      - '`npm run prisma -- contract emit`, y después `npm run prisma -- migration plan --name cursos`. Lee el SQL que te enseña.'
+      - 'En `src/cursos.js`: `crearCurso(db, { titulo, lecciones: [{ titulo, texto }] })` y `verCurso(db, id)`, que devuelven `{ id, titulo, lecciones: [{ id, titulo }] }` en orden.'
+      - '`leer(db, id)`: una lección con su texto. Lo que no existe es `null`.'
+    repasa: ['26-3', '26-6', '26-8']
+    pistas:
+      - 'La relación va en los dos lados: `lecciones Leccion[]` en `Curso`, y en `Leccion`, `curso Curso @relation(fields: [cursoId], references: [id], onDelete: Cascade)`.'
+      - '`@@unique([cursoId, orden])` y `@@map("lecciones")`, al final del modelo.'
+      - 'Para crear todo de una vez: `Curso.create({ titulo, lecciones: (l) => l.create([…]) })`. Va en una transacción. Con una lista vacía, `l.create([])` falla: en ese caso no pongas `lecciones`.'
+    bien: 'La carpeta `migrations/` y el `contract.json` van en git: son parte de tu programa.'
+  - titulo: Cambiar el orden
+    explica:
+      - 'Mover la lección 4 al puesto 1 parece fácil. Pero en cuanto le pones un 1, ya hay otra con el 1, y la base se queja.'
+      - 'Y si dos personas ordenan a la vez, cada una parte de un orden que la otra está cambiando.'
+    haz:
+      - '`mover(db, leccionId, puesto)`: devuelve el curso ya ordenado, o `null` si la lección no existe. Un puesto demasiado grande es el último.'
+      - 'Los puestos quedan seguidos: 1, 2, 3… aunque ocho personas muevan a la vez.'
+    repasa: ['26-9', '23-8']
+    pistas:
+      - 'Todo dentro de `db.transaction(async (tx) => …)`, y siempre con `tx`.'
+      - 'Bloquea el **curso** con `.forUpdate()` antes de leer el orden. Quien llegue después espera.'
+      - 'Haz dos vueltas: primero números negativos, que no chocan con nadie, y después los buenos.'
+    bien: 'La regla `@@unique` te ha obligado a hacerlo bien. Para eso estaba.'
+  - titulo: Apuntarse y avanzar
+    explica:
+      - 'Una persona está en muchos cursos, y un curso tiene muchas personas. Eso es una tabla en medio. Y como guarda algo propio, la fecha, merece su modelo.'
+      - 'La clave son las dos columnas juntas. Así «apuntada dos veces» no puede existir.'
+    haz:
+      - 'Los modelos `Inscripcion` (`inscripciones`: `personaId`, `cursoId`, `desde`) y `Vista` (`vistas`: `personaId`, `leccionId`), y su migración.'
+      - '`apuntar(db, personaId, cursoId)` y `marcar(db, personaId, leccionId)`. Repetirlos no es un error.'
+      - 'Exporta dos clases de error: `NoExiste`, y `NoApuntada` si marca una lección de un curso que no es suyo.'
+      - '`avance(db, personaId)`: `[{ id, titulo, total, vistas, porcentaje }]`, por `id` de curso. Pocas consultas, tenga los cursos que tenga.'
+    repasa: ['26-4', '26-6', '26-7']
+    pistas:
+      - '`@@id([personaId, cursoId])`. Las relaciones, también en `Persona`, `Curso` y `Leccion`.'
+      - 'No preguntes antes si ya está: créalo y mira `error.sqlState`. `23505`, ya existe; `23503`, apunta a algo que no existe.'
+      - 'Los totales: `.include("lecciones", (l) => l.count())`. Las vistas de cada curso: `Leccion.where((l) => l.vistas.some({ personaId })).groupBy("cursoId").aggregate(…)`.'
+    bien: 'Las migraciones de antes no se han tocado. La base de otra persona llega a la tuya aplicando las que le falten.'
+  - titulo: El catálogo
+    explica:
+      - 'Para enseñar «12 lecciones, 340 personas» no hace falta traer 340 personas. Cuenta la base.'
+      - '«Quien no ha empezado» es una pregunta por lo que **no** hay. En SQL es un `NOT EXISTS`; aquí, `none`.'
+    haz:
+      - '`catalogo(db, { texto })`: `[{ id, titulo, lecciones, personas }]`, primero los que más gente tienen, y a igualdad, por título. `texto` busca en el título.'
+      - '`sinEmpezar(db, cursoId)`: los nombres, en orden, de quien se apuntó y no ha visto ninguna lección **de ese curso**.'
+    repasa: ['26-5', '26-7', '23-6']
+    pistas:
+      - 'Un `include` puede devolver una cuenta: `.include("inscripciones", (i) => i.count())`.'
+      - 'Para buscar solo si hay texto: `.with((q) => texto && q.where(…))`.'
+      - 'En `ilike`, `%` y `_` son comodines. Si los escribe la persona, ponles una barra delante.'
+    bien: 'Tres tablas, dos cuentas y un filtro, en una consulta. Mírala con un registro: no es corta, pero es una.'
+  - titulo: Cambiar de nombre sin perder nada
+    explica:
+      - '`texto` se queda corto: ahora habrá vídeos. Se llamará `contenido`. Y cada lección dirá sus `minutos`.'
+      - 'Para Prisma, si `texto` desaparece y `contenido` aparece, hay dos explicaciones: lo borraste y creaste otro, o le cambiaste el nombre. La primera **borra todos los textos**. Por eso pregunta.'
+    haz:
+      - 'En el contrato, `contenido` en vez de `texto`, y `minutos`, que vale 5 si no se dice.'
+      - 'Una migración que conserve lo que había. Lee el SQL antes de darla por buena.'
+      - 'Pon al día las funciones: `crearCurso` recibe `contenido` y `minutos`, `verCurso` enseña los `minutos` de cada lección, y `leer`, las dos cosas.'
+    repasa: ['26-8', '24-6']
+    pistas:
+      - 'Después de `contract emit`, prueba `migration plan --name contenido`: te dirá las dos opciones.'
+      - '`--rename Leccion.texto:Leccion.contenido`.'
+      - 'En el SQL tiene que salir `RENAME COLUMN`. Si ves `DROP COLUMN`, borra esa carpeta de `migrations/app` y repite.'
+    bien: 'En una plataforma de verdad habría un paso más: mientras se despliega, la versión vieja aún busca `texto`. Es lo de ampliar, mover y recortar (24.6).'
+ideas:
+  - 'Un certificado cuando se llega al 100 %, uno solo por persona y curso.'
+  - 'Requisitos: no puedes marcar la lección 3 sin haber visto la 2.'
+  - 'Las opiniones de un curso, con su media en el catálogo.'

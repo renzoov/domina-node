@@ -1,0 +1,44 @@
+// Entiende el registro. Una línea se ve así:
+// 2026-07-01T00:00:00.000Z 10.0.3.141 GET /productos 200 34ms
+
+const FORMA = /^(\S+) (\S+) ([A-Z]+) ([^\s?]+)\S* (\d{3}) (\d+)ms$/;
+
+/** Una línea → { hora, ip, metodo, ruta, estado, ms }, o null si no se entiende */
+export function leerLinea(texto) {
+  const m = FORMA.exec(texto);
+  if (!m) return null;
+  const [, hora, ip, metodo, ruta, estado, ms] = m;
+  return { hora, ip, metodo, ruta, estado: Number(estado), ms: Number(ms) };
+}
+
+/** De trozos de bytes, cortados por donde sea, a líneas enteras */
+export async function* lineas(trozos) {
+  const texto = new TextDecoder();              // con stream: true guarda los bytes de una letra a medias
+  let resto = '';
+  for await (const trozo of trozos) {
+    const partes = (resto + texto.decode(trozo, { stream: true })).split('\n');
+    resto = partes.pop();                       // la última puede estar sin acabar
+    for (const parte of partes) yield parte.endsWith('\r') ? parte.slice(0, -1) : parte;
+  }
+  resto += texto.decode();
+  if (resto) yield resto;
+}
+
+/** Recorre las líneas una sola vez. Solo guarda cuentas: da igual que sean mil o mil millones. */
+export async function resumir(lineas, { top = 10 } = {}) {
+  const estados = { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, rutas = new Map();
+  let peticiones = 0, ilegibles = 0;
+  for await (const linea of lineas) {
+    const p = leerLinea(linea);
+    if (!p) { ilegibles++; continue; }
+    peticiones++;
+    const familia = `${Math.floor(p.estado / 100)}xx`;
+    estados[familia] = (estados[familia] ?? 0) + 1;
+    let cuenta = rutas.get(p.ruta);
+    if (!cuenta) rutas.set(p.ruta, (cuenta = { ruta: p.ruta, veces: 0, fallos: 0 }));
+    cuenta.veces++;
+    if (p.estado >= 500) cuenta.fallos++;
+  }
+  const orden = [...rutas.values()].sort((a, b) => b.veces - a.veces || (a.ruta < b.ruta ? -1 : 1));
+  return { peticiones, ilegibles, estados, rutas: orden.slice(0, top) };
+}

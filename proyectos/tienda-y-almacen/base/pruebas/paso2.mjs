@@ -1,0 +1,13 @@
+import { cierto, igual } from './ayuda.mjs';
+import { almacen, codigo } from './dos.mjs';
+const L = (o) => Object.entries(o).map(([producto, cantidad]) => ({ producto, cantidad })), hay = async (c, ...p) => Promise.all(p.map(async (x) => (await c.ver(x)).hay));
+export default [
+  ['Reservar aparta, y lo apartado ya no se ofrece', () => almacen(async (c) => { igual((await c.reservar('p1', L({ taza: 3, libreta: 1 }))).estado, 'APARTADA'); igual(await hay(c, 'taza', 'libreta'), [5, 19]); })],
+  ['Todo o nada', () => almacen(async (c) => { igual(await codigo(c.reservar('p1', L({ taza: 2, lampara: 2 }))), 'FAILED_PRECONDITION'); igual(await codigo(c.reservar('p2', L({ taza: 2, nave: 1 }))), 'NOT_FOUND'); igual(await hay(c, 'taza', 'lampara'), [8, 1]); })],
+  ['El mismo producto en dos líneas cuenta junto', () => almacen(async (c) => { igual(await codigo(c.reservar('p1', [{ producto: 'lampara', cantidad: 1 }, { producto: 'lampara', cantidad: 1 }])), 'FAILED_PRECONDITION'); igual(await hay(c, 'lampara'), [1]); })],
+  ['Repetir la llamada con el mismo pedido no aparta dos veces', () => almacen(async (c) => { await Promise.all([1, 2, 3].map(() => c.reservar('p1', L({ taza: 3 })))); igual(await hay(c, 'taza'), [5]); })],
+  ['Cancelar lo devuelve, una sola vez; confirmar lo deja fijo', () => almacen(async (c) => { await c.reservar('p1', L({ taza: 3 })); await c.cancelar('p1'); igual((await c.cancelar('p1')).estado, 'CANCELADA'); igual(await hay(c, 'taza'), [8]); await c.reservar('p2', L({ taza: 2 })); await c.confirmar('p2'); igual((await c.confirmar('p2')).estado, 'CONFIRMADA'); igual(await codigo(c.cancelar('p2')), 'FAILED_PRECONDITION'); igual(await hay(c, 'taza'), [6]); })],
+  ['Lo que nadie confirma caduca y vuelve', () => almacen(async (c, { reloj }) => { await c.reservar('p1', L({ taza: 3 })); await c.reservar('p2', L({ taza: 1 })); await c.confirmar('p2'); reloj.t += 999; igual(await hay(c, 'taza'), [4]); reloj.t += 1; igual(await hay(c, 'taza'), [7], 'Al cumplirse el plazo'); igual(await codigo(c.confirmar('p1')), 'FAILED_PRECONDITION'); }, { vive: 1000 })],
+  ['Una cancelación que llega antes que su reserva también vale', () => almacen(async (c) => { igual(await codigo(c.cancelar('p1')), 'bien'); igual(await codigo(c.reservar('p1', L({ taza: 3 }))), 'FAILED_PRECONDITION'); igual(await hay(c, 'taza'), [8]); })],
+  ['Datos sin sentido: `INVALID_ARGUMENT`', () => almacen(async (c) => { for (const [p, l] of [['', L({ taza: 1 })], ['p', []], ['p', L({ taza: 0 })], ['p', L({ taza: -3 })]]) igual(await codigo(c.reservar(p, l)), 'INVALID_ARGUMENT'); cierto((await c.ver('taza')).hay === 8); })],
+];

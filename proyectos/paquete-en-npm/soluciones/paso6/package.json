@@ -1,0 +1,20 @@
+{
+  "name": "@tu-usuario/duracion",
+  "version": "1.1.0",
+  "description": "Convierte «1h 30m» en milisegundos, y al revés",
+  "type": "module",
+  "exports": {
+    "types": "./src/index.d.ts",
+    "default": "./src/index.js"
+  },
+  "files": ["src/index.js", "src/index.d.ts", "CHANGELOG.md"],
+  "engines": { "node": ">=24" },
+  "license": "MIT",
+  "repository": "github:tu-usuario/duracion",
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "demo": "node src/demo.js",
+    "test": "node --test",
+    "paso": "node comprobar.mjs"
+  }
+}

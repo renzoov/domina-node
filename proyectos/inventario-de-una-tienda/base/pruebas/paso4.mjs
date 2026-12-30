@@ -1,0 +1,10 @@
+import { igual } from './ayuda.mjs';
+import { cuadra, falla, hay, tienda } from './tienda.mjs';
+const l = (o) => Object.entries(o).map(([sku, cantidad]) => ({ sku, cantidad }));
+export default [
+  ['Devolver repone y dice cuánto dinero, al precio de aquel día', () => tienda(async (t, { sql }) => { const v = await t.vender(l({ TAZA: 3, LIBR: 1 })); await t.alta({ sku: 'TAZA', nombre: 'Taza', precio: 1 }); igual(await t.devolver(v.id, l({ TAZA: 2, LIBR: 1 })), { dinero: 2230 }); igual(await hay(t, 'TAZA', 'LIBR'), [9, 5]); await cuadra(sql); })],
+  ['Nunca más de lo que se llevaron, aunque vengan en varias veces', () => tienda(async (t, { sql }) => { const v = await t.vender(l({ TAZA: 3 })); await t.devolver(v.id, l({ TAZA: 2 })); await falla(() => t.devolver(v.id, l({ TAZA: 2 })), 'NoVale'); await falla(() => t.devolver(v.id, l({ LIBR: 1 })), 'NoVale'); await falla(() => t.devolver(999, l({ TAZA: 1 })), 'NoVale'); igual(await hay(t, 'TAZA'), [9]); await cuadra(sql); })],
+  ['Diez devoluciones a la vez de una misma taza: una', () => tienda(async (t, { sql }) => { const v = await t.vender(l({ TAZA: 1 })), r = await Promise.allSettled(Array.from({ length: 10 }, () => t.devolver(v.id, l({ TAZA: 1 })))); igual(r.filter((x) => x.status === 'fulfilled').length, 1); igual(await hay(t, 'TAZA'), [10]); await cuadra(sql); })],
+  ['Contar la estantería apunta la diferencia, si la hay', () => tienda(async (t, { sql }) => { igual(await t.contar('TAZA', 7), { antes: 10, ahora: 7, diferencia: -3 }); igual(await t.contar('TAZA', 7), { antes: 7, ahora: 7, diferencia: 0 }); igual(await t.contar('LAMP', 0), { antes: 1, ahora: 0, diferencia: -1 }); igual((await sql("SELECT 1 FROM movimientos WHERE motivo = 'ajuste'")).length, 2, 'Ajustes'); await cuadra(sql); })],
+  ['Contar mientras se vende también cuadra', () => tienda(async (t, { sql }) => { await Promise.allSettled([...Array.from({ length: 8 }, () => t.vender(l({ TAZA: 1 }))), t.contar('TAZA', 20), t.contar('TAZA', 15)]); await cuadra(sql); })],
+];

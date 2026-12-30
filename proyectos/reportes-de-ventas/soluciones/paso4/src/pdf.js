@@ -1,0 +1,42 @@
+import pdfmake from 'pdfmake';
+import Roboto from 'pdfmake/fonts/Roboto.js';
+import { euros } from './formato.js';
+import { barras, linea } from './graficos.js';
+import { agrupar, resumir } from './resumen.js';
+
+pdfmake.addFonts(Roboto);
+pdfmake.setUrlAccessPolicy(() => false);                                   // un nombre de producto no puede pedir direcciones
+pdfmake.setLocalAccessPolicy((ruta) => /[\\/]pdfmake[\\/]/.test(ruta));     // ni leer archivos
+
+const derecha = (text, mas) => ({ text, alignment: 'right', ...mas });
+const cambio = ({ centimos, antes }) => (antes ? `${centimos >= antes ? '+' : '−'}${Math.abs(Math.round(((centimos - antes) / antes) * 100))} %` : 'nuevo');
+
+/** El reporte de un mes. `generado` es la fecha en que se hizo. Devuelve un Buffer. */
+export async function crearPdf({ mes, meses, productos, generado = new Date() }) {
+  const r = resumir({ mes, productos }), vendidos = productos.filter((p) => p.centimos > 0);
+  const cuando = generado.toISOString().slice(0, 16).replace('T', ' ');
+  const conVentas = vendidos.length ? [
+    { svg: barras({ titulo: r.destacado, datos: agrupar(productos).map((p) => ({ nombre: p.producto, valor: p.centimos })) }), margin: [0, 0, 0, 14] },
+    {
+      layout: 'lightHorizontalLines',
+      table: {
+        headerRows: 1, dontBreakRows: true, keepWithHeaderRows: 1, widths: ['*', 'auto', 'auto', 'auto'],
+        body: [
+          ['Producto', 'Unidades', 'Importe', 'Cambio'].map((text, i) => ({ text, bold: true, alignment: i ? 'right' : 'left' })),
+          ...vendidos.map((p) => [p.producto, derecha(String(p.unidades)), derecha(euros(p.centimos)), derecha(cambio(p))]),
+          [{ text: 'Total', bold: true }, '', derecha(euros(r.total), { bold: true }), ''],
+        ],
+      },
+    },
+  ] : [{ text: r.destacado }];
+  return pdfmake.createPdf({
+    info: { title: r.titulo }, pageSize: 'A4', pageMargins: [40, 50, 40, 50], defaultStyle: { fontSize: 10 },
+    header: { text: r.pie, margin: [40, 22], fontSize: 8, color: '#666666' },
+    footer: (pagina, paginas) => ({ margin: [40, 15], fontSize: 8, color: '#666666', columns: [`Generado el ${cuando} UTC`, derecha(`Página ${pagina} de ${paginas}`)] }),
+    content: [
+      { text: r.titulo, fontSize: 18, bold: true, margin: [0, 0, 0, 14] },
+      { svg: linea({ titulo: 'Los últimos meses', datos: meses.map((m) => ({ nombre: `${m.mes.slice(5)}/${m.mes.slice(2, 4)}`, valor: m.centimos })) }), margin: [0, 0, 0, 14] },
+      ...conVentas,
+    ],
+  }).getBuffer();
+}

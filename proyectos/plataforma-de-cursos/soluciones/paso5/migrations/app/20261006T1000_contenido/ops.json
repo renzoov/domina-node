@@ -1,0 +1,148 @@
+[
+  {
+    "id": "renameColumn.lecciones.texto",
+    "label": "Rename column \"lecciones\".\"texto\" to \"contenido\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "contenido",
+        "table": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"texto\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "texto"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"texto\" on \"lecciones\""
+        }
+      },
+      {
+        "description": "ensure column \"contenido\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "contenido"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"contenido\" on \"lecciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"texto\" to \"contenido\"",
+        "sql": "ALTER TABLE \"public\".\"lecciones\" RENAME COLUMN \"texto\" TO \"contenido\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"contenido\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "contenido"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"contenido\" on \"lecciones\""
+        }
+      },
+      {
+        "description": "verify column \"texto\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "texto"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"texto\" on \"lecciones\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.lecciones.minutos",
+    "label": "Add column \"minutos\" to \"lecciones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "minutos",
+        "table": "lecciones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"minutos\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "minutos"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"minutos\" on \"lecciones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"minutos\"",
+        "sql": "ALTER TABLE \"public\".\"lecciones\" ADD COLUMN \"minutos\" int4 DEFAULT 5 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"minutos\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "minutos"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"minutos\" on \"lecciones\""
+        }
+      },
+      {
+        "description": "verify column \"minutos\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "minutos",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"minutos\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "lecciones",
+          "minutos",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

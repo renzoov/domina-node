@@ -1,0 +1,80 @@
+minutos: 260
+instala: true
+pregunta: 'La biblioteca tiene tres ejemplares de «Rayuela». ¿Eso son tres libros, o uno? De la respuesta depende todo lo demás.'
+probar: npm start
+pasos:
+  - titulo: El libro y sus ejemplares
+    explica:
+      - 'Son dos cosas. El **libro** es la obra: título, autor, ISBN. El **ejemplar** es el objeto que te llevas a casa, con su código pegado. Se presta un ejemplar, nunca un libro.'
+      - 'En JavaScript no hay decoradores, así que las entidades se escriben con `EntitySchema`. Es lo mismo que viste en las lecciones, como un objeto. `Lector` ya está de ejemplo.'
+    haz:
+      - 'En `src/entidades.js`, `Libro` y `Ejemplar`, y añádelas a la lista `entidades`. El ISBN y el código no se repiten.'
+      - 'En `src/migraciones.js`, una migración que cree sus tablas, y su `down`.'
+      - 'En `src/biblioteca.js`: `alta(datos, { titulo, autor, isbn, codigos })` devuelve el `id`; `ficha(datos, id)` devuelve `{ id, titulo, autor, isbn, codigos }` o `null`; `sumarEjemplar(datos, libroId, codigo)`.'
+    repasa: ['29-3', '29-6', '29-9']
+    pistas:
+      - 'La relación: `ejemplares: { type: "one-to-many", target: "Ejemplar", inverseSide: "libro", cascade: ["insert"] }`, y en el otro lado `many-to-one` con `joinColumn: { name: "libro_id" }`.'
+      - 'Con `cascade`, un solo `save` guarda el libro y sus ejemplares, en una transacción.'
+      - 'Si la comprobación dice que TypeORM aún cambiaría algo, tu SQL y tu entidad no coinciden: compara tipos, nombres y `NOT NULL`.'
+    bien: 'La entidad dice cómo es ahora. La migración, cómo se llegó hasta aquí.'
+  - titulo: Prestar y devolver
+    explica:
+      - 'Un ejemplar no puede estar en dos casas. Eso lo asegura la base: solo un préstamo **sin devolver** por ejemplar.'
+      - 'Lo de «tres como mucho por persona» no cabe en un índice. Hay que contar, y mientras cuentas nadie más debe prestar a esa persona.'
+    haz:
+      - 'La entidad `Prestamo` (`desde`, `hasta`, `devuelto`), su migración, y un índice único que solo mire los que no se han devuelto.'
+      - '`prestar(datos, { codigo, lectorId }, ahora)`: tres semanas. Devuelve `{ id, titulo, hasta }`, con `hasta` como `2026-03-22`. No se puede con tres en casa, ni con uno fuera de plazo.'
+      - '`devolver(datos, codigo, ahora)`: `{ tarde }`, los días de retraso.'
+      - 'Exporta `NoSePuede` y `NoExiste`.'
+    repasa: ['29-10', '29-4', '23-8']
+    pistas:
+      - '`indices: [{ name: "un_prestamo_abierto", columns: ["ejemplar"], unique: true, where: "devuelto IS NULL" }]`, y en la migración `CREATE UNIQUE INDEX … WHERE devuelto IS NULL`.'
+      - 'Bloquea al lector con `lock: { mode: "pessimistic_write" }`: sus préstamos se cuentan de uno en uno.'
+      - 'Para buscar vacíos, `IsNull()`. Un `null` en `where` lanza.'
+    bien: 'Pasas `ahora` como dato. Por eso se puede probar un retraso de tres días en un milisegundo.'
+  - titulo: Preguntas de mostrador
+    explica:
+      - '«¿Tenéis algo de Cortázar?», «¿quién lleva más de un mes con el mismo?». `find` se queda corto: toca `QueryBuilder`.'
+    haz:
+      - '`buscar(datos, texto, { cuantos })`: `[{ id, titulo, autor, hay, libres }]`, por título. Busca en el título y en el autor.'
+      - '`conElMismo(datos, dias, ahora)`: `[{ lector, correo, titulo, dias }]` de lo que sigue sin devolver. Primero, lo más antiguo.'
+      - '`masPrestados(datos, desde, cuantos)`: `[{ titulo, veces }]`.'
+      - 'Una consulta para cada una.'
+    repasa: ['29-8', '23-9', '29-5']
+    pistas:
+      - 'La condición del préstamo abierto va **en la unión**, no en el `where`: `.leftJoin("e.prestamos", "p", "p.devuelto IS NULL")`. En el `where` perderías los libros que nadie se llevó.'
+      - '`COUNT(e.id) FILTER (WHERE p.id IS NULL)::int AS libres`, y `getRawMany()`.'
+      - 'El «o» va entre `Brackets`. Y `%` y `_` son comodines: escápalos.'
+    bien: 'Un ejemplar que se prestó cien veces sigue siendo uno. Si tu cuenta sale inflada, mira la unión.'
+  - titulo: Renovar
+    explica:
+      - 'La biblioteca lleva un mes abierta y ahora quieren renovaciones. La tabla `prestamos` ya tiene datos: no se rehace, se cambia con **otra** migración.'
+    haz:
+      - 'La columna `renovaciones`, con una migración nueva. Los préstamos que ya existen empiezan en 0.'
+      - '`renovar(datos, id, ahora)`: tres semanas más desde la fecha en que acababa, dos veces como mucho. Devuelve `{ hasta, quedan }`. Fuera de plazo o devuelto, no.'
+      - '`historial(datos, lectorId)`: `[{ titulo, desde, devuelto }]`, primero lo que tiene en casa y luego lo último que devolvió.'
+    repasa: ['29-9', '29-10', '29-7']
+    pistas:
+      - 'No edites una migración aplicada: en las bases donde ya corrió no volvería a hacerlo.'
+      - '`ADD renovaciones int NOT NULL DEFAULT 0`. Sin el `DEFAULT`, falla si hay filas.'
+      - 'Los vacíos primero: `order: { devuelto: { direction: "DESC", nulls: "FIRST" } }`.'
+    bien: 'Has cambiado una tabla en uso sin perder un dato.'
+  - titulo: La cola
+    explica:
+      - 'Todos los ejemplares están fuera y dos personas quieren el libro. Se apuntan a una cola, y cuando vuelve uno es para la primera.'
+      - 'Se reserva el **libro**, no un ejemplar: da igual cuál vuelva.'
+    haz:
+      - 'La entidad `Reserva` y su migración. Una por lector y libro.'
+      - '`reservar(datos, { libroId, lectorId }, ahora)` devuelve su puesto. No se puede si queda alguno para ti en la estantería, ni si ya lo tienes en casa o ya lo reservaste.'
+      - '`devolver` añade `avisar`: el correo de la persona a la que le toca ese ejemplar, o `null`.'
+      - '`prestar` respeta la cola, y quita la reserva de quien se lo lleva. `renovar` no renueva si alguien espera.'
+    repasa: ['29-6', '29-10', '29-12']
+    pistas:
+      - 'Escribe una función que cuente los ejemplares libres de un libro, y que reciba el `manager`: la usarás dentro y fuera de transacciones.'
+      - 'Si hay dos libres y dos en la cola, cada uno tiene el suyo. Un tercero no puede llevarse ninguno.'
+      - 'Con uniones, bloquea solo una tabla: `lock: { mode: "pessimistic_write", tables: ["prestamos"] }`.'
+    bien: 'Una regla nueva ha tocado cuatro funciones, y las pruebas de antes te dicen que no has roto ninguna.'
+ideas:
+  - 'Las reservas caducan: si no vienes en tres días, pasa a la siguiente persona.'
+  - 'Avisa por correo dos días antes de que acabe el plazo.'
+  - 'Una pantalla para el mostrador con un lector de códigos: es un teclado que escribe muy rápido.'

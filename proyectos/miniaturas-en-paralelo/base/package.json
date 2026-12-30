@@ -1,0 +1,11 @@
+{
+  "name": "miniaturas-en-paralelo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "fotos": "node src/crear-fotos.js",
+    "miniaturas": "node src/cli.js",
+    "paso": "node comprobar.mjs"
+  }
+}

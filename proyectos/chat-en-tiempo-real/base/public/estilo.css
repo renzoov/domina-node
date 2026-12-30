@@ -1,0 +1,5 @@
+body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
+#hilo { height: 50vh; overflow: auto; border: 1px solid #bbb; border-radius: 6px; padding: .8rem; }
+#hilo p { margin: .2rem 0; overflow-wrap: anywhere; }
+form { display: flex; gap: .5rem; margin-top: .7rem; } input { flex: 1; } input, button { font: inherit; padding: .5rem; }
+#nota { min-height: 1.5rem; color: #666; font-size: .9rem; }

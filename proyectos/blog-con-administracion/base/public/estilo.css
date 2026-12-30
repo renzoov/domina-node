@@ -1,0 +1,10 @@
+body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif; color: #1c1c28; }
+header { display: flex; gap: 1rem; align-items: center; border-bottom: 3px solid #2f6fed; padding-bottom: .6rem; }
+header form { margin: 0 0 0 auto; }
+form { display: grid; gap: .7rem; }
+li form { display: inline-block; }
+label { display: grid; gap: .2rem; }
+input, textarea, button { font: inherit; padding: .5rem; }
+img { max-width: 100%; }
+.error { color: #b00020; margin: 0; }
+footer { margin-top: 3rem; color: #666; font-size: .9rem; }

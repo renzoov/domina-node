@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Chat con salas</title>
+<link rel="stylesheet" href="estilo.css">
+<h1>Chat, con Socket.IO</h1>
+<p>Sala <b id="sala"></b>. En línea: <span id="gente">…</span></p>
+<div id="hilo"></div>
+<p id="nota"></p>
+<form><input name="texto" autocomplete="off" aria-label="Mensaje"><button>Enviar</button></form>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  // Funciona a partir del paso 5
+  const $ = (q) => document.querySelector(q), q = new URLSearchParams(location.search);
+  const nombre = q.get('nombre') ?? `Persona ${Math.ceil(Math.random() * 99)}`, sala = q.get('sala') ?? 'casa';
+  $('#sala').textContent = sala;
+  let ultimo, borra;
+  const pinta = (m) => { if (m.id <= ultimo) return; ultimo = m.id; const p = document.createElement('p'); p.textContent = `${m.de}: ${m.texto}`; $('#hilo').append(p); $('#hilo').scrollTop = 1e9; };
+  const s = io({ auth: { nombre }, transports: ['websocket'] });
+  s.on('connect', () => s.emit('entra', { sala, desde: ultimo }, (r) => { $('#nota').textContent = r.error ?? 'Conectado'; r.mensajes?.forEach(pinta); }));
+  s.on('disconnect', () => { $('#nota').textContent = 'Sin conexión. Reintentando…'; });
+  s.on('mensaje', pinta);
+  s.on('gente', (g) => { $('#gente').textContent = g.join(', '); });
+  s.on('escribe', (n) => { $('#nota').textContent = `${n} está escribiendo…`; clearTimeout(borra); borra = setTimeout(() => { $('#nota').textContent = ''; }, 1500); });
+  $('input').oninput = () => s.emit('escribe');
+  $('form').onsubmit = (e) => { e.preventDefault(); s.timeout(5000).emitWithAck('mensaje', { texto: e.target.texto.value, clave: crypto.randomUUID() }).then((r) => { if (r.error) $('#nota').textContent = r.error; else e.target.reset(); }, () => { $('#nota').textContent = 'No ha llegado. Prueba otra vez.'; }); };
+</script>
+</html>

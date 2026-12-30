@@ -1,0 +1,94 @@
+minutos: 150
+pregunta: '`http.createServer` te da una petición ya hecha. ¿Y si no existiera? Por el cable solo llegan bytes, cortados por cualquier sitio. Todo lo demás lo vas a poner tú.'
+probar: npm run servidor
+pasos:
+  - titulo: Leer la cabecera
+    explica:
+      - 'Arranca el servidor y abre `http://localhost:3000`: en la terminal verás lo que envía tu navegador. Es **texto**. Una primera línea con el método, la ruta y la versión, y después una cabecera por línea.'
+      - 'Las líneas acaban en `\r\n`. Los nombres de las cabeceras no distinguen mayúsculas, así que se guardan en minúsculas.'
+      - 'Sé estricto. Aceptar mensajes «casi bien» es la puerta de muchos ataques: dos programas entienden cosas distintas del mismo mensaje.'
+    haz:
+      - '`leerCabecera(bytes)` recibe la cabecera sin la línea en blanco del final, y devuelve `{ metodo, ruta, version, cabeceras }`. `cabeceras` es un `Map`.'
+      - 'Vale `HTTP/1.1` y `HTTP/1.0`. En la 1.1, `Host` es obligatoria.'
+      - 'Si algo está mal escrito, lanza `new ErrorHttp(400, "…")`.'
+    repasa: ['8-1', '8-3', '6-2']
+    pistas:
+      - 'Pasa los bytes a texto con `latin1`: un byte, una letra. Después, `split("\r\n")`.'
+      - 'La primera línea, con una expresión regular anclada: `/^([A-Z]+) (\S+) (HTTP\/1\.[01])$/`.'
+      - 'En las cabeceras, el nombre no puede llevar espacios, ni tenerlos antes de los dos puntos. Alrededor del valor sí se admiten, y se quitan.'
+    bien: 'Ya entiendes el idioma. Ahora falta que llegue entero.'
+  - titulo: Juntar los trozos
+    explica:
+      - 'TCP entrega un chorro de bytes, no mensajes. Una petición puede llegar en veinte trozos, y dos peticiones en uno solo.'
+      - 'La cabecera acaba en una línea en blanco: `\r\n\r\n`. El cuerpo mide lo que diga `Content-Length`, en **bytes**, no en letras.'
+    haz:
+      - '`leerPeticiones(trozos)` es un generador asíncrono. Recibe trozos y entrega peticiones enteras, con su `cuerpo` como `Buffer`.'
+      - 'Entrega cada una en cuanto esté completa. Lo que sobre es el principio de la siguiente.'
+    repasa: ['6-1', '6-9', '8-6']
+    pistas:
+      - 'Acumula: `hay = Buffer.concat([hay, trozo])`. Busca el final con `hay.indexOf("\r\n\r\n")`.'
+      - 'Hay dos estados: esperando cabecera, o esperando cuerpo. Una variable `peticion`, que empieza en `null`, los distingue.'
+      - 'Con cada trozo, repite en un bucle hasta que falte algo: puede haber varias peticiones dentro.'
+    bien: 'La prueba que envía los bytes de uno en uno es la más cruel. Si la pasas, da igual cómo se porte la red.'
+  - titulo: Responder
+    explica:
+      - 'Una respuesta es simétrica: una línea con el estado, las cabeceras, una línea en blanco y el cuerpo.'
+      - 'Un salto de línea dentro de una cabecera añadiría **otra** cabecera. Si el valor viene de fuera, alguien podría colar una *cookie*. Hay que impedirlo.'
+      - 'Tu función recibe la petición y **devuelve** la respuesta: `{ estado, cabeceras, cuerpo }`.'
+    haz:
+      - '`escribirRespuesta({ estado = 200, cabeceras, cuerpo })` devuelve un `Buffer`. `Content-Length` lo pone ella, al final.'
+      - 'En `src/servidor.js`, `crearServidor(atiende)` devuelve un `net.Server`. De momento, una petición por conexión, y cierra.'
+      - 'Si `atiende` falla, 500 sin detalles. Un `ErrorHttp` responde su estado y cierra.'
+    repasa: ['8-1', '8-3', '8-7']
+    pistas:
+      - 'Haz una pequeña lista con los nombres: `{ 200: "OK", 201: "Created", 404: "Not Found", … }`.'
+      - 'Un socket se recorre con `for await`. Pero al salir del bucle se destruye, y no podrías responder: usa `conexion.iterator({ destroyOnReturn: false })`.'
+      - 'Pon siempre `conexion.on("error", () => {})`. Sin eso, un cliente que se va de golpe tumba tu servidor.'
+    bien: 'Cambia `src/principal.js` como dice su comentario y recarga el navegador. Te está respondiendo código tuyo.'
+  - titulo: Una conexión, muchas peticiones
+    explica:
+      - 'Abrir una conexión cuesta un viaje de ida y vuelta, y con cifrado, más. Por eso HTTP/1.1 la **reutiliza**: queda abierta hasta que alguien diga `Connection: close`. HTTP/1.0 hacía lo contrario.'
+      - 'Un cliente puede enviar tres peticiones sin esperar. Las respuestas deben salir **en el mismo orden**, porque no llevan número.'
+    haz:
+      - 'Atiende todas las peticiones de la conexión, de una en una.'
+      - 'Con `Connection: close`, o en HTTP/1.0 sin `keep-alive`, responde y cierra. Di lo que vas a hacer en tu propia cabecera `Connection`.'
+      - '`HEAD` lleva las mismas cabeceras que `GET`, también `Content-Length`, y ningún cuerpo.'
+    repasa: ['8-10', '8-3']
+    pistas:
+      - 'Quita el `break` del paso anterior, y ponlo solo cuando toque cerrar.'
+      - 'El orden sale gratis: el `for await` no pide la siguiente petición hasta que terminas con esta.'
+      - 'Para `HEAD`, crea la respuesta entera y corta los bytes justo después de `\r\n\r\n`.'
+    bien: 'Esa espera obligada, una lenta que frena a las demás, es uno de los motivos por los que se inventó HTTP/2.'
+  - titulo: No te fíes de nadie
+    explica:
+      - 'Tu servidor está abierto a internet. Alguien enviará una cabecera infinita, un cuerpo de 10 TB o media petición, y se quedará callado. Cada caso ocupa memoria o una conexión.'
+      - 'Dos `Content-Length` distintos es peor: el servidor de delante lee una petición y el tuyo, dos. Se llama *request smuggling*.'
+    haz:
+      - '`crearServidor(atiende, { maxCabecera, maxCuerpo, espera })`, con valores razonables por defecto.'
+      - 'Cabecera demasiado larga, 431. Cuerpo demasiado grande, 413, **antes** de leerlo.'
+      - '`Content-Length` que no sean solo cifras, o dos distintos, 400. `Transfer-Encoding`, 501.'
+      - 'Quien empieza una petición y tarda más de `espera` milisegundos recibe un 408. Quien no ha empezado ninguna, se cierra sin más.'
+    repasa: ['8-10', '4-5', '4-2']
+    pistas:
+      - 'No uses `Number()` para validar: acepta `1e3`, `0x10` y hasta el texto vacío. Primero, `/^\d+$/`.'
+      - 'Comprueba el tamaño de lo acumulado aunque no haya llegado el final de la cabecera.'
+      - 'Para el tiempo, un generador entre el socket y `leerPeticiones`: cada trozo compite con un reloj, en `Promise.race`.'
+    bien: 'Node trae estos mismos límites en `node:http`: `maxHeaderSize`, `headersTimeout`, `requestTimeout`. Ahora sabes por qué.'
+  - titulo: Una web de verdad
+    explica:
+      - 'El servidor ya sirve para algo: enseñar los archivos de una carpeta. El tipo se dice en `Content-Type`; sin él, el navegador no sabe si es una página o una foto.'
+      - 'El peligro está en `/../secreto.txt`. También viene disfrazado: `%2e%2e`, `..%5c`. La defensa no es buscar puntos: es calcular la ruta final y comprobar que **sigue dentro** de la carpeta.'
+    haz:
+      - 'En `src/archivos.js`, `servirArchivos(carpeta)` devuelve una función para `crearServidor`.'
+      - '`/` es `index.html`. Lo que no existe, o es una carpeta, 404.'
+      - 'Solo `GET` y `HEAD`. Lo demás, 405 con `Allow: GET, HEAD`.'
+    repasa: ['8-8', '5-2']
+    pistas:
+      - 'Primero quita lo que va detrás de `?`, después `decodeURIComponent`, y al final `resolve`. En ese orden.'
+      - '`realpath` da el sitio real, siguiendo los enlaces. Comprueba que empieza por la carpeta **más el separador**: si no, `publico-viejo` pasaría por `publico`.'
+      - 'Convierte los errores `ENOENT` y `EISDIR` en un 404.'
+    bien: 'Pon `servirArchivos("publico")` en `src/principal.js` y abre el navegador. Una página con estilos, servida por ti desde el primer byte.'
+ideas:
+  - 'Leer cuerpos con `Transfer-Encoding: chunked`: cada trozo lleva delante su tamaño en hexadecimal.'
+  - 'Caché: responde `ETag` y contesta 304 si el navegador ya tiene esa versión.'
+  - 'Une este proyecto con tu enrutador: que `atiende` sea una app con rutas.'

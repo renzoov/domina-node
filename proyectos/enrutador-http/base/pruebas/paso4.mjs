@@ -1,0 +1,9 @@
+import { cierto, igual } from './ayuda.mjs';
+import { con } from './red.mjs';
+export default [
+  ['Las funciones de `usa` van antes que la ruta, en orden', () => { const pasos = []; return con((a) => { a.usa(async (req, res, sigue) => { pasos.push('a'); await sigue(); }); a.usa(async (req, res, sigue) => { pasos.push('b'); await sigue(); }); a.get('/', (req, res) => { pasos.push('ruta'); res.json(1); }); }, async (pide) => { await pide('/'); igual(pasos, ['a', 'b', 'ruta']); }); }],
+  ['`await sigue()` espera a que acabe todo lo de dentro', () => { const pasos = []; return con((a) => { a.usa(async (req, res, sigue) => { pasos.push('entra'); await sigue(); pasos.push('sale'); }); a.get('/', async (req, res) => { await new Promise((r) => setTimeout(r, 15)); pasos.push('ruta'); res.json(1); }); }, async (pide) => { await pide('/'); await new Promise((r) => setTimeout(r, 10)); igual(pasos, ['entra', 'ruta', 'sale']); }); }],
+  ['Si una no llama a `sigue`, ahí se queda', () => { let llego = false; return con((a) => { a.usa((req, res, sigue) => (req.headers['x-clave'] === 'abc' ? sigue() : res.json({ error: 'no pasas' }, 401))); a.get('/', (req, res) => { llego = true; res.json('dentro'); }); }, async (pide) => { igual((await pide('/')).estado, 401); cierto(!llego, 'La ruta se ejecutó igual'); igual((await pide('/', { headers: { 'x-clave': 'abc' } })).json, 'dentro'); }); }],
+  ['Se comparten datos en `req`', () => con((a) => { a.usa((req, res, sigue) => { req.yo = 'ana'; return sigue(); }); a.get('/', (req, res) => res.json(req.yo)); }, async (pide) => igual((await pide('/')).json, 'ana'))],
+  ['También pasan por ellas los 404', () => { let vistas = 0; return con((a) => a.usa((req, res, sigue) => { vistas++; return sigue(); }), async (pide) => { igual((await pide('/nada')).estado, 404); igual(vistas, 1); }); }],
+];

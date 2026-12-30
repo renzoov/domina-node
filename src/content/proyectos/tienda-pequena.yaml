@@ -1,0 +1,79 @@
+minutos: 200
+instala: true
+pregunta: 'Queda una lámpara y hay dos personas con ella en el carrito. Las dos pulsan «Hacer el pedido» a la vez. ¿A quién se la vendes, y qué le dices a la otra?'
+probar: npm start
+pasos:
+  - titulo: El escaparate
+    explica:
+      - 'En Pug no hay etiquetas de cierre: manda la sangría. Cada página **extiende** `base.pug` y rellena sus bloques.'
+      - 'Los precios se guardan en céntimos, como enteros. Con decimales, `0.1 + 0.2` ya no da `0.3`.'
+    haz:
+      - 'Escribe `euros(centimos)` en `src/euros.js`: `1250` es «12,50 €».'
+      - '`GET /`: todos los productos, con su precio y un enlace a `/productos/<slug>`. Los que no quedan dicen «Agotado».'
+      - '`GET /productos/:slug`: su página, con el nombre en el `<title>`. Si no existe, 404.'
+    repasa: ['15-5', '15-6', '15-2']
+    pistas:
+      - '`new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" })` ya sabe poner la coma y el símbolo.'
+      - '`app.locals.euros = euros` se la da a todas las vistas.'
+      - 'En `catalogo.pug`: `extends base`, y dentro de `block contenido`, un `each p in productos`.'
+    bien: 'Con `h1= p.nombre` Pug escapa el texto. Con `!=` no: déjalo para el HTML que hagas tú.'
+  - titulo: Un carrito que se acuerda
+    explica:
+      - 'Si guardas el carrito en la memoria del navegador, se pierde. Si guardas los precios en una cookie, cualquiera los cambia.'
+      - 'Mejor así: el carrito está en la base de datos y la cookie solo lleva un **número al azar**. Las tablas ya existen: míralas en `src/datos.js`.'
+    haz:
+      - 'En la página de un producto, un formulario que envía `producto` y `cantidad` a `/carrito`. Después, redirige a `/carrito`.'
+      - 'La cookie `carrito` dura 30 días y es `httpOnly`. Se crea al añadir algo, no al mirar.'
+      - '`GET /carrito`: cada línea con su importe y «Total: …». Si no hay nada, di que está vacío.'
+      - 'En la cabecera de todas las páginas: `Carrito (3)`, contando unidades.'
+    repasa: ['17-1', '15-10', '14-5']
+    pistas:
+      - 'Escribe las funciones del carrito en un archivo aparte, `src/carrito.js`: leer la cookie, estrenar uno, ver y añadir.'
+      - 'Sumar en una sola orden: `INSERT … ON CONFLICT DO UPDATE SET cantidad = cantidad + excluded.cantidad`.'
+      - '`z.coerce.number().int().min(1).max(99)` convierte y comprueba la cantidad. Lo que no vale, 400.'
+    bien: 'Cierra el navegador, ábrelo otra vez y vuelve a la tienda. Tus cosas siguen ahí.'
+  - titulo: Cambiar de idea
+    explica:
+      - 'El `max` del formulario ayuda a quien compra, pero no te protege: cualquiera puede enviar otra cosa. El límite de verdad está en el servidor.'
+      - 'Los precios se leen siempre de la tabla de productos. Nunca se aceptan de un formulario.'
+    haz:
+      - 'En cada línea, un formulario que envía `cantidad` a `/carrito/<slug>`. Con 0, se quita.'
+      - 'Si piden más de las que hay, deja las que hay. También al añadir desde el producto.'
+      - 'Añadir algo agotado responde 409. Una cantidad vacía, negativa o que no es un número, 400.'
+    repasa: ['14-5', '15-6', '12-6']
+    pistas:
+      - 'Una función `poner(db, id, slug, cantidad)` resuelve las dos cosas: añadir es poner lo de antes más lo nuevo.'
+      - '`Math.min(cantidad, hay)`. Si queda 0, un `DELETE`.'
+      - 'Cuidado: `Number("")` es 0, y un campo vacío borraría la línea. Trátalo aparte.'
+    bien: 'El carrito ya no promete lo que no tienes.'
+  - titulo: Todo o nada
+    explica:
+      - 'Un pedido toca cuatro tablas. Si algo falla a mitad, no puede quedar medio pedido: van en una **transacción**.'
+      - 'Entre que miras cuántas quedan y las descuentas, otra persona puede comprar. Por eso se comprueba y se descuenta en la misma orden: `UPDATE … SET hay = hay - ? WHERE hay >= ?`.'
+    haz:
+      - 'En el carrito, un formulario con `nombre`, `correo` y `direccion` que envía a `/pedidos`. Con errores: 400, sin perder lo escrito.'
+      - 'Guarda el pedido y sus líneas, descuenta las existencias, vacía el carrito y redirige a `/pedidos/<id>`, con un id al azar.'
+      - 'Si algo ya no queda: 409, di qué producto es y no cambies nada.'
+      - 'Con el carrito vacío, vuelve a `/carrito`. Así un doble clic no compra dos veces.'
+    repasa: ['23-7', '23-8', '14-3']
+    pistas:
+      - 'La forma: `db.exec("BEGIN IMMEDIATE")`, un `try` con todo y `COMMIT` al final, y en el `catch`, `ROLLBACK` y volver a lanzar.'
+      - '`run()` devuelve `changes`. Si el `UPDATE` cambió 0 filas, no quedaban suficientes.'
+      - 'Lanza un error tuyo, `SinExistencias`, y conviértelo en un 409 en la ruta.'
+    bien: 'La lámpara se la lleva quien llega antes, y la otra persona lo sabe al momento.'
+  - titulo: El recibo
+    explica:
+      - 'Un pedido es una foto. Si mañana sube el precio, lo que se cobró ayer no cambia: por eso `lineas` guarda el nombre y el precio de ese día.'
+      - 'Aquí no hay cuentas, así que la dirección del pedido es su llave. Con `/pedidos/1` cualquiera leería el del vecino.'
+    haz:
+      - '`GET /pedidos/:id`: a quién, a dónde, cada línea y el total. Si no existe, 404.'
+      - 'Con la cabecera `Cache-Control: no-store`: tiene datos personales.'
+    repasa: ['12-2', '23-6', '36-3']
+    pistas:
+      - 'Lee el nombre y el precio de `lineas`, no de `productos`.'
+      - 'Usa siempre `?` en la consulta. Un `id` raro simplemente no encuentra nada.'
+    bien: 'Una tienda entera, sin una línea de JavaScript en el navegador. Faltaría cobrar: eso lo hace una empresa de pagos, y te avisa con un *webhook* (18.6).'
+ideas:
+  - 'Un buscador y un filtro por precio, con lo que pida la persona en la dirección: `/?busca=taza&hasta=20`.'
+  - 'Una tarea que borre los carritos abandonados hace más de un mes.'
+  - 'Un panel para cambiar precios y existencias, con la puerta del proyecto anterior.'

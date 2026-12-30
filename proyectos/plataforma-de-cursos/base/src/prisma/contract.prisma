@@ -1,0 +1,13 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Persona {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+
+  @@map("personas")
+}

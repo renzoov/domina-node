@@ -1,0 +1,83 @@
+minutos: 260
+instala: true
+pregunta: 'La tienda pide al almacén que aparte dos tazas, y el almacén no contesta. ¿Las apartó y se perdió la respuesta, o no llegó a enterarse? Si repites, quizá apartas cuatro. Si no repites, quizá ninguna.'
+probar: npm start
+pasos:
+  - titulo: Un contrato entre dos programas
+    explica:
+      - 'La tienda y el almacén son dos servicios. Con gRPC, lo primero es escribir qué se pueden pedir, en un archivo `.proto`. De ahí salen el servidor y el cliente.'
+      - 'Toda llamada por la red lleva un tiempo límite. Sin él, un almacén atascado atasca también a la tienda.'
+    haz:
+      - 'En `proto/almacen.proto`: `rpc Ver (VerRequest) returns (Existencias)`, con `producto` y `hay`.'
+      - '`src/contrato.js` lo carga y exporta `Almacen`.'
+      - '`src/almacen.js`: `crearAlmacen({ existencias })` devuelve el servidor, con `{ taza: 8 }` como datos. `escucha(servidor, direccion)` lo enciende y devuelve el puerto. Lo que no existe, `NOT_FOUND`.'
+      - '`src/cliente.js`: `crearCliente(direccion, { ms })`, con `ver(producto)`, que devuelve una promesa, y `cerrar()`.'
+    repasa: ['22-2', '22-4', '22-5']
+    pistas:
+      - '`protoLoader.loadSync(archivo, { keepCase: true, enums: String, defaults: true })`. Sin `defaults`, un 0 no aparece.'
+      - 'Un manejador recibe `(call, callback)`. Los datos están en `call.request`, y un error es `callback({ code, details })`.'
+      - 'El límite va en cada llamada: `cliente.Ver(datos, { deadline: Date.now() + ms }, …)`.'
+    bien: 'Con `npm start`, un programa le pregunta al otro. Y nadie ha escrito una dirección como `/productos/7`.'
+  - titulo: Apartar sin equivocarse
+    explica:
+      - 'Vender tiene tres momentos: **apartar**, cobrar y **confirmar**. Si no se cobra, se cancela.'
+      - 'La red falla, así que toda llamada puede llegar dos veces. Que no importe: cada una lleva el número del pedido, y repetirla da el mismo resultado.'
+      - 'Y la tienda puede morir a mitad. Lo apartado caduca solo.'
+    haz:
+      - '`Reservar(pedido, lineas)`: todo o nada. Si no queda, `FAILED_PRECONDITION`. Datos sin sentido, `INVALID_ARGUMENT`.'
+      - '`Confirmar(pedido)` y `Cancelar(pedido)`. Las tres devuelven `{ pedido, estado }`: `APARTADA`, `CONFIRMADA` o `CANCELADA`.'
+      - 'Lo que no se confirma en `vive` milisegundos vuelve a la estantería. La hora sale de `ahora()`.'
+      - 'Cancelar un pedido que no conoces vale: si su reserva llega después, ya no aparta nada.'
+    repasa: ['22-7', '12-7', '22-12']
+    pistas:
+      - 'Un `Map` de pedido a `{ estado, lineas, hasta }`. Al reservar, mira primero si ya está.'
+      - 'No hace falta un reloj: al principio de cada llamada, repasa las que ya caducaron.'
+      - 'El valor 0 de un `enum` es «no lo dijeron». Déjalo libre: `ESTADO_SIN_DECIR = 0`.'
+    bien: 'Ahora «no sé si llegó» tiene solución: se pregunta otra vez.'
+  - titulo: La tienda, en la web
+    explica:
+      - 'El navegador habla REST con la tienda, y la tienda, gRPC con el almacén. Traduce las dos cosas: los datos y los errores.'
+      - '«No existe ese producto» es para la persona. «No conecta con 10.0.0.4», no.'
+    haz:
+      - '`crearTienda({ cliente })`, en `src/tienda.js`: una app de Express con `GET /productos/:producto`.'
+      - '`INVALID_ARGUMENT` 400, `NOT_FOUND` 404, `FAILED_PRECONDITION` 409, `UNAVAILABLE` 503, `DEADLINE_EXCEEDED` 504. Lo demás, 500.'
+      - 'Los errores son `{ error: { codigo, mensaje } }`, con el código en minúsculas. De 500 en adelante, un mensaje general.'
+    repasa: ['22-9', '14-1', '22-7']
+    pistas:
+      - 'Los errores del cliente traen `code`, un número, y `details`, el texto. `grpc.status[5]` es `"NOT_FOUND"`.'
+      - 'Una tabla de número a estado HTTP y un solo manejador de errores.'
+    bien: 'Quien usa la tienda no sabe que hay un almacén. Así debe ser.'
+  - titulo: ¿Lo apartó, o no?
+    explica:
+      - 'Un `DEADLINE_EXCEEDED` no dice «no se hizo». Dice «**no lo sé**». Es la diferencia que hace difícil trabajar con dos servicios.'
+      - 'Como repetir no hace daño, repite. Y si no hay manera, cancela: quizá sí lo apartó.'
+      - 'Después de cobrar ya no hay vuelta atrás. Si falla la confirmación, el pedido vale igual y queda pendiente.'
+    haz:
+      - '`crearTienda({ cliente, cobrar })` y `POST /pedidos` con `{ lineas: [{ producto, cantidad }] }`: aparta, `await cobrar({ pedido, lineas })` y confirma. 201, con `{ id, estado: "confirmado", lineas }`.'
+      - 'Sin respuesta (`UNAVAILABLE` o `DEADLINE_EXCEEDED`), hasta tres intentos con **el mismo** pedido. Los demás errores no se repiten.'
+      - 'Si no contesta nunca: el error, sin cobrar, y cancela lo que quizá apartó. Si no se puede cobrar: 402, y cancela.'
+      - 'Cobrado y sin confirmar: 202 y `estado: "pendiente"`. `GET /pedidos/:id` lo enseña.'
+    repasa: ['22-7', '37-7', '12-7']
+    pistas:
+      - 'El número del pedido se crea **antes** de la primera llamada, y es el mismo en todos los intentos.'
+      - 'Una función `insiste(hacer, veces)` que solo repite los dos códigos sin respuesta.'
+      - 'La cancelación puede ir en segundo plano: quien compra no tiene que esperarla. Pero atrapa su error.'
+    bien: 'Apartar, cobrar, confirmar, y deshacer si algo falla. Tiene nombre: una **saga**.'
+  - titulo: Vender con el almacén apagado
+    explica:
+      - 'La lista de productos la mira todo el mundo. Preguntar al almacén en cada visita es lento, y si se cae, no hay tienda.'
+      - 'gRPC permite una respuesta que no acaba: el almacén envía todo lo que hay y sigue enviando cada cambio. La tienda guarda una copia.'
+    haz:
+      - '`rpc Vigilar (VigilarRequest) returns (stream Existencias)`: primero todos los productos, después cada cambio. En el cliente, `vigilar()` devuelve el stream.'
+      - '`crearVigia(cliente)`, en `src/vigia.js`: mantiene la copia y se reconecta solo. Con `lista()` y `cierra()`.'
+      - '`GET /productos` responde con `lista()`: `{ alDia, productos: [{ producto, hay, visto }] }`. Funciona también con el almacén apagado: entonces `alDia` es `false`.'
+    repasa: ['22-6', '21-5', '37-7']
+    pistas:
+      - 'En el servidor, `call.write(dato)` tantas veces como quieras. Guarda las llamadas abiertas en un `Set` y quítalas al cancelarse.'
+      - 'El stream del cliente avisa con `error` o con `end`, y a veces con los dos. Reconecta una sola vez, y cada vez con más calma.'
+      - 'La copia es para enseñar. Al vender decide siempre el almacén.'
+    bien: 'Con `npm start`, escribe `a` y Enter para apagar el almacén, y recarga la página. La tienda sigue en pie.'
+ideas:
+  - 'Pon cada servicio en su propio programa, y en su propio contenedor.'
+  - 'Un pedido «pendiente» se tiene que confirmar algún día: hazlo con tu cola del proyecto 13.'
+  - 'Un cortacircuitos: tras cinco fallos seguidos, deja de llamar al almacén unos segundos (37.7).'

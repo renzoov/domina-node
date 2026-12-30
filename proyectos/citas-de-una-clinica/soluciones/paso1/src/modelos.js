@@ -1,0 +1,34 @@
+// Los modelos de las tablas de tablas.sql. abrir(url) devuelve { db, Medico, Paciente… }
+import { DataTypes, Sequelize } from 'sequelize';
+
+export function abrir(url) {
+  const db = new Sequelize(url, {
+    logging: false,
+    pool: { max: 10 },
+    define: { timestamps: false, underscored: true },          // estas tablas no tienen createdAt, y usan medico_id
+  });
+  // Uno nuevo cada vez: Sequelize escribe dentro del objeto que le das, y compartirlo mezcla las columnas
+  const texto = () => ({ type: DataTypes.TEXT, allowNull: false });
+
+  const Medico = db.define('Medico', {
+    nombre: texto(), especialidad: texto(), activo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+  }, { tableName: 'medicos' });
+  const Paciente = db.define('Paciente', {
+    nombre: texto(), correo: { ...texto(), unique: true, validate: { isEmail: { msg: 'el correo no vale' } } }, notaPrivada: DataTypes.TEXT,
+  }, {
+    tableName: 'pacientes',
+    defaultScope: { attributes: { exclude: ['notaPrivada'] } },  // quien la quiera, que la pida
+    scopes: { completo: {} },
+  });
+  const Cita = db.define('Cita', {
+    inicio: { type: DataTypes.DATE, allowNull: false },
+    motivo: DataTypes.TEXT,
+    estado: { type: DataTypes.TEXT, allowNull: false, defaultValue: 'pedida' },
+  }, { tableName: 'citas' });
+
+  Medico.hasMany(Cita, { as: 'citas', foreignKey: 'medicoId' });
+  Cita.belongsTo(Medico, { as: 'medico', foreignKey: 'medicoId' });
+  Paciente.hasMany(Cita, { as: 'citas', foreignKey: 'pacienteId' });
+  Cita.belongsTo(Paciente, { as: 'paciente', foreignKey: 'pacienteId' });
+  return { db, Medico, Paciente, Cita };
+}

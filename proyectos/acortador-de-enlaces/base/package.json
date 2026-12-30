@@ -1,0 +1,13 @@
+{
+  "name": "acortador-de-enlaces",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node --watch src/servidor.js",
+    "paso": "node comprobar.mjs"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

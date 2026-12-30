@@ -1,0 +1,37 @@
+extends base
+
+block titulo
+  | Tu carrito
+
+block contenido
+  h1 Tu carrito
+  if aviso
+    p.error(role="alert")= aviso
+  if !lineas.length
+    p Está vacío. 
+      a(href="/") Mira lo que hay
+  else
+    table
+      thead: tr
+        th Producto
+        th Cantidad
+        th Importe
+      tbody
+        each l in lineas
+          tr
+            td= l.nombre
+            td
+              form(method="post" action=`/carrito/${l.slug}`)
+                input(type="number" name="cantidad" value=l.cantidad min="0" max="99" aria-label=`Cantidad de ${l.nombre}`)
+                button Cambiar
+            td= euros(l.importe)
+    p.precio Total: #{euros(total)}
+
+    h2 ¿A dónde te lo enviamos?
+    form(method="post" action="/pedidos")
+      each c in [['nombre', 'Nombre'], ['correo', 'Correo'], ['direccion', 'Dirección']]
+        label= c[1]
+          input(name=c[0] value=valores[c[0]] || '')
+        if errores[c[0]]
+          p.error= errores[c[0]][0]
+      button Hacer el pedido

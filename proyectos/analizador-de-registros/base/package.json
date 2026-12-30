@@ -1,0 +1,11 @@
+{
+  "name": "analizador-de-registros",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "crea": "node src/crear-registro.js",
+    "analiza": "node src/cli.js",
+    "paso": "node comprobar.mjs"
+  }
+}
