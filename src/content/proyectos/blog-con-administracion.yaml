@@ -1,8 +1,102 @@
-minutos: 240
+minutos: 300
 instala: true
 pregunta: 'Un blog parece sencillo, hasta que lo abres al público: alguien escribe HTML en un comentario, otro sube un archivo que no es una foto y un tercero intenta publicar por ti. ¿El tuyo aguanta?'
 probar: npm start
 pasos:
+  - titulo: Tus primeras plantillas
+    explica:
+      - 'Una plantilla EJS es HTML con huecos. Node rellena los huecos con tus datos y envía HTML normal: el navegador nunca ve EJS.'
+      - 'Todas las páginas empiezan y acaban igual. Eso se escribe **una vez**, en `partes/arriba.ejs` y `partes/abajo.ejs`, y cada página lo incluye.'
+      - 'El diseño ya está en `public/estilo.css`. Se aplica por el nombre de clase: si escribes `class="cima"`, la cabecera sale con su color.'
+    haz:
+      - '`GET /` dibuja `portada.ejs`: el nombre del blog y una frase de saludo.'
+      - 'Cualquier otra dirección responde 404 y dibuja `404.ejs`.'
+      - 'Las dos incluyen `partes/arriba` y `partes/abajo`. Ninguna repite el `<!doctype html>`.'
+    plantillas:
+      - titulo: 'Una página entera'
+        archivo: views/portada.ejs
+        boceto: true
+        texto: 'Empieza por HTML normal, todo en `portada.ejs`. Solo hay un hueco: `<%= titulo %>` escribe el valor de `titulo`.'
+        codigo: |
+          <!doctype html>
+          <html lang="es">
+          <head>
+            <meta charset="utf-8">
+            <title><%= titulo %></title>
+            <link rel="stylesheet" href="/estilo.css">
+          </head>
+          <body>
+            <main>
+              <h1><%= titulo %></h1>
+            </main>
+          </body>
+          </html>
+      - titulo: 'La ruta que la dibuja'
+        archivo: src/app.js
+        boceto: true
+        texto: 'Borra la línea que dice «Todavía no hay blog» y pon esta. El primer dato es el nombre del archivo, sin `.ejs`. El segundo, los valores de los huecos.'
+        codigo: |
+          app.get('/', (req, res) => {
+            res.render('portada', { titulo: 'Mi blog' });
+          });
+      - titulo: 'Lo de arriba, a su archivo'
+        archivo: views/partes/arriba.ejs
+        texto: 'La página 404 necesitará lo mismo. Corta desde el principio hasta `<main>` y llévalo a `arriba.ejs`. De paso, añade la cabecera con el menú.'
+        codigo: |
+          <!doctype html>
+          <html lang="es">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width">
+            <title><%= titulo %></title>
+            <link rel="stylesheet" href="/estilo.css">
+          </head>
+          <body>
+          <header class="cima">
+            <a class="marca" href="/">Mi blog</a>
+            <nav>
+              <a href="/">Artículos</a>
+            </nav>
+          </header>
+          <main>
+      - titulo: 'Lo de abajo, al suyo'
+        archivo: views/partes/abajo.ejs
+        texto: '`arriba.ejs` dejó abiertos `<main>`, `<body>` y `<html>`. Aquí se cierran, en el orden contrario.'
+        codigo: |
+          </main>
+          <footer>Hecho con Express y EJS</footer>
+          </body>
+          </html>
+      - titulo: 'Reutilizarlas'
+        archivo: views/portada.ejs
+        texto: '`include` pega otra plantilla en ese punto. Va con `<%-` porque lo que trae es HTML tuyo: con `<%=` verías las etiquetas escritas como texto. La parte también ve `titulo`.'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <section class="bienvenida">
+            <h1><%= titulo %></h1>
+            <p>Pan, huerto y libros, contados sin prisa.</p>
+          </section>
+          <%- include('partes/abajo') %>
+      - titulo: 'Y otra vez, en el 404'
+        archivo: views/404.ejs
+        texto: 'La segunda página ya sale casi gratis. Solo escribes lo que cambia.'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <section class="bienvenida">
+            <h1><%= titulo %></h1>
+            <p>Quizá se movió. <a href="/">Vuelve a la portada</a>.</p>
+          </section>
+          <%- include('partes/abajo') %>
+    clases:
+      - ['cima', 'la cabecera verde']
+      - ['marca', 'el nombre del blog']
+      - ['bienvenida', 'el saludo, de lado a lado']
+    repasa: ['15-1', '15-3', '15-4']
+    pistas:
+      - 'Si la página sale sin estilo, abre `http://localhost:3000/estilo.css`. Si se ve, falta el `<link>` en `arriba.ejs`.'
+      - 'Si dice `titulo is not defined`, la ruta no lo envió: `res.render("portada", { titulo: "Mi blog" })`.'
+      - 'El 404 va al final de `app.js`, después de todas las rutas: `app.use((req, res) => res.status(404).render("404", { titulo: "No está aquí" }))`.'
+    bien: 'Cambia el texto del pie en `abajo.ejs` y recarga las dos páginas: cambió en ambas, y lo escribiste una vez.'
   - titulo: Lo que ve todo el mundo
     explica:
       - 'El servidor arma cada página y la envía ya hecha. El navegador no necesita JavaScript para leerla.'
@@ -11,7 +105,73 @@ pasos:
     haz:
       - '`GET /`: los artículos publicados, cada uno con un enlace a `/articulos/<slug>`.'
       - '`GET /articulos/:slug`: el título y el texto. Una línea en blanco separa párrafos: cada uno va en su `<p>`.'
-      - 'Un borrador responde 404, como si no existiera. Todo lo demás, 404 con una página tuya.'
+      - 'Un borrador responde 404, como si no existiera. Tu página 404 ya está hecha: `next()` lleva hasta ella.'
+    plantillas:
+      - titulo: 'Un artículo, escrito a mano'
+        archivo: views/partes/tarjeta.ejs
+        boceto: true
+        texto: 'Primero el HTML, con datos inventados, para ver que el diseño funciona.'
+        codigo: |
+          <article class="tarjeta">
+            <div class="cubierta tono-1"></div>
+            <div class="resumen">
+              <p class="fecha">3 de mayo</p>
+              <h2><a href="/articulos/pan">Pan en casa</a></h2>
+              <p>Harina, agua y sal.</p>
+            </div>
+          </article>
+      - titulo: 'Cambia los datos por huecos'
+        archivo: views/partes/tarjeta.ejs
+        texto: '`a` es el artículo. `a.id % 4` da 0, 1, 2 o 3: así cada uno recibe uno de los cuatro dibujos. `fecha` ya está hecha en `app.js`, en `app.locals`: lo que pones ahí lo ven todas las plantillas. `split("\n")[0]` se queda con el primer párrafo.'
+        codigo: |
+          <article class="tarjeta">
+            <div class="cubierta tono-<%= a.id % 4 %>">
+            </div>
+            <div class="resumen">
+              <p class="fecha"><%= fecha(a.publicado) %></p>
+              <h2><a href="/articulos/<%= a.slug %>"><%= a.titulo %></a></h2>
+              <p><%= a.cuerpo.split('\n')[0] %></p>
+            </div>
+          </article>
+      - titulo: 'Una tarjeta por artículo'
+        archivo: views/portada.ejs
+        texto: 'Debajo del saludo. `<% %>` ejecuta JavaScript y no escribe nada: aquí abre y cierra un `for`. En cada vuelta, la tarjeta recibe **su** artículo como segundo dato de `include`.'
+        codigo: |
+          <div class="tarjetas">
+            <% for (const a of articulos) { %>
+              <%- include('partes/tarjeta', { a }) %>
+            <% } %>
+          </div>
+      - titulo: 'Y si no hay ninguno'
+        archivo: views/portada.ejs
+        texto: 'Una lista vacía deja un hueco raro. Un `if` lo explica.'
+        codigo: |
+          <% if (!articulos.length) { %><p class="vacio">Todavía no hay nada publicado.</p><% } %>
+      - titulo: 'El artículo entero'
+        archivo: views/articulo.ejs
+        texto: 'Las mismas piezas: las dos partes, los huecos y un `for`, esta vez para los párrafos.'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <article class="articulo">
+            <p class="fecha"><%= fecha(a.publicado) %></p>
+            <h1><%= a.titulo %></h1>
+            <div class="cubierta tono-<%= a.id % 4 %>">
+            </div>
+            <div class="texto">
+              <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
+                <p><%= parrafo %></p>
+              <% } %>
+            </div>
+          </article>
+          <%- include('partes/abajo') %>
+    clases:
+      - ['tarjetas', 'la cuadrícula; la primera sale grande']
+      - ['tarjeta', 'cada artículo']
+      - ['cubierta tono-1', 'el dibujo; de `tono-0` a `tono-3`']
+      - ['resumen', 'el texto de la tarjeta']
+      - ['fecha', 'la fecha, en gris']
+      - ['articulo', 'la página de lectura']
+      - ['texto', 'los párrafos, con letra de lectura']
     repasa: ['14-4', '15-3', '15-4', '15-9']
     pistas:
       - '`res.render("portada", { titulo, articulos: datos.publicados() })`. En la vista, un `for` dentro de `<% %>`.'
@@ -28,11 +188,62 @@ pasos:
       - '`/entrar` enseña un formulario con `correo` y `clave`. Si algo falla: 401, el correo sigue escrito y el mensaje es el mismo en los dos casos.'
       - '`/panel` enseña **todos** los artículos. Sin sesión, redirige con un 303 a `/entrar`.'
       - '`POST /salir` destruye la sesión.'
+    plantillas:
+      - titulo: 'El formulario'
+        archivo: views/entrar.ejs
+        texto: 'El `name` de cada campo es el nombre con el que llega a `req.body`. La primera vez, `error` es `null` y `correo` está vacío: envíalos siempre desde la ruta, o la plantilla fallará.'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <form class="ficha" method="post" action="/entrar">
+            <h1><%= titulo %></h1>
+            <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
+            <label>Correo <input type="email" name="correo" value="<%= correo %>" autocomplete="username" required></label>
+            <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required></label>
+            <button>Entrar</button>
+          </form>
+          <%- include('partes/abajo') %>
+      - titulo: 'La lista del panel'
+        archivo: views/panel.ejs
+        texto: 'Un `<%= … ? … : … %>` elige entre dos textos. Aquí decide la clase, que da el color, y la palabra que se lee.'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <div class="titular">
+            <h1><%= titulo %></h1>
+          </div>
+          <ul class="lista">
+            <% for (const a of articulos) { %>
+              <li class="fila">
+                <strong><%= a.titulo %></strong>
+                <span class="estado <%= a.publicado ? 'publicado' : 'borrador' %>"><%= a.publicado ? 'publicado' : 'borrador' %></span>
+              </li>
+            <% } %>
+          </ul>
+          <%- include('partes/abajo') %>
+      - titulo: 'Un menú que cambia'
+        archivo: views/partes/arriba.ejs
+        texto: 'Dentro de `<nav>`, detrás de «Artículos». Como `arriba.ejs` está en todas las páginas, el menú cambia en todas. Se escribe `locals.dentro` y no `dentro`: si nadie lo envió, da `undefined` en lugar de un error.'
+        codigo: |
+          <% if (locals.dentro) { %>
+            <a href="/panel">Panel</a>
+            <form method="post" action="/salir">
+              <button class="suave">Salir</button>
+            </form>
+          <% } else { %>
+            <a href="/entrar">Entrar</a>
+          <% } %>
+    clases:
+      - ['ficha', 'un formulario en su recuadro']
+      - ['error', 'un mensaje de error']
+      - ['titular', 'el título y su botón, en una línea']
+      - ['lista', 'la lista del panel']
+      - ['fila', 'cada artículo de la lista']
+      - ['estado', 'la píldora; con `publicado` o `borrador`']
+      - ['suave', 'un botón discreto']
     repasa: ['17-1', '17-2', '17-3', '17-4']
     pistas:
       - '`crearApp` es `async`: puedes preparar la huella de relleno al principio, con `await guardar("…")`.'
       - '`regenerate` recibe una función. Dentro de ella marca `req.session.dentro = true` y redirige.'
-      - 'Para el botón «Salir», `partes/arriba.ejs` mira `locals.dentro`. Dáselo a todas las vistas con `res.locals.dentro` en un middleware.'
+      - '`arriba.ejs` mira `locals.dentro`. Dáselo a todas las vistas con `res.locals.dentro = …` en un middleware.'
     bien: 'La contraseña nunca vuelve en la página, y la cookie no la puede leer ningún script.'
   - titulo: Escribir y publicar
     explica:
@@ -44,6 +255,41 @@ pasos:
       - '`/panel/articulos/:id` lo edita, y se envía a esa misma dirección.'
       - 'Al guardar, redirige a `/panel/articulos/<id>`. Sin título o sin texto: 400, y el mensaje «Escribe un título» o «Escribe algo».'
       - 'En el panel, un botón por artículo que envía a `/panel/articulos/<id>/publicar` o a `…/retirar`.'
+    plantillas:
+      - titulo: 'Un formulario para dos cosas'
+        archivo: views/editor.ejs
+        texto: 'Con `id`, edita; sin él, crea. `valores.titulo ?? ''''` deja el campo vacío cuando no hay nada, en lugar de escribir «undefined».'
+        codigo: |
+          <%- include('partes/arriba') %>
+          <h1><%= titulo %></h1>
+          <div class="editor">
+            <form class="ficha" method="post" action="/panel/articulos<%= valores.id ? `/${valores.id}` : '' %>">
+              <label>Título <input name="titulo" value="<%= valores.titulo ?? '' %>"></label>
+              <label>Texto <textarea name="cuerpo" rows="12"><%= valores.cuerpo ?? '' %></textarea></label>
+              <button>Guardar</button>
+            </form>
+          </div>
+          <%- include('partes/abajo') %>
+      - titulo: 'Los errores, junto a su campo'
+        archivo: views/editor.ejs
+        texto: 'Cada uno, debajo de su `<label>`. `errores` es un objeto con una lista de mensajes por campo.'
+        codigo: |
+          <% if (errores.titulo) { %><p class="error"><%= errores.titulo[0] %></p><% } %>
+          <% if (errores.cuerpo) { %><p class="error"><%= errores.cuerpo[0] %></p><% } %>
+      - titulo: 'Los botones del panel'
+        archivo: views/panel.ejs
+        texto: 'El enlace va dentro de `.titular`. El título y el formulario, dentro de cada `.fila`: el mismo botón publica o retira.'
+        codigo: |
+          <a class="boton" href="/panel/articulos/nuevo">Escribir uno nuevo</a>
+
+          <strong><a href="/panel/articulos/<%= a.id %>"><%= a.titulo %></a></strong>
+
+          <form method="post" action="/panel/articulos/<%= a.id %>/<%= a.publicado ? 'retirar' : 'publicar' %>">
+            <button class="suave"><%= a.publicado ? 'Retirar' : 'Publicar' %></button>
+          </form>
+    clases:
+      - ['editor', 'la zona de escribir']
+      - ['boton', 'un enlace con aspecto de botón']
     repasa: ['14-5', '15-10', '12-5']
     pistas:
       - 'Crear y editar son casi lo mismo: una sola función para los dos `POST`, y una sola vista.'
@@ -56,9 +302,30 @@ pasos:
       - '`SameSite=Lax` ya para casi todo. La segunda barrera es un código al azar, guardado en la sesión y escrito en cada formulario: la otra web no puede leerlo.'
       - 'Y un `GET` nunca cambia nada. Los navegadores y los buscadores abren enlaces sin preguntar.'
     haz:
-      - 'Con la sesión abierta, crea un código al azar y ponlo en cada formulario del panel: `<input type="hidden" name="_csrf" value="…">`. También en el de salir.'
+      - 'Con la sesión abierta, crea un código al azar y ponlo en cada formulario del panel, en un campo oculto `_csrf`. También en el de salir.'
       - 'Todo `POST` del panel sin ese código, o con otro, responde 403 y no cambia nada.'
       - 'Añade `POST /panel/articulos/:id/borrar`, con su botón.'
+    plantillas:
+      - titulo: 'Una parte de una sola línea'
+        archivo: views/partes/codigo.ejs
+        texto: 'El campo oculto va en todos los formularios del panel. También merece su archivo: si cambia, cambias uno.'
+        codigo: |
+          <input type="hidden" name="_csrf" value="<%= csrf %>">
+      - titulo: 'Inclúyela en cada formulario'
+        archivo: views/panel.ejs
+        texto: 'En el panel y en el editor, justo después de cada `<form …>`. Este es el botón nuevo, el de borrar.'
+        codigo: |
+          <form method="post" action="/panel/articulos/<%= a.id %>/borrar">
+            <%- include('partes/codigo') %>
+            <button class="suave peligro">Borrar</button>
+          </form>
+      - titulo: 'Y en el de salir'
+        archivo: views/partes/arriba.ejs
+        texto: 'Una parte puede incluir otra. La dirección se cuenta desde la carpeta del archivo que incluye: `arriba.ejs` ya está en `partes/`, así que basta `codigo`.'
+        codigo: |
+          <%- include('codigo') %>
+    clases:
+      - ['peligro', 'para el botón que borra']
     repasa: ['17-1', '36-4', '13-5']
     pistas:
       - '`randomBytes(24).toString("hex")`, guardado en `req.session.csrf`. A las vistas, con `res.locals.csrf`.'
@@ -75,6 +342,32 @@ pasos:
       - 'En el artículo, un enlace a `/etiquetas/<etiqueta>`, que enseña solo los publicados con ella.'
       - '`POST /panel/articulos/:id/imagen` recibe `imagen`: PNG o JPEG, 1 MB como mucho. Si no es una imagen, 415. Si se pasa, 413.'
       - 'Guárdala en la carpeta `subidas` con un nombre tuyo, y publícala en `/subidas/…`.'
+    plantillas:
+      - titulo: 'Las etiquetas'
+        archivo: views/articulo.ejs
+        texto: 'Debajo del texto. `encodeURIComponent` prepara el valor para ir en una dirección.'
+        codigo: |
+          <p class="etiquetas">
+            <% for (const e of a.etiquetas) { %><a href="/etiquetas/<%= encodeURIComponent(e) %>">#<%= e %></a> <% } %>
+          </p>
+      - titulo: 'La foto, en lugar del dibujo'
+        archivo: views/articulo.ejs
+        texto: 'Dentro de `.cubierta`. Ponla también en `partes/tarjeta.ejs` y saldrá en la portada. La página de una etiqueta no necesita plantilla nueva: usa `portada`, con otro título.'
+        codigo: |
+          <% if (a.imagen) { %><img src="/subidas/<%= a.imagen %>" alt=""><% } %>
+      - titulo: 'Subir la foto'
+        archivo: views/editor.ejs
+        texto: 'Dentro de `.editor`, después del primer formulario. Solo sale si el artículo ya existe. Sin `enctype`, el navegador envía el nombre del archivo y nada más.'
+        codigo: |
+          <% if (valores.id) { %>
+            <form class="ficha" method="post" action="/panel/articulos/<%= valores.id %>/imagen" enctype="multipart/form-data">
+              <%- include('partes/codigo') %>
+              <label>Imagen <input type="file" name="imagen" accept="image/png,image/jpeg"></label>
+              <button>Subir</button>
+            </form>
+          <% } %>
+    clases:
+      - ['etiquetas', 'las etiquetas del artículo']
     repasa: ['18-1', '11-5', '14-1']
     pistas:
       - 'En una dirección, `sin prisa` se escribe `sin%20prisa`: usa `encodeURIComponent`.'
@@ -84,12 +377,57 @@ pasos:
   - titulo: Que los demás opinen
     explica:
       - 'Un formulario abierto a todo el mundo recibe basura desde el primer día. Dos defensas sencillas: nada se ve hasta que lo apruebas, y nadie envía cincuenta seguidos.'
-      - 'Quien comenta no tiene sesión, así que aquí no hace falta el código del paso 4: no hay ningún permiso que robar.'
+      - 'Quien comenta no tiene sesión, así que aquí no hace falta el código del paso 5: no hay ningún permiso que robar.'
     haz:
       - 'En cada artículo, los comentarios aprobados y un formulario (`nombre`, `texto`) que envía a `/articulos/<slug>/comentarios`.'
       - 'Al enviar, redirige al artículo y da las gracias. Vacío: 400, sin perder lo escrito.'
       - 'En el panel, los que esperan, con dos botones: `/panel/comentarios/<id>/aprobar` y `…/borrar`.'
       - 'Cinco comentarios por minuto y persona. Al sexto, 429.'
+    plantillas:
+      - titulo: 'Los comentarios aprobados'
+        archivo: views/articulo.ejs
+        texto: 'Después de `</article>`. El texto lo escribió otra persona: siempre con `<%= %>`.'
+        codigo: |
+          <section class="comentarios">
+            <h2>Comentarios</h2>
+            <% if (gracias) { %><p class="aviso" role="status">Gracias. Tu comentario se verá cuando lo aprueben.</p><% } %>
+            <% for (const c of comentarios) { %>
+              <blockquote><p><%= c.texto %></p><cite><%= c.nombre %></cite></blockquote>
+            <% } %>
+          </section>
+      - titulo: 'El formulario para comentar'
+        archivo: views/articulo.ejs
+        texto: 'Dentro de esa sección. Es el mismo patrón del editor: valores, errores y un botón.'
+        codigo: |
+          <form class="ficha" method="post" action="/articulos/<%= a.slug %>/comentarios">
+            <label>Nombre <input name="nombre" value="<%= valores.nombre ?? '' %>"></label>
+            <% if (errores.nombre) { %><p class="error"><%= errores.nombre[0] %></p><% } %>
+            <label>Comentario <textarea name="texto" rows="4"><%= valores.texto ?? '' %></textarea></label>
+            <% if (errores.texto) { %><p class="error"><%= errores.texto[0] %></p><% } %>
+            <button>Enviar</button>
+          </form>
+      - titulo: 'Los que esperan, en el panel'
+        archivo: views/panel.ejs
+        texto: 'Debajo de la lista de artículos. Dos botones casi iguales salen de un `for` con dos vueltas.'
+        codigo: |
+          <h2>Comentarios por revisar</h2>
+          <% if (!pendientes.length) { %><p>Ninguno por ahora.</p><% } %>
+          <ul class="lista">
+            <% for (const c of pendientes) { %>
+              <li class="fila">
+                <blockquote><p><%= c.texto %></p><cite><%= c.nombre %>, en «<%= c.titulo %>»</cite></blockquote>
+                <% for (const que of ['aprobar', 'borrar']) { %>
+                  <form method="post" action="/panel/comentarios/<%= c.id %>/<%= que %>">
+                    <%- include('partes/codigo') %>
+                    <button class="suave"><%= que === 'aprobar' ? 'Aprobar' : 'Borrar' %></button>
+                  </form>
+                <% } %>
+              </li>
+            <% } %>
+          </ul>
+    clases:
+      - ['comentarios', 'la conversación']
+      - ['aviso', 'el mensaje de gracias']
     repasa: ['13-6', '15-9', '15-10']
     pistas:
       - 'La redirección puede llevar `?gracias=1`. Enseña un texto fijo, nunca el que venga en la dirección.'

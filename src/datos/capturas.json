@@ -1,0 +1,114 @@
+{
+ "blog-con-administracion": [
+  {
+   "archivo": "/capturas/blog-con-administracion-1.jpg",
+   "texto": "La portada, para quien lee"
+  },
+  {
+   "archivo": "/capturas/blog-con-administracion-2.jpg",
+   "texto": "Un artículo"
+  },
+  {
+   "archivo": "/capturas/blog-con-administracion-3.jpg",
+   "texto": "El panel privado"
+  },
+  {
+   "archivo": "/capturas/blog-con-administracion-4.jpg",
+   "texto": "Escribir un artículo"
+  }
+ ],
+ "tienda-pequena": [
+  {
+   "archivo": "/capturas/tienda-pequena-1.jpg",
+   "texto": "El catálogo"
+  },
+  {
+   "archivo": "/capturas/tienda-pequena-2.jpg",
+   "texto": "Un producto"
+  },
+  {
+   "archivo": "/capturas/tienda-pequena-3.jpg",
+   "texto": "El carrito, listo para pedir"
+  }
+ ],
+ "panel-de-gastos": [
+  {
+   "archivo": "/capturas/panel-de-gastos-1.jpg",
+   "texto": "Los gastos del mes"
+  },
+  {
+   "archivo": "/capturas/panel-de-gastos-2.jpg",
+   "texto": "El informe por tipo"
+  }
+ ],
+ "acortador-de-enlaces": [
+  {
+   "archivo": "/capturas/acortador-de-enlaces-1.jpg",
+   "texto": "Una dirección larga, ya corta"
+  }
+ ],
+ "chat-en-tiempo-real": [
+  {
+   "archivo": "/capturas/chat-en-tiempo-real-1.jpg",
+   "texto": "Dos personas en la misma sala"
+  },
+  {
+   "archivo": "/capturas/chat-en-tiempo-real-2.jpg",
+   "texto": "Las salas, con Socket.IO"
+  }
+ ],
+ "cola-de-correos": [
+  {
+   "archivo": "/capturas/cola-de-correos-1.jpg",
+   "texto": "Los correos salen mientras miras"
+  }
+ ],
+ "servidor-desde-tcp": [
+  {
+   "archivo": "/capturas/servidor-desde-tcp-1.jpg",
+   "texto": "Una página servida por tu servidor"
+  }
+ ],
+ "blog-con-administracion/1": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-1-1.jpg",
+   "texto": "Al terminar este paso: la portada, todavía sin artículos"
+  }
+ ],
+ "blog-con-administracion/2": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-2-1.jpg",
+   "texto": "Al terminar este paso: la portada con sus tarjetas"
+  }
+ ],
+ "blog-con-administracion/3": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-3-1.jpg",
+   "texto": "Al terminar este paso: el panel"
+  }
+ ],
+ "blog-con-administracion/4": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-4-1.jpg",
+   "texto": "Al terminar este paso: el editor"
+  }
+ ],
+ "blog-con-administracion/5": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-5-1.jpg",
+   "texto": "Al terminar este paso: el panel, con el botón de borrar"
+  }
+ ],
+ "blog-con-administracion/6": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-6-1.jpg",
+   "texto": "Al terminar este paso: las etiquetas, al final del artículo"
+  }
+ ],
+ "blog-con-administracion/7": [
+  {
+   "archivo": "/capturas/blog-con-administracion-paso-7-1.jpg",
+   "texto": "Al terminar este paso: un comentario ya aprobado"
+  }
+ ]
+}

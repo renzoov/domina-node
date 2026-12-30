@@ -1,9 +1,7 @@
 import path from 'node:path';
-import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import session from 'express-session';
-import multer from 'multer';
 import { z } from 'zod';
 import { comprobar, guardar } from './claves.js';
 
@@ -12,21 +10,16 @@ const raiz = path.join(import.meta.dirname, '..');
 const Articulo = z.object({
   titulo: z.string('Escribe un título').trim().min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
   cuerpo: z.string('Escribe algo').trim().min(1, 'Escribe algo'),
-  etiquetas: z.string().default('').transform((t) => [...new Set(t.toLowerCase().split(',').map((x) => x.trim()).filter(Boolean))]),
 });
-
-// Lo que dice el navegador del archivo se puede inventar. Los primeros bytes, no tanto
-const FIRMAS = { png: '89504e47', jpg: 'ffd8ff' };
-const tipoDe = (bytes) => Object.keys(FIRMAS).find((t) => bytes.toString('hex', 0, 4).startsWith(FIRMAS[t]));
 
 export async function crearApp({ datos, admin, secreto, subidas }) {
   const relleno = await guardar('nadie usa esta clave');
-  await mkdir(subidas, { recursive: true });
   const app = express();
   app.set('views', path.join(raiz, 'views'));
   app.set('view engine', 'ejs');
   app.use(express.static(path.join(raiz, 'public')));
-  app.use('/subidas', express.static(subidas));
+  // Lo que está en app.locals lo ven todas las plantillas: <%= fecha(a.publicado) %>
+  app.locals.fecha = (ms) => new Date(ms).toLocaleDateString('es', { dateStyle: 'long' });
 
   app.use(session({
     name: 'sid', secret: secreto, resave: false, saveUninitialized: false,
@@ -50,11 +43,6 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
 
   app.get('/', (req, res) => {
     res.render('portada', { titulo: 'Mi blog', articulos: datos.publicados() });
-  });
-
-  app.get('/etiquetas/:etiqueta', (req, res) => {
-    const { etiqueta } = req.params;
-    res.render('portada', { titulo: `Artículos sobre ${etiqueta}`, articulos: datos.publicados({ etiqueta }) });
   });
 
   app.get('/articulos/:slug', (req, res, next) => {
@@ -94,7 +82,7 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   app.get('/panel/articulos/nuevo', exigeSesion, (req, res) => editor(res, {}));
-  app.get('/panel/articulos/:id', exigeSesion, (req, res) => editor(res, { ...req.a, etiquetas: req.a.etiquetas.join(', ') }));
+  app.get('/panel/articulos/:id', exigeSesion, (req, res) => editor(res, req.a));
 
   const guarda = (req, res) => {
     const r = Articulo.safeParse(req.body ?? {}), id = req.a?.id;
@@ -108,21 +96,6 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   app.post('/panel/articulos/:id/retirar', escribe, (req, res) => { datos.retirar(req.a.id); res.redirect(303, '/panel'); });
   app.post('/panel/articulos/:id/borrar', escribe, (req, res) => { datos.borrar(req.a.id); res.redirect(303, '/panel'); });
 
-  // El cuerpo llega en partes: hasta que multer no lo lee, no hay _csrf que mirar
-  const subida = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 ** 2, files: 1 } });
-  app.post('/panel/articulos/:id/imagen', exigeSesion, subida.single('imagen'), csrf, async (req, res) => {
-    const tipo = req.file && tipoDe(req.file.buffer);
-    if (!tipo) return res.status(415).send('Solo imágenes PNG o JPEG');
-    const nombre = `${randomUUID()}.${tipo}`;       // nunca el nombre que trae
-    await writeFile(path.join(subidas, nombre), req.file.buffer);
-    datos.ponerImagen(req.a.id, nombre);
-    res.redirect(303, `/panel/articulos/${req.a.id}`);
-  });
-
   app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
-  app.use((error, req, res, next) => {
-    if (!(error instanceof multer.MulterError)) return next(error);
-    res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400).send('La imagen puede pesar 1 MB como mucho');
-  });
   return app;
 }

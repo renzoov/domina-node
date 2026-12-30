@@ -1,12 +1,11 @@
 import { cierto, igual } from './ayuda.mjs';
-import { CLAVE, CORREO, blog, dentro, entra } from './blog.mjs';
-import { contiene, rellena } from './web.mjs';
+import { blog } from './blog.mjs';
+import { con, contiene, noContiene } from './web.mjs';
+void con;
 export default [
-  ['Sin entrar, el panel te lleva a `/entrar`', () => blog(async (v) => { const r = await v.pide('/panel'); igual([r.estado, r.a], [303, '/entrar']); })],
-  ['Con la contraseña buena entras, y el panel enseña también los borradores', () => blog(async (v) => { await dentro(v); const r = await v.pide('/panel'); igual(r.estado, 200); contiene(r, 'Secreto a medias', 'Pan en casa'); })],
-  ['Correo o contraseña malos: 401 y el mismo mensaje', () => blog(async (v) => { const a = await entra(v, { clave: 'otra' }), b = await entra(v, { correo: 'nadie@blog.local' }); igual([a.estado, b.estado], [401, 401]); igual(a.texto.replaceAll(CORREO, ''), b.texto.replaceAll('nadie@blog.local', ''), 'Las dos páginas deben ser iguales'); igual((await v.pide('/panel')).estado, 303); })],
-  ['Si falla, el correo sigue escrito y la contraseña no', () => blog(async (v) => { const r = await entra(v, { clave: 'casi-casi' }); contiene(r, `value="${CORREO}"`); cierto(!r.texto.includes('casi-casi'), 'La contraseña no debe volver en la página'); })],
-  ['La cookie es `HttpOnly` y `SameSite`', () => blog(async (v) => { const r = await entra(v), c = r.cabeceras.getSetCookie().join(); cierto(/httponly/i.test(c) && /samesite=(lax|strict)/i.test(c), `La cookie: ${c || 'ninguna'}`); })],
-  ['Entrar cambia el número de sesión', () => blog(async (v) => { await dentro(v); const antes = v.cookies.get('sid'); cierto(antes, 'La cookie debe llamarse «sid»'); await v.envia('/entrar', { correo: CORREO, clave: CLAVE }); cierto(v.cookies.get('sid') !== antes, 'Usa req.session.regenerate al entrar'); })],
-  ['Al salir, la sesión deja de valer', () => blog(async (v) => { await dentro(v); const copia = v.cookies.get('sid'); const r = await rellena(v, '/panel', '/salir'); igual(r.estado, 303); v.cookies.set('sid', copia); igual((await v.pide('/panel')).estado, 303, 'Con la cookie vieja'); })],
+  ['La portada enseña lo publicado, primero lo más nuevo', () => blog(async (v) => { const r = await v.pide('/'); igual(r.estado, 200, 'El estado de /'); contiene(r, 'Primer viaje', 'Pan en casa', '/articulos/pan-en-casa'); cierto(r.texto.indexOf('Pan en casa') < r.texto.indexOf('Primer viaje'), '«Pan en casa» es más nuevo: va antes'); })],
+  ['Los borradores no salen', () => blog(async (v) => noContiene(await v.pide('/'), 'Secreto a medias'))],
+  ['Cada artículo tiene su página, con un `<p>` por párrafo', () => blog(async (v) => { const r = await v.pide('/articulos/primer-viaje'); igual(r.estado, 200); contiene(r, 'Fui al mar.', 'Hacía viento.'); cierto(/<p>\s*Fui al mar\.\s*<\/p>\s*<p>\s*Hacía viento\.\s*<\/p>/.test(r.texto), 'Se espera <p>Fui al mar.</p> y otro <p>Hacía viento.</p>'); })],
+  ['Abrir un borrador por su dirección da 404', () => blog(async (v) => { const r = await v.pide('/articulos/secreto-a-medias'); igual(r.estado, 404); noContiene(r, 'Nadie debe leerlo'); })],
+  ['Un título con etiquetas HTML se lee, no se ejecuta', () => blog(async (v, { datos }) => { const a = datos.guardar({ titulo: '<script>x()</script>', cuerpo: '<img src=x onerror=y()>' }); datos.publicar(a.id); for (const r of [await v.pide('/'), await v.pide(`/articulos/${a.slug}`)]) { noContiene(r, '<script>x()', '<img src=x'); contiene(r, '&lt;script&gt;'); } }, false)],
 ];

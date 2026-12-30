@@ -1,0 +1,13 @@
+<%- include('partes/arriba') %>
+<article class="articulo">
+  <p class="fecha"><%= fecha(a.publicado) %></p>
+  <h1><%= a.titulo %></h1>
+  <div class="cubierta tono-<%= a.id % 4 %>">
+  </div>
+  <div class="texto">
+    <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
+      <p><%= parrafo %></p>
+    <% } %>
+  </div>
+</article>
+<%- include('partes/abajo') %>

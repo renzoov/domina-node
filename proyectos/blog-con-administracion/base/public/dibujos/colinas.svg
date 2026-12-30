@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+<rect width="800" height="500" fill="#1f3f5b"/>
+<circle cx="590" cy="150" r="72" fill="#fdeec4"/>
+<circle cx="90" cy="90" r="5" fill="#fdeec4"/>
+<circle cx="210" cy="170" r="5" fill="#fdeec4"/>
+<circle cx="330" cy="70" r="5" fill="#fdeec4"/>
+<circle cx="450" cy="130" r="5" fill="#fdeec4"/>
+<circle cx="720" cy="60" r="5" fill="#fdeec4"/>
+<circle cx="760" cy="220" r="5" fill="#fdeec4"/>
+<circle cx="130" cy="240" r="5" fill="#fdeec4"/>
+<path d="M0 340Q190 210 400 330T800 290V500H0Z" fill="#2f7a4f"/>
+<path d="M0 420Q220 310 440 410T800 390V500H0Z" fill="#17492f"/>
+<path d="M150 372l-20 0l20-68l20 68z" fill="#8fbf7f"/>
+<path d="M185 366l-20 0l20-68l20 68z" fill="#8fbf7f"/>
+<path d="M610 412l-20 0l20-68l20 68z" fill="#8fbf7f"/>
+<path d="M650 408l-20 0l20-68l20 68z" fill="#8fbf7f"/>
+<path d="M690 402l-20 0l20-68l20 68z" fill="#8fbf7f"/>
+</svg>

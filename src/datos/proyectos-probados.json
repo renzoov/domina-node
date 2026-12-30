@@ -260,21 +260,29 @@
   ]
  },
  "blog-con-administracion": {
-  "huella": "21f4e6885e6094f3",
+  "huella": "bba05b2c1169cd18",
   "pasos": [
    {
-    "antes": "Paso 1\n  ✗ La portada enseña lo publicado, primero lo más nuevo\n    El estado de /: 200\n    Y sale: 501\n  ✓ Los borradores no salen\n  ✗ Cada artículo tiene su página, con un `<p>` por párrafo\n    Debe salir: 200\n    Y sale: 501\n  ✗ Abrir un borrador por su dirección da 404\n    Debe salir: 404\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con una página\n    Debe salir: 404\n    Y sale: 501\n  ✗ Un título con etiquetas HTML se lee, no se ejecuta\n    En la página falta \"&lt;script&gt;\"\n    Se lee: Todavía no hay blog\n\nFaltan 5.",
+    "antes": "Paso 1\n  ✗ La portada es una página completa, con su estilo\n    El estado de /: 200\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con otra página completa\n    Debe salir: 404\n    Y sale: 501\n  ✗ Cada página pone su propio `<title>`\n    Los títulos son «undefined» y «undefined»\n  ✗ El principio y el final se escriben una vez, y las páginas los incluyen\n    views/partes/arriba.ejs debe empezar con <!doctype html>\n\nFaltan 4.",
+    "comprueba": [
+     "La portada es una página completa, con su estilo",
+     "Lo que no existe responde 404, con otra página completa",
+     "Cada página pone su propio `<title>`",
+     "El principio y el final se escriben una vez, y las páginas los incluyen"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ La portada enseña lo publicado, primero lo más nuevo\n    En la página falta \"Primer viaje\"\n    Se lee: Mi blog Mi blog Artículos Mi blog Pan, huerto y libros, contados sin prisa. Hecho con Express y EJS\n  ✓ Los borradores no salen\n  ✗ Cada artículo tiene su página, con un `<p>` por párrafo\n    Debe salir: 200\n    Y sale: 404\n  ✓ Abrir un borrador por su dirección da 404\n  ✗ Un título con etiquetas HTML se lee, no se ejecuta\n    En la página falta \"&lt;script&gt;\"\n    Se lee: Mi blog Mi blog Artículos Mi blog Pan, huerto y libros, contados sin prisa. Hecho con Express y EJS\n\nFaltan 3.",
     "comprueba": [
      "La portada enseña lo publicado, primero lo más nuevo",
      "Los borradores no salen",
      "Cada artículo tiene su página, con un `<p>` por párrafo",
      "Abrir un borrador por su dirección da 404",
-     "Lo que no existe responde 404, con una página",
      "Un título con etiquetas HTML se lee, no se ejecuta"
     ]
    },
    {
-    "antes": "Paso 2\n  ✗ Sin entrar, el panel te lleva a `/entrar`\n    Debe salir: [ 303, '/entrar' ]\n    Y sale: [ 404, null ]\n  ✗ Con la contraseña buena entras, y el panel enseña también los borradores\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Correo o contraseña malos: 401 y el mismo mensaje\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Si falla, el correo sigue escrito y la contraseña no\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ La cookie es `HttpOnly` y `SameSite`\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Entrar cambia el número de sesión\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Al salir, la sesión deja de valer\n    GET /entrar responde 404, y debe enseñar un formulario\n\nFaltan 7.",
+    "antes": "Paso 3\n  ✗ Sin entrar, el panel te lleva a `/entrar`\n    Debe salir: [ 303, '/entrar' ]\n    Y sale: [ 404, null ]\n  ✗ Con la contraseña buena entras, y el panel enseña también los borradores\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Correo o contraseña malos: 401 y el mismo mensaje\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Si falla, el correo sigue escrito y la contraseña no\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ La cookie es `HttpOnly` y `SameSite`\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Entrar cambia el número de sesión\n    GET /entrar responde 404, y debe enseñar un formulario\n  ✗ Al salir, la sesión deja de valer\n    GET /entrar responde 404, y debe enseñar un formulario\n\nFaltan 7.",
     "comprueba": [
      "Sin entrar, el panel te lleva a `/entrar`",
      "Con la contraseña buena entras, y el panel enseña también los borradores",
@@ -286,7 +294,7 @@
     ]
    },
    {
-    "antes": "Paso 3\n  ✗ Escribir uno crea un borrador y te lleva a editarlo\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Sin título o sin texto: 400, y no se pierde lo escrito\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Editar trae lo que había, y lo cambia\n    En la página falta \"Pan en casa\"\n    Se lee: No está aquí Mi blog Panel Salir No está aquí Quizá se movió. Vuelve a la portada . Hecho con Express y EJS\n  ✗ Publicar y retirar\n    En /panel no hay ningún formulario con action=\"/panel/articulos/3/publicar\"\n  ✗ Sin sesión no se escribe nada\n    POST /panel/articulos responde 404\n  ✓ Un artículo que no existe: 404\n\nFaltan 5.",
+    "antes": "Paso 4\n  ✗ Escribir uno crea un borrador y te lleva a editarlo\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Sin título o sin texto: 400, y no se pierde lo escrito\n    GET /panel/articulos/nuevo responde 404, y debe enseñar un formulario\n  ✗ Editar trae lo que había, y lo cambia\n    En la página falta \"Pan en casa\"\n    Se lee: No está aquí Mi blog Artículos Panel Salir No está aquí Quizá se movió. Vuelve a la portada . Hecho con Express y EJS\n  ✗ Publicar y retirar\n    En /panel no hay ningún formulario con action=\"/panel/articulos/3/publicar\"\n  ✗ Sin sesión no se escribe nada\n    POST /panel/articulos responde 404\n  ✓ Un artículo que no existe: 404\n\nFaltan 5.",
     "comprueba": [
      "Escribir uno crea un borrador y te lleva a editarlo",
      "Sin título o sin texto: 400, y no se pierde lo escrito",
@@ -297,7 +305,7 @@
     ]
    },
    {
-    "antes": "Paso 4\n  ✗ Con sesión, pero sin el código del formulario: 403\n    POST /panel/articulos: 403\n    Y sale: 303\n  ✗ Un código inventado tampoco vale\n    Debe salir: 403\n    Y sale: 303\n  ✗ El código de otra sesión no vale\n    Los formularios del panel llevan <input type=\"hidden\" name=\"_csrf\" value=\"…\">\n  ✗ Borrar, desde el panel, sí funciona\n    En /panel no hay ningún formulario con action=\"/panel/articulos/2/borrar\"\n  ✓ Un enlace no cambia nada: publicar y borrar no responden a GET\n\nFaltan 4.",
+    "antes": "Paso 5\n  ✗ Con sesión, pero sin el código del formulario: 403\n    POST /panel/articulos: 403\n    Y sale: 303\n  ✗ Un código inventado tampoco vale\n    Debe salir: 403\n    Y sale: 303\n  ✗ El código de otra sesión no vale\n    Los formularios del panel llevan <input type=\"hidden\" name=\"_csrf\" value=\"…\">\n  ✗ Borrar, desde el panel, sí funciona\n    En /panel no hay ningún formulario con action=\"/panel/articulos/2/borrar\"\n  ✓ Un enlace no cambia nada: publicar y borrar no responden a GET\n\nFaltan 4.",
     "comprueba": [
      "Con sesión, pero sin el código del formulario: 403",
      "Un código inventado tampoco vale",
@@ -307,7 +315,7 @@
     ]
    },
    {
-    "antes": "Paso 5\n  ✗ Las etiquetas se escriben con comas, y se limpian\n    Al formulario de /panel/articulos/2 le falta el campo «etiquetas»\n  ✗ Cada etiqueta tiene su página\n    En la página falta \"/etiquetas/sin%20prisa\"\n    Se lee: Pan en casa Mi blog Pan en casa x Hecho con Express y EJS\n  ✗ Se sube una imagen y sale en el artículo\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ El nombre del archivo lo pones tú, no quien lo sube\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Un archivo que solo dice ser una imagen: 415\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Más de 1 MB: 413\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Y esa subida también pide el código\n    Debe salir: 403\n    Y sale: 404\n\nFaltan 7.",
+    "antes": "Paso 6\n  ✗ Las etiquetas se escriben con comas, y se limpian\n    Al formulario de /panel/articulos/2 le falta el campo «etiquetas»\n  ✗ Cada etiqueta tiene su página\n    En la página falta \"/etiquetas/sin%20prisa\"\n    Se lee: Pan en casa Mi blog Artículos Entrar 30 de diciembre de 2026 Pan en casa x Hecho con Express y EJS\n  ✗ Se sube una imagen y sale en el artículo\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ El nombre del archivo lo pones tú, no quien lo sube\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Un archivo que solo dice ser una imagen: 415\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Más de 1 MB: 413\n    En /panel/articulos/2 no hay ningún formulario con action=\"/panel/articulos/2/imagen\"\n  ✗ Y esa subida también pide el código\n    Debe salir: 403\n    Y sale: 404\n\nFaltan 7.",
     "comprueba": [
      "Las etiquetas se escriben con comas, y se limpian",
      "Cada etiqueta tiene su página",
@@ -319,7 +327,7 @@
     ]
    },
    {
-    "antes": "Paso 6\n  ✗ Un comentario nuevo da las gracias, y todavía no se ve\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Se aprueba desde el panel, y entonces sale, sin ejecutar su HTML\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ O se borra\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Vacío: 400, y se conserva lo escrito\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✓ No se comenta un borrador\n  ✗ Aprobar sin sesión o sin código, no\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Al sexto comentario en un minuto: 429\n    Debe salir: [ 303, 303, 303, 303, 303, 429 ]\n    Y sale: [ 404, 404, 404, 404, 404, 404 ]\n\nFaltan 6.",
+    "antes": "Paso 7\n  ✗ Un comentario nuevo da las gracias, y todavía no se ve\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Se aprueba desde el panel, y entonces sale, sin ejecutar su HTML\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ O se borra\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Vacío: 400, y se conserva lo escrito\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✓ No se comenta un borrador\n  ✗ Aprobar sin sesión o sin código, no\n    En /articulos/pan-en-casa no hay ningún formulario con action=\"/articulos/pan-en-casa/comentarios\"\n  ✗ Al sexto comentario en un minuto: 429\n    Debe salir: [ 303, 303, 303, 303, 303, 429 ]\n    Y sale: [ 404, 404, 404, 404, 404, 404 ]\n\nFaltan 6.",
     "comprueba": [
      "Un comentario nuevo da las gracias, y todavía no se ve",
      "Se aprueba desde el panel, y entonces sale, sin ejecutar su HTML",

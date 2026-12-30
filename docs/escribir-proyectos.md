@@ -21,6 +21,13 @@ Un proyecto se descarga y se hace en la computadora de quien aprende. Cada paso 
 - Puertos libres (`0`) y carpetas temporales (`enCarpeta`): nunca tocan nada de quien aprende.
 - Valen con Node 24 y con el más nuevo.
 
+## Proyectos con plantillas
+
+- Las plantillas se descargan **vacías**, con un comentario que dice en qué paso se escriben. También las que se reutilizan (`partes/`). El CSS se da hecho.
+- El primer paso enseña a escribir una página entera, a separar lo que se repite y a incluirlo.
+- En la guía, `plantillas` la construye trozo a trozo y `clases` explica las del CSS. Cada línea tiene que estar en la solución de ese paso, o la web no se construye. Lo provisional lleva `boceto: true`.
+- Modelo: `blog-con-administracion`.
+
 ## Bases de datos
 
 - La base va dentro del proyecto: `embedded-postgres` y `mongodb-memory-server-core`. Nada que instalar aparte, y en puertos al azar: nunca 5432 ni 27017.
@@ -46,6 +53,8 @@ npm run build && npm run enlaces && npm run apoyo
 Nunca dos `npm run proyectos` a la vez: escriben el mismo archivo. Los 25 tardan unos 9 minutos.
 
 La web no se construye si un proyecto cambió y no se volvió a probar.
+
+Si el proyecto tiene páginas y cambian, `npm run capturas -- <slug>` repite sus fotos para la guía («Así queda»). Usa el puerto 3000.
 
 ## Trampas conocidas
 

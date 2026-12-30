@@ -1,12 +1,13 @@
+import { readFileSync } from 'node:fs';
 import { cierto, igual } from './ayuda.mjs';
 import { blog } from './blog.mjs';
-import { con, contiene, noContiene } from './web.mjs';
-void con;
+import { contiene } from './web.mjs';
+const vista = (f) => readFileSync(new URL(`../views/${f}.ejs`, import.meta.url), 'utf8').replace(/<%#[\s\S]*?%>/g, '');
+const veces = (r, t) => r.texto.toLowerCase().split(t).length - 1, tituloDe = (r) => /<title>\s*([^<]*?)\s*<\/title>/i.exec(r.texto)?.[1];
+const entera = (r, cual) => { for (const t of ['<!doctype html>', '<main', '</main>', '</body>', '</html>']) igual(veces(r, t), 1, `Veces que sale ${t} en ${cual}`); contiene(r, '<h1', '/estilo.css'); };
 export default [
-  ['La portada enseña lo publicado, primero lo más nuevo', () => blog(async (v) => { const r = await v.pide('/'); igual(r.estado, 200, 'El estado de /'); contiene(r, 'Primer viaje', 'Pan en casa', '/articulos/pan-en-casa'); cierto(r.texto.indexOf('Pan en casa') < r.texto.indexOf('Primer viaje'), '«Pan en casa» es más nuevo: va antes'); })],
-  ['Los borradores no salen', () => blog(async (v) => noContiene(await v.pide('/'), 'Secreto a medias'))],
-  ['Cada artículo tiene su página, con un `<p>` por párrafo', () => blog(async (v) => { const r = await v.pide('/articulos/primer-viaje'); igual(r.estado, 200); contiene(r, 'Fui al mar.', 'Hacía viento.'); cierto(/<p>\s*Fui al mar\.\s*<\/p>\s*<p>\s*Hacía viento\.\s*<\/p>/.test(r.texto), 'Se espera <p>Fui al mar.</p> y otro <p>Hacía viento.</p>'); })],
-  ['Abrir un borrador por su dirección da 404', () => blog(async (v) => { const r = await v.pide('/articulos/secreto-a-medias'); igual(r.estado, 404); noContiene(r, 'Nadie debe leerlo'); })],
-  ['Lo que no existe responde 404, con una página', () => blog(async (v) => { const r = await v.pide('/nada'); igual(r.estado, 404); contiene(r, '<h1'); })],
-  ['Un título con etiquetas HTML se lee, no se ejecuta', () => blog(async (v, { datos }) => { const a = datos.guardar({ titulo: '<script>x()</script>', cuerpo: '<img src=x onerror=y()>' }); datos.publicar(a.id); for (const r of [await v.pide('/'), await v.pide(`/articulos/${a.slug}`)]) { noContiene(r, '<script>x()', '<img src=x'); contiene(r, '&lt;script&gt;'); } }, false)],
+  ['La portada es una página completa, con su estilo', () => blog(async (v) => { const r = await v.pide('/'); igual(r.estado, 200, 'El estado de /'); entera(r, 'la portada'); })],
+  ['Lo que no existe responde 404, con otra página completa', () => blog(async (v) => { const r = await v.pide('/nada'); igual(r.estado, 404); entera(r, 'el 404'); })],
+  ['Cada página pone su propio `<title>`', () => blog(async (v) => { const [a, b] = [tituloDe(await v.pide('/')), tituloDe(await v.pide('/nada'))]; cierto(a && b && a !== b, `Los títulos son «${a}» y «${b}»`); })],
+  ['El principio y el final se escriben una vez, y las páginas los incluyen', () => { cierto(/<!doctype html>/i.test(vista('partes/arriba')), 'views/partes/arriba.ejs debe empezar con <!doctype html>'); cierto(/<\/html>/i.test(vista('partes/abajo')), 'views/partes/abajo.ejs debe cerrar </html>'); for (const f of ['portada', '404']) for (const p of ['arriba', 'abajo']) cierto(new RegExp(`<%-\\s*include\\(\\s*['"\`](\\./)?partes/${p}`).test(vista(f)), `En views/${f}.ejs falta <%- include('partes/${p}') %>`); }],
 ];

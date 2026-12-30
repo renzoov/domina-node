@@ -1,6 +1,6 @@
 <%- include('partes/arriba') %>
-<h1>Entrar</h1>
-<form method="post" action="/entrar">
+<form class="ficha" method="post" action="/entrar">
+  <h1><%= titulo %></h1>
   <% if (error) { %><p class="error" role="alert"><%= error %></p><% } %>
   <label>Correo <input type="email" name="correo" value="<%= correo %>" autocomplete="username" required></label>
   <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required></label>

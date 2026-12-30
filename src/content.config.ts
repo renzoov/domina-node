@@ -36,7 +36,7 @@ const proyectos = defineCollection({
     pregunta: z.string(),
     /** La orden que enseña el programa funcionando */ probar: z.string(),
     /** Si hace falta `npm install` */ instala: z.boolean().default(false),
-    pasos: z.array(z.object({ titulo: z.string(), explica: z.array(z.string()).min(1), haz: z.array(z.string()).min(1), /** Lecciones que ayudan, como 8-3 */ repasa: z.array(z.string()).default([]), pistas: z.array(z.string()).min(2), bien: z.string() })).min(3),
+    pasos: z.array(z.object({ titulo: z.string(), explica: z.array(z.string()).min(1), haz: z.array(z.string()).min(1), /** La plantilla, trozo a trozo. Con `boceto`, el código no es el que queda al final */ plantillas: z.array(z.object({ titulo: z.string(), archivo: z.string(), texto: z.string(), codigo: z.string(), boceto: z.boolean().default(false) })).default([]), /** Clases que ya tienen diseño, y qué son */ clases: z.array(z.tuple([z.string(), z.string()])).default([]), /** Lecciones que ayudan, como 8-3 */ repasa: z.array(z.string()).default([]), pistas: z.array(z.string()).min(2), bien: z.string() })).min(3),
     ideas: z.array(z.string()).min(2),
   }),
 });

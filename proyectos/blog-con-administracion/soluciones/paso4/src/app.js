@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
 import express from 'express';
 import session from 'express-session';
 import { z } from 'zod';
@@ -18,6 +17,8 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   app.set('views', path.join(raiz, 'views'));
   app.set('view engine', 'ejs');
   app.use(express.static(path.join(raiz, 'public')));
+  // Lo que está en app.locals lo ven todas las plantillas: <%= fecha(a.publicado) %>
+  app.locals.fecha = (ms) => new Date(ms).toLocaleDateString('es', { dateStyle: 'long' });
 
   app.use(session({
     name: 'sid', secret: secreto, resave: false, saveUninitialized: false,
@@ -25,19 +26,12 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   }));
   app.use((req, res, next) => {
     res.locals.dentro = Boolean(req.session.dentro);
-    if (req.session.dentro) req.session.csrf ??= randomBytes(24).toString('hex');
-    res.locals.csrf = req.session.csrf;
     next();
   });
 
   const formulario = express.urlencoded();
   const exigeSesion = (req, res, next) => (req.session.dentro ? next() : res.redirect(303, '/entrar'));
-  const csrf = (req, res, next) => {
-    const trae = Buffer.from(String(req.body?._csrf ?? '')), espera = Buffer.from(req.session.csrf ?? '');
-    if (!espera.length || trae.length !== espera.length || !timingSafeEqual(trae, espera)) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
-    next();
-  };
-  const escribe = [exigeSesion, formulario, csrf];
+  const escribe = [exigeSesion, formulario];
 
   app.get('/', (req, res) => {
     res.render('portada', { titulo: 'Mi blog', articulos: datos.publicados() });
@@ -64,7 +58,7 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     });
   });
 
-  app.post('/salir', escribe, (req, res, next) => {
+  app.post('/salir', (req, res, next) => {
     req.session.destroy((error) => (error ? next(error) : res.clearCookie('sid').redirect(303, '/')));
   });
 
@@ -92,7 +86,6 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   app.post('/panel/articulos/:id', escribe, guarda);
   app.post('/panel/articulos/:id/publicar', escribe, (req, res) => { datos.publicar(req.a.id); res.redirect(303, '/panel'); });
   app.post('/panel/articulos/:id/retirar', escribe, (req, res) => { datos.retirar(req.a.id); res.redirect(303, '/panel'); });
-  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => { datos.borrar(req.a.id); res.redirect(303, '/panel'); });
 
   app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
   return app;

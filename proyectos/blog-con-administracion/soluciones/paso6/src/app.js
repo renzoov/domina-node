@@ -2,7 +2,6 @@ import path from 'node:path';
 import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import express from 'express';
-import { rateLimit } from 'express-rate-limit';
 import session from 'express-session';
 import multer from 'multer';
 import { z } from 'zod';
@@ -16,11 +15,6 @@ const Articulo = z.object({
   etiquetas: z.string().default('').transform((t) => [...new Set(t.toLowerCase().split(',').map((x) => x.trim()).filter(Boolean))]),
 });
 
-const Comentario = z.object({
-  nombre: z.string('Escribe tu nombre').trim().min(1, 'Escribe tu nombre').max(60, 'Máximo 60 letras'),
-  texto: z.string('Escribe algo').trim().min(1, 'Escribe algo').max(2000, 'Máximo 2000 letras'),
-});
-
 // Lo que dice el navegador del archivo se puede inventar. Los primeros bytes, no tanto
 const FIRMAS = { png: '89504e47', jpg: 'ffd8ff' };
 const tipoDe = (bytes) => Object.keys(FIRMAS).find((t) => bytes.toString('hex', 0, 4).startsWith(FIRMAS[t]));
@@ -32,6 +26,8 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   app.set('views', path.join(raiz, 'views'));
   app.set('view engine', 'ejs');
   app.use(express.static(path.join(raiz, 'public')));
+  // Lo que está en app.locals lo ven todas las plantillas: <%= fecha(a.publicado) %>
+  app.locals.fecha = (ms) => new Date(ms).toLocaleDateString('es', { dateStyle: 'long' });
   app.use('/subidas', express.static(subidas));
 
   app.use(session({
@@ -63,20 +59,10 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     res.render('portada', { titulo: `Artículos sobre ${etiqueta}`, articulos: datos.publicados({ etiqueta }) });
   });
 
-  const publicado = (req, res, next) => {
-    req.a = datos.porSlug(req.params.slug);
-    next(req.a?.publicado ? undefined : 'route');   // un borrador no existe para los demás
-  };
-  const enseña = (res, a, mas = {}) => res.render('articulo', { titulo: a.titulo, a, comentarios: datos.comentarios(a.id), valores: {}, errores: {}, gracias: false, ...mas });
-
-  app.get('/articulos/:slug', publicado, (req, res) => enseña(res, req.a, { gracias: req.query.gracias === '1' }));
-
-  const pocos = rateLimit({ windowMs: 60_000, limit: 5, legacyHeaders: false, message: 'Demasiados comentarios seguidos. Espera un minuto.' });
-  app.post('/articulos/:slug/comentarios', pocos, publicado, formulario, (req, res) => {
-    const r = Comentario.safeParse(req.body ?? {});
-    if (!r.success) return enseña(res.status(400), req.a, { valores: req.body ?? {}, errores: z.flattenError(r.error).fieldErrors });
-    datos.comentar(req.a.id, r.data);
-    res.redirect(303, `/articulos/${req.a.slug}?gracias=1`);
+  app.get('/articulos/:slug', (req, res, next) => {
+    const a = datos.porSlug(req.params.slug);
+    if (!a?.publicado) return next();               // un borrador no existe para los demás
+    res.render('articulo', { titulo: a.titulo, a });
   });
 
   // --- Entrar y salir ---
@@ -100,7 +86,7 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
 
   // --- El panel ---
   app.get('/panel', exigeSesion, (req, res) => {
-    res.render('panel', { titulo: 'Panel', articulos: datos.todos(), pendientes: datos.pendientes() });
+    res.render('panel', { titulo: 'Panel', articulos: datos.todos() });
   });
 
   const editor = (res, valores, errores = {}) => res.render('editor', { titulo: valores.id ? 'Editar' : 'Nuevo artículo', valores, errores });
@@ -134,9 +120,6 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     datos.ponerImagen(req.a.id, nombre);
     res.redirect(303, `/panel/articulos/${req.a.id}`);
   });
-
-  app.post('/panel/comentarios/:cual/aprobar', escribe, (req, res) => { datos.aprobar(Number(req.params.cual)); res.redirect(303, '/panel'); });
-  app.post('/panel/comentarios/:cual/borrar', escribe, (req, res) => { datos.borrarComentario(Number(req.params.cual)); res.redirect(303, '/panel'); });
 
   app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
   app.use((error, req, res, next) => {

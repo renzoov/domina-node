@@ -1,10 +1,118 @@
-body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif; color: #1c1c28; }
-header { display: flex; gap: 1rem; align-items: center; border-bottom: 3px solid #2f6fed; padding-bottom: .6rem; }
-header form { margin: 0 0 0 auto; }
-form { display: grid; gap: .7rem; }
-li form { display: inline-block; }
-label { display: grid; gap: .2rem; }
-input, textarea, button { font: inherit; padding: .5rem; }
-img { max-width: 100%; }
-.error { color: #b00020; margin: 0; }
-footer { margin-top: 3rem; color: #666; font-size: .9rem; }
+/* El diseño del blog. Ya está hecho: tú pones los nombres de clase en las plantillas.
+   Para cambiar los colores, empieza por aquí. */
+@import "letra/young-serif.css";
+:root {
+  color-scheme: light;
+  --tinta: #17281f;
+  --hoja: #17492f;
+  --sol: #f4b41a;
+  --tomate: #b5321f;
+  --bruma: #eef4ec;
+  --linea: #cfdccd;
+  --gris: #51645a;
+  --titulos: "Young Serif", Georgia, serif;
+  --lectura: Charter, "Bitstream Charter", "Sitka Text", Cambria, serif;
+}
+
+/* Lo general */
+* { box-sizing: border-box; }
+body { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; margin: 0; overflow-x: hidden; background: #fff; color: var(--tinta); font: 1.05rem/1.6 system-ui, sans-serif; }
+main { width: min(100% - 2.5rem, 68rem); margin: 0 auto; padding-bottom: 4rem; }
+h1, h2 { font-family: var(--titulos); font-weight: 400; line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { margin: 3rem 0 1.5rem; font-size: clamp(2.2rem, 5vw, 3.4rem); }
+h2 { font-size: 1.6rem; }
+a { color: var(--hoja); text-underline-offset: .2em; }
+img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--sol); outline-offset: 2px; }
+footer { padding: 1.5rem; background: var(--bruma); color: var(--gris); text-align: center; font-size: .95rem; }
+
+/* La cabecera: header.cima, a.marca y nav */
+.cima { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 2rem; padding: 1rem max(1.25rem, (100vw - 68rem) / 2); background: var(--hoja); color: #fff; }
+.cima a { color: #fff; text-decoration: none; }
+.cima a:hover { text-decoration: underline; }
+.marca { font: 1.5rem var(--titulos); }
+.cima nav { display: flex; align-items: center; gap: 1.5rem; }
+.cima form { margin: 0; }
+.cima button { border-color: #ffffff80; background: none; color: #fff; }
+
+/* El saludo: section.bienvenida. El verde llega a los dos lados */
+.bienvenida { padding: 3.5rem 0 8rem; background: var(--hoja); box-shadow: 0 0 0 100vmax var(--hoja); clip-path: inset(0 -100vmax); color: #fff; }
+.bienvenida h1 { margin: 0 0 1rem; font-size: clamp(2.8rem, 9vw, 5.5rem); }
+.bienvenida p { margin: 0; font-size: 1.3rem; }
+.bienvenida a { color: var(--sol); }
+.vacio { margin-top: 3rem; }
+
+/* La portada: div.tarjetas y article.tarjeta. La primera es más grande */
+.tarjetas { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; margin-top: -5rem; }
+.tarjeta { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--linea); border-radius: 14px; background: #fff; }
+.tarjeta .resumen { padding: 1.5rem 1.75rem 1.75rem; }
+.tarjeta h2 { margin: .3rem 0 .7rem; }
+.tarjeta h2 a { color: inherit; text-decoration: none; }
+.tarjeta h2 a::after { content: ""; position: absolute; inset: 0; }
+.tarjeta:hover h2 a { text-decoration: underline; text-decoration-color: var(--sol); text-decoration-thickness: .12em; }
+.tarjeta:has(a:focus-visible) { outline: 3px solid var(--sol); outline-offset: 2px; }
+.tarjeta p { margin: 0; }
+.tarjeta:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; }
+.tarjeta:first-child .cubierta { height: 100%; min-height: 21rem; }
+.tarjeta:first-child h2 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); }
+.fecha { margin: 0; color: var(--gris); font-size: .95rem; }
+
+/* El dibujo de cada artículo: div.cubierta con tono-0, tono-1, tono-2 o tono-3 */
+.cubierta { height: 13rem; overflow: hidden; background: var(--bruma) center / cover; }
+.cubierta img { width: 100%; height: 100%; object-fit: cover; }
+.tono-0 { background-image: url("dibujos/colinas.svg"); }
+.tono-1 { background-image: url("dibujos/pan.svg"); }
+.tono-2 { background-image: url("dibujos/hojas.svg"); }
+.tono-3 { background-image: url("dibujos/libros.svg"); }
+
+/* Un artículo: article.articulo, div.texto y p.etiquetas */
+.articulo { padding-top: 3.5rem; }
+.articulo > .fecha, .articulo h1, .texto, .etiquetas, .comentarios { max-width: 42rem; margin-inline: auto; }
+.articulo h1 { margin-block: .5rem 2rem; font-size: clamp(2.4rem, 6vw, 3.8rem); }
+.articulo .cubierta { height: clamp(14rem, 38vw, 25rem); border-radius: 14px; }
+.texto { padding-top: 1.5rem; font: 1.28rem/1.7 var(--lectura); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: .6rem; }
+.etiquetas a { padding: .3rem .9rem; border-radius: 2rem; background: var(--bruma); text-decoration: none; }
+.etiquetas a:hover { background: var(--sol); color: var(--tinta); }
+
+/* Los comentarios: section.comentarios */
+.comentarios { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--linea); }
+blockquote { margin: 0 0 1rem; }
+blockquote p { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+cite { color: var(--gris); font-style: normal; font-size: .95rem; }
+.comentarios blockquote { padding: 1.1rem 1.4rem; border-radius: 14px; background: var(--bruma); }
+
+/* Los formularios: form.ficha, p.error, p.aviso y los botones */
+.ficha { display: grid; gap: 1.1rem; max-width: 28rem; margin: 3.5rem auto; padding: 2rem; border: 1px solid var(--linea); border-radius: 14px; background: #fff; }
+.ficha h1 { margin: 0; }
+.comentarios .ficha { max-width: none; margin: 1.5rem 0 0; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, textarea { width: 100%; padding: .7rem .85rem; border: 1px solid #7f9287; border-radius: 8px; background: #fff; color: inherit; font: 400 1.05rem/1.5 system-ui, sans-serif; }
+textarea { resize: vertical; }
+button, .boton { min-height: 2.75rem; padding: .5rem 1.3rem; border: 1px solid var(--hoja); border-radius: 8px; background: var(--hoja); color: #fff; font: 600 1rem/1.5 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+button:hover, .boton:hover { background: var(--sol); border-color: var(--sol); color: var(--tinta); }
+.suave { border-color: var(--linea); background: #fff; color: var(--hoja); }
+.peligro { color: var(--tomate); }
+.error { margin: -.5rem 0 0; color: var(--tomate); font-weight: 600; }
+.aviso { padding: .9rem 1.2rem; border-radius: 8px; background: #fdeec4; }
+
+/* El panel: div.titular, ul.lista, li.fila y span.estado */
+.titular { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin: 2.5rem 0 1.5rem; }
+.titular h1 { margin: 0; }
+.lista { margin: 0 0 3rem; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.fila strong, .fila blockquote { flex: 1 1 16rem; margin: 0; }
+.fila strong { font-size: 1.15rem; }
+.estado { padding: .15rem .8rem; border-radius: 2rem; font-size: .9rem; }
+.publicado { background: #d5ecd9; color: #14452b; }
+.borrador { background: #fdeec4; color: #614600; }
+.editor { display: grid; gap: 1.5rem; align-items: start; }
+.editor .ficha { width: 100%; max-width: none; margin: 0; }
+.editor:has(form + form) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+
+/* En el teléfono, una sola columna */
+@media (max-width: 720px) {
+  .tarjetas, .tarjeta:first-child, .editor:has(form + form) { grid-template-columns: minmax(0, 1fr); }
+  .tarjeta:first-child .cubierta { min-height: 13rem; }
+  .bienvenida { padding-top: 2rem; }
+}

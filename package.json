@@ -19,6 +19,7 @@
     "enlaces": "node herramientas/enlaces.mjs",
     "fichas": "node herramientas/fichas.mjs",
     "proyectos": "node herramientas/proyectos.mjs",
+    "capturas": "node herramientas/capturas.mjs",
     "apoyo": "node herramientas/apoyo.mjs"
   },
   "dependencies": {

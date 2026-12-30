@@ -1,0 +1,22 @@
+<%- include('partes/arriba') %>
+<div class="titular">
+  <h1><%= titulo %></h1>
+  <a class="boton" href="/panel/articulos/nuevo">Escribir uno nuevo</a>
+</div>
+<ul class="lista">
+  <% for (const a of articulos) { %>
+    <li class="fila">
+      <strong><a href="/panel/articulos/<%= a.id %>"><%= a.titulo %></a></strong>
+      <span class="estado <%= a.publicado ? 'publicado' : 'borrador' %>"><%= a.publicado ? 'publicado' : 'borrador' %></span>
+      <form method="post" action="/panel/articulos/<%= a.id %>/<%= a.publicado ? 'retirar' : 'publicar' %>">
+        <%- include('partes/codigo') %>
+        <button class="suave"><%= a.publicado ? 'Retirar' : 'Publicar' %></button>
+      </form>
+      <form method="post" action="/panel/articulos/<%= a.id %>/borrar">
+        <%- include('partes/codigo') %>
+        <button class="suave peligro">Borrar</button>
+      </form>
+    </li>
+  <% } %>
+</ul>
+<%- include('partes/abajo') %>

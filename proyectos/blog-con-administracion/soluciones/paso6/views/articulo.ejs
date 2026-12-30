@@ -1,26 +1,17 @@
 <%- include('partes/arriba') %>
-<article>
+<article class="articulo">
+  <p class="fecha"><%= fecha(a.publicado) %></p>
   <h1><%= a.titulo %></h1>
-  <% if (a.imagen) { %><img src="/subidas/<%= a.imagen %>" alt=""><% } %>
-  <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
-    <p><%= parrafo %></p>
-  <% } %>
-  <p>
+  <div class="cubierta tono-<%= a.id % 4 %>">
+    <% if (a.imagen) { %><img src="/subidas/<%= a.imagen %>" alt=""><% } %>
+  </div>
+  <div class="texto">
+    <% for (const parrafo of a.cuerpo.split(/\r?\n\s*\r?\n/)) { %>
+      <p><%= parrafo %></p>
+    <% } %>
+  </div>
+  <p class="etiquetas">
     <% for (const e of a.etiquetas) { %><a href="/etiquetas/<%= encodeURIComponent(e) %>">#<%= e %></a> <% } %>
   </p>
 </article>
-<section>
-  <h2>Comentarios</h2>
-  <% if (gracias) { %><p role="status">Gracias. Tu comentario se verá cuando lo aprueben.</p><% } %>
-  <% for (const c of comentarios) { %>
-    <blockquote><p><%= c.texto %></p><cite><%= c.nombre %></cite></blockquote>
-  <% } %>
-  <form method="post" action="/articulos/<%= a.slug %>/comentarios">
-    <label>Nombre <input name="nombre" value="<%= valores.nombre ?? '' %>"></label>
-    <% if (errores.nombre) { %><p class="error"><%= errores.nombre[0] %></p><% } %>
-    <label>Comentario <textarea name="texto"><%= valores.texto ?? '' %></textarea></label>
-    <% if (errores.texto) { %><p class="error"><%= errores.texto[0] %></p><% } %>
-    <button>Enviar</button>
-  </form>
-</section>
 <%- include('partes/abajo') %>

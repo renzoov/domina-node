@@ -1,0 +1,9 @@
+<article class="tarjeta">
+  <div class="cubierta tono-<%= a.id % 4 %>">
+  </div>
+  <div class="resumen">
+    <p class="fecha"><%= fecha(a.publicado) %></p>
+    <h2><a href="/articulos/<%= a.slug %>"><%= a.titulo %></a></h2>
+    <p><%= a.cuerpo.split('\n')[0] %></p>
+  </div>
+</article>

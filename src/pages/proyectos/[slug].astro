@@ -3,6 +3,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { PROYECTOS, lineaDe } from '../../datos/proyectos';
+import capturas from '../../datos/capturas.json';
 import vistos from '../../datos/proyectos-probados.json';
 import { REPO } from '../../datos/sitio';
 import { lineas, plano, secciones } from '../../datos/temario';
@@ -13,6 +14,11 @@ export const getStaticPaths = async () => (await getCollection('proyectos')).map
 const { guia } = Astro.props, d = guia.data, n = PROYECTOS.findIndex((x) => x.slug === guia.id), p = PROYECTOS[n], sigue = PROYECTOS[n + 1];
 if (!p) throw new Error(`El proyecto «${guia.id}» no está en src/datos/proyectos.ts`);
 const k = lineaDe(n), sec = secciones[p.antes], cosas = descargable(guia.id), nota = notaBase(JSON.parse(cosas.base['package.json']).dependencies ?? {}), visto = (vistos as Record<string, { huella: string; pasos: { antes: string; comprueba: string[] }[] }>)[guia.id];
+const todas = capturas as Record<string, { archivo: string; texto: string }[]>, fotos = todas[guia.id] ?? [];
+// Lo que se enseña a escribir tiene que estar, línea a línea, en la solución de ese paso
+d.pasos.forEach((x, i) => { const hay = Object.assign({}, cosas.base, ...cosas.pasos.slice(0, i + 1)) as Record<string, string>; for (const q of x.plantillas) if (!q.boceto) for (const l of q.codigo.split('\n')) if (l.trim() && !hay[q.archivo]?.split('\n').some((y) => y.trim() === l.trim())) throw new Error(`${guia.id}, paso ${i + 1}: en ${q.archivo} no está «${l.trim()}»`); });
+// Sin páginas: o es una API, o se usa en la terminal
+const sinPaginas = guia.id === 'enrutador-http' || (k > 0 && guia.id !== 'laboratorio-de-orm') ? 'No tiene páginas: es una API. En el navegador verás datos en JSON.' : 'No tiene páginas: se usa desde la terminal.';
 // Lo que se descarga tiene que ser justo lo que probó «npm run proyectos»
 if (visto?.huella !== cosas.huella || visto.pasos.length !== d.pasos.length) throw new Error(`«${guia.id}» ha cambiado y no se ha probado. Ejecuta «npm run proyectos -- ${guia.id}».`);
 // Lo que escribe una herramienta (migraciones, contratos) va en la descarga, pero no se enseña en la solución
@@ -25,6 +31,13 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
     <h1 set:html={enLinea(p.titulo)} />
     <p class="intro" set:html={enLinea(d.pregunta)} />
     <p class="conv">Conviene haber leído hasta la <a href={`/${lineas[sec.linea].slug}#${sec.slug}`}>sección {sec.n}: {plano(sec.titulo)}</a>.</p>
+    {fotos.length > 0 ? (
+      <section class="caj asi" aria-labelledby="asi-t">
+        <header><h2 id="asi-t">Así queda</h2><span>{fotos.length === 1 ? '1 pantalla' : `${fotos.length} pantallas`}</span></header>
+        <p>Es el proyecto terminado. Al descargarlo todavía no se ve así: lo construyes tú, paso a paso.</p>
+        <ul style={`--n:${Math.min(fotos.length, 4)}`}>{fotos.map((f) => <li><a href={f.archivo} target="_blank"><img src={f.archivo} width="1500" height="960" alt="" loading="lazy" decoding="async" /><span>{f.texto}</span><span class="oculto"> (se abre en otra pestaña)</span></a></li>)}</ul>
+      </section>
+    ) : <p class="conv">{sinPaginas}</p>}
     <div class="mesa" data-proyecto={guia.id}>
       <section class="caj" aria-label="Pasos del proyecto">
         <header><h2>Paso a paso</h2><span data-cuenta aria-live="polite">0 de {d.pasos.length}</span></header>
@@ -34,6 +47,12 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
             <h3><small>Paso {i + 1}</small><span set:html={enLinea(x.titulo)} /></h3>
             {x.explica.map((t) => <p set:html={enLinea(t)} />)}
             <div class="haz"><b>Hazlo así</b><ul>{x.haz.map((t) => <li set:html={enLinea(t)} />)}</ul></div>
+            {(todas[`${guia.id}/${i + 1}`] ?? []).map((f) => <figure class="meta"><a href={f.archivo} target="_blank"><img src={f.archivo} width="1500" height="960" alt="" loading="lazy" decoding="async" /><span class="oculto">Ver en grande (se abre en otra pestaña): </span><span>{f.texto}</span></a></figure>)}
+            {x.plantillas.length > 0 && <div class="pla">
+              <h4>La plantilla, trozo a trozo</h4>
+              <ol>{x.plantillas.map((q) => <li><h5 set:html={enLinea(q.titulo)} /><p set:html={enLinea(q.texto)} /><div class="tro"><b>{q.archivo}{q.boceto && <small>de momento</small>}</b><Fragment set:html={solo(q.codigo, q.archivo)} /></div></li>)}</ol>
+              {x.clases.length > 0 && <><h5>Clases que ya tienen diseño</h5><dl>{x.clases.map(([c, t]) => <div><dt>{c}</dt><dd set:html={enLinea(t)} /></div>)}</dl></>}
+            </div>}
             {x.repasa.length > 0 && <p class="rep">Repasa: {x.repasa.map((id) => leccion(id, `Proyecto ${guia.id}`)).map((l, j) => l && <>{j > 0 && ', '}<a href={l.url} target="_blank"><span set:html={enLinea(l.titulo)} /><span class="oculto"> (se abre en otra pestaña)</span></a></>)}</p>}
             <div class="orden"><code>npm run paso {i + 1}</code><button type="button" data-copia={`npm run paso ${i + 1}`}>Copiar</button></div>
             <ul class="prs" aria-label="Lo que se comprueba">{visto.pasos[i].comprueba.map((q) => <li set:html={enLinea(q)} />)}</ul>
@@ -75,11 +94,18 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
 <style>
   .cima{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:14px}.cima>*{padding:4px 11px;border:1.5px solid var(--linea);border-radius:4px;color:var(--suave)}.cima a{border-color:var(--c);color:var(--c);font-weight:700;text-decoration:none}
   h1{font-size:clamp(30px,4vw,54px)!important}.conv a,.rep a,.reporte a{color:var(--c);text-underline-offset:3px}
+  .asi{margin-top:26px!important}.asi>p{margin:0;padding:14px 20px 0;color:var(--suave);line-height:1.55}.asi ul{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;max-width:calc(var(--n) * 460px);margin:0;padding:14px 20px 20px;list-style:none}.asi a{display:block;color:var(--texto,inherit);text-decoration:none;line-height:1.4}.asi img{display:block;width:100%;height:auto;margin-bottom:8px;border:1.5px solid var(--linea);border-radius:4px;background:#fff}.asi a:hover img{border-color:var(--c)}
+  @media(max-width:900px){.asi ul{grid-template-columns:repeat(min(var(--n),2),minmax(0,1fr))}}
+  @media(max-width:520px){.asi ul{grid-template-columns:minmax(0,1fr)}}
   .mesa{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:20px;align-items:start;margin-top:26px}.caj{margin-top:0!important;border:1.5px solid var(--linea);border-top:6px solid var(--c);border-radius:4px;background:var(--lado)}
   .caj>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1.5px solid var(--linea)}.caj>header h2{font-size:18px}.caj>header span{font:400 13px var(--fm);color:var(--tenue)}
   .fich{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px 0}.fich button{width:44px;height:44px;border:2px solid var(--linea);border-radius:50%;background:var(--caja);font:700 15px var(--fm);cursor:pointer}.fich button:hover{border-color:var(--c)}.fich [aria-selected=true]{border-color:var(--c);color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}.fich .ok{background:var(--c);border-color:var(--c);color:var(--fondo)}
   .paso{padding:18px 20px 24px}.paso h3{font-size:24px!important;margin-bottom:12px}.paso h3 small{display:block;margin-bottom:5px;font:400 13px var(--fm);color:var(--c)}.paso p{line-height:1.6;color:var(--suave)}
   .haz{margin:16px 0;padding:14px 18px;border-left:4px solid var(--c);border-radius:4px;background:var(--caja)}.haz ul,.fin ul{margin:6px 0 0;padding-left:1.2em}.haz li{margin-bottom:6px;line-height:1.55}.paso :global(code),.fin :global(p code),.fin :global(li code){font:400 .84em var(--fm);background:var(--caja2);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}.paso :global(pre code){background:none;padding:0}
+  .meta{margin:18px 0}.meta a{color:var(--suave);text-decoration:none}.meta img{display:block;width:100%;max-width:620px;height:auto;margin-bottom:8px;border:1.5px solid var(--linea);border-radius:4px}.meta a:hover img{border-color:var(--c)}
+  .pla{margin:26px 0;padding-top:20px;border-top:1.5px solid var(--linea)}.pla h4{margin:0 0 14px;font-size:20px}.pla h5{margin:0 0 6px;font-size:17px}.pla ol{margin:0;padding:0;list-style:none;counter-reset:t}.pla li{position:relative;margin-bottom:26px;padding-left:44px;counter-increment:t}.pla li::before{content:counter(t);position:absolute;left:0;top:-2px;width:29px;height:29px;border:2px solid var(--c);border-radius:50%;font:700 14px/25px var(--fm);text-align:center;color:var(--c)}
+  .tro{margin-top:12px}.tro b{display:flex;justify-content:space-between;gap:10px;padding:9px 14px;border:1.5px solid var(--linea);border-bottom:0;border-radius:4px 4px 0 0;background:var(--caja);font:400 13px var(--fm);overflow-wrap:anywhere}.tro small{color:var(--c);white-space:nowrap}.tro :global(.cod){border:1.5px solid var(--linea);overflow:auto}
+  .pla dl{margin:0}.pla dl div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 16px;padding:7px 0;border-top:1.5px solid var(--linea)}.pla dt{font:400 14px/1.6 var(--fm);color:var(--c)}.pla dd{margin:0;color:var(--suave);line-height:1.5}@media(max-width:520px){.pla li{padding-left:0}.pla li::before{position:static;display:block;margin-bottom:8px}.pla dl div{grid-template-columns:minmax(0,1fr)}}
   .orden{display:flex;align-items:center;gap:10px;margin:10px 0;border:1.5px solid var(--linea);border-radius:4px;background:var(--codigo)}.orden code{flex:1;min-width:0;background:none!important;padding:10px 14px!important;font:400 14px var(--fm)!important;overflow-wrap:anywhere}.orden button{align-self:stretch;min-height:44px;padding:0 14px;border:0;border-left:1.5px solid var(--linea);background:none;color:var(--suave);font-size:14px;font-weight:700;cursor:pointer}.orden button:hover{color:var(--c)}
   .prs{list-style:none;margin:16px 0;padding:0}.prs li{position:relative;padding:5px 0 5px 28px;color:var(--suave);line-height:1.5}.prs li::before{content:"";position:absolute;left:3px;top:10px;width:13px;height:13px;border:2px solid var(--linea);border-radius:50%}.hecho .prs li::before{background:var(--c);border-color:var(--c)}
   .ter{margin:14px 0;border:1.5px solid var(--linea);border-radius:4px;background:var(--codigo)}.ter summary{padding:12px 14px;cursor:pointer;font-size:14px;color:var(--tenue)}.ter pre{margin:0;padding:12px 14px;border-top:1.5px solid var(--linea);white-space:pre-wrap;overflow-wrap:anywhere;font:400 13px/1.6 var(--fm);color:var(--suave)}

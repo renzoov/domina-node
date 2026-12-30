@@ -1,0 +1,12 @@
+<%- include('partes/arriba') %>
+<section class="bienvenida">
+  <h1><%= titulo %></h1>
+  <p>Pan, huerto y libros, contados sin prisa.</p>
+</section>
+<div class="tarjetas">
+  <% for (const a of articulos) { %>
+    <%- include('partes/tarjeta', { a }) %>
+  <% } %>
+</div>
+<% if (!articulos.length) { %><p class="vacio">Todavía no hay nada publicado.</p><% } %>
+<%- include('partes/abajo') %>

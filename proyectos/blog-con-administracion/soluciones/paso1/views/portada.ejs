@@ -1,10 +1,6 @@
 <%- include('partes/arriba') %>
-<h1><%= titulo %></h1>
-<% for (const a of articulos) { %>
-  <article>
-    <h2><a href="/articulos/<%= a.slug %>"><%= a.titulo %></a></h2>
-    <p><%= a.cuerpo.slice(0, 160) %></p>
-  </article>
-<% } %>
-<% if (!articulos.length) { %><p>Todavía no hay nada publicado.</p><% } %>
+<section class="bienvenida">
+  <h1><%= titulo %></h1>
+  <p>Pan, huerto y libros, contados sin prisa.</p>
+</section>
 <%- include('partes/abajo') %>
