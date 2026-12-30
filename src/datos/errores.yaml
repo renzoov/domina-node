@@ -1,0 +1,1379 @@
+# Errores de Node: una página por error. c: código o mensaje, id: dirección, g: grupo, que: qué significa, busca: otras palabras, l: lecciones.
+# cuerpo: Markdown con los bloques de las lecciones. «npm run salidas» ejecuta los `falla` y los `real` con Node 26.
+- c: ENOENT
+  id: enoent
+  g: Archivos
+  que: 'No existe ese archivo o esa carpeta.'
+  busca: 'no such file or directory open scandir'
+  l: [5-7, 5-2]
+  cuerpo: |
+    ```falla leer.mjs linux=si
+    import { readFile } from 'node:fs/promises';
+
+    await readFile('datos/lista.txt', 'utf8');
+    ```
+
+    ## Por qué pasa
+
+    - La ruta está mal escrita, o cambia una mayúscula. Windows y macOS suelen perdonarlo; Linux, no.
+    - La ruta se cuenta desde la carpeta donde **ejecutas** `node`, no desde la del archivo.
+    - Al **escribir**: el archivo se crea solo, pero su carpeta no.
+
+    ## Cómo se arregla
+
+    Cuenta la ruta desde el propio archivo y crea antes la carpeta:
+
+    ```real leer.mjs
+    import { mkdir, readFile, writeFile } from 'node:fs/promises';
+
+    const carpeta = new URL('./datos/', import.meta.url);
+    await mkdir(carpeta, { recursive: true });
+
+    const ruta = new URL('lista.txt', carpeta);
+    await writeFile(ruta, 'pan\n');
+    console.log(await readFile(ruta, 'utf8'));
+    ```
+- c: EACCES
+  id: eacces
+  g: Archivos
+  que: 'No tienes permiso para esa operación.'
+  busca: 'permission denied sudo puerto 80 npm global'
+  l: [5-4, 5-7]
+  cuerpo: |
+    ```texto
+    Error: EACCES: permission denied, open '/etc/miapp.conf'
+    Error: listen EACCES: permission denied 0.0.0.0:80
+    ```
+
+    ## Por qué pasa
+
+    - El archivo es de otro usuario o es de solo lectura.
+    - Abres un puerto menor que 1024 en Linux sin permiso de administrador.
+    - `npm install -g` intenta escribir en una carpeta del sistema.
+
+    ## Cómo se arregla
+
+    - Escribe en una carpeta tuya, o corrige el dueño con `chown`.
+    - Usa un puerto alto, como el 3000, y deja el 80 y el 443 a un proxy.
+    - Para npm, instala Node con un gestor de versiones. **No uses `sudo npm`**: deja archivos de administrador que fallarán después.
+- c: EPERM
+  id: eperm
+  g: Archivos
+  que: 'El sistema no permite esa operación.'
+  busca: 'operation not permitted unlink rename windows antivirus'
+  l: [5-4, 5-7]
+  cuerpo: |
+    ```texto
+    Error: EPERM: operation not permitted, unlink 'C:\proyecto\datos.db'
+    ```
+
+    ## Por qué pasa
+
+    - En Windows, casi siempre: el archivo es de solo lectura, o **otro programa lo tiene abierto** (tu servidor, el editor, el antivirus).
+    - Creas un enlace simbólico en Windows sin el modo de desarrollador.
+
+    ## Cómo se arregla
+
+    1. Detén los `node` que sigan en marcha.
+    2. Al borrar, deja que Node lo intente varias veces:
+
+    ```real borrar.mjs
+    import { rm } from 'node:fs/promises';
+
+    await rm('temporal', { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    console.log('listo');
+    ```
+- c: EEXIST
+  id: eexist
+  g: Archivos
+  que: 'Eso que quieres crear ya existe.'
+  busca: 'file already exists mkdir wx'
+  l: [5-3, 5-7]
+  cuerpo: |
+    ```falla carpeta.mjs linux=si
+    import { mkdir } from 'node:fs/promises';
+
+    await mkdir('fotos');
+    await mkdir('fotos');
+    ```
+
+    ## Por qué pasa
+
+    - `mkdir` sin `recursive` exige que la carpeta no exista.
+    - Abres un archivo con el modo `wx`, que significa «solo si es nuevo».
+
+    ## Cómo se arregla
+
+    ```real carpeta.mjs
+    import { mkdir } from 'node:fs/promises';
+
+    await mkdir('fotos', { recursive: true });
+    await mkdir('fotos', { recursive: true });
+    console.log('no le importa que ya esté');
+    ```
+
+    Con `wx`, el error es útil: te avisa de que ibas a pisar un archivo.
+- c: EISDIR
+  id: eisdir
+  g: Archivos
+  que: 'Es una carpeta y la usas como archivo.'
+  busca: 'illegal operation on a directory read'
+  l: [5-7, 5-3]
+  cuerpo: |
+    ```falla leer.mjs linux=si
+    import { readFile } from 'node:fs/promises';
+
+    await readFile('fotos', 'utf8');
+    --- fotos/playa.txt ---
+    arena
+    ```
+
+    ## Por qué pasa
+
+    La ruta termina en una carpeta. Suele faltar el nombre del archivo, o una variable llegó vacía: `datos/${nombre}`.
+
+    ## Cómo se arregla
+
+    Para saber qué hay dentro, usa `readdir`. Para distinguirlos, `isDirectory()`:
+
+    ```real leer.mjs
+    import { readdir } from 'node:fs/promises';
+
+    for (const e of await readdir('fotos', { withFileTypes: true })) {
+      console.log(e.name, e.isDirectory() ? 'carpeta' : 'archivo');
+    }
+    --- fotos/playa.txt ---
+    arena
+    ```
+- c: ENOTDIR
+  id: enotdir
+  g: Archivos
+  que: 'Un tramo de la ruta es un archivo, no una carpeta.'
+  busca: 'not a directory scandir'
+  l: [5-7]
+  cuerpo: |
+    ```texto
+    Error: ENOTDIR: not a directory, scandir 'package.json'
+    ```
+
+    ## Por qué pasa
+
+    - Llamas a `readdir` con la ruta de un archivo.
+    - Una ruta pasa «por dentro» de un archivo: `lista.txt/notas`.
+
+    ## Cómo se arregla
+
+    Mira qué es antes de entrar. En Windows, el segundo caso suele dar `ENOENT`: comprueba los dos códigos.
+
+    ```real mirar.mjs
+    import { stat } from 'node:fs/promises';
+
+    const datos = await stat('lista.txt');
+    console.log(datos.isDirectory() ? 'es carpeta' : 'es archivo');
+    --- lista.txt ---
+    pan
+    ```
+- c: ENOTEMPTY
+  id: enotempty
+  g: Archivos
+  que: 'La carpeta que quieres borrar tiene cosas dentro.'
+  busca: 'directory not empty rmdir borrar carpeta'
+  l: [5-3, 5-7]
+  cuerpo: |
+    ```falla borrar.mjs linux=si
+    import { rmdir } from 'node:fs/promises';
+
+    await rmdir('fotos');
+    --- fotos/playa.txt ---
+    arena
+    ```
+
+    ## Por qué pasa
+
+    `rmdir` solo borra carpetas vacías.
+
+    ## Cómo se arregla
+
+    ```real borrar.mjs
+    import { rm } from 'node:fs/promises';
+
+    await rm('fotos', { recursive: true });
+    console.log('borrada con todo lo que tenía');
+    --- fotos/playa.txt ---
+    arena
+    ```
+
+    No pasa por la papelera. Comprueba la ruta antes, sobre todo si viene de una variable.
+- c: EBUSY
+  id: ebusy
+  g: Archivos
+  que: 'Otro programa está usando ese archivo.'
+  busca: 'resource busy or locked rename unlink windows'
+  l: [5-7]
+  cuerpo: |
+    ```texto
+    Error: EBUSY: resource busy or locked, unlink 'C:\proyecto\datos.db'
+    ```
+
+    ## Por qué pasa
+
+    Es típico de Windows. El archivo está abierto: una base SQLite sin cerrar, el antivirus, OneDrive o tu propio programa.
+
+    ## Cómo se arregla
+
+    - Cierra lo que abriste antes de borrar: `db.close()` o `await archivo.close()`.
+    - Si lo tiene otro programa, espera y repite: `rm(ruta, { maxRetries: 5 })`.
+    - Saca el proyecto de una carpeta sincronizada.
+- c: EMFILE
+  id: emfile
+  g: Archivos
+  que: 'Hay demasiados archivos abiertos a la vez.'
+  busca: 'too many open files ulimit'
+  l: [4-6, 5-7]
+  cuerpo: |
+    ```texto
+    Error: EMFILE: too many open files, open 'fotos/08193.jpg'
+    ```
+
+    ## Por qué pasa
+
+    - Un `Promise.all` abre miles de archivos de golpe.
+    - Abres archivos con `open` y no los cierras.
+
+    ## Cómo se arregla
+
+    Trabaja por tandas. Subir el límite del sistema solo aplaza el problema.
+
+    ```real tandas.mjs
+    const nombres = Array.from({ length: 10 }, (_, i) => `foto-${i}.jpg`);
+
+    for (let i = 0; i < nombres.length; i += 4) {
+      const tanda = nombres.slice(i, i + 4);
+      await Promise.all(tanda.map(async (n) => n)); // aquí, leer el archivo
+      console.log(`${tanda.length} a la vez`);
+    }
+    ```
+- c: ENOSPC
+  id: enospc
+  g: Archivos
+  que: 'No queda espacio, o no quedan vigías de archivos.'
+  busca: 'no space left on device system limit for number of file watchers reached inotify'
+  l: [5-7, 5-5]
+  cuerpo: |
+    ```texto
+    Error: ENOSPC: no space left on device, write
+    Error: ENOSPC: System limit for number of file watchers reached, watch '/app/src'
+    ```
+
+    ## Por qué pasa
+
+    Son dos problemas distintos con el mismo código:
+
+    - **Al escribir**: el disco está lleno.
+    - **Al vigilar** (`watch`), solo en Linux: se agotó el número de archivos que se pueden vigilar.
+
+    ## Cómo se arregla
+
+    - Disco: mira qué ocupa con `df -h`. Suelen ser registros viejos.
+    - Vigías: no vigiles `node_modules`. Si aún falta, sube el límite:
+
+    ```sh
+    echo fs.inotify.max_user_watches=524288 | sudo tee -a /etc/sysctl.conf
+    sudo sysctl -p
+    ```
+- c: EXDEV
+  id: exdev
+  g: Archivos
+  que: 'No se puede mover un archivo a otro disco con rename.'
+  busca: 'cross-device link not permitted rename docker'
+  l: [5-6, 5-7]
+  cuerpo: |
+    ```texto
+    Error: EXDEV: cross-device link not permitted, rename '/tmp/a.jpg' -> '/datos/a.jpg'
+    ```
+
+    ## Por qué pasa
+
+    `rename` solo cambia el nombre, no mueve los bytes. Entre dos discos, o entre `/tmp` y un volumen de Docker, no sirve.
+
+    ## Cómo se arregla
+
+    Copia y borra, o crea el archivo temporal en la **misma carpeta** que el definitivo:
+
+    ```real mover.mjs
+    import { copyFile, rename, rm } from 'node:fs/promises';
+
+    async function mover(de, a) {
+      try {
+        await rename(de, a);
+      } catch (error) {
+        if (error.code !== 'EXDEV') throw error;
+        await copyFile(de, a);
+        await rm(de);
+      }
+    }
+    await mover('a.txt', 'b.txt');
+    console.log('movido');
+    --- a.txt ---
+    hola
+    ```
+- c: EADDRINUSE
+  id: eaddrinuse
+  g: Red y HTTP
+  que: 'Ese puerto ya lo usa otro programa.'
+  busca: 'address already in use listen 3000 puerto ocupado'
+  l: [8-4]
+  cuerpo: |
+    ```falla servidor.mjs
+    import { createServer } from 'node:http';
+
+    createServer().listen(3000, () => {
+      createServer().listen(3000);
+    });
+    ```
+
+    ## Por qué pasa
+
+    Casi siempre es **tu propio servidor**, que sigue en marcha en otra terminal.
+
+    ## Cómo se arregla
+
+    Busca quién lo tiene y detenlo:
+
+    ```sh
+    # Windows
+    netstat -ano | findstr :3000
+    taskkill /PID 12345 /F
+
+    # macOS y Linux
+    lsof -i :3000
+    kill 12345
+    ```
+
+    O usa otro puerto sin tocar el código: `const puerto = process.env.PORT ?? 3000`.
+- c: ECONNREFUSED
+  id: econnrefused
+  g: Red y HTTP
+  que: 'Nadie escucha en esa dirección y ese puerto.'
+  busca: 'connect 127.0.0.1 5432 connection refused docker postgres'
+  l: [8-1, 23-3]
+  cuerpo: |
+    ```falla cliente.mjs
+    import { connect } from 'node:net';
+
+    connect(59999, '127.0.0.1');
+    ```
+
+    ## Por qué pasa
+
+    - El servidor o la base de datos no está en marcha, o usa otro puerto.
+    - Dentro de Docker, `localhost` es **el propio contenedor**, no tu computadora.
+    - `localhost` puede ser `::1` (IPv6), y el servidor escucha solo en `127.0.0.1`.
+
+    ## Cómo se arregla
+
+    1. Comprueba que el otro programa arrancó, y su puerto.
+    2. Entre contenedores, usa el nombre del servicio: `db:5432`.
+    3. Si dudas de IPv6, escribe `127.0.0.1` en vez de `localhost`.
+- c: ENOTFOUND
+  id: enotfound
+  g: Red y HTTP
+  que: 'Ese nombre de servidor no tiene dirección.'
+  busca: 'getaddrinfo dns EAI_AGAIN'
+  l: [8-2]
+  cuerpo: |
+    ```texto
+    Error: getaddrinfo ENOTFOUND api.ejemplo.invalid
+    ```
+
+    ## Por qué pasa
+
+    - El nombre está mal escrito, o lleva `https://` donde solo va el nombre.
+    - No hay conexión, o estás fuera de la red privada donde ese nombre existe.
+    - Si el código es `EAI_AGAIN`, el servidor de nombres no contestó: suele ser temporal.
+
+    ## Cómo se arregla
+
+    Pasa solo el nombre. Si tienes una dirección completa, sácalo con `URL`:
+
+    ```real nombre.mjs
+    const { hostname } = new URL('https://api.ejemplo.com:8443/notas');
+    console.log(hostname);
+    ```
+- c: ECONNRESET
+  id: econnreset
+  g: Red y HTTP
+  que: 'El otro lado cortó la conexión sin despedirse.'
+  busca: 'socket hang up read'
+  l: [8-1, 8-10]
+  cuerpo: |
+    ```falla pedir.mjs
+    import { createServer, get } from 'node:http';
+
+    const servidor = createServer((req) => req.socket.destroy());
+    servidor.listen(0, () => {
+      get({ port: servidor.address().port }).on('close', () => servidor.close());
+    });
+    ```
+
+    ## Por qué pasa
+
+    - El otro servidor se reinició, falló o se cansó de esperar.
+    - Reutilizas una conexión que él ya había cerrado por inactiva.
+
+    ## Cómo se arregla
+
+    - Escucha el evento `error` de cada petición: sin él, se cae todo el programa.
+    - Repite la petición si se puede repetir sin efectos dobles, como un `GET`.
+    - En tu servidor, haz que `keepAliveTimeout` sea **mayor** que el del proxy que tiene delante.
+- c: ETIMEDOUT
+  id: etimedout
+  g: Red y HTTP
+  que: 'El otro lado no contestó a tiempo.'
+  busca: 'connect timeout UND_ERR_CONNECT_TIMEOUT tiempo de espera'
+  l: [8-10]
+  cuerpo: |
+    ```texto
+    Error: connect ETIMEDOUT 10.0.0.8:5432
+    ```
+
+    ## Por qué pasa
+
+    Nadie rechaza la conexión, pero tampoco contesta. Suele ser un **cortafuegos** que descarta el mensaje, o una dirección a la que tu red no llega. En `fetch`, la causa se llama `UND_ERR_CONNECT_TIMEOUT`.
+
+    ## Cómo se arregla
+
+    - En la nube, permite la entrada a ese puerto desde tu servidor.
+    - Pon tu propio límite, para no esperar minutos: `fetch(url, { signal: AbortSignal.timeout(5000) })`.
+- c: EPIPE
+  id: epipe
+  g: Red y HTTP
+  que: 'Escribes a alguien que ya no lee.'
+  busca: 'broken pipe write head'
+  l: [6-8, 8-1]
+  cuerpo: |
+    ```texto
+    Error: write EPIPE
+    ```
+
+    ## Por qué pasa
+
+    - El cliente cerró la página mientras le enviabas el archivo.
+    - Tu programa escribe en otro que ya terminó: `node lista.mjs | head -1`.
+
+    ## Cómo se arregla
+
+    Une los streams con `pipeline`, que avisa y cierra los dos lados. En un programa de consola, sal en silencio:
+
+    ```js
+    process.stdout.on('error', (error) => {
+      if (error.code === 'EPIPE') process.exit(0);
+      throw error;
+    });
+    ```
+- c: 'TypeError: fetch failed'
+  id: fetch-failed
+  g: Red y HTTP
+  que: 'La petición no llegó a tener respuesta. El motivo está en error.cause.'
+  busca: 'undici cause'
+  l: [8-9]
+  cuerpo: |
+    ```falla pedir.mjs
+    await fetch('http://127.0.0.1:59999/');
+    ```
+
+    ## Por qué pasa
+
+    `fetch` usa el mismo mensaje para todos los fallos de red. Lo que importa va debajo, en `cause`: `ECONNREFUSED`, `ENOTFOUND`, un certificado…
+
+    Un 404 o un 500 **no** dan este error: son respuestas. Compruébalas con `res.ok`.
+
+    ## Cómo se arregla
+
+    ```real pedir.mjs
+    try {
+      const res = await fetch('http://127.0.0.1:59999/');
+      if (!res.ok) console.log('respondió', res.status);
+    } catch (error) {
+      console.log(error.message, '→', error.cause?.code);
+    }
+    ```
+- c: 'TimeoutError y AbortError'
+  id: timeouterror
+  g: Red y HTTP
+  que: 'Se canceló la operación, por tiempo o porque alguien lo pidió.'
+  busca: 'the operation was aborted due to timeout AbortSignal ABORT_ERR'
+  l: [4-5, 8-10]
+  cuerpo: |
+    ```falla lento.mjs
+    import { createServer } from 'node:http';
+
+    const servidor = createServer(() => {}).listen(0); // nunca responde
+    servidor.unref();
+    const { port } = servidor.address();
+    await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(100) });
+    ```
+
+    ## Por qué pasa
+
+    Es lo que pediste: una señal canceló el trabajo. `TimeoutError` viene de `AbortSignal.timeout`; `AbortError`, de `controlador.abort()`.
+
+    ## Cómo se arregla
+
+    Trátalos aparte, por su nombre. Cancelar no es un fallo del programa:
+
+    ```real lento.mjs
+    import { setTimeout as espera } from 'node:timers/promises';
+
+    try {
+      await espera(5000, null, { signal: AbortSignal.timeout(50) });
+    } catch (error) {
+      console.log(error.name, '·', error.cause?.name);
+    }
+    ```
+
+    En las funciones de Node, el nombre es `AbortError` y el motivo está en `cause`.
+- c: ERR_HTTP_HEADERS_SENT
+  id: err-http-headers-sent
+  g: Red y HTTP
+  que: 'Intentas responder dos veces a la misma petición.'
+  busca: 'cannot set headers after they are sent to the client express res.json'
+  l: [8-7, 11-4]
+  cuerpo: |
+    ```falla servidor.mjs pide="GET /"
+    import { createServer } from 'node:http';
+
+    createServer((req, res) => {
+      res.end('hola');
+      res.setHeader('X-Tarde', 'si');
+    }).listen(3000);
+    ```
+
+    ## Por qué pasa
+
+    Falta un `return`. La función responde dentro de un `if`, sigue y vuelve a responder:
+
+    ```js
+    if (!nota) res.status(404).json({ error: 'No existe' });
+    res.json(nota); // también se ejecuta
+    ```
+
+    ## Cómo se arregla
+
+    ```js
+    if (!nota) return res.status(404).json({ error: 'No existe' });
+    res.json(nota);
+    ```
+
+    En un manejador de errores, mira `res.headersSent` antes de escribir.
+- c: 'Errores de certificado'
+  id: certificado
+  g: Red y HTTP
+  que: 'No se puede confiar en el certificado del servidor.'
+  busca: 'DEPTH_ZERO_SELF_SIGNED_CERT UNABLE_TO_VERIFY_LEAF_SIGNATURE SELF_SIGNED_CERT_IN_CHAIN CERT_HAS_EXPIRED unable to get local issuer certificate https tls'
+  l: [8-11]
+  cuerpo: |
+    ```texto
+    DEPTH_ZERO_SELF_SIGNED_CERT: self-signed certificate
+    UNABLE_TO_VERIFY_LEAF_SIGNATURE: unable to verify the first certificate
+    SELF_SIGNED_CERT_IN_CHAIN: self-signed certificate in certificate chain
+    CERT_HAS_EXPIRED: certificate has expired
+    ```
+
+    ## Por qué pasa
+
+    - El certificado lo firmaste tú, o caducó.
+    - El servidor no envía el certificado intermedio.
+    - La red de tu empresa revisa el tráfico con un certificado propio.
+
+    ## Cómo se arregla
+
+    Dile a Node en quién confiar, sin apagar la comprobación:
+
+    ```sh
+    NODE_EXTRA_CA_CERTS=./empresa.pem node programa.mjs
+    node --use-system-ca programa.mjs
+    ```
+
+    **No uses `NODE_TLS_REJECT_UNAUTHORIZED=0`**: acepta cualquier certificado, también el de un atacante.
+- c: ERR_INVALID_URL
+  id: err-invalid-url
+  g: Red y HTTP
+  que: 'Ese texto no es una dirección completa.'
+  busca: 'invalid url new URL failed to parse'
+  l: [5-2, 8-5]
+  cuerpo: |
+    ```falla direccion.mjs
+    new URL('/notas?pagina=2');
+    ```
+
+    ## Por qué pasa
+
+    Falta el principio, `https://servidor`. En un servidor es lo normal: `req.url` trae solo la ruta.
+
+    ## Cómo se arregla
+
+    Da una base. Si el texto viene de fuera, usa `URL.parse`, que devuelve `null` en vez de fallar:
+
+    ```real direccion.mjs
+    const url = new URL('/notas?pagina=2', 'http://localhost');
+    console.log(url.pathname, url.searchParams.get('pagina'));
+    console.log(URL.parse('no es una url'));
+    ```
+- c: ERR_MODULE_NOT_FOUND
+  id: err-module-not-found
+  g: Módulos y paquetes
+  que: 'Node no encuentra el archivo o el paquete que importas.'
+  busca: 'cannot find module cannot find package imported from did you mean to import'
+  l: [3-3]
+  cuerpo: |
+    ```falla programa.mjs
+    import { suma } from './sumar';
+
+    console.log(suma(2, 3));
+    --- sumar.mjs ---
+    export const suma = (a, b) => a + b;
+    ```
+
+    ## Por qué pasa
+
+    - Falta la **extensión**: con `import`, Node no la adivina.
+    - Si dice `Cannot find package 'x'`, el paquete no está instalado en esta carpeta.
+    - Cambia una mayúscula: funciona en tu computadora y falla en Linux.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    import { suma } from './sumar.mjs';
+
+    console.log(suma(2, 3));
+    --- sumar.mjs ---
+    export const suma = (a, b) => a + b;
+    ```
+
+    Si es un paquete: `npm install nombre`.
+- c: MODULE_NOT_FOUND
+  id: module-not-found
+  g: Módulos y paquetes
+  que: 'No existe el archivo que ejecutas, o el que pide un require.'
+  busca: 'cannot find module require stack node:internal/modules/cjs/loader'
+  l: [1-4, 3-3]
+  cuerpo: |
+    ```falla programa.cjs
+    require('./no-existe');
+    ```
+
+    ## Por qué pasa
+
+    - Escribiste `node servidor.js` en otra carpeta. El mensaje enseña la ruta completa que buscó: compárala con la tuya.
+    - Un `require` apunta a un archivo o paquete que no está.
+
+    ## Cómo se arregla
+
+    1. Mira dónde estás: `pwd`, y qué hay: `ls`.
+    2. Si es un paquete, instálalo: `npm install nombre`.
+    3. Si `node_modules` quedó a medias, vuelve a instalar todo con `npm ci`.
+- c: 'Cannot use import statement outside a module'
+  id: import-fuera-de-modulo
+  g: Módulos y paquetes
+  que: 'Usas import en un archivo que Node lee como CommonJS.'
+  busca: 'SyntaxError esm commonjs type module'
+  l: [3-1]
+  cuerpo: |
+    ```falla programa.cjs
+    import { readFileSync } from 'node:fs';
+    ```
+
+    ## Por qué pasa
+
+    El archivo termina en `.cjs`, o su `package.json` dice `"type": "commonjs"`. Sin ese campo, Node 26 reconoce el `import` en un `.js` y lo ejecuta como ESM.
+
+    ## Cómo se arregla
+
+    Pon `"type": "module"` en el `package.json`, o llama al archivo `.mjs`:
+
+    ```real programa.js
+    import { existsSync } from 'node:fs';
+
+    console.log(existsSync('package.json'));
+    --- package.json ---
+    { "type": "module" }
+    ```
+- c: 'require is not defined in ES module scope'
+  id: require-no-definido
+  g: Módulos y paquetes
+  que: 'Usas require en un módulo ESM.'
+  busca: 'ReferenceError __dirname is not defined esm'
+  l: [3-1, 3-2]
+  cuerpo: |
+    ```falla programa.mjs
+    const fs = require('node:fs');
+    ```
+
+    ## Por qué pasa
+
+    En ESM no existen `require`, `module`, `__dirname` ni `__filename`. Con `__dirname` sale el mismo error, con otro nombre.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    import fs from 'node:fs';
+    import { basename } from 'node:path';
+
+    console.log(typeof fs.readFileSync);
+    console.log(basename(import.meta.filename)); // en vez de __filename
+    console.log(typeof import.meta.dirname);     // en vez de __dirname
+    ```
+
+    Si de verdad lo necesitas, `createRequire` de `node:module` crea uno.
+- c: 'does not provide an export named'
+  id: no-exporta-ese-nombre
+  g: Módulos y paquetes
+  que: 'Ese módulo existe, pero no exporta lo que pides.'
+  busca: 'SyntaxError the requested module named export commonjs default'
+  l: [3-1, 3-2]
+  cuerpo: |
+    ```falla programa.mjs
+    import { sumar } from './cuentas.mjs';
+    --- cuentas.mjs ---
+    export default function sumar(a, b) { return a + b; }
+    ```
+
+    ## Por qué pasa
+
+    - Exporta con `default` y lo importas entre llaves, o al revés.
+    - El nombre cambió en una versión nueva del paquete.
+    - Es CommonJS y Node no pudo deducir sus nombres.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    import sumar from './cuentas.mjs';
+
+    console.log(sumar(2, 3));
+    --- cuentas.mjs ---
+    export default function sumar(a, b) { return a + b; }
+    ```
+
+    Con un paquete CommonJS: `import paquete from 'paquete'` y después `const { nombre } = paquete`.
+- c: ERR_REQUIRE_ASYNC_MODULE
+  id: err-require-async-module
+  g: Módulos y paquetes
+  que: 'Pides con require un módulo que tiene un await suelto.'
+  busca: 'ERR_REQUIRE_ESM top-level await cannot be used require() of es module not supported'
+  l: [3-2]
+  cuerpo: |
+    ```falla programa.cjs
+    require('./config.mjs');
+    --- config.mjs ---
+    export const datos = await Promise.resolve({ puerto: 3000 });
+    ```
+
+    ## Por qué pasa
+
+    `require` no sabe esperar. Puede cargar ESM, salvo que ese módulo, o uno de los que importa, tenga un `await` fuera de una función.
+
+    Si tu error es `ERR_REQUIRE_ESM`, tu Node es anterior a la 22.12 (o a la 20.19): actualízalo.
+
+    ## Cómo se arregla
+
+    ```real programa.cjs
+    async function main() {
+      const { datos } = await import('./config.mjs');
+      console.log(datos);
+    }
+    main();
+    --- config.mjs ---
+    export const datos = await Promise.resolve({ puerto: 3000 });
+    ```
+- c: ERR_PACKAGE_PATH_NOT_EXPORTED
+  id: err-package-path-not-exported
+  g: Módulos y paquetes
+  que: 'Importas un archivo interno que el paquete no ofrece.'
+  busca: 'package subpath is not defined by exports in package.json'
+  l: [3-3, 3-4]
+  cuerpo: |
+    ```falla programa.mjs
+    import 'lista/interno.js';
+    --- node_modules/lista/package.json ---
+    { "name": "lista", "type": "module", "exports": "./index.js" }
+    --- node_modules/lista/index.js ---
+    export const lista = [];
+    --- node_modules/lista/interno.js ---
+    export const secreto = 1;
+    ```
+
+    ## Por qué pasa
+
+    El `package.json` del paquete tiene un campo `exports`, y solo se puede importar lo que aparece ahí.
+
+    ## Cómo se arregla
+
+    - Importa la entrada pública: `import { lista } from 'lista'`.
+    - Si seguías un tutorial viejo, busca la ruta nueva en la documentación del paquete.
+    - Si el paquete es tuyo, añade la ruta a `exports`.
+- c: ERR_UNSUPPORTED_DIR_IMPORT
+  id: err-unsupported-dir-import
+  g: Módulos y paquetes
+  que: 'Importas una carpeta, y con import eso no vale.'
+  busca: 'directory import is not supported resolving es modules index.js'
+  l: [3-3]
+  cuerpo: |
+    ```falla programa.mjs
+    import './rutas';
+    --- rutas/index.js ---
+    console.log('rutas');
+    ```
+
+    ## Por qué pasa
+
+    `require('./rutas')` buscaba solo `rutas/index.js`. Con `import` hay que escribir el archivo.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    import './rutas/index.js';
+    --- rutas/index.js ---
+    console.log('rutas');
+    ```
+- c: ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
+  id: err-unsupported-typescript-syntax
+  g: Módulos y paquetes
+  que: 'Node borra los tipos, pero no transforma enum ni otras piezas.'
+  busca: 'typescript enum is not supported in strip-only mode namespace parameter property'
+  l: [1-8]
+  cuerpo: |
+    ```falla programa.ts
+    enum Estado { Abierto, Cerrado }
+    console.log(Estado.Abierto);
+    ```
+
+    ## Por qué pasa
+
+    Node ejecuta `.ts` **quitando** los tipos. Un `enum`, un `namespace` con código o `constructor(private x: number)` necesitan generar JavaScript, y eso no lo hace.
+
+    ## Cómo se arregla
+
+    Usa un objeto con `as const`:
+
+    ```real programa.ts
+    const Estado = { Abierto: 0, Cerrado: 1 } as const;
+    type Estado = (typeof Estado)[keyof typeof Estado];
+
+    const actual: Estado = Estado.Abierto;
+    console.log(actual);
+    ```
+
+    Con `erasableSyntaxOnly` en el `tsconfig.json`, el editor te avisa. Si no puedes cambiar el código, usa `tsx`.
+- c: ERR_UNKNOWN_BUILTIN_MODULE
+  id: err-unknown-builtin-module
+  g: Módulos y paquetes
+  que: 'Pides un módulo node: que tu versión no tiene.'
+  busca: 'no such built-in module node:sqlite node:test'
+  l: [9-1]
+  cuerpo: |
+    ```falla programa.mjs
+    import 'node:sqlit';
+    ```
+
+    ## Por qué pasa
+
+    - Está mal escrito.
+    - Tu Node es más viejo que ese módulo. `node:sqlite`, por ejemplo, necesita Node 22.13 o posterior.
+
+    ## Cómo se arregla
+
+    Mira tu versión con `node --version` y la lista de los que tiene:
+
+    ```sh
+    node -p "require('node:module').builtinModules.join(' ')"
+    ```
+
+    Si la terminal y el servidor usan versiones distintas, fija una en el campo `engines` del `package.json`.
+- c: ERR_INVALID_ARG_TYPE
+  id: err-invalid-arg-type
+  g: Tu programa
+  que: 'Le diste a una función de Node un valor del tipo equivocado.'
+  busca: 'the "path" argument must be of type string received undefined'
+  l: [1-5, 5-2]
+  cuerpo: |
+    ```falla programa.mjs
+    import { join } from 'node:path';
+
+    join('datos', process.env.CARPETA);
+    ```
+
+    ## Por qué pasa
+
+    Lee el final del mensaje: `Received undefined`. Casi siempre es una variable de entorno que falta o un dato que no llegó.
+
+    ## Cómo se arregla
+
+    Comprueba al arrancar lo que el programa necesita:
+
+    ```real programa.mjs
+    import { posix } from 'node:path';
+
+    const { CARPETA = 'notas' } = process.env;
+    console.log(posix.join('datos', CARPETA));
+    ```
+
+    Si está en un archivo `.env`, ¿lo cargaste? `node --env-file=.env programa.mjs`.
+- c: 'Cannot read properties of undefined'
+  id: leer-de-undefined
+  g: Tu programa
+  que: 'Pides un dato a algo que no existe.'
+  busca: 'TypeError reading null is not a function'
+  l: [1-4]
+  cuerpo: |
+    ```falla programa.mjs
+    const notas = [{ id: 1, autor: { nombre: 'Ana' } }];
+
+    const nota = notas.find((n) => n.id === 7);
+    console.log(nota.autor);
+    ```
+
+    ## Por qué pasa
+
+    Lo que está **antes del punto** es `undefined`: una búsqueda sin resultado, un `await` olvidado o un `req.body` sin `express.json()`.
+
+    ## Cómo se arregla
+
+    Decide qué hacer cuando falta:
+
+    ```real programa.mjs
+    const notas = [{ id: 1, autor: { nombre: 'Ana' } }];
+
+    const nota = notas.find((n) => n.id === 7);
+    if (!nota) console.log('No existe esa nota');
+    console.log(nota?.autor?.nombre ?? 'sin autor');
+    ```
+
+    No pongas `?.` en todas partes: puede esconder el fallo de verdad.
+- c: ERR_UNHANDLED_REJECTION
+  id: err-unhandled-rejection
+  g: Tu programa
+  que: 'Una promesa falló y nadie la atrapó.'
+  busca: 'unhandled promise rejection reason catch async triggerUncaughtException'
+  l: [4-8, 14-2]
+  cuerpo: |
+    ```falla programa.mjs
+    async function guardar() {
+      throw 'disco lleno';
+    }
+    guardar();
+    console.log('sigo');
+    ```
+
+    ## Por qué pasa
+
+    Falta un `await` o un `.catch()`. Node detiene el programa, porque ya no sabe en qué estado quedó. Este código sale cuando se lanza algo que **no** es un `Error`; si lo es, verás tu propio error.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    async function guardar() {
+      throw new Error('disco lleno');
+    }
+    try {
+      await guardar();
+    } catch (error) {
+      console.log('No se guardó:', error.message);
+    }
+    ```
+
+    Lanza siempre `new Error(…)`: un texto suelto no dice en qué línea ocurrió.
+- c: "Unhandled 'error' event"
+  id: evento-error
+  g: Tu programa
+  que: 'Un emisor avisó de un error y nadie escuchaba.'
+  busca: 'throw er EventEmitter ERR_UNHANDLED_ERROR emitted error event'
+  l: [4-3, 4-8]
+  cuerpo: |
+    ```falla programa.mjs
+    import { EventEmitter } from 'node:events';
+
+    const tarea = new EventEmitter();
+    tarea.emit('error', new Error('se cortó'));
+    ```
+
+    ## Por qué pasa
+
+    `error` es un evento especial: si nadie lo escucha, Node detiene el programa. Pasa con streams, servidores, sockets y conexiones a bases de datos.
+
+    ## Cómo se arregla
+
+    ```real programa.mjs
+    import { EventEmitter } from 'node:events';
+
+    const tarea = new EventEmitter();
+    tarea.on('error', (error) => console.log('Aviso:', error.message));
+    tarea.emit('error', new Error('se cortó'));
+    ```
+
+    Con streams es más fácil usar `pipeline`, que convierte el fallo en una promesa.
+- c: MaxListenersExceededWarning
+  id: maxlistenersexceededwarning
+  g: Tu programa
+  que: 'Añades oyentes sin quitarlos. Puede ser una fuga de memoria.'
+  busca: 'possible EventEmitter memory leak detected 11 listeners added'
+  l: [4-3]
+  cuerpo: |
+    ```falla programa.mjs
+    import { EventEmitter } from 'node:events';
+
+    const canal = new EventEmitter();
+    for (let i = 0; i < 11; i++) canal.on('mensaje', () => {});
+    ```
+
+    ## Por qué pasa
+
+    Es un aviso, no un error. Más de diez oyentes para un mismo evento suele significar que haces `.on()` dentro de algo que se repite, como cada petición.
+
+    ## Cómo se arregla
+
+    Quita el oyente cuando ya no haga falta, o usa `once` o una señal:
+
+    ```real programa.mjs
+    import { EventEmitter } from 'node:events';
+
+    const canal = new EventEmitter();
+    for (let i = 0; i < 20; i++) {
+      const oye = () => {};
+      canal.on('mensaje', oye);
+      canal.off('mensaje', oye);
+    }
+    console.log(canal.listenerCount('mensaje'));
+    ```
+
+    `setMaxListeners` es solo para cuando de verdad necesitas muchos.
+- c: 'JSON: Unexpected token o Unexpected end'
+  id: json-invalido
+  g: Tu programa
+  que: 'Ese texto no es JSON.'
+  busca: 'SyntaxError is not valid JSON unexpected end of json input < doctype'
+  l: [8-6, 14-6]
+  cuerpo: |
+    ```falla programa.mjs
+    JSON.parse('<!doctype html>');
+    ```
+
+    ## Por qué pasa
+
+    - Si empieza por `<`, el servidor respondió una **página HTML**, casi siempre un 404 o un 500.
+    - `Unexpected end of JSON input` es un texto vacío o cortado.
+    - Un archivo escrito a mano tiene una coma de más o comillas simples.
+
+    ## Cómo se arregla
+
+    Mira el estado y el tipo antes de convertir:
+
+    ```real programa.mjs
+    const res = new Response('<!doctype html>', {
+      status: 404, headers: { 'content-type': 'text/html' },
+    });
+
+    if (res.headers.get('content-type')?.includes('json')) console.log(await res.json());
+    else console.log(`No es JSON: ${res.status}`, await res.text());
+    ```
+- c: 'Maximum call stack size exceeded'
+  id: pila-llena
+  g: Tu programa
+  que: 'Una función se llama a sí misma sin parar.'
+  busca: 'RangeError recursion stack overflow'
+  l: [2-1]
+  cuerpo: |
+    ```falla programa.mjs corto=3
+    const cuenta = (n) => cuenta(n + 1);
+
+    cuenta(0);
+    ```
+
+    ## Por qué pasa
+
+    - A una función recursiva le falta la condición para terminar.
+    - Dos funciones se llaman entre sí.
+    - Pasas una lista enorme como argumentos: `Math.max(...lista)`.
+
+    ## Cómo se arregla
+
+    Añade la salida, o usa un bucle:
+
+    ```real programa.mjs
+    const lista = Array.from({ length: 500_000 }, (_, i) => i);
+
+    console.log(lista.reduce((a, b) => (a > b ? a : b)));
+    ```
+- c: 'JavaScript heap out of memory'
+  id: sin-memoria
+  g: Tu programa
+  que: 'El programa llenó la memoria que tenía permitida.'
+  busca: 'FATAL ERROR reached heap limit allocation failed max-old-space-size'
+  l: [6-3, 6-8]
+  cuerpo: |
+    ```texto
+    FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory
+    ```
+
+    ## Por qué pasa
+
+    - Cargas entero un archivo o una tabla enorme.
+    - Algo crece y nunca se vacía: un `Map` que hace de caché, una lista global, oyentes sin quitar.
+
+    ## Cómo se arregla
+
+    - Procesa por partes, con streams o con páginas.
+    - Pon límite a tus cachés.
+    - Si el trabajo de verdad necesita más, como una compilación grande, sube el tope:
+
+    ```sh
+    node --max-old-space-size=4096 programa.mjs
+    ```
+
+    Si hay una fuga, subirlo solo retrasa la caída.
+- c: 'Unsettled top-level await'
+  id: await-sin-terminar
+  g: Tu programa
+  que: 'El programa terminó mientras esperaba algo que nunca llegó.'
+  busca: 'warning detected unsettled top-level await at código 13 exit code 13'
+  l: [4-1, 7-3]
+  cuerpo: |
+    ```falla programa.mjs
+    console.log('antes');
+    await new Promise(() => {});
+    console.log('nunca se escribe');
+    ```
+
+    ## Por qué pasa
+
+    Una promesa nunca se resuelve y ya no queda nada pendiente: ni temporizadores ni conexiones. Node sale con el código 13. Suele faltar una llamada a `resolve`.
+
+    ## Cómo se arregla
+
+    Resuelve en todos los caminos, también en el del error. `Promise.withResolvers` lo deja más claro:
+
+    ```real programa.mjs
+    const { promise, resolve, reject } = Promise.withResolvers();
+    setTimeout(resolve, 10, 'listo');
+
+    console.log(await promise);
+    ```
+- c: ERR_STREAM_WRITE_AFTER_END
+  id: err-stream-write-after-end
+  g: Tu programa
+  que: 'Escribes en un stream que ya cerraste.'
+  busca: 'write after end res.write res.end'
+  l: [6-5]
+  cuerpo: |
+    ```falla programa.mjs
+    import { PassThrough } from 'node:stream';
+
+    const salida = new PassThrough();
+    salida.end('fin');
+    salida.write('una cosa más');
+    ```
+
+    ## Por qué pasa
+
+    Llamaste a `end()` antes de tiempo. Lo típico es no esperar a una función asíncrona que todavía escribe.
+
+    ## Cómo se arregla
+
+    Deja un solo dueño del final, y que espere:
+
+    ```real programa.mjs
+    import { Readable } from 'node:stream';
+    import { text } from 'node:stream/consumers';
+
+    async function* partes() {
+      yield 'uno ';
+      yield 'dos';
+    } // al terminar, el stream se cierra solo
+
+    console.log(await text(Readable.from(partes())));
+    ```
+- c: ERR_ACCESS_DENIED
+  id: err-access-denied
+  g: Tu programa
+  que: 'Node corre con permisos y a ese recurso no se los diste.'
+  busca: 'access to this api has been restricted --permission --allow-fs-read'
+  l: [5-4]
+  cuerpo: |
+    ```falla programa.mjs con="--permission --allow-fs-read=*" corto=1
+    import { writeFileSync } from 'node:fs';
+
+    writeFileSync('salida.txt', 'hola');
+    ```
+
+    ## Por qué pasa
+
+    Con `--permission`, el programa solo puede hacer lo que le permites. El dato `permission` del error dice qué faltó.
+
+    ## Cómo se arregla
+
+    Da solo ese permiso:
+
+    ```sh
+    node --permission --allow-fs-read=. --allow-fs-write=./salida programa.mjs
+    ```
+
+    | Para… | Permiso |
+    |---|---|
+    | Leer y escribir archivos | `--allow-fs-read`, `--allow-fs-write` |
+    | Usar la red | `--allow-net` |
+    | Ejecutar otros programas | `--allow-child-process` |
+    | Crear workers | `--allow-worker` |
+- c: ERR_PARSE_ARGS_UNKNOWN_OPTION
+  id: err-parse-args-unknown-option
+  g: Tu programa
+  que: 'Alguien escribió una opción que tu programa no conoce.'
+  busca: 'unknown option parseArgs argumentos terminal'
+  l: [9-4]
+  cuerpo: |
+    ```falla programa.mjs args="--colr rojo"
+    import { parseArgs } from 'node:util';
+
+    parseArgs({ options: { color: { type: 'string' } } });
+    ```
+
+    ## Por qué pasa
+
+    `parseArgs` es estricto: rechaza lo que no declaraste. Eso ayuda a encontrar opciones mal escritas.
+
+    ## Cómo se arregla
+
+    Atrapa el error y enseña la ayuda, no la pila de llamadas:
+
+    ```real programa.mjs args="--colr rojo"
+    import { parseArgs } from 'node:util';
+
+    try {
+      parseArgs({ options: { color: { type: 'string' } } });
+    } catch (error) {
+      console.log(error.message.split('.')[0]);
+      console.log('Uso: node programa.mjs --color rojo');
+      process.exitCode = 2;
+    }
+    ```
+- c: ERESOLVE
+  id: eresolve
+  g: npm
+  que: 'Dos paquetes piden versiones que no pueden convivir.'
+  busca: 'unable to resolve dependency tree could not resolve peer legacy-peer-deps'
+  l: [3-5, 3-7]
+  cuerpo: |
+    ```texto
+    npm error code ERESOLVE
+    npm error ERESOLVE unable to resolve dependency tree
+    npm error Found: react@19.2.0
+    npm error Could not resolve dependency:
+    npm error peer react@"^18.0.0" from un-paquete@3.1.0
+    ```
+
+    ## Por qué pasa
+
+    Un paquete dice «funciono con esta versión de otro» (*peer*), y tú tienes una distinta. Las dos últimas líneas nombran a los dos.
+
+    ## Cómo se arregla
+
+    1. Busca una versión nueva del paquete que se queja: `npm view un-paquete peerDependencies`.
+    2. Si no hay, baja el otro a la versión que pide.
+    3. Como último recurso, `--legacy-peer-deps` ignora el aviso. Puede instalar algo que no funcione.
+- c: EBADENGINE
+  id: ebadengine
+  g: npm
+  que: 'Ese paquete pide otra versión de Node.'
+  busca: 'unsupported engine required node current'
+  l: [1-2, 3-4]
+  cuerpo: |
+    ```texto
+    npm warn EBADENGINE Unsupported engine {
+    npm warn EBADENGINE   package: 'un-paquete@5.0.0',
+    npm warn EBADENGINE   required: { node: '>=24' },
+    npm warn EBADENGINE   current: { node: 'v22.14.0', npm: '10.9.2' }
+    npm warn EBADENGINE }
+    ```
+
+    ## Por qué pasa
+
+    El campo `engines` del paquete no incluye tu versión. Es un aviso: se instala, pero puede fallar al usarlo.
+
+    ## Cómo se arregla
+
+    Actualiza Node con tu gestor de versiones: `nvm install 26`. Si no puedes, instala una versión anterior del paquete.
+- c: 'npm error Missing script'
+  id: missing-script
+  g: npm
+  que: 'Ese script no está en tu package.json.'
+  busca: 'missing script dev start npm run could not read package.json enoent'
+  l: [3-6]
+  cuerpo: |
+    ```texto
+    npm error Missing script: "dev"
+    npm error To see a list of scripts, run:
+    npm error   npm run
+    ```
+
+    ## Por qué pasa
+
+    - Estás en otra carpeta. Si dice `Could not read package.json`, es eso seguro.
+    - El script tiene otro nombre: `start` en vez de `dev`.
+
+    ## Cómo se arregla
+
+    Mira la lista con `npm run` y añade el que falte:
+
+    ```json package.json
+    {
+      "scripts": {
+        "dev": "node --watch servidor.mjs"
+      }
+    }
+    ```
+- c: 'La ejecución de scripts está deshabilitada'
+  id: powershell-scripts
+  g: npm
+  que: 'PowerShell bloquea npm.ps1 en Windows.'
+  busca: 'npm.ps1 cannot be loaded because running scripts is disabled on this system PSSecurityException execution policy windows'
+  l: [1-2]
+  cuerpo: |
+    ```texto
+    npm : No se puede cargar el archivo C:\Program Files\nodejs\npm.ps1 porque
+    la ejecución de scripts está deshabilitada en este sistema.
+    ```
+
+    ## Por qué pasa
+
+    En Windows, `npm` es un script, y PowerShell viene configurado para no ejecutar ninguno. Node está bien instalado.
+
+    ## Cómo se arregla
+
+    Permite los scripts locales, solo para tu usuario:
+
+    ```sh
+    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+    ```
+
+    Si no quieres cambiarlo, escribe `npm.cmd install`, o usa Git Bash o el símbolo del sistema.
+- c: 'node: command not found'
+  id: node-no-encontrado
+  g: npm
+  que: 'La terminal no sabe dónde está Node.'
+  busca: 'node no se reconoce como un comando interno o externo is not recognized PATH'
+  l: [1-2]
+  cuerpo: |
+    ```texto
+    bash: node: command not found
+    "node" no se reconoce como un comando interno o externo
+    ```
+
+    ## Por qué pasa
+
+    - Acabas de instalarlo y la terminal ya estaba abierta.
+    - Con un gestor de versiones, ninguna está activa.
+
+    ## Cómo se arregla
+
+    1. Cierra la terminal **y el editor**, y ábrelos otra vez.
+    2. Con nvm: `nvm install 26` y `nvm use 26`.
+    3. Comprueba con `node --version`.

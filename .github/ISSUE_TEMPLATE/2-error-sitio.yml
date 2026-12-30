@@ -1,0 +1,33 @@
+name: Algo no funciona en el sitio
+description: Un botón que no responde, una página que no carga, un ejemplo que no arranca, algo que se ve mal o no se puede usar.
+title: "[Sitio] "
+labels: ["error"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ¡Gracias por avisar! Con estos datos es mucho más fácil encontrar el problema.
+  - type: input
+    id: pagina
+    attributes:
+      label: Página
+      description: Dónde pasó. Si pasa en todas, déjalo en blanco.
+      placeholder: https://domina-node.pages.dev/node-js-a-fondo
+  - type: textarea
+    id: que-paso
+    attributes:
+      label: ¿Qué pasó?
+      description: Qué hiciste, paso a paso, y qué viste. Si puedes, agrega una captura de pantalla.
+      placeholder: |
+        1. Abrí la lección «El event loop, fase por fase».
+        2. Cambié el código del primer ejemplo y pulsé «Ejecutar».
+        3. La consola no mostró nada.
+    validations:
+      required: true
+  - type: input
+    id: navegador
+    attributes:
+      label: Navegador y dispositivo
+      placeholder: Chrome en Windows, Safari en iPhone…
+    validations:
+      required: true

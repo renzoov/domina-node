@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { errores } from '../../util/fuentes';
+import { enLinea, lee } from '../../util/render';
+import { plano } from '../../datos/temario';
+export const getStaticPaths = () => errores.map((e) => ({ params: { error: e.id }, props: { e } }));
+const { e } = Astro.props, cuerpo = lee(e.cuerpo, `Errores, ${e.c}`), vecinos = errores.filter((x) => x.g === e.g && x !== e);
+const corto = e.c.length > 38 ? e.c : `${e.c} en Node.js`;
+---
+<Base titulo={`${corto}: qué es y cómo se arregla · domina.node`} descripcion={`${e.c}: ${plano(e.que).replace(/\.$/, '')}. Por qué pasa y cómo se arregla en Node.js, con un ejemplo.`}>
+  <main id="contenido">
+    <div class="lec">
+      <article class="fallo">
+        <div class="miga"><a href="/errores">Errores de Node</a> · {e.g}</div>
+        <h1>{e.c}</h1>
+        <p class="intro" set:html={enLinea(e.que)} />
+        <Fragment set:html={cuerpo} />
+        {e.lecciones.length > 0 && <section class="blo"><h2 data-n="→">Para entenderlo bien</h2><ul>{e.lecciones.map((l) => <li><a href={l.url} set:html={enLinea(l.titulo)} /></li>)}</ul></section>}
+      </article>
+      <aside class="otros"><h2>También de {e.g === 'npm' ? 'npm' : e.g.toLowerCase().replace('http', 'HTTP')}</h2><ul class="fallos">{vecinos.map((x) => <li><a href={`/errores/${x.id}`}><b>{x.c}</b><span set:html={enLinea(x.que)} /></a></li>)}</ul></aside>
+    </div>
+  </main>
+</Base>
+<script>import '../../guiones/pliega';</script>

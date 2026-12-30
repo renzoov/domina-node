@@ -1,0 +1,13 @@
+{
+  "personas": [
+    { "_id": 1, "nombre": "Ana", "correo": "ana@correo.dev" },
+    { "_id": 2, "nombre": "Luis", "correo": "luis@correo.dev" },
+    { "_id": 3, "nombre": "Marta", "correo": "marta@correo.dev" }
+  ],
+  "notas": [
+    { "_id": 1, "texto": "Comprar pan", "hecha": true, "etiquetas": ["casa"], "creada": { "$date": "2026-03-01T10:00:00Z" }, "persona": 1 },
+    { "_id": 2, "texto": "Llamar al banco", "hecha": false, "etiquetas": ["casa", "urgente"], "creada": { "$date": "2026-03-02T10:00:00Z" }, "persona": 1 },
+    { "_id": 3, "texto": "Regar las plantas", "hecha": false, "etiquetas": ["casa"], "creada": { "$date": "2026-03-03T10:00:00Z" }, "persona": 2 },
+    { "_id": 4, "texto": "Leer un capítulo", "hecha": false, "etiquetas": ["ocio"], "creada": { "$date": "2026-03-04T10:00:00Z" }, "persona": 1 }
+  ]
+}

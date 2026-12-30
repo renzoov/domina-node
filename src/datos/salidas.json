@@ -14,6 +14,16 @@
   "error": "",
   "codigo": 0
  },
+ "009de39461a9c3": {
+  "salida": "",
+  "error": "MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 mensaje listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit",
+  "codigo": 0
+ },
+ "00cb2311c08b59": {
+  "salida": "SQL: begin \nSQL: insert into \"notas\" (\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") values (default, $1, default, default, default) returning \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" [ 'Pan' ]\nSQL: select count(*) as count from \"notas\"; \nSQL: rollback \n✔ una nota nueva empieza sin hacer\nSQL: select count(*) as count from \"notas\"; \n✔ y no queda nada después\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
  "01b186ced6a7bd": {
   "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"Esa nota no existe\\\"}\"}\n",
   "error": "",
@@ -39,8 +49,18 @@
   "error": "",
   "codigo": 0
  },
+ "030f4150bc0e7d": {
+  "salida": "",
+  "error": "/app/node_modules/mongoose/lib/drivers/node-mongodb-native/collection.js:142\n            const err = new MongooseError(message);\n                        ^\n\nMongooseError: Operation `notas.findOne()` buffering timed out after 200ms\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "031c65541d73e4": {
   "salida": "<Buffer 08 01> { id: 1, texto: '', hecha: false }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0328b20c9e5946": {
+  "salida": "Mongo: pedidos.insertOne({\"_id\":7,\"cliente\":\"Mesa 4\",\"lineas\":[{\"_id\":1,\"producto\":\"Pan\",\"precio\":2,\"unidades\":1},{\"_id\":2,\"producto\":\"Agua\",\"precio\":1,\"unidades\":1}],\"__v\":0}, {})\nMongo: pedidos.findOne({\"_id\":7}, {})\nMongo: pedidos.updateOne({\"_id\":7,\"__v\":0}, {\"$set\":{\"lineas\":[{\"_id\":1,\"producto\":\"Pan\",\"precio\":2,\"unidades\":3},{\"_id\":2,\"producto\":\"Agua\",\"precio\":1,\"unidades\":1},{\"_id\":3,\"producto\":\"Café\",\"precio\":2,\"unidades\":1}]},\"$inc\":{\"__v\":1}})\nMongo: pedidos.findOne({\"_id\":7}, {})\n→ 3 Pan, 1 Agua, 1 Café (v1)\nMongo: pedidos.updateOne({\"_id\":7,\"lineas._id\":2}, {\"$inc\":{\"lineas.$.unidades\":1}})\nMongo: pedidos.findOne({\"_id\":7}, {})\n→ 3 Pan, 2 Agua, 1 Café (v1)\nMongo: pedidos.findOne({\"_id\":7}, {})\nMongo: pedidos.findOne({\"_id\":7}, {})\nMongo: pedidos.updateOne({\"_id\":7}, {\"$pull\":{\"lineas\":{\"_id\":{\"$in\":[1]}}},\"$inc\":{\"__v\":1}})\nMongo: pedidos.updateOne({\"_id\":7,\"__v\":1}, {\"$set\":{\"lineas.0.unidades\":9}})\n✘ VersionError\nMongo: pedidos.findOne({\"_id\":7}, {})\n→ 2 Agua, 1 Café (v2)\n",
   "error": "",
   "codigo": 0
  },
@@ -64,10 +84,30 @@
   "error": "",
   "codigo": 0
  },
+ "049bb08e14a6f8": {
+  "salida": "1 2\n3 4\n2 4\n2\n(nada)\n",
+  "error": "",
+  "codigo": 0
+ },
+ "05600a76349271": {
+  "salida": "set names 'utf8';\n\ncreate table \"tareas\" (\"id\" serial primary key, \"titulo\" text not null, \"prioridad\" int not null default 3, \"secreto\" text null, \"creada\" timestamptz not null, \"modificada\" timestamptz not null);\n1 true true\nsecreto: undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "05885ec3f6f24f": {
+  "salida": "Ana 2\nLuis 1\nMarta 0\n",
+  "error": "",
+  "codigo": 0
+ },
  "05a95f1eb54767": {
   "salida": "",
   "error": "throw new ERR_USE_AFTER_CLOSE('readline');\n            ^\n\nError [ERR_USE_AFTER_CLOSE]: readline was closed\n    at file:///app/cerrada.mjs:6:10 {\n  code: 'ERR_USE_AFTER_CLOSE'\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "05f3b97cf9f9bf": {
+  "salida": "[ 404, 409, 400, 400, 400, 500 ]\n",
+  "error": "",
+  "codigo": 0
  },
  "0612e978f2443d": {
   "salida": "1 → pan\n9 → NOT_FOUND: Esa nota no existe\n  servidor: la base 10.0.0.4 no responde\n2 → INTERNAL: Error interno\n3 → DEADLINE_EXCEEDED\n  servidor: lo dejo, ya no espera nadie\n4 → al intento 3\n",
@@ -101,6 +141,16 @@
  },
  "0900d057a3056d": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"index.html para /perfil/ajustes\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "092e02bb5f71a1": {
+  "salida": "5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "093bcccef147d5": {
+  "salida": "→ SELECT 1+1 AS result\nconectado a notas\n→ SELECT \"id\", \"texto\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 3;\n{ id: 3, texto: 'Regar las plantas', personaId: 2 }\n",
   "error": "",
   "codigo": 0
  },
@@ -144,10 +194,25 @@
   "error": "",
   "codigo": 0
  },
+ "0c5e1b1da90b0f": {
+  "salida": "Mongo: notas.find({\"$or\":[{\"hecha\":true},{\"etiquetas\":\"urgente\"}]}, {\"sort\":{\"_id\":1}})\n[ 1, 2 ]\nMongo: notas.find({\"creada\":{\"$gte\":\"2026-03-03T00:00:00.000Z\"}}, {\"sort\":{\"creada\":-1}})\n[ 4, 3 ]\nMongo: notas.find({\"persona\":1,\"hecha\":false}, {\"sort\":{\"_id\":1},\"limit\":1,\"projection\":{\"texto\":1,\"_id\":0}})\n[ { texto: 'Llamar al banco' } ]\nMongo: personas.findOne({\"correo\":{\"$ne\":null}}, {})\nsin defensa: Ana\ncon defensa: CastError\n✘ Path \"hehca\" is not in schema and strictQuery is 'throw'.\n",
+  "error": "",
+  "codigo": 0
+ },
  "0c801761a362a3": {
   "salida": "",
   "error": "validateFunction(original, 'original');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"original\" argument must be of type function. Received undefined\n    at file:///app/nada.mjs:3:14 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "0d469744d30758": {
+  "salida": "true undefined 2026-03-05T00:00:00.000Z true\nMongo: notas.insertOne({\"_id\":5,\"texto\":\"Pagar la luz\",\"hecha\":true,\"etiquetas\":[],\"creada\":\"2026-03-05T00:00:00.000Z\"}, {})\nMongo: notas.findOne({\"_id\":2}, {})\n[ 'texto' ]\nMongo: notas.updateOne({\"_id\":2}, {\"$set\":{\"texto\":\"Llamar al banco y a Marta\"}})\n✘ ValidationError · Nota validation failed: texto: Path `texto` is required.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0d73318a5fb83f": {
+  "salida": "id integer obligatoria \ntitulo text obligatoria \npuntos integer obligatoria 1\nnota_id integer opcional \nid\n",
+  "error": "",
+  "codigo": 0
  },
  "0d7bf04a7faba9": {
   "salida": "{ guardadas: 2, rechazadas: 1 }\n{ guardadas: 0, rechazadas: 0 }\n{ code: 13, details: 'Se cortó la importación' }\n",
@@ -166,6 +231,11 @@
  },
  "0e3595fe0f2239": {
   "salida": "Escuchando en http://localhost:3000\nGET /\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<h1>Hola desde Node</h1>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0e9c6cd79537af": {
+  "salida": "5 null 5\n",
   "error": "",
   "codigo": 0
  },
@@ -189,6 +259,16 @@
   "error": "",
   "codigo": 0
  },
+ "0fe66485e1e412": {
+  "salida": "{ total: 4, ids: [ 1, 2 ] } { total: 4, ids: [ 3, 4 ] }\n{ total: 3, ids: [ 3 ] } { total: 2, ids: [ 2, 3 ] }\n{ total: 1, ids: [ 4 ] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "10e370d2cec621": {
+  "salida": "false\ntrue 3\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
  "11311f220ea485": {
   "salida": "sigo\natrapado: uy\n",
   "error": "",
@@ -199,6 +279,16 @@
   "error": "",
   "codigo": 0
  },
+ "11696f3f9935cf": {
+  "salida": "",
+  "error": "return binding.writeFileUtf8(\n                   ^\n\nError: Access to this API has been restricted. Use --allow-fs-write to manage permissions.\n    at file:///app/programa.mjs:3:1 {\n  code: 'ERR_ACCESS_DENIED',\n  permission: 'FileSystemWrite',\n  resource: '\\\\\\\\?\\\\/app//salida.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "119c1b01a63536": {
+  "salida": "Ana · Leer un capítulo · 2\nLuis · Regar las plantas · 1\n1 consulta\n",
+  "error": "",
+  "codigo": 0
+ },
  "1219d8d413661b": {
   "salida": "[ '6 correr', '5 leer' ] bjo1\n[ '4 sal', '2 té' ] bjoy\n[ '1 pan' ] bjox\n{\"persona\":{\"notas\":{\"total\":1,\"nodos\":[{\"autor\":{\"nombre\":\"Luis\"}}]}}}\nCursor incorrecto\n",
   "error": "",
@@ -206,6 +296,16 @@
  },
  "12ade6da691a7f": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":7,\\\"texto\\\":\\\"pan\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "12c933c3e8af5a": {
+  "salida": "antes\n",
+  "error": "Warning: Detected unsettled top-level await at file:///app/programa.mjs:2\nawait new Promise(() => {});\n^",
+  "codigo": 13
+ },
+ "1353a9078917e6": {
+  "salida": "disconnected\n· conectada\nnotas: 4\nconnected notas\n· desconectada\ndisconnected\n",
   "error": "",
   "codigo": 0
  },
@@ -241,6 +341,11 @@
  },
  "157e2035550412": {
   "salida": "vale: 7 lector 900 segundos\nsin la clave también se lee: lector\ncaducado: ERR_JWT_EXPIRED\nfalso: ERR_JWS_SIGNATURE_VERIFICATION_FAILED\nbasura: ERR_JWS_INVALID\n",
+  "error": "",
+  "codigo": 0
+ },
+ "163eda287c2134": {
+  "salida": "{ id: 5, texto: 'Con etiqueta' }\n✘ notas_etiquetas_etiqueta_id_fkey\n[ 'Con etiqueta' ]\n✘ me arrepentí\n{ hechas: '1' }\n",
   "error": "",
   "codigo": 0
  },
@@ -309,6 +414,11 @@
   "error": "",
   "codigo": 0
  },
+ "195ef5bbf748d6": {
+  "salida": "",
+  "error": "file:///app/programa.mjs:1\nimport { sumar } from './cuentas.mjs';\n         ^^^^^\nSyntaxError: The requested module './cuentas.mjs' does not provide an export named 'sumar'\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "1979984112746a": {
   "salida": "3 pan\n",
   "error": "",
@@ -364,8 +474,18 @@
   "error": "",
   "codigo": 0
  },
+ "1be7b4e5cfc33b": {
+  "salida": "",
+  "error": "throw new ERR_HTTP_HEADERS_SENT('set');\n    ^\n\nError [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client\n    at Server.<anonymous> (file:///app/servidor.mjs:5:7) {\n  code: 'ERR_HTTP_HEADERS_SENT'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "1c8c567dc05002": {
   "salida": "1 por canal abierto\nTypeError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1cc73f841854c4": {
+  "salida": "4 [ '1 Ana', '2 Ana' ]\n4 [ '3 Luis', '4 Ana' ]\n3 [ '3 Luis' ]\n2 [ '2 Ana', '4 Ana' ]\n0 []\n",
   "error": "",
   "codigo": 0
  },
@@ -373,6 +493,11 @@
   "salida": "",
   "error": "<anonymous_script>:12\n    ;  for (const n of nota) { \n                       ^\n\nReferenceError: ejs:3\n    1| <h1>Notas</h1>\n    2| <ul>\n >> 3| <% for (const n of nota) { %>\n    4|   <li><%= n %></li>\n    5| <% } %>\n    6| </ul>\n\nnota is not defined\n    at file:///app/vista.mjs:10:5 {\n  path: ''\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "1d19621706387f": {
+  "salida": "cliente listo, sin conectar todavía\n[\n  { id: 1, nombre: 'Ana' },\n  { id: 2, nombre: 'Luis' },\n  { id: 3, nombre: 'Marta' }\n]\n",
+  "error": "",
+  "codigo": 0
  },
  "1d5f81270bb509": {
   "salida": "un objeto\n",
@@ -419,6 +544,11 @@
   "error": "/app/node_modules/pug-error/lib/index.js:34\n    var err = new Error(fullMessage);\n              ^\n\nError: pagina.pug:2:1\n\nOnly named blocks and mixins can appear at the top level of an extending template\n    at file:///app/fuera.mjs:7:5 {\n  code: 'PUG:UNEXPECTED_NODES_IN_EXTENDING_ROOT',\n  msg: 'Only named blocks and mixins can appear at the top level of an extending template',\n  line: 2,\n  column: 1,\n  filename: 'pagina.pug',\n  src: undefined,\n  toJSON: [Function (anonymous)]\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "20789ef6386cb1": {
+  "salida": "Tienda nueva: Prisma (lo decidió «¿Lógica con peso?»)\nPanel de informes: Kysely (lo decidió «¿Cuánto SQL?»)\nAPI pequeña: Drizzle (lo decidió «¿Cuánto SQL?»)\nSeguros: MikroORM (lo decidió «¿Lógica con peso?»)\nContenidos: Mongoose (lo decidió «¿Documentos?»)\nProyecto de 2019: Sequelize (lo decidió «¿Ya usa una?»)\n",
+  "error": "",
+  "codigo": 0
+ },
  "20afe73611428b": {
   "salida": "entero   number 7\ncuenta   string 1\nprecio   string 19.90\nsi       boolean true\nmomento  object 2026-03-01T10:00:00.000Z\nobjeto   object { a: 1 }\nlista    object [ 1, 2 ]\n",
   "error": "",
@@ -429,8 +559,23 @@
   "error": "",
   "codigo": 0
  },
+ "21023613ef4428": {
+  "salida": "41\n",
+  "error": "",
+  "codigo": 0
+ },
  "216af9e0711a26": {
   "salida": "true true false\n{ ana: [ '+luis', 'luis: hola' ], luis: [ 'luis: hola' ], eva: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "22660bcfe7e980": {
+  "salida": "2\n0\n1 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "22d8db5fa69b74": {
+  "salida": "recién iniciado: false\n[query] select 1 from pg_database where datname = 'notas'\ndespués de conectar: true\nPersona → personas id, nombre, correo\nnotas_etiquetas → notas_etiquetas nota_id, etiqueta_id\nNota → notas id, texto, hecha, creada, persona_id, etiquetas\nEtiqueta → etiquetas id, nombre\n[query] select \"e0\".* from \"etiquetas\" as \"e0\" where \"e0\".\"id\" = ? limit ?\ncasa\n",
   "error": "",
   "codigo": 0
  },
@@ -454,6 +599,11 @@
   "error": "/app/node_modules/handlebars/dist/cjs/handlebars/compiler/helpers.js:28\n    throw new _exception2['default'](open.path.original + \" doesn't match \" + close, errorNode);\n          ^\n\nError: each doesn't match if - 1:3\n    at file:///app/cierre.mjs:3:62 {\n  description: undefined,\n  fileName: undefined,\n  lineNumber: 1,\n  endLineNumber: 1,\n  number: undefined,\n  column: 3,\n  endColumn: 7\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "233c822157c779": {
+  "salida": "",
+  "error": "/app/node_modules/typeorm/src/data-source/DataSource.ts:455\n        if (!metadata) throw new EntityMetadataNotFoundError(target)\n                             ^\n\nEntityMetadataNotFoundError: No metadata for \"Nota\" was found.\n    at <anonymous> (/app/sin-iniciar.ts:5:33)\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "23b50d966407ea": {
   "salida": "uno\ndos\ntres\n",
   "error": "",
@@ -474,8 +624,18 @@
   "error": "",
   "codigo": 0
  },
+ "264e2daf6a6d99": {
+  "salida": "SQL: INSERT INTO \"notas\"(\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") VALUES (DEFAULT, $1, DEFAULT, DEFAULT, $2) RETURNING \"id\", \"hecha\", \"creada\" [ 'Pagar la luz', 3 ]\n[ { id: 5 } ]\nSQL: UPDATE \"notas\" SET \"hecha\" = $1 WHERE \"id\" = $2 [ true, 5 ]\n1\nSQL: INSERT INTO \"personas\"(\"id\", \"nombre\", \"correo\") VALUES (DEFAULT, $1, $2) ON CONFLICT ( \"correo\" ) DO UPDATE SET \"correo\" = EXCLUDED.\"correo\", \"nombre\" = EXCLUDED.\"nombre\" RETURNING \"id\" [ 'Ana María', 'ana@correo.dev' ]\n✘ Empty criteria(s) are not allowed for the delete method\n✘ Undefined value encountered in property 'Nota\nSQL: INSERT INTO \"personas\"(\"id\", \"nombre\", \"correo\") VALUES (DEFAULT, $1, $2) RETURNING \"id\" [ 'Otra', 'luis@correo.dev' ]\ntrue 23505 personas_correo_key\n",
+  "error": "",
+  "codigo": 0
+ },
  "272b63b5d1a464": {
   "salida": "en miweb.com: true\nen m1web.com: false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2739d4c2154eb1": {
+  "salida": "SQL: select \"n\".\"id\", \"n\".\"texto\", \"p\".\"nombre\" as \"persona\" from \"notas\" as \"n\" inner join \"personas\" as \"p\" on \"p\".\"id\" = \"n\".\"persona_id\" where \"n\".\"hecha\" = $1 order by \"n\".\"id\" asc\n[\n  { id: 2, texto: 'Llamar al banco', persona: 'Ana' },\n  { id: 3, texto: 'Regar las plantas', persona: 'Luis' },\n  { id: 4, texto: 'Leer un capítulo', persona: 'Ana' }\n]\nSQL: select \"p\".\"nombre\", count(n.id)::int as notas from \"personas\" as \"p\" left join \"notas\" as \"n\" on \"n\".\"persona_id\" = \"p\".\"id\" group by \"p\".\"id\" order by \"p\".\"id\" asc\n[\n  { nombre: 'Ana', notas: 3 },\n  { nombre: 'Luis', notas: 1 },\n  { nombre: 'Marta', notas: 0 }\n]\nSQL: select \"nombre\" from \"personas\" where \"id\" in (select \"persona_id\" from \"notas\" where \"hecha\" = $1) order by \"id\" asc\n[ 'Ana', 'Luis' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -494,6 +654,11 @@
   "error": "",
   "codigo": 0
  },
+ "27d26c8775e738": {
+  "salida": "SQL: INSERT INTO \"public\".\"notas\" (\"texto\", \"persona_id\") VALUES ($1, $2) RETURNING \"notas\".\"id\", \"notas\".\"texto\", \"notas\".\"hecha\" [ 'Pagar la luz', 3 ]\n{ id: 5, texto: 'Pagar la luz', hecha: false }\nSQL: UPDATE \"public\".\"notas\" SET \"hecha\" = $1 WHERE \"notas\".\"id\" = $2 RETURNING \"notas\".\"id\", \"notas\".\"hecha\" [ true, 5 ]\n{ id: 5, hecha: true }\nSQL: DELETE FROM \"public\".\"notas\" WHERE \"notas\".\"hecha\" = $1 [ true ]\n2 borradas\nSQL: INSERT INTO \"public\".\"personas\" (\"nombre\", \"correo\") VALUES ($1, $2) RETURNING \"personas\".\"correo\", \"personas\".\"id\", \"personas\".\"nombre\" [ 'Otra Ana', 'ana@correo.dev' ]\n✘ 23505 personas_correo_key\n✘ ORM.ARGUMENT_INVALID · Cannot filter Nota on id: its value is undefined\n",
+  "error": "",
+  "codigo": 0
+ },
  "287dea42cfa2e3": {
   "salida": "false\n",
   "error": "",
@@ -506,6 +671,11 @@
  },
  "28db504250b9a6": {
   "salida": "Se puede llamar a:\n  Ver(VerRequest) → Nota\n  Crear(CrearRequest) → Nota\n  Seguir(SeguirRequest) → muchas Nota\nUna nota tiene:\n  1 int32 id\n  2 string texto\n  3 Estado estado\n  4 lista de string etiquetas\nEstados: { PENDIENTE: 1, HECHA: 2 }\n¿Vale? sí\n¿Vale? id: integer expected\n",
+  "error": "",
+  "codigo": 0
+ },
+ "29122818b11402": {
+  "salida": "borrada con todo lo que tenía\n",
   "error": "",
   "codigo": 0
  },
@@ -551,6 +721,11 @@
  },
  "2b897ed6e59bdd": {
   "salida": "201 {\"texto\":\"a\",\"n\":1}\n400 {\"error\":{\"codigo\":\"datos_incorrectos\",\"campos\":[\"texto\",\"n\"]}}\n400 {\"error\":{\"codigo\":\"datos_incorrectos\",\"campos\":[\"p\"]}}\n200 {\"p\":3}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2bda1057ca89bf": {
+  "salida": "Llamar al banco null\ntrue\n",
   "error": "",
   "codigo": 0
  },
@@ -609,6 +784,16 @@
   "error": "const error = new UVException({\n                  ^\n\nError: ENOENT: no such file or directory, watch 'apuntes'\n    at file:///app/nada.mjs:3:1 {\n  errno: -4058,\n  syscall: 'watch',\n  code: 'ENOENT',\n  path: 'apuntes',\n  filename: 'apuntes'\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "2f04ad3d045e9c": {
+  "salida": "SQL: select \"n0\".* from \"notas\" as \"n0\" where (\"n0\".\"hecha\" = true or \"n0\".\"texto\" ilike '%REGAR%') order by \"n0\".\"id\" asc\n[ 1, 3 ]\nSQL: select \"n0\".* from \"notas\" as \"n0\" left join \"personas\" as \"p1\" on \"n0\".\"persona_id\" = \"p1\".\"id\" where \"p1\".\"nombre\" = 'Ana' and \"n0\".\"hecha\" = false order by \"n0\".\"creada\" desc\n[ 4, 2 ]\nSQL: select \"p0\".* from \"personas\" as \"p0\" where \"p0\".\"id\" not in (select \"p0\".\"id\" from \"personas\" as \"p0\" inner join \"notas\" as \"n1\" on \"p0\".\"id\" = \"n1\".\"persona_id\" where \"n1\".\"hecha\" = false)\n[ 'Marta' ]\nSQL: select \"n0\".* from \"notas\" as \"n0\" order by \"n0\".\"id\" asc limit 4\n[ 1, 2, 3 ] …\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" > 3 order by \"n0\".\"id\" asc limit 4\n[ 4 ] (fin)\nSQL: select \"p\".\"nombre\", count(n.id)::int as total from \"personas\" as \"p\" left join \"notas\" as \"n\" on \"p\".\"id\" = \"n\".\"persona_id\" group by \"p\".\"id\" order by \"p\".\"id\" asc\n[\n  { nombre: 'Ana', total: 3 },\n  { nombre: 'Luis', total: 1 },\n  { nombre: 'Marta', total: 0 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2f2ca097194a43": {
+  "salida": "/notas 2\nnull\n",
+  "error": "",
+  "codigo": 0
+ },
  "2f3af14c77cdfa": {
   "salida": "1\n",
   "error": "",
@@ -616,6 +801,11 @@
  },
  "2f7f61b83dca78": {
   "salida": "creada: { id: 5, texto: 'Pagar la luz', hecha: false }\n┌─────────┬────┬─────────────────────┐\n│ (index) │ id │ texto               │\n├─────────┼────┼─────────────────────┤\n│ 0       │ 5  │ 'Pagar la luz'      │\n│ 1       │ 4  │ 'Leer un capítulo'  │\n│ 2       │ 3  │ 'Regar las plantas' │\n└─────────┴────┴─────────────────────┘\ncambiadas: 3\nborrada: Llamar al banco\nborrar la 999: 0 filas, y ningún error\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2f85370f8bfcb5": {
+  "salida": "SQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 2 limit 1\n1 undefined false\n✘ Collection<Etiqueta> of entity Nota[2] not initialized\nSQL: select \"p0\".* from \"personas\" as \"p0\" where \"p0\".\"id\" in (1)\nSQL: select \"n0\".\"etiqueta_id\", \"n0\".\"nota_id\", \"e1\".\"id\" as \"e1__id\", \"e1\".\"nombre\" as \"e1__nombre\" from \"notas_etiquetas\" as \"n0\" inner join \"etiquetas\" as \"e1\" on \"n0\".\"etiqueta_id\" = \"e1\".\"id\" where \"n0\".\"nota_id\" in (2)\nAna [ 1, 2 ]\nSQL: begin\nSQL: delete from \"notas_etiquetas\" where \"etiqueta_id\" = 1 and \"nota_id\" = 2\nSQL: insert into \"notas_etiquetas\" (\"etiqueta_id\", \"nota_id\") values (3, 2)\nSQL: commit\nSQL: select \"p0\".* from \"personas\" as \"p0\" where \"p0\".\"nombre\" = 'Ana' limit 1\nSQL: select count(*) as \"count\" from \"notas\" as \"n0\" where \"n0\".\"hecha\" = false and \"n0\".\"persona_id\" = 1\npendientes: 2\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"hecha\" = false and \"n0\".\"persona_id\" = 1 order by \"n0\".\"id\" desc limit 1\nLeer un capítulo\nSQL: select \"n0\".*, \"p1\".\"id\" as \"p1__id\", \"p1\".\"nombre\" as \"p1__nombre\", \"p1\".\"correo\" as \"p1__correo\" from \"notas\" as \"n0\" left join \"personas\" as \"p1\" on \"n0\".\"persona_id\" = \"p1\".\"id\" order by \"n0\".\"id\" asc\nSQL: select \"n0\".\"etiqueta_id\", \"n0\".\"nota_id\", \"e1\".\"id\" as \"e1__id\", \"e1\".\"nombre\" as \"e1__nombre\" from \"notas_etiquetas\" as \"n0\" inner join \"etiquetas\" as \"e1\" on \"n0\".\"etiqueta_id\" = \"e1\".\"id\" where \"n0\".\"nota_id\" in (1, 2, 3, 4)\n[ '1 Ana 1', '2 Ana 2', '3 Luis 1', '4 Ana 1' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -628,6 +818,16 @@
   "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: req.query.q.toUpperCase is not a function</pre>\\n</body>\\n</html>\\n\"}\n",
   "error": "TypeError: req.query.q.toUpperCase is not a function\n    at file:///app/repetido.mjs:4:49",
   "codigo": 0
+ },
+ "30005cde6d0eb0": {
+  "salida": "SQL: SELECT \"Nota\".\"id\" AS \"Nota_id\" FROM \"notas\" \"Nota\" WHERE ((\"Nota\".\"hecha\" = $1) AND (\"Nota\".\"id\" IN ($2, $3, $4))) ORDER BY \"Nota_id\" ASC [ false, 1, 2, 3 ]\n[ 2, 3 ]\nSQL: SELECT \"Nota\".\"id\" AS \"Nota_id\" FROM \"notas\" \"Nota\" WHERE ((\"Nota\".\"creada\" >= $1) AND (NOT(\"Nota\".\"persona_id\" IS NULL))) ORDER BY \"Nota_id\" ASC [ 2026-03-03T00:00:00.000Z ]\n[ 3, 4 ]\nSQL: SELECT \"Nota\".\"id\" AS \"Nota_id\" FROM \"notas\" \"Nota\" WHERE ((((\"Nota\".\"hecha\" = $1))) OR (((\"Nota\".\"texto\" ILIKE $2)))) ORDER BY \"Nota_id\" ASC [ true, '%REGAR%' ]\n[ 1, 3 ]\nSQL: SELECT \"Nota\".\"id\" AS \"Nota_id\", \"Nota\".\"texto\" AS \"Nota_texto\" FROM \"notas\" \"Nota\" WHERE ((\"Nota\".\"hecha\" = $1)) ORDER BY \"Nota\".\"creada\" DESC LIMIT 2 [ false ]\nSQL: SELECT COUNT(DISTINCT(\"Nota\".\"id\", \"Nota\".\"texto\")) AS \"cnt\" FROM \"notas\" \"Nota\" WHERE ((\"Nota\".\"hecha\" = $1)) [ false ]\n3 [ 'Leer un capítulo', 'Regar las plantas' ]\n✘ Undefined value encountered in property 'Nota\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3071660fcae2ac": {
+  "salida": "",
+  "error": "/app/node_modules/drizzle-orm/pg-core/session.js:41\n        throw new DrizzleQueryError(queryString, params, e);\n              ^\n\nDrizzleQueryError: Failed query: insert into \"personas\" (\"id\", \"nombre\", \"correo\") values (default, $1, $2)\nparams: Otra,ana@correo.dev\n    at async file:///app/correo.mjs:5:1 {\n  query: 'insert into \"personas\" (\"id\", \"nombre\", \"correo\") values (default, $1, $2)',\n  params: [ 'Otra', 'ana@correo.dev' ],\n  cause: error: duplicate key value violates unique constraint \"personas_correo_key\"\n      at async file:///app/correo.mjs:5:1 {\n    length: 218,\n    severity: 'ERROR',\n    code: '23505',\n    detail: 'Key (correo)=(ana@correo.dev) already exists.',\n    hint: undefined,\n    position: undefined,\n    internalPosition: undefined,\n    internalQuery: undefined,\n    where: undefined,\n    schema: 'public',\n    table: 'personas',\n    column: undefined,\n    dataType: undefined,\n    constraint: 'personas_correo_key',\n    file: 'nbtinsert.c',\n    line: '676',\n    routine: '_bt_check_unique'\n  }\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "30b7fa5fae22f0": {
   "salida": "uno\n",
@@ -674,6 +874,16 @@
   "error": "",
   "codigo": 0
  },
+ "3277a7ec134d7e": {
+  "salida": "SQL: INSERT INTO \"public\".\"personas\" (\"nombre\", \"correo\") VALUES ($1, $2) RETURNING \"personas\".\"correo\", \"personas\".\"id\", \"personas\".\"nombre\" [ 'Eva', 'eva@correo.dev' ]\nSQL: SELECT COUNT(*) AS \"n\" FROM \"public\".\"personas\" \n✔ crea una persona\nSQL: SELECT COUNT(*) AS \"n\" FROM \"public\".\"personas\" \n✔ no deja rastro\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "327e21d8f84f20": {
+  "salida": "Aviso: se cortó\n",
+  "error": "",
+  "codigo": 0
+ },
  "3287eda5bc4bbd": {
   "salida": "50 ms después, sigue\ncerrado\n",
   "error": "",
@@ -689,6 +899,11 @@
   "error": "",
   "codigo": 0
  },
+ "34d4c2fafcf55c": {
+  "salida": "[ 1, [ '001_crear_notas', '002_agregar_fecha' ] ]\n[ 1, [] ]\n{ id: 1, texto: 'Pan', hecha: false, vence: null }\n[\n  { name: '001_crear_notas', batch: 1 },\n  { name: '002_agregar_fecha', batch: 1 }\n]\n[ 1, [ '002_agregar_fecha', '001_crear_notas' ] ]\n¿existe notas? false\n",
+  "error": "",
+  "codigo": 0
+ },
  "34fbcad59d5300": {
   "salida": "normal  {\"personas\":[{\"nombre\":\"Ana\",\"notas\":[{\"texto\":\"pan\"},{\"texto\":\"pan\"}]}]}\nhonda   MUY_HONDA: Máximo 5 niveles\ncara    MUY_CARA: Cuesta 10101 y el máximo es 1000\nlarga   GRAPHQL_PARSE_FAILED: Syntax Error: Document contains more than 200 tokens. Parsing aborted.\n",
   "error": "",
@@ -698,6 +913,11 @@
   "salida": "Luis recibe los datos de Luis\nAna recibe los datos de Luis\n",
   "error": "",
   "codigo": 0
+ },
+ "35955353c439f4": {
+  "salida": "Unknown option '--colr'\nUso: node programa.mjs --color rojo\n",
+  "error": "",
+  "codigo": 2
  },
  "35b5cbe618cab1": {
   "salida": "nadie GET /notas → 401 {\"error\":\"Inicia sesión\"}\nana   GET /notas → 200 [{\"id\":41,\"dueño\":1,\"texto\":\"de Ana\"}]\nana   GET /notas/42 → 404 {\"error\":\"No existe\"}\nana   GET /admin/todas → 403 {\"error\":\"No tienes permiso\"}\neva   GET /admin/todas → 200 {\"total\":2}\neva   DELETE /notas/42 → 204 \nana   DELETE /notas/41 → 204 \n",
@@ -709,6 +929,11 @@
   "error": "",
   "codigo": 0
  },
+ "35fde6c655ef97": {
+  "salida": "",
+  "error": "<anonymous_script>:1\n<!doctype html>\n^\n\nSyntaxError: Unexpected token '<', \"<!doctype html>\" is not valid JSON\n    at file:///app/programa.mjs:1:6\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "35ff1f3dc4877e": {
   "salida": "{ value: 3, done: false }\n",
   "error": "",
@@ -719,6 +944,11 @@
   "error": "",
   "codigo": 0
  },
+ "36b2fbf2daf813": {
+  "salida": "SQL: INSERT INTO \"notas\" (\"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\") VALUES (DEFAULT,$1,$2,$3,$4) RETURNING \"id\",\"texto\";\n5 Pagar la luz false\nSQL: UPDATE \"notas\" SET \"hecha\"=$1 WHERE \"id\" = $2\nSQL: UPDATE \"notas\" SET \"hecha\"=$1 WHERE \"persona_id\" = $2\n[ 3 ]\n✘ Missing where or truncate attribute in the options parameter of model.destroy.\n✘ WHERE parameter \"id\" has invalid \"undefined\" value\nSQL: INSERT INTO \"personas\" (\"nombre\",\"correo\") VALUES ($1,$2) ON CONFLICT (\"correo\") DO UPDATE SET \"nombre\"=EXCLUDED.\"nombre\",\"correo\"=EXCLUDED.\"correo\" RETURNING \"id\",\"nombre\",\"correo\";\n1 Ana María null\nSQL: SELECT \"id\", \"texto\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" = 3;\n[ { id: 5, texto: 'Pagar la luz' } ]\nSQL: DELETE FROM \"notas\" WHERE \"id\" = 5\n",
+  "error": "",
+  "codigo": 0
+ },
  "3706eb2f3672eb": {
   "salida": "",
   "error": "file:///app/regla.mjs:6\ndb.prepare('INSERT INTO notas (texto) VALUES (?)').run('');\n                                                   ^\n\nError: CHECK constraint failed: length(texto) > 0\n    at file:///app/regla.mjs:6:52 {\n  code: 'ERR_SQLITE_ERROR',\n  errcode: 275,\n  errstr: 'constraint failed'\n}\n\nNode.js v26.15.1",
@@ -726,6 +956,11 @@
  },
  "37b82afaaffbf2": {
   "salida": "rechazado: JOSENotSupported\n",
+  "error": "",
+  "codigo": 0
+ },
+ "37b870c50fc2b9": {
+  "salida": "app 4fcea07f3db7\n¿es la del contrato? true\n[\n  'notas_etiquetas_etiqueta_id_idx_5810777b',\n  'notas_etiquetas_nota_id_idx_b5d808d3',\n  'notas_persona_id_idx_840c67e2'\n]\n",
   "error": "",
   "codigo": 0
  },
@@ -774,6 +1009,16 @@
   "error": "",
   "codigo": 0
  },
+ "3b231b5b30ecd9": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\n[DOMException [TimeoutError]: The operation was aborted due to timeout]\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "3b3037ca611391": {
+  "salida": "SQL: insert into \"notas\" (\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") values (default, $1, default, default, $2) returning \"id\", \"texto\" [ 'Pagar la luz', 3 ]\n{ id: 5, texto: 'Pagar la luz' }\nSQL: update \"notas\" set \"hecha\" = $1 where \"notas\".\"id\" = $2 returning \"id\", \"texto\", \"hecha\" [ true, 5 ]\n[ { id: 5, texto: 'Pagar la luz', hecha: true } ]\nSQL: insert into \"personas\" (\"id\", \"nombre\", \"correo\") values (default, $1, $2) on conflict (\"correo\") do update set \"nombre\" = excluded.nombre returning \"id\", \"nombre\", \"correo\" [ 'Ana María', 'ana@correo.dev' ]\n[ { id: 1, nombre: 'Ana María', correo: 'ana@correo.dev' } ]\nSQL: insert into \"personas\" (\"id\", \"nombre\", \"correo\") values (default, $1, $2) [ 'Otra', 'luis@correo.dev' ]\n✘ DrizzleQueryError · 23505 personas_correo_key\nSQL: delete from \"notas\" where \"notas\".\"id\" = $1 [ 5 ]\n1 borrada\n",
+  "error": "",
+  "codigo": 0
+ },
  "3b6e40c35c312f": {
   "salida": "agregada 1\nagregada 2\nhecha 1\nno existe 9\n✔ 1 comprar pan\n· 2 llamar\n· 2 llamar\nno conozco la orden bailar\n",
   "error": "",
@@ -784,8 +1029,23 @@
   "error": "throw new ERR_REQUIRE_ASYNC_MODULE(filename, parent, locations);\n    ^\n\nError [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.\nRequired module: /app/config.mjs\nRequire stack:\n- /app/viejo.cjs\n  code: 'ERR_REQUIRE_ASYNC_MODULE'\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "3bc7e6586a3679": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\nError\n    at async file:///app/fechas.mjs:5:1 {\n  name: 'SequelizeDatabaseError',\n  parent: error: column \"createdAt\" does not exist\n    length: 109,\n    severity: 'ERROR',\n    code: '42703',\n    detail: undefined,\n    hint: undefined,\n    position: '24',\n    internalPosition: undefined,\n    internalQuery: undefined,\n    where: undefined,\n    schema: undefined,\n    table: undefined,\n    column: undefined,\n    dataType: undefined,\n    constraint: undefined,\n    file: 'parse_relation.c',\n    line: '3850',\n    routine: 'errorMissingColumn',\n    sql: 'SELECT \"id\", \"nombre\", \"createdAt\", \"updatedAt\" FROM \"etiquetas\" AS \"Etiqueta\";',\n    parameters: undefined\n  },\n  original: error: column \"createdAt\" does not exist\n    length: 109,\n    severity: 'ERROR',\n    code: '42703',\n    detail: undefined,\n    hint: undefined,\n    position: '24',\n    internalPosition: undefined,\n    internalQuery: undefined,\n    where: undefined,\n    schema: undefined,\n    table: undefined,\n    column: undefined,\n    dataType: undefined,\n    constraint: undefined,\n    file: 'parse_relation.c',\n    line: '3850',\n    routine: 'errorMissingColumn',\n    sql: 'SELECT \"id\", \"nombre\", \"createdAt\", \"updatedAt\" FROM \"etiquetas\" AS \"Etiqueta\";',\n    parameters: undefined\n  },\n  sql: 'SELECT \"id\", \"nombre\", \"createdAt\", \"updatedAt\" FROM \"etiquetas\" AS \"Etiqueta\";',\n  parameters: {}\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "3cc7074a4b8850": {
+  "salida": "{\"id\":1,\"titulo\":\"Pan\",\"estado\":\"nueva\"} secreta\n✘ ValidationError\n",
+  "error": "",
+  "codigo": 0
+ },
  "3ccb460fd31e08": {
   "salida": "todavía usan la v1: node\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":1,\\\"nombre\\\":\\\"Ana Ruiz\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3ced94126b869f": {
+  "salida": "SQL: DELETE FROM \"public\".\"personas\" \nSQL: DELETE FROM \"public\".\"etiquetas\" \nSQL: INSERT INTO \"public\".\"etiquetas\" (\"nombre\") VALUES ($1), ($2) [ 'casa', 'trabajo' ]\nSQL: INSERT INTO \"public\".\"personas\" (\"nombre\", \"correo\") VALUES ($1, $2), ($3, $4), ($5, $6) RETURNING \"personas\".\"id\" [\n  'Ana',\n  'p0@correo.dev',\n  'Íñigo de la Fuente y Álvarez-Castellanos',\n  'p1@correo.dev',\n  'Li',\n  'p2@correo.dev'\n]\nSQL: INSERT INTO \"public\".\"notas\" (\"texto\", \"hecha\", \"persona_id\") VALUES ($1, $2, $3), ($4, $5, $6), ($7, $8, $9), ($10, $11, $12), ($13, $14, $15), ($16, $17, $18) [\n  'Nota 1', true,  4,\n  'Nota 2', false, 5,\n  'Nota 3', false, 4,\n  'Nota 4', true,  5,\n  'Nota 5', false, 4,\n  'Nota 6', false, 5\n]\nSQL: SELECT COUNT(*) AS \"total\" FROM \"public\".\"notas\" \n6 notas\n",
   "error": "",
   "codigo": 0
  },
@@ -829,6 +1089,11 @@
   "error": "throw new ERR_IMPORT_ATTRIBUTE_MISSING(url, 'type', validType);\n        ^\n\nTypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module \"file:///app/datos.json\" needs an import attribute of \"type: json\" {\n  code: 'ERR_IMPORT_ATTRIBUTE_MISSING'\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "40542cc3cf118b": {
+  "salida": "Contacto { id: 4, nombre: 'Eva' }\nContacto { correo: 'eva@correo.dev' }\n",
+  "error": "",
+  "codigo": 0
+ },
  "408bd6959efc41": {
   "salida": "",
   "error": "<anonymous_script>:1\n\n\nSyntaxError: Unexpected end of JSON input\n    at file:///app/vacio.mjs:3:6\n\nNode.js v26.15.1",
@@ -841,6 +1106,11 @@
  },
  "40ec1c7fd36ea9": {
   "salida": "Hola, Ana. Te habla Node.\nHola, Luis. Te habla Node.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "410ec0535a55a0": {
+  "salida": "pan\n\n",
   "error": "",
   "codigo": 0
  },
@@ -869,6 +1139,16 @@
   "error": "",
   "codigo": 0
  },
+ "42e275a3c48e0b": {
+  "salida": "datos/notas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4323c9dfac3ba0": {
+  "salida": "No existe esa nota\nsin autor\n",
+  "error": "",
+  "codigo": 0
+ },
  "43746434003b33": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\n \\\"datos\\\": [\\n  {\\n   \\\"id\\\": 1,\\n   \\\"texto\\\": \\\"comprar pan\\\",\\n   \\\"hecha\\\": true\\n  },\\n  {\\n   \\\"id\\\": 2,\\n   \\\"texto\\\": \\\"pan para Ana\\\",\\n   \\\"hecha\\\": false\\n  }\\n ],\\n \\\"total\\\": 4,\\n \\\"pagina\\\": 1,\\n \\\"limite\\\": 2\\n}\"}\n",
   "error": "",
@@ -886,6 +1166,11 @@
  },
  "43826178c06bcf": {
   "salida": "string\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4400c2bee31915": {
+  "salida": "3 [ { texto: 'Comprar pan' } ]\n[ { dia: 2, notas: 2 }, { dia: 3, notas: 1 }, { dia: 4, notas: 1 } ]\n",
   "error": "",
   "codigo": 0
  },
@@ -914,6 +1199,26 @@
   "error": "",
   "codigo": 0
  },
+ "45f2f0e3548d68": {
+  "salida": "SQL (tx): START TRANSACTION;\nSQL (tx): ALTER TABLE \"public\".\"notas\" ADD COLUMN \"prioridad\" INTEGER NOT NULL DEFAULT 3;\nSQL (tx): UPDATE notas SET prioridad = 1 WHERE NOT hecha\nSQL (tx): COMMIT;\n[ 3, 1 ]\nSQL: ALTER TABLE \"public\".\"notas\" DROP COLUMN \"prioridad\";\n[ undefined, undefined ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "46e452b9d886ea": {
+  "salida": "499999\n",
+  "error": "",
+  "codigo": 0
+ },
+ "471ce68bb8b009": {
+  "salida": "SQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 2;\ntrue Llamar al banco\ncambió: [ 'hecha' ] · antes: false\nSQL: UPDATE \"notas\" SET \"hecha\"=$1 WHERE \"id\" = $2\n{\n  id: 2,\n  texto: 'Llamar al banco',\n  hecha: true,\n  creada: 2026-03-02T10:00:00.000Z,\n  personaId: 1\n}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "473459badee5b2": {
+  "salida": "SQL: select \"personas\".\"id\", \"personas\".\"nombre\", \"personas\".\"correo\", \"personas_notas\".\"data\" as \"notas\" from \"personas\" \"personas\" left join lateral (select coalesce(json_agg(json_build_array(\"personas_notas\".\"id\", \"personas_notas\".\"texto\", \"personas_notas\".\"hecha\", \"personas_notas\".\"creada\", \"personas_notas\".\"persona_id\")), '[]'::json) as \"data\" from \"notas\" \"personas_notas\" where \"personas_notas\".\"persona_id\" = \"personas\".\"id\") \"personas_notas\" on true order by \"personas\".\"id\" \n[\n  { nombre: 'Ana', total: 3, hechas: 1 },\n  { nombre: 'Luis', total: 1, hechas: 0 },\n  { nombre: 'Marta', total: 0, hechas: 0 }\n]\nSQL: \n  SELECT p.nombre, count(n.id)::int AS total, count(*) FILTER (WHERE n.hecha)::int AS hechas\n  FROM personas p LEFT JOIN notas n ON n.persona_id = p.id\n  GROUP BY p.id ORDER BY p.id \n[\n  { nombre: 'Ana', total: 3, hechas: 1 },\n  { nombre: 'Luis', total: 1, hechas: 0 },\n  { nombre: 'Marta', total: 0, hechas: 0 }\n]\nSQL: begin \nSQL: update \"notas\" set \"hecha\" = $1 where \"notas\".\"id\" = $2 [ true, 2 ]\nSQL: SELECT count(*)::int AS hechas FROM notas WHERE hecha \n{ hechas: 2 }\nSQL: commit \n",
+  "error": "",
+  "codigo": 0
+ },
  "475a0b0821285e": {
   "salida": "b221d9dbb083a7f33428d7c2a3c3198ae925614d70210e28716ccaa7cd4ddb79\n3b952738efe124f6b34181cb9e608432741ab05df195462dc98b26f50f9ef217\nfirma: 359513f46708e54e …\n36 letras tiene un UUID\n43 letras tiene este código\ndado lanzado\n",
   "error": "",
@@ -924,8 +1229,23 @@
   "error": "",
   "codigo": 0
  },
+ "47750eb788ae49": {
+  "salida": "true Llamar al banco null 2\n✘ ValidationError\ntrue false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "47948f0aa1852f": {
+  "salida": "[ 'casa', 'ocio', 'urgente' ] [ 'casa', 'ocio', 'urgente' ]\n[ 'casa', 'urgente' ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "480c5b4057c949": {
   "salida": "/chat chat\n/precios?a=1 precios\n/otra rechazada\n/constructor rechazada\n",
+  "error": "",
+  "codigo": 0
+ },
+ "485ef7c20a5676": {
+  "salida": "[ '_id_', 'persona_1_creada_-1' ]\n[ { texto: 'Leer un capítulo' }, { texto: 'Llamar al banco' } ] true\n",
   "error": "",
   "codigo": 0
  },
@@ -959,13 +1279,33 @@
   "error": "",
   "codigo": 0
  },
+ "4b82991e6e9184": {
+  "salida": "4 a la vez\n4 a la vez\n2 a la vez\n",
+  "error": "",
+  "codigo": 0
+ },
  "4bc0b90fc4e12e": {
   "salida": "/olvide 202 {\"mensaje\":\"Si tienes cuenta, te enviamos un enlace\"}\n/olvide 202 {\"mensaje\":\"Si tienes cuenta, te enviamos un enlace\"}\ncorreos enviados: 1\n/nueva-clave 204 \n/nueva-clave 400 {\"error\":\"El enlace no vale o ya caducó\"}\n{ clave: 'girasol amarillo', sesiones: [] }\n",
   "error": "",
   "codigo": 0
  },
+ "4bc795d7d0649f": {
+  "salida": "SQL: insert into \"notas\" (\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") values (default, $1, default, default, $2) returning \"id\", \"texto\", \"hecha\" [ 'Pagar la luz', 3 ]\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":5,\\\"texto\\\":\\\"Pagar la luz\\\",\\\"hecha\\\":false}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4bd3bea07bf420": {
+  "salida": "iniciado: false\npersonas         id, nombre, correo\netiquetas        id, nombre\nnotas            id, texto, hecha, creada, persona_id\nnotas_etiquetas  nota_id, etiqueta_id\n",
+  "error": "",
+  "codigo": 0
+ },
  "4bf91c50996e64": {
   "salida": "URIError 400\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4c226e958f67c7": {
+  "salida": "SQL: SELECT \"n\".\"id\" AS \"n_id\", \"n\".\"texto\" AS \"n_texto\", \"n\".\"hecha\" AS \"n_hecha\", \"n\".\"creada\" AS \"n_creada\", \"n\".\"persona_id\" AS \"n_persona_id\", \"e\".\"id\" AS \"e_id\", \"e\".\"nombre\" AS \"e_nombre\" FROM \"notas\" \"n\" LEFT JOIN \"notas_etiquetas\" \"n_e\" ON \"n_e\".\"nota_id\"=\"n\".\"id\" LEFT JOIN \"etiquetas\" \"e\" ON \"e\".\"id\"=\"n_e\".\"etiqueta_id\" WHERE \"n\".\"id\" IN (SELECT \"x\".\"id\" AS \"x_id\" FROM \"notas\" \"x\" INNER JOIN \"notas_etiquetas\" \"x_y\" ON \"x_y\".\"nota_id\"=\"x\".\"id\" INNER JOIN \"etiquetas\" \"y\" ON \"y\".\"id\"=\"x_y\".\"etiqueta_id\" WHERE \"y\".\"nombre\" = $1) ORDER BY \"n\".\"id\" ASC, \"e\".\"id\" ASC [ 'casa' ]\n[ '1: casa', '2: casa,urgente', '3: casa' ]\nSQL: SELECT \"n\".\"id\" AS \"n_id\", \"n\".\"texto\" AS \"n_texto\", \"n\".\"hecha\" AS \"n_hecha\", \"n\".\"creada\" AS \"n_creada\", \"n\".\"persona_id\" AS \"n_persona_id\" FROM \"notas\" \"n\" LEFT JOIN \"personas\" \"p\" ON \"p\".\"id\"=\"n\".\"persona_id\" WHERE \"n\".\"hecha\" = $1 AND (\"p\".\"nombre\" = $2 OR \"n\".\"texto\" ILIKE $3) ORDER BY \"n\".\"id\" ASC [ false, 'Luis', 'leer%' ]\n[ 3, 4 ]\nSQL: SELECT \"n\".\"id\" AS \"n_id\", \"n\".\"texto\" AS \"n_texto\", \"n\".\"hecha\" AS \"n_hecha\", \"n\".\"creada\" AS \"n_creada\", \"n\".\"persona_id\" AS \"n_persona_id\", \"e\".\"id\" AS \"e_id\", \"e\".\"nombre\" AS \"e_nombre\" FROM \"notas\" \"n\" LEFT JOIN \"notas_etiquetas\" \"n_e\" ON \"n_e\".\"nota_id\"=\"n\".\"id\" LEFT JOIN \"etiquetas\" \"e\" ON \"e\".\"id\"=\"n_e\".\"etiqueta_id\" ORDER BY \"n\".\"id\" ASC, \"e\".\"id\" ASC LIMIT 2 \nSQL: SELECT DISTINCT \"distinctAlias\".\"n_id\" AS \"ids_n_id\", \"distinctAlias\".\"n_id\", \"distinctAlias\".\"e_id\" FROM (SELECT \"n\".\"id\" AS \"n_id\", \"n\".\"texto\" AS \"n_texto\", \"n\".\"hecha\" AS \"n_hecha\", \"n\".\"creada\" AS \"n_creada\", \"n\".\"persona_id\" AS \"n_persona_id\", \"e\".\"id\" AS \"e_id\", \"e\".\"nombre\" AS \"e_nombre\" FROM \"notas\" \"n\" LEFT JOIN \"notas_etiquetas\" \"n_e\" ON \"n_e\".\"nota_id\"=\"n\".\"id\" LEFT JOIN \"etiquetas\" \"e\" ON \"e\".\"id\"=\"n_e\".\"etiqueta_id\") \"distinctAlias\" ORDER BY \"distinctAlias\".\"n_id\" ASC, \"distinctAlias\".\"e_id\" ASC, \"n_id\" ASC LIMIT 2 \nSQL: SELECT \"n\".\"id\" AS \"n_id\", \"n\".\"texto\" AS \"n_texto\", \"n\".\"hecha\" AS \"n_hecha\", \"n\".\"creada\" AS \"n_creada\", \"n\".\"persona_id\" AS \"n_persona_id\", \"e\".\"id\" AS \"e_id\", \"e\".\"nombre\" AS \"e_nombre\" FROM \"notas\" \"n\" LEFT JOIN \"notas_etiquetas\" \"n_e\" ON \"n_e\".\"nota_id\"=\"n\".\"id\" LEFT JOIN \"etiquetas\" \"e\" ON \"e\".\"id\"=\"n_e\".\"etiqueta_id\" WHERE \"n\".\"id\" IN (1, 2) ORDER BY \"n\".\"id\" ASC, \"e\".\"id\" ASC \nlimit(2) [ 1, 1 ]\ntake(2) [ 1, 2 ]\n",
   "error": "",
   "codigo": 0
  },
@@ -994,6 +1334,11 @@
   "error": "",
   "codigo": 0
  },
+ "4e0f02b8c2f8c5": {
+  "salida": "SQL: select \"p\".\"nombre\", (select coalesce(json_agg(x), '[]') from (select \"n\".\"id\", \"n\".\"texto\" from \"notas\" as \"n\" where \"n\".\"persona_id\" = \"p\".\"id\" order by \"n\".\"id\") as x) as \"notas\" from \"personas\" as \"p\" order by \"p\".\"id\"\n[\n  {\n    nombre: 'Ana',\n    notas: [\n      { id: 1, texto: 'Comprar pan' },\n      { id: 2, texto: 'Llamar al banco' },\n      { id: 4, texto: 'Leer un capítulo' }\n    ]\n  },\n  { nombre: 'Luis', notas: [ { id: 3, texto: 'Regar las plantas' } ] },\n  { nombre: 'Marta', notas: [] }\n]\nSQL: with \"activas\" as (select distinct \"persona_id\" from \"notas\" where \"hecha\" = $1) select \"p\".\"nombre\" from \"activas\" inner join \"personas\" as \"p\" on \"p\".\"id\" = \"activas\".\"persona_id\" order by \"p\".\"nombre\"\n[ { nombre: 'Ana' }, { nombre: 'Luis' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "4e633bd9bf2805": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<h1>Notas</h1>\\n<form method=\\\"post\\\" action=\\\"/notas\\\">\\n  <input name=\\\"texto\\\" value=\\\"\\\" aria-label=\\\"Nota nueva\\\"> <button>Guardar</button>\\n  \\n</form>\\n<ul><li>comprar pan</li></ul>\\n\"}\n",
   "error": "",
@@ -1014,6 +1359,11 @@
   "error": "file:///app/regla.mjs:6\ndb.prepare('INSERT INTO notas (texto) VALUES (?)').run(null);\n                                                   ^\n\nError: NOT NULL constraint failed: notas.texto\n    at file:///app/regla.mjs:6:52 {\n  code: 'ERR_SQLITE_ERROR',\n  errcode: 1299,\n  errstr: 'constraint failed'\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "4ecc116f10c696": {
+  "salida": "select \"p\".\"nombre\", count(*) as \"notas\" from \"personas\" as \"p\" left join \"notas\" as \"n\" on \"n\".\"persona_id\" = \"p\".\"id\" group by \"p\".\"id\"\n",
+  "error": "",
+  "codigo": 0
+ },
  "4f25c7b7bfaacd": {
   "salida": "¡un mes!\n",
   "error": "TimeoutOverflowWarning: 2592000000 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.",
@@ -1024,8 +1374,18 @@
   "error": "",
   "codigo": 0
  },
+ "4fa408429706d6": {
+  "salida": "{ conectado: true, etiquetas: 3 }\n",
+  "error": "",
+  "codigo": 0
+ },
  "4ff3bbb955102e": {
   "salida": "[\n  5,   null, null,\n  100, null, null,\n  20\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "50d000dc397484": {
+  "salida": "true 4 true\ntrue 3 true\ntrue 3 true\ntrue 1 true\ntrue 0 true\n{ id: 5, texto: 'Con Knex', persona: 'Marta', etiquetas: [] }\n",
   "error": "",
   "codigo": 0
  },
@@ -1044,6 +1404,11 @@
   "error": "",
   "codigo": 0
  },
+ "5119740519f204": {
+  "salida": "uno dos\n",
+  "error": "",
+  "codigo": 0
+ },
  "511b7f8a7e0b2c": {
   "salida": "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nHSmrc0sMlYUkAGmm5OPpG2HaGWk=\n",
   "error": "",
@@ -1053,6 +1418,21 @@
   "salida": "uno dos\n",
   "error": "",
   "codigo": 0
+ },
+ "51f2e3223a8942": {
+  "salida": "{ estado: 'connected', notas: 4 }\n{ estado: 'disconnected', notas: null }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "521a9f30718e31": {
+  "salida": "AbortError · TimeoutError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5228d07025643f": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '/app/rutas' is not supported resolving ES modules imported from /app/programa.mjs\nDid you mean to import \"./rutas/index.js\"?\n  code: 'ERR_UNSUPPORTED_DIR_IMPORT',\n  url: 'file:///app/rutas'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "526fd51867073f": {
   "salida": "{\"n\":1}\ntrue\n",
@@ -1066,6 +1446,11 @@
  },
  "52a9f47e7b5336": {
   "salida": "{\"hecha\":false} {\"hecha\":false}\n{\"texto\":\" té \"} {\"texto\":\"té\"}\n{} no vale\n{\"texto\":\"\"} no vale\n{\"hehca\":true} no vale\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5335a2c7df7d2e": {
+  "salida": "SQL: START TRANSACTION \nSQL: INSERT INTO \"notas\"(\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") VALUES (DEFAULT, $1, DEFAULT, DEFAULT, DEFAULT) RETURNING \"id\", \"hecha\", \"creada\" [ 'Pan' ]\nSQL: SELECT COUNT(1) AS \"cnt\" FROM \"notas\" \"Nota\" \nSQL: ROLLBACK \n✔ una nota nueva empieza sin hacer\nSQL: SELECT COUNT(1) AS \"cnt\" FROM \"notas\" \"Nota\" \n✔ y no queda nada después\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
   "codigo": 0
  },
@@ -1084,8 +1469,28 @@
   "error": "",
   "codigo": 0
  },
+ "546e1676aad098": {
+  "salida": "1 2 3\n4\n2 4\n3\n(nada)\n",
+  "error": "",
+  "codigo": 0
+ },
+ "54b7846acf6302": {
+  "salida": "sin conectar todavía: 0 conexiones\n→ select \"id\", \"nombre\" from \"etiquetas\" order by \"etiquetas\".\"id\" []\n[\n  { id: 1, nombre: 'casa' },\n  { id: 2, nombre: 'urgente' },\n  { id: 3, nombre: 'ocio' }\n]\nahora: 1\ntrue [ 'etiquetas', 'notas', 'notasEtiquetas', 'personas' ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "54d0b986a181ef": {
   "salida": "llegó: GET /hola?de=Ana HTTP/1.1\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/plain; charset=utf-8\",\"lugar\":null,\"texto\":\"Pediste /hola?de=Ana con GET\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5522acba0df020": {
+  "salida": "null 3\n3 2 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "55a4ceb1e25194": {
+  "salida": "{\n  texto: 'Llamar al banco',\n  persona: 'Ana',\n  etiquetas: [ 'casa', 'urgente' ]\n}\n{ texto: 'De nadie', persona: null, etiquetas: [] } null\n",
   "error": "",
   "codigo": 0
  },
@@ -1098,6 +1503,16 @@
   "salida": "GET /notas/7\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":\\\"7\\\"}\"}\n",
   "error": "",
   "codigo": 0
+ },
+ "56c09fb50a23be": {
+  "salida": "Comprar pan | Ana | casa\nLlamar al banco | Ana | casa,urgente\nRegar las plantas | Luis | casa\nLeer un capítulo | Ana | ocio\n1 consulta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "56c16f3d3dd177": {
+  "salida": "",
+  "error": "throw new ERR_PARSE_ARGS_UNKNOWN_OPTION(\n            ^\n\nTypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--colr'\n    at file:///app/programa.mjs:3:1 {\n  code: 'ERR_PARSE_ARGS_UNKNOWN_OPTION'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "5731581921e880": {
   "salida": "HTTP/1.1 200 OK\nConnection: close\nContent-Length: 10\n\nBienvenida\n",
@@ -1119,8 +1534,23 @@
   "error": "",
   "codigo": 0
  },
+ "58155547c76ffb": {
+  "salida": "1 [ 'Uno', 'Dos' ] 0\n✘ aquí no\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5890a04d71922c": {
+  "salida": "[ 'casa', 'nueva' ]\n[ 'casa', 'nueva' ]\n[ 'casa', 'ocio' ] 4\n",
+  "error": "",
+  "codigo": 0
+ },
  "58e1a4b30fd8f5": {
   "salida": "para:   [ 'ana@correo.com' ]\nasunto: Tu pedido n.º 1041 va en camino\ntexto:\nHola, Ana:\nTu pedido va en camino.\nSíguelo aquí: https://miweb.com/pedidos/1041\nhtml: <h1>Hola, Ana</h1>\n<p>Tu pedido n.º 1041 va en camino:</p>\n<ul><li>Pan</li><li>Té &lt;verde&gt;</li></ul>\n<p><a href=\"https://miweb.com/pedidos/1041\">Seguir el pedido</a></p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "59116f6985cd7d": {
+  "salida": "fetch failed → ECONNREFUSED\n",
   "error": "",
   "codigo": 0
  },
@@ -1138,6 +1568,11 @@
   "salida": "true 5\n",
   "error": "",
   "codigo": 0
+ },
+ "598518da59c4a2": {
+  "salida": "",
+  "error": "file:///app/programa.ts:1\nenum Estado { Abierto, Cerrado }\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nconsole.log(Estado.Abierto);\n\nSyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode {\n  code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "5a111d689a34e1": {
   "salida": "3 1\n",
@@ -1169,6 +1604,11 @@
   "error": "",
   "codigo": 0
  },
+ "5b8c4699aec227": {
+  "salida": "",
+  "error": "file:///app/programa.mjs:4\nconsole.log(nota.autor);\n                 ^\n\nTypeError: Cannot read properties of undefined (reading 'autor')\n    at file:///app/programa.mjs:4:18\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "5be971b2ca8bb9": {
   "salida": "200 { hora: null } Unexpected error.\n",
   "error": "",
@@ -1184,6 +1624,11 @@
   "error": "",
   "codigo": 0
  },
+ "5d32e3bc60e95b": {
+  "salida": "{ total: 4, ids: [ 1, 2 ] } { total: 4, ids: [ 3, 4 ] }\n{ total: 3, ids: [ 3 ] } { total: 2, ids: [ 2, 3 ] }\n{ total: 1, ids: [ 4 ] } { total: 0, ids: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
  "5d45f80c0723e5": {
   "salida": "listo true\n",
   "error": "",
@@ -1196,6 +1641,11 @@
  },
  "5dc46c9341c3e9": {
   "salida": "SQL: INSERT INTO \"notas\" (\"texto\",\"persona_id\") VALUES ($1,$2) RETURNING \"id\" AS \"id\", \"texto\" AS \"texto\", \"hecha\" AS \"hecha\", \"persona_id\" AS \"personaId\" [ 'Pagar la luz', 2 ]\n{ id: 5, texto: 'Pagar la luz', hecha: false, personaId: 2 }\nSQL: UPDATE \"notas\" SET \"hecha\" = $1 WHERE \"persona_id\" = $2 AND \"hecha\" = $3 [ true, 1, false ]\n2\nSQL: SELECT \"id\" AS \"id\", \"texto\" AS \"texto\", \"hecha\" AS \"hecha\", \"persona_id\" AS \"personaId\" FROM \"notas\" WHERE \"persona_id\" = $1 ORDER BY id [ 2 ]\n[\n  { id: 3, texto: 'Regar las plantas', hecha: false, personaId: 2 },\n  { id: 5, texto: 'Pagar la luz', hecha: false, personaId: 2 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5de41fbad92fdd": {
+  "salida": "0\n",
   "error": "",
   "codigo": 0
  },
@@ -1219,6 +1669,11 @@
   "error": "",
   "codigo": 0
  },
+ "5eed32e3648df9": {
+  "salida": "SQL: SELECT \"notas\".\"creada\" AS \"creada\", \"notas\".\"hecha\" AS \"hecha\", \"notas\".\"id\" AS \"id\", \"notas\".\"persona_id\" AS \"persona_id\", \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE \"notas\".\"id\" = $1 LIMIT 1 [ 2 ]\n{\n  creada: 2026-03-02T10:00:00.000Z,\n  hecha: false,\n  id: 2,\n  personaId: 1,\n  texto: 'Llamar al banco'\n}\nundefined true\nSQL: SELECT \"notas\".\"id\" AS \"id\", \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE \"notas\".\"hecha\" = $1 ORDER BY \"notas\".\"id\" ASC [ false ]\n[\n  { id: 2, texto: 'Llamar al banco' },\n  { id: 3, texto: 'Regar las plantas' },\n  { id: 4, texto: 'Leer un capítulo' }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
  "5efeff984010a2": {
   "salida": "200 {\"texto\":\"pan\"}\n200 {\"texto\":\"pan de molde\"}\n413 \n",
   "error": "",
@@ -1231,6 +1686,11 @@
  },
  "5fbc01272e5430": {
   "salida": "Set-Cookie: visitas=s%3A1.ySyWzC%2BGaPBZZugK%2F2mylLgrNrp7VyugpgNOCQM15iE; Path=/; HttpOnly; SameSite=Lax\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"visitas\\\":1}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5fcb01836d0c31": {
+  "salida": "true\n",
   "error": "",
   "codigo": 0
  },
@@ -1284,6 +1744,11 @@
   "error": "",
   "codigo": 0
  },
+ "61cce9863b7c3b": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n8 consultas\n",
+  "error": "",
+  "codigo": 0
+ },
  "61cd1881b554a5": {
   "salida": "5\n",
   "error": "",
@@ -1303,6 +1768,11 @@
   "salida": "Handlebars: []\nPug:        <p></p>\nEJS:        nombre is not defined\n",
   "error": "",
   "codigo": 0
+ },
+ "6337adb15ecc03": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './interno.js' is not defined by \"exports\" in /app/node_modules/lista/package.json imported from /app/programa.mjs {\n  code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "63c026e5d7b0f0": {
   "salida": "lo atendió Express\n",
@@ -1324,6 +1794,11 @@
   "error": "",
   "codigo": 0
  },
+ "647569a4e4bea1": {
+  "salida": "1:1 2:1 3:1 4:1 5:2\n✘ 23503\n1:1 2:1 3:1 4:1 5:2\n✘ no existe\n",
+  "error": "",
+  "codigo": 0
+ },
  "648735d2fbf057": {
   "salida": "pan y leche\n",
   "error": "",
@@ -1339,6 +1814,11 @@
   "error": "",
   "codigo": 0
  },
+ "6565706c01efad": {
+  "salida": "· cifro\nMongo: usuarios.insertOne({\"_id\":1,\"nombre\":\"Ana Ruiz\",\"clave\":\"b8ab4defde91ddbd\",\"usuario\":\"ana.ruiz\"}, {})\n{\"_id\":1,\"nombre\":\"Ana Ruiz\",\"usuario\":\"ana.ruiz\",\"iniciales\":\"AR\"} true\nMongo: usuarios.updateOne({\"_id\":1}, {\"$set\":{\"nombre\":\"Ana Ruiz Gil\"}})\ntrue\nMongo: usuarios.updateOne({\"_id\":1}, {\"$set\":{\"clave\":\"otra\"}})\nMongo: usuarios.findOne({\"_id\":1}, {})\nen la base: otra\n",
+  "error": "",
+  "codigo": 0
+ },
  "65f5bd509e8cde": {
   "salida": "GET / 200 Inicio\nGET /saludo?nombre=Ana 200 Hola, Ana\nGET /saludo 200 Hola, visitante\nGET /nada 404 No existe\nPOST / 404 No existe\n",
   "error": "",
@@ -1346,6 +1826,16 @@
  },
  "65fca3382d43e8": {
   "salida": "[\n  {\n    \"texto\": \"instalar Node\",\n    \"hecha\": true\n  },\n  {\n    \"texto\": \"estudiar streams\",\n    \"hecha\": false\n  }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "66165fab176e2f": {
+  "salida": "",
+  "error": "/app/node_modules/knex/lib/query/querycompiler.js:161\n      throw new Error(\n            ^\n\nError: Undefined binding(s) detected when compiling DEL. Undefined column(s): [id] query: delete from \"notas\" where \"id\" = ?\n    at async file:///app/sin-id.mjs:5:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "661a53c304feb6": {
+  "salida": "SQL: INSERT INTO \"notas\" (\"texto\",\"persona_id\") VALUES ($1,$2) RETURNING \"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\";\nSQL: SELECT \"Nota\".\"id\", \"Nota\".\"texto\", \"Nota\".\"hecha\", \"persona\".\"id\" AS \"persona.id\", \"persona\".\"nombre\" AS \"persona.nombre\" FROM \"notas\" AS \"Nota\" LEFT OUTER JOIN \"personas\" AS \"persona\" ON \"Nota\".\"persona_id\" = \"persona\".\"id\" WHERE \"Nota\".\"id\" = 5;\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":5,\\\"texto\\\":\\\"Pagar la luz\\\",\\\"hecha\\\":false,\\\"persona\\\":{\\\"nombre\\\":\\\"Marta\\\"}}\"}\n",
   "error": "",
   "codigo": 0
  },
@@ -1376,8 +1866,13 @@
  },
  "66e5221fa84114": {
   "salida": "",
-  "error": "F:\\CODIGO\\Proyectos\\domina-node\\node_modules\\path-to-regexp\\dist\\index.js:108\n                    throw new PathError(`Missing parameter name at index ${index}`, str);\n                          ^\n\nPathError [TypeError]: Missing parameter name at index 1: *; visit https://git.new/pathToRegexpError for info {\n  originalPath: '*'\n}\n\nNode.js v26.15.1",
+  "error": "/app/node_modules/path-to-regexp/dist/index.js:108\n                    throw new PathError(`Missing parameter name at index ${index}`, str);\n                          ^\n\nPathError [TypeError]: Missing parameter name at index 1: *; visit https://git.new/pathToRegexpError for info {\n  originalPath: '*'\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "672eee628bfbcb": {
+  "salida": "SQL: insert into \"notas\" (\"texto\", \"persona_id\") values ($1, $2) returning \"id\", \"texto\", \"hecha\" [ 'Pagar la luz', 3 ]\n{ id: 5, texto: 'Pagar la luz', hecha: false }\nSQL: select \"id\", \"texto\" from \"notas\" where \"hecha\" = $1 and \"persona_id\" in ($2, $3) order by \"id\" desc limit $4 [ false, 1, 3, 2 ]\n[\n  { id: 5, texto: 'Pagar la luz' },\n  { id: 4, texto: 'Leer un capítulo' }\n]\nSQL: update \"notas\" set \"hecha\" = $1 where \"id\" = $2 [ true, 5 ]\nUpdateResult { numUpdatedRows: 1n, numChangedRows: undefined }\nSQL: select \"id\" from \"notas\" where (\"hecha\" = $1 or \"texto\" like $2) order by \"id\" [ true, 'Leer%' ]\n[ { id: 1 }, { id: 4 }, { id: 5 } ]\nSQL: delete from \"notas\" where \"id\" = $1 [ 99 ]\nDeleteResult { numDeletedRows: 0n }\n",
+  "error": "",
+  "codigo": 0
  },
  "682515cb676457": {
   "salida": "martes\n",
@@ -1386,6 +1881,11 @@
  },
  "684f608cae1e7c": {
   "salida": "[ 5, 4 ] NA true\n[ 3, 2 ] Mg true\n[ 1 ] MQ false\n{ nodos: [], cursor: null, hayMas: false } 100\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6853a257179801": {
+  "salida": "[\n  { id: 3, texto: 'Regar las plantas', autor: 'Luis' },\n  { id: 4, texto: 'Leer un capítulo', autor: 'Ana' },\n  { id: 5, texto: 'Rota', autor: 'anónima' }\n]\n2 consultas solo el nombre\n",
   "error": "",
   "codigo": 0
  },
@@ -1399,6 +1899,11 @@
   "error": "",
   "codigo": 0
  },
+ "690555d8c64ede": {
+  "salida": "5 true false\ntrue 2 true false\n",
+  "error": "",
+  "codigo": 0
+ },
  "693af0a4428bf7": {
   "salida": "¡Calor! 31\n¡Calor! 40\n",
   "error": "",
@@ -1406,6 +1911,21 @@
  },
  "6a38f9f1ad070a": {
   "salida": "→ Notas/ver {\"id\":1}\n→ Notas/contar {}\n{ id: 1, texto: 'pan' } 0\n→ Notas/ver {\"id\":2}\nNo existe [ 'ver', 'contar' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6a637a3b5a5a75": {
+  "salida": "Mongo: notas.find({\"persona\":2}, {\"sort\":{\"creada\":-1},\"explain\":\"executionStats\"})\nSORT ← COLLSCAN · examinadas: 4\nMongo: notas.listIndexes()\n{ toDrop: [], toCreate: [ { persona: 1, creada: -1 } ] }\nMongo: notas.createIndex({\"persona\":1,\"creada\":-1}, {})\nMongo: notas.find({\"persona\":2}, {\"sort\":{\"creada\":-1},\"explain\":\"executionStats\"})\nFETCH ← IXSCAN · examinadas: 1\nMongo: notas.findOne({\"_id\":1}, {})\nMongo: notas.findOne({\"_id\":1}, {})\nblanco 11 function\nundefined undefined undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6a6da2e7593f8f": {
+  "salida": "{ total: 4, ids: [ 1, 2 ] }\n{ total: 4, ids: [ 3, 4 ] } { total: 1, ids: [ 2 ] }\n{ total: 0, ids: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6a6db8fe5d5b63": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n8 consultas\n",
   "error": "",
   "codigo": 0
  },
@@ -1421,6 +1941,11 @@
  },
  "6bdcd7e09862cb": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<title>Tienda</title>\\n<main><article><b>Pan</b> 2,00 €</article>\\n\\n</main>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6c215a0c79a106": {
+  "salida": "✔ con pg\n✔ con kysely\n✔ con drizzle\n✔ con mikro\n✔ con mongoose\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
   "codigo": 0
  },
@@ -1444,8 +1969,18 @@
   "error": "",
   "codigo": 0
  },
+ "6d6a627530b535": {
+  "salida": "",
+  "error": "/app/node_modules/@prisma/orm-framework/dist/structured-error-DPNhGYf0.mjs:12\n\tconst error = options?.cause !== void 0 ? new Error(message, { cause: options.cause }) : new Error(message);\n\t                                                                                         ^\n\nError [StructuredError]: Model \"Nota\" has no field \"tezto\"\n    at file:///app/campo.mjs:2:26 {\n  code: 'ORM.FIELD_UNKNOWN',\n  meta: { model: 'Nota', field: 'tezto' }\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "6d798d5269b92e": {
   "salida": "normal\ntick\ninmediato\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6de0f801a4952e": {
+  "salida": "es archivo\n",
   "error": "",
   "codigo": 0
  },
@@ -1489,6 +2024,11 @@
   "error": "ErrorCaptureStackTrace(err);\n      ^\n\nError: ENOENT: no such file or directory, open 'datos/lista.txt'\n    at async file:///app/leer.mjs:3:15 {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/datos/lista.txt'\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "707ba546d488b0": {
+  "salida": "{ texto: 'Comprar pan' } 2 select \"id\" from \"notas\"\n",
+  "error": "",
+  "codigo": 0
+ },
  "70efc9e6dc4b5f": {
   "salida": "",
   "error": "file:///app/codificado.mjs:1\ndecodeURIComponent('/%');\n^\n\nURIError: URI malformed\n    at file:///app/codificado.mjs:1:1\n\nNode.js v26.15.1",
@@ -1529,15 +2069,35 @@
   "error": "",
   "codigo": 0
  },
+ "726888990fefd1": {
+  "salida": "SQL: select \"personas\".\"nombre\", count(\"notas\".\"id\"), max(\"notas\".\"id\") from \"personas\" left join \"notas\" on \"notas\".\"persona_id\" = \"personas\".\"id\" group by \"personas\".\"id\" order by \"personas\".\"id\" \n[\n  { nombre: 'Ana', notas: 3, ultima: 4 },\n  { nombre: 'Luis', notas: 1, ultima: 3 },\n  { nombre: 'Marta', notas: 0, ultima: null }\n]\nSQL: select \"nombre\", (select count(*)::int from notas n where n.persona_id = \"id\") from \"personas\" order by \"personas\".\"id\" \n[\n  { nombre: 'Ana', total: 1 },\n  { nombre: 'Luis', total: 1 },\n  { nombre: 'Marta', total: 1 }\n]\nSQL: select \"nombre\", (select count(*) from \"notas\" where \"notas\".\"persona_id\" = \"personas\".\"id\") from \"personas\" order by \"personas\".\"id\" \n[\n  { nombre: 'Ana', total: 3 },\n  { nombre: 'Luis', total: 1 },\n  { nombre: 'Marta', total: 0 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
  "727252d2d47373": {
   "salida": "",
   "error": "file:///app/sin-await.mjs:3\nfor (const x of Readable.from(['a', 'b'])) {\n                         ^\n\nTypeError: Readable.from is not a function or its return value is not iterable\n    at file:///app/sin-await.mjs:3:26\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "7283a08d8d17e7": {
+  "salida": "TypeORM Mongoose\nKysely Drizzle\nMikroORM Prisma\n",
+  "error": "",
+  "codigo": 0
+ },
  "72a691538d090a": {
   "salida": "[ 100, 20, 60, 40, 80 ]\nmáximo a la vez: 2\n",
   "error": "",
   "codigo": 0
+ },
+ "72cf419b9ace57": {
+  "salida": "SQL: select \"texto\", length(\"texto\") from \"notas\" where length(\"notas\".\"texto\") > $1 order by length(\"notas\".\"texto\") desc [ 12 ]\n[\n  { texto: 'Regar las plantas', largo: 17 },\n  { texto: 'Leer un capítulo', largo: 16 },\n  { texto: 'Llamar al banco', largo: 15 }\n]\nSQL: select \"id\", row_number() over (partition by \"persona_id\" order by \"id\" desc) from \"notas\" order by \"notas\".\"id\" \n[\n  { id: 1, puesto: 3 },\n  { id: 2, puesto: 2 },\n  { id: 3, puesto: 1 },\n  { id: 4, puesto: 1 }\n]\nSQL: select persona_id, count(*) from \"notas\" group by persona_id order by 1 \n[ { persona_id: 1, count: '3' }, { persona_id: 2, count: '1' } ]\nSQL: select \"texto\" from \"notas\" where \"notas\".\"id\" = $1 [ 1 ]\nSQL: select \"texto\" from \"notas\" where \"notas\".\"id\" = $1 [ 4 ]\n[ { texto: 'Comprar pan' } ] [ { texto: 'Leer un capítulo' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "72d425bbce7c04": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: listen EADDRINUSE: address already in use :::3000\n    at Server.<anonymous> (file:///app/servidor.mjs:4:18)\nEmitted 'error' event on Server instance at:\n  code: 'EADDRINUSE',\n  errno: -4091,\n  syscall: 'listen',\n  address: '::',\n  port: 3000\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "73064ce01745c9": {
   "salida": "404\n",
@@ -1556,6 +2116,11 @@
  },
  "7422d272589645": {
   "salida": "5\n<Buffer 00 61 73 6d>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "744cfe02d311d5": {
+  "salida": "SQL: SELECT 1 + 1 AS suma []\n[ { suma: 2 } ]\nSQL: select * from \"personas\" where \"id\" = $1 limit $2 [ 2, 1 ]\n{ id: 2, nombre: 'Luis', correo: 'luis@correo.dev' }\nSQL: select * from \"no_existe\" []\n✘ 42P01\n",
   "error": "",
   "codigo": 0
  },
@@ -1584,6 +2149,11 @@
   "error": "",
   "codigo": 0
  },
+ "764f5c20da42f2": {
+  "salida": "SQL: START TRANSACTION \nSQL: INSERT INTO \"notas\"(\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") VALUES (DEFAULT, $1, DEFAULT, DEFAULT, DEFAULT) RETURNING \"id\", \"hecha\", \"creada\" [ 'Se queda' ]\nSQL: SAVEPOINT typeorm_1 \nSQL: INSERT INTO \"etiquetas\"(\"id\", \"nombre\") VALUES (DEFAULT, $1) RETURNING \"id\" [ 'casa' ]\nSQL: ROLLBACK TO SAVEPOINT typeorm_1 \n✘ etiquetas_nombre_key\nSQL: COMMIT \nSQL: SELECT COUNT(1) AS \"cnt\" FROM \"notas\" \"Nota\" \n5\n✘ An open transaction is required for pessimistic lock.\n",
+  "error": "",
+  "codigo": 0
+ },
  "7797ff4db5b13f": {
   "salida": "llega 1\nllega 2\n",
   "error": "",
@@ -1596,6 +2166,11 @@
  },
  "77b0921461eab4": {
   "salida": "Nombre del proyecto: ¿Usar base de datos? (s/n) \nCreando mi-tienda con base de datos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "77e264f83bf063": {
+  "salida": "SQL: \n  SELECT id, row_number() OVER (PARTITION BY persona_id ORDER BY id DESC)::int AS puesto\n  FROM notas WHERE texto ILIKE $1 ORDER BY id [ '%l%' ]\n[ { id: 2, puesto: 2 }, { id: 3, puesto: 1 }, { id: 4, puesto: 1 } ]\nSQL: UPDATE notas SET hecha = true WHERE id = $1 [ 2 ]\n{ affectedRows: 1 }\nSQL: SELECT \"n\".\"id\" AS \"id\", \"p\".\"nombre\" AS \"persona\" FROM \"public\".\"notas\" AS \"n\" INNER JOIN \"public\".\"personas\" AS \"p\" ON \"p\".\"id\" = \"n\".\"persona_id\" WHERE \"n\".\"hecha\" = $1 ORDER BY \"n\".\"id\" ASC [ false ]\n[ { id: 3, persona: 'Luis' }, { id: 4, persona: 'Ana' } ]\nSQL: SELECT \"notas\".\"id\" AS \"id\" FROM \"public\".\"notas\" WHERE \"notas\".\"persona_id\" = $1 ORDER BY \"notas\".\"id\" ASC [ 1 ]\n[ { id: 1 }, { id: 2 }, { id: 4 } ]\nSQL: SELECT \"notas\".\"id\" AS \"id\" FROM \"public\".\"notas\" WHERE \"notas\".\"persona_id\" = $1 ORDER BY \"notas\".\"id\" ASC [ 2 ]\n[ { id: 3 } ]\n",
   "error": "",
   "codigo": 0
  },
@@ -1617,6 +2192,11 @@
  "7859c13bf1ee61": {
   "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: Cannot read properties of undefined (reading &#39;texto&#39;)</pre>\\n</body>\\n</html>\\n\"}\n",
   "error": "TypeError: Cannot read properties of undefined (reading 'texto')\n    at file:///app/sincuerpo.mjs:6:33",
+  "codigo": 0
+ },
+ "789d9fc3445c65": {
+  "salida": "SQL: SELECT \"notas\".\"id\" AS \"id\", \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE \"notas\".\"hecha\" = $1 ORDER BY \"notas\".\"id\" DESC LIMIT 2 [ false ]\n[\n  { id: 4, texto: 'Leer un capítulo' },\n  { id: 3, texto: 'Regar las plantas' }\n]\n",
+  "error": "",
   "codigo": 0
  },
  "78dab40e049251": {
@@ -1674,6 +2254,16 @@
   "error": "",
   "codigo": 0
  },
+ "7c0d9f26f6a83b": {
+  "salida": "",
+  "error": "return await PromisePrototypeThen(\n         ^\n\nError: EEXIST: file already exists, mkdir 'fotos'\n    at async file:///app/carpeta.mjs:4:1 {\n  errno: -4075,\n  code: 'EEXIST',\n  syscall: 'mkdir',\n  path: '/app/fotos'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "7c0e6ecda50b04": {
+  "salida": "SQL: begin\nSQL: insert into \"notas\" (\"texto\", \"hecha\", \"persona_id\") values ('Pagar la luz', false, 3) returning \"id\", \"creada\"\nSQL: insert into \"notas_etiquetas\" (\"etiqueta_id\", \"nota_id\") values (1, 5), (3, 5)\nSQL: commit\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":5,\\\"persona\\\":3,\\\"etiquetas\\\":[1,3]}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
  "7cd964490c65cb": {
   "salida": "medida: 21\nmedida: 24\nmedida: 33\ndemasiado calor\n",
   "error": "",
@@ -1681,6 +2271,11 @@
  },
  "7d2010e3412cfd": {
   "salida": "42\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7d4dbc57d909d3": {
+  "salida": "409 ya existe\n400 no existe lo que enlazas\n400 petición incorrecta\n500 error interno\n",
   "error": "",
   "codigo": 0
  },
@@ -1694,6 +2289,16 @@
   "error": "",
   "codigo": 0
  },
+ "7d8ed59c04f611": {
+  "salida": "SQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 2;\nSQL: SELECT \"id\", \"nombre\", \"correo\" FROM \"personas\" AS \"Persona\" WHERE \"Persona\".\"id\" = 1;\nSQL: SELECT COUNT(\"Nota\".\"id\") AS \"count\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" = 1;\nAna 3\nSQL: SELECT \"Etiqueta\".\"id\", \"Etiqueta\".\"nombre\" FROM \"etiquetas\" AS \"Etiqueta\" INNER JOIN \"notas_etiquetas\" AS \"notas_etiquetas\" ON \"Etiqueta\".\"id\" = \"notas_etiquetas\".\"etiqueta_id\" AND \"notas_etiquetas\".\"nota_id\" = 2 ORDER BY \"Etiqueta\".\"id\";\n[ 'casa', 'urgente' ]\nSQL: SELECT \"nota_id\" AS \"notaId\", \"etiqueta_id\" AS \"etiquetaId\" FROM \"notas_etiquetas\" AS \"notas_etiquetas\" WHERE \"notas_etiquetas\".\"nota_id\" = 2 AND \"notas_etiquetas\".\"etiqueta_id\" IN (3);\nSQL: INSERT INTO \"notas_etiquetas\" (\"nota_id\",\"etiqueta_id\") VALUES (2,3) RETURNING \"nota_id\",\"etiqueta_id\";\nSQL: SELECT \"Etiqueta\".\"id\", \"Etiqueta\".\"nombre\" FROM \"etiquetas\" AS \"Etiqueta\" INNER JOIN \"notas_etiquetas\" AS \"notas_etiquetas\" ON \"Etiqueta\".\"id\" = \"notas_etiquetas\".\"etiqueta_id\" AND \"notas_etiquetas\".\"nota_id\" = 2 ORDER BY \"Etiqueta\".\"id\";\n[ 'casa', 'urgente', 'ocio' ]\nSQL: SELECT \"nota_id\" AS \"notaId\", \"etiqueta_id\" AS \"etiquetaId\" FROM \"notas_etiquetas\" AS \"notas_etiquetas\" WHERE \"notas_etiquetas\".\"nota_id\" = 2;\nSQL: DELETE FROM \"notas_etiquetas\" WHERE \"nota_id\" = 2 AND \"etiqueta_id\" IN (2, 3)\nSQL: SELECT \"Etiqueta\".\"id\", \"Etiqueta\".\"nombre\" FROM \"etiquetas\" AS \"Etiqueta\" INNER JOIN \"notas_etiquetas\" AS \"notas_etiquetas\" ON \"Etiqueta\".\"id\" = \"notas_etiquetas\".\"etiqueta_id\" AND \"notas_etiquetas\".\"nota_id\" = 2 ORDER BY \"Etiqueta\".\"id\";\n[ 'casa' ]\nSQL: SELECT \"id\", \"nombre\", \"correo\" FROM \"personas\" AS \"Persona\" WHERE \"Persona\".\"id\" = 3;\nSQL: INSERT INTO \"notas\" (\"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\") VALUES (DEFAULT,$1,$2,$3,$4) RETURNING \"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\";\n3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7da396f675ec9c": {
+  "salida": "SQL: SELECT \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE (EXISTS (SELECT \"personas\".\"id\" AS \"_exists\" FROM \"public\".\"personas\" WHERE (\"personas\".\"id\" = \"notas\".\"persona_id\" AND \"personas\".\"nombre\" = $1)) AND EXISTS (SELECT \"etiquetas\".\"id\" AS \"_exists\" FROM \"public\".\"etiquetas\" INNER JOIN \"public\".\"notas_etiquetas\" ON \"notas_etiquetas\".\"etiqueta_id\" = \"etiquetas\".\"id\" WHERE (\"notas_etiquetas\".\"nota_id\" = \"notas\".\"id\" AND \"etiquetas\".\"nombre\" = $2))) [ 'Ana', 'urgente' ]\n[ { texto: 'Llamar al banco' } ]\nSQL: SELECT \"personas\".\"nombre\" AS \"nombre\" FROM \"public\".\"personas\" WHERE NOT EXISTS (SELECT \"notas\".\"persona_id\" AS \"_exists\" FROM \"public\".\"notas\" WHERE \"notas\".\"persona_id\" = \"personas\".\"id\") \n[ { nombre: 'Marta' } ]\nSQL: INSERT INTO \"public\".\"personas\" (\"nombre\", \"correo\") VALUES ($1, $2) RETURNING \"personas\".\"id\", \"personas\".\"nombre\" [ 'Eva', 'eva@correo.dev' ]\nSQL: INSERT INTO \"public\".\"notas\" (\"texto\", \"persona_id\") VALUES ($1, $2), ($3, $2) [ 'Primera', 4, 'Segunda' ]\n{ id: 4, nombre: 'Eva' }\nSQL: SELECT \"notas\".\"id\" AS \"id\" FROM \"public\".\"notas\" WHERE \"notas\".\"id\" = $1 [ 2 ]\nSQL: SELECT \"etiquetas\".\"id\" AS \"id\", \"etiquetas\".\"nombre\" AS \"nombre\" FROM \"public\".\"etiquetas\" WHERE \"etiquetas\".\"nombre\" = $1 LIMIT 1 [ 'urgente' ]\nSQL: DELETE FROM \"public\".\"notas_etiquetas\" WHERE (\"notas_etiquetas\".\"nota_id\" = $1 AND \"notas_etiquetas\".\"etiqueta_id\" = $2) [ 2, 2 ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "7dd113f92665b3": {
   "salida": "",
   "error": "file:///app/causa.mjs:4\n  throw new Error('No se pudo leer la configuración', { cause: error });\n        ^\n\nError: No se pudo leer la configuración\n    at file:///app/causa.mjs:4:9\n    ... 5 lines matching cause stack trace ...\n  [cause]: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)\n      at file:///app/causa.mjs:2:8\n}\n\nNode.js v26.15.1",
@@ -1703,6 +2308,11 @@
   "salida": "",
   "error": "throw new ERR_PARSE_ARGS_UNKNOWN_OPTION(\n            ^\n\nTypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--puetro'\n    at file:///app/opcion.mjs:3:1 {\n  code: 'ERR_PARSE_ARGS_UNKNOWN_OPTION'\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "7ecfc1ecc43dd6": {
+  "salida": "[ 'casa', 'nueva' ]\n[ 'casa', 'nueva' ]\n[ 'casa', 'ocio' ] 4\n",
+  "error": "",
+  "codigo": 0
  },
  "7ee24a1b668430": {
   "salida": "",
@@ -1719,8 +2329,18 @@
   "error": "",
   "codigo": 0
  },
+ "7f8be4fdc291c1": {
+  "salida": "true false 2\n2\n",
+  "error": "",
+  "codigo": 0
+ },
  "7fc4bb30683013": {
   "salida": "a.txt\nfotos/2026/gato.png\n",
+  "error": "",
+  "codigo": 0
+ },
+ "80070a0bf34ada": {
+  "salida": "SQL: begin\nSQL: insert into \"notas\" (\"texto\", \"hecha\") values ('Pan', false) returning \"id\", \"creada\"\nSQL: select count(*) as \"count\" from \"notas\" as \"n0\"\nSQL: rollback\n✔ una nota nueva empieza sin hacer\nSQL: select count(*) as \"count\" from \"notas\" as \"n0\"\n✔ y no queda nada después\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
   "codigo": 0
  },
@@ -1734,10 +2354,20 @@
   "error": "",
   "codigo": 0
  },
+ "814912f8a357b9": {
+  "salida": "",
+  "error": "file:///app/programa.mjs:1\nconst cuenta = (n) => cuenta(n + 1);\n                      ^\n\nRangeError: Maximum call stack size exceeded\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n    at cuenta (file:///app/programa.mjs:1:23)\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "814da02e6b4f49": {
   "salida": "V8 14\n",
   "error": "",
   "codigo": 0
+ },
+ "81da3a8951b152": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: connect ECONNREFUSED 127.0.0.1:59999\nEmitted 'error' event on Socket instance at:\n  errno: -4078,\n  code: 'ECONNREFUSED',\n  syscall: 'connect',\n  address: '127.0.0.1',\n  port: 59999\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "81e5db2529272e": {
   "salida": "worker: 4 - principal: sigo aquí\n",
@@ -1759,13 +2389,33 @@
   "error": "",
   "codigo": 0
  },
+ "83202bf3f3c619": {
+  "salida": "{ id: 2, hecha: true } null\ntrue false\n{ id: 1, nombre: 'Ana María' } Eva\n",
+  "error": "",
+  "codigo": 0
+ },
  "83436142ff7b13": {
   "salida": "Puerto: 8080\nTienda: Pan y Café\nTipo de PUERTO: string\n",
   "error": "",
   "codigo": 0
  },
+ "83ef648c168ef0": {
+  "salida": "[ 'casa', 'urgente', 'ocio' ] 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "83f7496c1c3555": {
+  "salida": "",
+  "error": "throw err;\n  ^\n\nError: Cannot find module './no-existe'\nRequire stack:\n- /app/programa.cjs\n    at Object.<anonymous> (/app/programa.cjs:1:1)\n  code: 'MODULE_NOT_FOUND',\n  requireStack: [\n    '/app/programa.cjs'\n  ]\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "8427b24f9a041c": {
   "salida": "Total: 9\n",
+  "error": "",
+  "codigo": 0
+ },
+ "84290793e15b33": {
+  "salida": "[ 1, 2 ] [ 3, 4 ] []\n[ 2, 3 ] [ 1 ] [ 3, 4 ]\n",
   "error": "",
   "codigo": 0
  },
@@ -1774,10 +2424,20 @@
   "error": "",
   "codigo": 0
  },
+ "84cb0fa4551063": {
+  "salida": "{ id: 2, personaId: 3 }\n✘ ya está hecha\n✘ no existe\ntrue 4\n",
+  "error": "",
+  "codigo": 0
+ },
  "84e233bb070ded": {
   "salida": "Tipo: TypeError\nMensaje: Cannot read properties of undefined (reading 'nombre')\nEl programa sigue\n",
   "error": "",
   "codigo": 0
+ },
+ "850561a3b2220f": {
+  "salida": "",
+  "error": "throw new ERR_UNKNOWN_BUILTIN_MODULE(url);\n    ^\n\nError [ERR_UNKNOWN_BUILTIN_MODULE]: No such built-in module: node:sqlit {\n  code: 'ERR_UNKNOWN_BUILTIN_MODULE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "852e4db18ac6c9": {
   "salida": "[ 'Nota.hecha' ]\n[ 'Query.notas' ] []\n",
@@ -1796,6 +2456,11 @@
  },
  "85dcaf8d8f0f62": {
   "salida": "text/html; charset=utf-8\napplication/json; charset=utf-8\n",
+  "error": "",
+  "codigo": 0
+ },
+ "85e31ed914b06b": {
+  "salida": "Etiqueta → etiquetas\n  id         int4\n  nombre     text\n  notas      N:M con Nota\nNota → notas\n  creada     timestamptz-date\n  hecha      bool\n  id         int4\n  personaId  int4, opcional\n  texto      text\n  etiquetas  N:M con Etiqueta\n  persona    N:1 con Persona\nNotaEtiqueta → notas_etiquetas\n  etiquetaId int4\n  notaId     int4\n  etiqueta   N:1 con Etiqueta\n  nota       N:1 con Nota\nPersona → personas\n  correo     text\n  id         int4\n  nombre     text\n  notas      1:N con Nota\n",
   "error": "",
   "codigo": 0
  },
@@ -1864,8 +2529,28 @@
   "error": "",
   "codigo": 0
  },
+ "882a512cd47bbe": {
+  "salida": "[ 'casa 3', 'ocio 1', 'urgente 1', 'archivo 0' ]\n[ { nombre: 'casa', notas: 3 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8840e2151bf31e": {
+  "salida": "true false true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8891cf7792deeb": {
+  "salida": "Mongo: notas.deleteMany({}, {})\nMongo: notas.insertOne({\"_id\":1,\"texto\":\"Pan\",\"hecha\":false,\"etiquetas\":[],\"creada\":\"2026-03-01T00:00:00.000Z\"}, {})\nMongo: notas.findOne({\"_id\":1}, {})\n✔ una nota nueva empieza sin hacer\nMongo: notas.deleteMany({}, {})\nMongo: notas.insertOne({\"_id\":1,\"texto\":\"Pan\",\"hecha\":false,\"etiquetas\":[],\"creada\":\"2026-03-01T00:00:00.000Z\"}, {})\nMongo: notas.countDocuments({}, {})\n✔ sin texto no se guarda\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
  "88d772f1b125f7": {
   "salida": "{\"x\":false}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8a01a6c8c6643d": {
+  "salida": "[ { id: 1, texto: 'Pan', prioridad: 3 } ]\n[ { aplicadas: 2 } ]\n",
   "error": "",
   "codigo": 0
  },
@@ -1876,6 +2561,16 @@
  },
  "8aa0dac808b86f": {
   "salida": "{\"texto\":\"pan\",\"autor\":{\"nombre\":\"Ana\"}}\n[{\"etiquetas\":[{\"nombre\":\"casa\"},{\"nombre\":\"hoy\"}],\"jefe\":null}]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8ab2837b46c35a": {
+  "salida": "✘ Using global EntityManager instance methods for context specific actions is disallowed\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 1 limit 1\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"texto\" = 'Comprar pan'\ntrue true\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 1 limit 1\notro em: false\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 2 limit 1\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 2 limit 1\n[ 'A ve «soy A»', 'B ve «soy B»' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8bada116d0bc7b": {
+  "salida": "[ ] Llamar al banco\n[x] Llamar al banco\n[ '[ ] Regar las plantas' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -1929,6 +2624,11 @@
   "error": "",
   "codigo": 0
  },
+ "8db8c27f459eae": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n",
+  "error": "",
+  "codigo": 0
+ },
  "8e27c5b100a20a": {
   "salida": "sopa, arroz, flan\n1 s\n",
   "error": "",
@@ -1969,6 +2669,11 @@
   "error": "",
   "codigo": 0
  },
+ "908907a86345fc": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError [ERR_STREAM_WRITE_AFTER_END]: write after end\n    at file:///app/programa.mjs:5:8\nEmitted 'error' event on PassThrough instance at:\n  code: 'ERR_STREAM_WRITE_AFTER_END'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "90b509bfda6ab3": {
   "salida": "Visita 1\nVisita 2\nVisita 3\n",
   "error": "",
@@ -1976,6 +2681,16 @@
  },
  "9141e183124247": {
   "salida": "EJS         <h1>Hoy</h1><li>pan</li><li>té</li>\nPug         <h1>Hoy</h1><li>pan</li><li>té</li>\nHandlebars  <h1>Hoy</h1><li>pan</li><li>té</li>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9171e90d33b9b4": {
+  "salida": "al empezar           Ana [ 1, 2 ]\nSQL: UPDATE \"notas\" SET \"persona_id\" = $1 WHERE \"id\" = $2 [ 3, 2 ]\ncambia la persona    Marta [ 1, 2 ]\nSQL: INSERT INTO \"notas_etiquetas\"(\"nota_id\", \"etiqueta_id\") VALUES ($1, $2) [ 2, 3 ]\nSQL: DELETE FROM \"notas_etiquetas\" WHERE ((\"nota_id\" = $1 AND \"etiqueta_id\" = $2) OR (\"nota_id\" = $3 AND \"etiqueta_id\" = $4)) [ 2, 1, 2, 2 ]\nsustituye la lista   Marta [ 3 ]\nSQL: INSERT INTO \"notas_etiquetas\"(\"nota_id\", \"etiqueta_id\") VALUES ($1, $2) [ 2, 1 ]\nañade una            Marta [ 1, 3 ]\nSQL: UPDATE \"notas\" SET \"persona_id\" = $1 WHERE \"id\" = $2 [ null, 2 ]\nSQL: DELETE FROM \"notas_etiquetas\" WHERE ((\"nota_id\" = $1 AND \"etiqueta_id\" = $2) OR (\"nota_id\" = $3 AND \"etiqueta_id\" = $4)) [ 2, 1, 2, 3 ]\nsin nada             nadie []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "919712c3f54749": {
+  "salida": "notas\n  id         integer · obligatoria · con valor\n  texto      text · obligatoria\n  hecha      boolean · obligatoria · con valor\n  creada     timestamp with time zone · obligatoria · con valor\n  persona_id integer\n  persona_id → personas.id, al borrar: cascade\n[ 'nota_id', 'etiqueta_id' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -2019,6 +2734,11 @@
   "error": "file:///app/viejo.mjs:1\nconst fs = require('node:fs');\n           ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at file:///app/viejo.mjs:1:12\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "9333e8b3896c46": {
+  "salida": "✘ no existe\n3 3\n3\n2 3\n",
+  "error": "",
+  "codigo": 0
+ },
  "9362963a338020": {
   "salida": "function undefined\n",
   "error": "",
@@ -2029,10 +2749,25 @@
   "error": "",
   "codigo": 0
  },
+ "94aa8ea5ca8ce7": {
+  "salida": "No se guardó: disco lleno\n",
+  "error": "",
+  "codigo": 0
+ },
  "94f20a1c23fe15": {
   "salida": "",
   "error": "triggerUncaughtException(\n    ^\n\n[Error: ENOENT: no such file or directory, open 'fantasma.txt'] {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/fantasma.txt'\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "951907a78993de": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n8 consultas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "952233ac3616ff": {
+  "salida": "Mongo: notas.aggregate([{\"$match\":{\"hecha\":false}},{\"$unwind\":\"$etiquetas\"},{\"$group\":{\"_id\":\"$etiquetas\",\"total\":{\"$sum\":1},\"notas\":{\"$push\":\"$_id\"}}},{\"$sort\":{\"total\":-1,\"_id\":1}}], {})\n[\n  { _id: 'casa', total: 2, notas: [ 2, 3 ] },\n  { _id: 'ocio', total: 1, notas: [ 4 ] },\n  { _id: 'urgente', total: 1, notas: [ 2 ] }\n]\nMongo: notas.aggregate([{\"$lookup\":{\"from\":\"personas\",\"localField\":\"persona\",\"foreignField\":\"_id\",\"as\":\"persona\"}},{\"$unwind\":\"$persona\"},{\"$group\":{\"_id\":\"$persona.nombre\",\"primera\":{\"$min\":\"$creada\"}}},{\"$sort\":{\"_id\":1}}], {})\n[\n  { _id: 'Ana', primera: 2026-03-01T10:00:00.000Z },\n  { _id: 'Luis', primera: 2026-03-03T10:00:00.000Z }\n]\nMongo: notas.aggregate([{\"$match\":{\"etiquetas\":\"casa\"}},{\"$facet\":{\"total\":[{\"$count\":\"n\"}],\"filas\":[{\"$sort\":{\"_id\":1}},{\"$limit\":2},{\"$project\":{\"texto\":1}}]}}], {})\n[ { n: 3 } ] [\n  { _id: 1, texto: 'Comprar pan' },\n  { _id: 2, texto: 'Llamar al banco' }\n]\nMongo: notas.find({\"persona\":1}, {})\nMongo: notas.aggregate([{\"$match\":{\"persona\":\"1\"}}], {})\n3 0\n",
+  "error": "",
+  "codigo": 0
  },
  "95711c7daa1a49": {
   "salida": "SQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 2;\ncambió: [ 'texto' ]\nSQL: UPDATE \"notas\" SET \"texto\"=$1 WHERE \"id\" = $2\ntrue function\n",
@@ -2054,6 +2789,16 @@
   "error": "",
   "codigo": 0
  },
+ "968076acfc39e1": {
+  "salida": "SQL: INSERT INTO \"notas\"(\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") VALUES (DEFAULT, $1, DEFAULT, DEFAULT, $2) RETURNING \"id\", \"hecha\", \"creada\" [ 'Pagar la luz', 3 ]\nSQL: SELECT DISTINCT \"distinctAlias\".\"Nota_id\" AS \"ids_Nota_id\" FROM (SELECT \"Nota\".\"id\" AS \"Nota_id\", \"Nota\".\"texto\" AS \"Nota_texto\", \"Nota\".\"hecha\" AS \"Nota_hecha\", \"Nota__Nota_persona\".\"nombre\" AS \"Nota__Nota_persona_nombre\" FROM \"notas\" \"Nota\" LEFT JOIN \"personas\" \"Nota__Nota_persona\" ON \"Nota__Nota_persona\".\"id\"=\"Nota\".\"persona_id\" WHERE ((\"Nota\".\"id\" = $1))) \"distinctAlias\" ORDER BY \"Nota_id\" ASC LIMIT 1 [ 5 ]\nSQL: SELECT \"Nota\".\"id\" AS \"Nota_id\", \"Nota\".\"texto\" AS \"Nota_texto\", \"Nota\".\"hecha\" AS \"Nota_hecha\", \"Nota__Nota_persona\".\"nombre\" AS \"Nota__Nota_persona_nombre\" FROM \"notas\" \"Nota\" LEFT JOIN \"personas\" \"Nota__Nota_persona\" ON \"Nota__Nota_persona\".\"id\"=\"Nota\".\"persona_id\" WHERE ( ((\"Nota\".\"id\" = $1)) ) AND ( \"Nota\".\"id\" IN (5) ) [ 5 ]\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":5,\\\"texto\\\":\\\"Pagar la luz\\\",\\\"hecha\\\":false,\\\"persona\\\":{\\\"nombre\\\":\\\"Marta\\\"}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "96cac492aeb439": {
+  "salida": "{ id: 5, texto: 'Pagar la luz' }\n{ id: 5, texto: 'Pagar la luz', hecha: true } null\ntrue false\n",
+  "error": "",
+  "codigo": 0
+ },
  "96f524ac35dc54": {
   "salida": "{ nota(id: 7) { texto largo autor { nombre } } }\n  → {\"nota\":{\"texto\":\"comprar pan\",\"largo\":11,\"autor\":{\"nombre\":\"Ana\"}}}\n{ notas(hecha: true) { id autor { nombre } } }\n  → {\"notas\":[{\"id\":\"8\",\"autor\":null}]}\n{ nota(id: 99) { texto } }\n  → {\"nota\":null}\n{ nota { texto } }\n  → [\n  'Argument \"Query.nota(id:)\" of type \"ID!\" is required, but it was not provided.'\n]\n{ nota(id: 7) }\n  → [\n  'Field \"nota\" of type \"Nota\" must have a selection of subfields. Did you mean \"nota { ... }\"?'\n]\n{ nota(id: 7) { texto \n  → [ 'Syntax Error: Expected Name, found <EOF>.' ]\n",
   "error": "",
@@ -2061,6 +2806,11 @@
  },
  "97a3bf3106510c": {
   "salida": "  (502, intento 1)\n{ nota: { texto: 'nota 1', autor: { nombre: 'Ana' } } }\nNO_DISPONIBLE — El servicio de personas no responde\nparcial: { nota: { texto: 'nota 2', autor: null } }\nSIN_SESION\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9845f9e8c09ee4": {
+  "salida": "antes de flush: undefined\nSQL: begin\nSQL: insert into \"notas\" (\"texto\", \"hecha\", \"persona_id\") values ('Pagar la luz', false, 3) returning \"id\", \"creada\"\nSQL: commit\ndespués: 5 {\"id\":3}\nSQL: begin\nSQL: update \"notas\" set \"texto\" = 'Pagar la luz y el agua', \"hecha\" = true where \"id\" = 5\nSQL: commit\nSQL: begin\nSQL: delete from \"notas\" where \"id\" in (5)\nSQL: commit\nSQL: update \"notas\" set \"hecha\" = true where \"persona_id\" = 1\n3 cambiadas\nSQL: insert into \"personas\" (\"nombre\", \"correo\") values ('Ana María', 'ana@correo.dev') on conflict (\"correo\") do update set \"nombre\" = excluded.\"nombre\" returning \"id\"\n1 Ana María\nSQL: begin\nSQL: insert into \"personas\" (\"nombre\", \"correo\") values ('Otra', 'luis@correo.dev') returning \"id\"\nSQL: rollback\n✘ UniqueConstraintViolationException 23505\n",
   "error": "",
   "codigo": 0
  },
@@ -2074,8 +2824,18 @@
   "error": "",
   "codigo": 0
  },
+ "98ed37fc839366": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\n[TypeError: fetch failed] {\n  [cause]: Error: connect ECONNREFUSED 127.0.0.1:59999\n    errno: -4078,\n    code: 'ECONNREFUSED',\n    syscall: 'connect',\n    address: '127.0.0.1',\n    port: 59999\n  }\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "99708ccabb90be": {
   "salida": "recibí 4 bytes\nrecibí 5 bytes\nya no viene nada más\n",
+  "error": "",
+  "codigo": 0
+ },
+ "999614d8402c2a": {
+  "salida": "Mongo: usuarios.insertOne({\"_id\":1,\"correo\":\"ana@correo.dev\",\"clave\":\"secreta\",\"ajustes\":{\"tema\":\"claro\"},\"redes\":{},\"__v\":0}, {})\nana@correo.dev claro ana\nMongo: usuarios.findOne({\"_id\":1}, {\"projection\":{\"clave\":0}})\n{\"ajustes\":{\"tema\":\"claro\"},\"_id\":1,\"correo\":\"ana@correo.dev\",\"redes\":{\"git\":\"ana\"},\"__v\":0} undefined\nMongo: usuarios.findOne({\"_id\":1}, {})\nsecreta\n✘ Field `corrreo` is not in schema and strict mode is set to throw.\n",
   "error": "",
   "codigo": 0
  },
@@ -2119,10 +2879,20 @@
   "error": "",
   "codigo": 0
  },
+ "9b2781e0f90d2c": {
+  "salida": "SQL: SELECT \"notas\".\"id\" AS \"id\", \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE (\"notas\".\"hecha\" = $1 AND \"notas\".\"texto\" ILIKE $2) ORDER BY \"notas\".\"id\" DESC LIMIT 10 [ false, '%l%' ]\n[\n  { id: 4, texto: 'Leer un capítulo' },\n  { id: 3, texto: 'Regar las plantas' },\n  { id: 2, texto: 'Llamar al banco' }\n]\nSQL: SELECT \"notas\".\"id\" AS \"id\" FROM \"public\".\"notas\" WHERE (\"notas\".\"hecha\" = $1 OR \"notas\".\"persona_id\" = $2) ORDER BY \"notas\".\"id\" ASC [ true, 2 ]\n[ { id: 1 }, { id: 3 } ]\nSQL: SELECT COUNT(*) AS \"total\" FROM \"public\".\"notas\" \nSQL: SELECT \"notas\".\"id\" AS \"id\" FROM \"public\".\"notas\" ORDER BY \"notas\".\"id\" ASC LIMIT 2 OFFSET 2 \n4 [ { id: 3 }, { id: 4 } ]\n✘ Cannot order Nota by \"clave\"\n",
+  "error": "",
+  "codigo": 0
+ },
  "9b58dd2edd16b8": {
   "salida": "",
   "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: connect ECONNREFUSED 127.0.0.1:4999\nEmitted 'error' event on Socket instance at:\n  errno: -4078,\n  code: 'ECONNREFUSED',\n  syscall: 'connect',\n  address: '127.0.0.1',\n  port: 4999\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "9b72d61a3f7312": {
+  "salida": "casa 3\nocio 1\nurgente 1\narchivo 0\n",
+  "error": "",
+  "codigo": 0
  },
  "9c225b2b9d85e9": {
   "salida": "118\n",
@@ -2144,8 +2914,23 @@
   "error": "",
   "codigo": 0
  },
+ "9cbc0a07c31159": {
+  "salida": "{\"nombre\":\"Ana\",\"notas\":{\"ultima\":[{\"texto\":\"Leer un capítulo\"}],\"total\":3}}\n{\"nombre\":\"Luis\",\"notas\":{\"ultima\":[{\"texto\":\"Regar las plantas\"}],\"total\":1}}\n{\"nombre\":\"Marta\",\"notas\":{\"ultima\":[],\"total\":0}}\n1 consulta\n",
+  "error": "",
+  "codigo": 0
+ },
  "9d1365d711b206": {
   "salida": "Hola, Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9d13c78fbd864d": {
+  "salida": "",
+  "error": "throw new ERR_REQUIRE_ASYNC_MODULE(filename, parent, locations);\n    ^\n\nError [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.\nRequired module: /app/config.mjs\nRequire stack:\n- /app/programa.cjs\n  code: 'ERR_REQUIRE_ASYNC_MODULE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "9d1991a8b28897": {
+  "salida": "23505 409\n23503 400\n23502 400\n22P02 400\nnull 500\n",
   "error": "",
   "codigo": 0
  },
@@ -2154,8 +2939,18 @@
   "error": "",
   "codigo": 0
  },
+ "9d80be077a5e1c": {
+  "salida": "5 null null\n5 7\n",
+  "error": "",
+  "codigo": 0
+ },
  "9d8d3386721f5c": {
   "salida": "me detengo en 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9e312b8d5aa018": {
+  "salida": "[ [ 'Una', [ 'nueva' ] ], [ 'Dos', [] ] ] 4\n",
   "error": "",
   "codigo": 0
  },
@@ -2166,6 +2961,16 @@
  },
  "9f1a8b0e5fb6d9": {
   "salida": "se fue antes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9f4e95ec5e26b0": {
+  "salida": "no le importa que ya esté\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9f757357a5a226": {
+  "salida": "SQL (tx): START TRANSACTION;\nSQL (tx): INSERT INTO \"notas\" (\"id\",\"texto\",\"hecha\",\"creada\") VALUES (DEFAULT,$1,$2,$3) RETURNING \"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\";\nSQL (tx): SELECT count(*) AS \"count\" FROM \"notas\" AS \"Nota\";\nSQL (tx): ROLLBACK;\n✔ una nota nueva empieza sin hacer\nSQL: SELECT count(*) AS \"count\" FROM \"notas\" AS \"Nota\";\n✔ y no queda nada después\n✔ sin texto no se guarda\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
   "codigo": 0
  },
@@ -2189,6 +2994,11 @@
   "error": "",
   "codigo": 0
  },
+ "a03fa3b092bc57": {
+  "salida": "No es JSON: 404 <!doctype html>\n",
+  "error": "",
+  "codigo": 0
+ },
  "a09987ee4fbbd2": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<html lang=\\\"es\\\">\\n<meta charset=\\\"utf-8\\\">\\n<title>Mis notas</title>\\n<h1>Notas (2)</h1>\\n<form method=\\\"post\\\">\\n  <label>Nueva: <input name=\\\"texto\\\" required maxlength=\\\"200\\\"></label>\\n  <button>Guardar</button>\\n</form>\\n<ul>\\n  <li>comprar pan</li>\\n  <li>&lt;script&gt;robar()&lt;/script&gt;</li>\\n</ul>\"}\n",
   "error": "",
@@ -2204,8 +3014,23 @@
   "error": "",
   "codigo": 0
  },
+ "a0a718d94b6198": {
+  "salida": "SQL: SELECT \"Nota\".\"id\" AS \"Nota_id\", \"Nota\".\"texto\" AS \"Nota_texto\", \"Nota\".\"hecha\" AS \"Nota_hecha\", \"Nota\".\"creada\" AS \"Nota_creada\", \"Nota\".\"persona_id\" AS \"Nota_persona_id\" FROM \"notas\" \"Nota\" WHERE ((\"Nota\".\"id\" = $1)) LIMIT 1 [ 2 ]\ntrue Llamar al banco\nSQL: SELECT \"Nota\".\"id\" AS \"Nota_id\", \"Nota\".\"texto\" AS \"Nota_texto\", \"Nota\".\"hecha\" AS \"Nota_hecha\", \"Nota\".\"creada\" AS \"Nota_creada\", \"Nota\".\"persona_id\" AS \"Nota_persona_id\" FROM \"notas\" \"Nota\" WHERE \"Nota\".\"id\" = $1 [ 2 ]\nSQL: START TRANSACTION \nSQL: UPDATE \"notas\" SET \"hecha\" = $1 WHERE \"id\" = $2 [ true, 2 ]\nSQL: COMMIT \nSQL: START TRANSACTION \nSQL: INSERT INTO \"notas\"(\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") VALUES (DEFAULT, $1, DEFAULT, DEFAULT, DEFAULT) RETURNING \"id\", \"hecha\", \"creada\" [ 'Pagar la luz' ]\nSQL: COMMIT \nSQL: SELECT COUNT(1) AS \"cnt\" FROM \"notas\" \"Nota\" \n5\n",
+  "error": "",
+  "codigo": 0
+ },
  "a0ca76afd5e7cd": {
   "salida": "- pan\n- leche\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a0e5a8fff38db4": {
+  "salida": "SQL: select \"personas\".\"nombre\", \"personas_notas\".\"data\" as \"notas\" from \"personas\" \"personas\" left join lateral (select coalesce(json_agg(json_build_array(\"personas_notas\".\"id\", \"personas_notas\".\"texto\") order by \"personas_notas\".\"id\" desc), '[]'::json) as \"data\" from (select * from \"notas\" \"personas_notas\" where (\"personas_notas\".\"persona_id\" = \"personas\".\"id\" and \"personas_notas\".\"hecha\" = $1) order by \"personas_notas\".\"id\" desc limit $2) \"personas_notas\") \"personas_notas\" on true order by \"personas\".\"id\" asc [ false, 2 ]\n[\n  {\n    nombre: 'Ana',\n    notas: [\n      { id: 4, texto: 'Leer un capítulo' },\n      { id: 2, texto: 'Llamar al banco' }\n    ]\n  },\n  { nombre: 'Luis', notas: [ { id: 3, texto: 'Regar las plantas' } ] },\n  { nombre: 'Marta', notas: [] }\n]\nSQL: select \"texto\" from \"notas\" where exists (select 1 from \"notas_etiquetas\" inner join \"etiquetas\" on \"etiquetas\".\"id\" = \"notas_etiquetas\".\"etiqueta_id\" where (\"notas_etiquetas\".\"nota_id\" = \"notas\".\"id\" and \"etiquetas\".\"nombre\" = $1)) [ 'urgente' ]\n[ { texto: 'Llamar al banco' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a19372fa811b0a": {
+  "salida": "{ estado: 400, campos: { nombre: 'Path `nombre` is required.' } }\n{ estado: 409, campos: { correo: 'ya existe' } }\n{ estado: 500 }\n",
   "error": "",
   "codigo": 0
  },
@@ -2224,10 +3049,45 @@
   "error": "",
   "codigo": 0
  },
+ "a2de240117e220": {
+  "salida": "SQL: INSERT INTO \"notas\" (\"id\",\"texto\",\"hecha\") VALUES (DEFAULT,$1,$2) RETURNING \"id\",\"texto\",\"hecha\";\n· Pagar la luz\nSQL: UPDATE \"notas\" SET \"hecha\"=$1 WHERE \"id\" = $2\nSQL: SELECT count(*) AS \"count\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"hecha\" = false;\n✔ Pagar la luz · pendientes: 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a2dfdcc64fb89e": {
+  "salida": "Pagar la luz 1 versión 2 true\ntrue false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a3110b246f73fb": {
+  "salida": "[ '+ 5', '~ 5: texto,hecha' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a353215a71af66": {
+  "salida": "SQL: begin \nSQL: insert into \"notas\" (\"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\") values (default, $1, default, default, default) returning \"id\" [ 'Se queda' ]\nSQL: savepoint sp1 \nSQL: insert into \"notas_etiquetas\" (\"nota_id\", \"etiqueta_id\") values ($1, $2) [ 5, 99 ]\nSQL: rollback to savepoint sp1 \n✘ notas_etiquetas_etiqueta_id_fkey\nSQL: commit \nSQL: begin \nSQL: update \"notas\" set \"hecha\" = $1 [ true ]\nSQL: select count(*) as count from \"notas\" where \"notas\".\"hecha\" = $1; [ true ]\nSQL: rollback \n✘ TransactionRollbackError\nSQL: update \"notas\" set \"hecha\" = $1 where (\"notas\".\"id\" = $2 and \"notas\".\"hecha\" = $3) returning \"id\" [ true, 2, false ]\nla terminaste tú\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a3802b9d456d21": {
+  "salida": "rutas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a38c4941896882": {
+  "salida": "",
+  "error": "return await PromisePrototypeThen(\n         ^\n\nError: ENOTEMPTY: directory not empty, rmdir 'fotos'\n    at async file:///app/borrar.mjs:3:1 {\n  errno: -4051,\n  code: 'ENOTEMPTY',\n  syscall: 'rmdir',\n  path: '/app/fotos'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "a4364bc0a37b12": {
   "salida": "",
   "error": "triggerUncaughtException(\n    ^\n\n[TypeError: fetch failed] {\n  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4999\n    errno: -4078,\n    code: 'ECONNREFUSED',\n    syscall: 'connect',\n    address: '127.0.0.1',\n    port: 4999\n  }\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "a4e000727b33da": {
+  "salida": "SQL: SELECT COUNT(*) AS \"total\" FROM \"public\".\"notas\" \nSQL: SELECT COUNT(*) AS \"hechas\" FROM \"public\".\"notas\" WHERE \"notas\".\"hecha\" = $1 [ true ]\n{ total: 4, hechas: 1 }\n",
+  "error": "",
+  "codigo": 0
  },
  "a5278b89ed0db6": {
   "salida": "43 true { persona: 1 } null\nnull { persona: 2 }\nnull\n",
@@ -2254,6 +3114,11 @@
   "error": "",
   "codigo": 0
  },
+ "a5c7ca1d43c32a": {
+  "salida": "",
+  "error": "file:///app/programa.mjs:1\nconst fs = require('node:fs');\n           ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at file:///app/programa.mjs:1:12\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "a6653462fbac73": {
   "salida": "/publico 200 2\n/privado/lista 401 \n/privado/lista 200 [\"pan\",\"té\"]\n",
   "error": "",
@@ -2264,6 +3129,16 @@
   "error": "",
   "codigo": 0
  },
+ "a73ad14deb99d2": {
+  "salida": "SQL: INSERT INTO \"public\".\"personas\" (\"nombre\", \"correo\") VALUES ($1, $2) RETURNING \"personas\".\"id\", \"personas\".\"nombre\" [ 'Eva', 'ana@correo.dev' ]\n@@{\"estado\":409,\"nombre\":\"Conflict\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"ya existe\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a79c425f7d571c": {
+  "salida": "SQL: SELECT \"id\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" IN (1, 3) AND \"Nota\".\"hecha\" = false ORDER BY \"Nota\".\"id\";\n[ 3 ]\nSQL: SELECT \"id\" FROM \"notas\" AS \"Nota\" WHERE (\"Nota\".\"hecha\" = true OR \"Nota\".\"texto\" ILIKE '%LEER%') ORDER BY \"Nota\".\"id\";\n[ 1, 4 ]\nSQL: SELECT \"id\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"creada\" >= '2026-03-02 00:00:00.000 +00:00' ORDER BY \"Nota\".\"creada\" DESC LIMIT 2;\n[ 4, 3 ]\nSQL: SELECT count(*) AS \"count\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"hecha\" = false;\nSQL: SELECT \"texto\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"hecha\" = false ORDER BY \"Nota\".\"id\" LIMIT 1;\n3 Llamar al banco\nSQL: SELECT \"hecha\", COUNT(\"id\") AS \"total\" FROM \"notas\" AS \"Nota\" GROUP BY \"hecha\" ORDER BY \"Nota\".\"hecha\";\n[ { hecha: false, total: '3' }, { hecha: true, total: '1' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "a7dc11c9979f2d": {
   "salida": "[ 'hecha 1', 'saltada', 'saltada' ]\nuy hecha 3\n",
   "error": "",
@@ -2271,6 +3146,16 @@
  },
  "a82d8bbbc5d0c9": {
   "salida": "→ GET /notas\n← 200\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":null,\"lugar\":null,\"texto\":\"Notas de Ana\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a8be4381aa80d3": {
+  "salida": "1 2 3 4\n2 3 4\n2 4\n2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a93c83a03ae4d4": {
+  "salida": "function\nprograma.mjs\nstring\n",
   "error": "",
   "codigo": 0
  },
@@ -2288,6 +3173,11 @@
   "salida": "",
   "error": "process.nextTick(() => { throw err; });\n                           ^\nRangeError [Error]: no hay raíz de un negativo\n    at MessagePort.<anonymous> (file:///app/raiz.mjs:4:20)\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "aaed887240816a": {
+  "salida": "dentro  START TRANSACTION;\ndentro  INSERT INTO \"etiquetas\" (\"id\",\"nombre\") VALUES (DEFAULT,$1) \ndentro  COMMIT;\naquí enviarías el correo\ndentro  START TRANSACTION;\ndentro  INSERT INTO \"etiquetas\" (\"id\",\"nombre\") VALUES (DEFAULT,$1) \ndentro  ROLLBACK;\n✘ me arrepentí\nfuera   SELECT count(*) AS \"count\" FROM \"etiquetas\" AS \"Etiqueta\";\n4\n",
+  "error": "",
+  "codigo": 0
  },
  "aba6692e429d87": {
   "salida": "[ 2, 4, 6, 8, 10 ]\n",
@@ -2309,6 +3199,11 @@
   "error": "",
   "codigo": 0
  },
+ "ac5b7ad151c858": {
+  "salida": "SQL: insert into \"notas\" (\"persona_id\", \"texto\") values ($1, $2) returning \"id\", \"texto\", \"hecha\" [ 3, 'Pagar la luz' ]\n{ id: 5, texto: 'Pagar la luz', hecha: false }\nSQL: select \"texto\" from \"notas\" where \"hecha\" = $1 order by \"id\" asc [ false ]\n[\n  'Llamar al banco',\n  'Regar las plantas',\n  'Leer un capítulo',\n  'Pagar la luz'\n]\nSQL: update \"notas\" set \"hecha\" = $1 where \"id\" = $2 [ true, 5 ]\n1 fila cambiada\nSQL: select \"id\" from \"notas\" where \"persona_id\" = $1 and (\"hecha\" = $2 or \"texto\" ilike $3) order by \"id\" asc [ 1, true, 'leer%' ]\n[ 1, 4 ]\nSQL: insert into \"etiquetas\" (\"nombre\") values ($1) on conflict (\"nombre\") do nothing [ 'casa' ]\nSQL: delete from \"notas\" where \"id\" = $1 [ 99 ]\n0 borradas\n",
+  "error": "",
+  "codigo": 0
+ },
  "acb6aa4ad803e6": {
   "salida": "1. pan\n2. leche\n3. uvas\n",
   "error": "",
@@ -2318,6 +3213,16 @@
   "salida": "",
   "error": "file:///app/sin-oyente.mjs:5\ndescarga.emit('error', new Error('Se cortó la conexión'));\n                       ^\n\nError: Se cortó la conexión\n    at file:///app/sin-oyente.mjs:5:24\nEmitted 'error' event at:\n    at file:///app/sin-oyente.mjs:5:10\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "adc7fa0c38abb7": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: socket hang up\nEmitted 'error' event on ClientRequest instance at:\n  code: 'ECONNRESET'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "addd3a11c69c1b": {
+  "salida": "Ana 3 1\nLuis 1 0\n1 consulta\n",
+  "error": "",
+  "codigo": 0
  },
  "ae4c31d282514b": {
   "salida": "3…\n2…\n1…\n¡vía libre!\n",
@@ -2341,6 +3246,16 @@
  },
  "af8a89befcca74": {
   "salida": "✔ PostgreSQL · base «notas», 1 + 1 = 2\n✔ MongoDB · ping: 1\n✔ Redis · PONG\n",
+  "error": "",
+  "codigo": 0
+ },
+ "afdb765185d868": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "afdd379e96cf69": {
+  "salida": "select * from \"notas\"\nselect * from \"notas\" where \"persona_id\" = $1\n",
   "error": "",
   "codigo": 0
  },
@@ -2376,6 +3291,11 @@
  },
  "b2311584ada1d2": {
   "salida": "todavía no existe\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b26779a5dd7456": {
+  "salida": "SQL: begin\nSQL: insert into \"personas\" (\"nombre\", \"correo\") values ('Eva', 'eva@correo.dev') returning \"id\"\nSQL: insert into \"notas\" (\"texto\", \"hecha\", \"persona_id\") values ('Comprar velas', false, 4), ('Hacer la tarta', false, 4) returning \"id\", \"creada\"\nSQL: commit\nSQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" = 1 limit 1\n--- lo que sabe antes de enviarlo\nupdate Nota Comprar pan y harina\n--- flush\nSQL: begin\nSQL: update \"notas\" set \"texto\" = 'Comprar pan y harina' where \"id\" = 1\nSQL: commit\n4 [ 5, 6 ]\nSQL: begin\nSQL: insert into \"personas\" (\"nombre\", \"correo\") values ('Repetida', 'ana@correo.dev') returning \"id\"\nSQL: rollback\n✘ UniqueConstraintViolationException\nSQL: select count(*) as \"count\" from \"notas\" as \"n0\"\n6\n",
   "error": "",
   "codigo": 0
  },
@@ -2424,6 +3344,11 @@
   "error": "",
   "codigo": 0
  },
+ "b54838f91866b4": {
+  "salida": "4 [ '1 Ana [casa]', '2 Ana [casa,urgente]' ]\n3 [ '3 Luis [casa]' ]\n2 [ '2 Ana [casa,urgente]', '3 Luis [casa]' ]\n0 []\n",
+  "error": "",
+  "codigo": 0
+ },
  "b56c5d6ae2ab59": {
   "salida": "{ puerto: 3000 }\nSyntaxError\n",
   "error": "",
@@ -2437,6 +3362,11 @@
  "b6ea7355681182": {
   "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: path must be absolute or specify root to res.sendFile</pre>\\n</body>\\n</html>\\n\"}\n",
   "error": "TypeError: path must be absolute or specify root to res.sendFile\n    at file:///app/relativa.mjs:4:32",
+  "codigo": 0
+ },
+ "b7884b5e92df21": {
+  "salida": "SQL: SELECT \"notas\".\"id\" AS \"id\", \"notas\".\"texto\" AS \"texto\", (SELECT coalesce(json_agg(json_build_object('nombre', \"persona__rows\".\"nombre\")), json_build_array()) AS \"persona\" FROM (SELECT \"personas\".\"nombre\" AS \"nombre\" FROM \"public\".\"personas\" WHERE \"personas\".\"id\" = \"notas\".\"persona_id\") AS \"persona__rows\") AS \"persona\", (SELECT coalesce(json_agg(json_build_object('nombre', \"etiquetas__rows\".\"nombre\") ORDER BY \"etiquetas__rows\".\"etiquetas__order_0\" ASC), json_build_array()) AS \"etiquetas\" FROM (SELECT \"etiquetas\".\"nombre\" AS \"nombre\", \"etiquetas\".\"nombre\" AS \"etiquetas__order_0\" FROM \"public\".\"etiquetas\" INNER JOIN \"public\".\"notas_etiquetas\" ON \"notas_etiquetas\".\"etiqueta_id\" = \"etiquetas\".\"id\" WHERE \"notas_etiquetas\".\"nota_id\" = \"notas\".\"id\" ORDER BY \"etiquetas\".\"nombre\" ASC) AS \"etiquetas__rows\") AS \"etiquetas\" FROM \"public\".\"notas\" WHERE \"notas\".\"hecha\" = $1 ORDER BY \"notas\".\"id\" ASC [ false ]\n[\n  {\n    id: 2,\n    texto: 'Llamar al banco',\n    persona: { nombre: 'Ana' },\n    etiquetas: [ { nombre: 'casa' }, { nombre: 'urgente' } ]\n  },\n  {\n    id: 3,\n    texto: 'Regar las plantas',\n    persona: { nombre: 'Luis' },\n    etiquetas: [ { nombre: 'casa' } ]\n  },\n  {\n    id: 4,\n    texto: 'Leer un capítulo',\n    persona: { nombre: 'Ana' },\n    etiquetas: [ { nombre: 'ocio' } ]\n  }\n]\nSQL: SELECT \"personas\".\"nombre\" AS \"nombre\", (SELECT json_build_object('value', CAST(COUNT(*) AS text)) AS \"notas\" FROM \"public\".\"notas\" WHERE \"notas\".\"persona_id\" = \"personas\".\"id\") AS \"notas\" FROM \"public\".\"personas\" ORDER BY \"personas\".\"id\" ASC \n[\n  { nombre: 'Ana', notas: 3 },\n  { nombre: 'Luis', notas: 1 },\n  { nombre: 'Marta', notas: 0 }\n]\nSQL: SELECT \"notas\".\"persona_id\" AS \"persona_id\", COUNT(*) AS \"total\" FROM \"public\".\"notas\" GROUP BY \"notas\".\"persona_id\" ORDER BY \"notas\".\"persona_id\" ASC \n[ { personaId: 1, total: 3 }, { personaId: 2, total: 1 } ]\n",
+  "error": "",
   "codigo": 0
  },
  "b841104b5fe82c": {
@@ -2474,6 +3404,11 @@
   "error": "",
   "codigo": 0
  },
+ "b92582f23719a1": {
+  "salida": "sin pedir              1 consultas · 4 notas · undefined\njoin                   1 consultas · 4 notas · Ana\njoin con take          2 consultas · 2 notas · Ana\nquery                  5 consultas · 4 notas · Ana\nen un bucle            9 consultas · 4 notas · Ana\n",
+  "error": "",
+  "codigo": 0
+ },
  "b935f8069e3d9d": {
   "salida": "",
   "error": "/app/node_modules/path-to-regexp/dist/index.js:130\n                throw new PathError(`Unexpected ${value} at index ${index - 1}`, str);\n                      ^\n\nPathError [TypeError]: Unexpected ? at index 10: /notas/:id?; visit https://git.new/pathToRegexpError for info {\n  originalPath: '/notas/:id?'\n}\n\nNode.js v26.15.1",
@@ -2491,6 +3426,11 @@
  },
  "ba9036f74c92b0": {
   "salida": "primera  [ 5, 4 ]\noffset   [ 4, 3 ]\ncursor   [ 3, 2 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "badd0c9cafc3f8": {
+  "salida": "listar: 1\nen bucle: 9 · con 100 notas serían 201\n",
   "error": "",
   "codigo": 0
  },
@@ -2516,6 +3456,11 @@
  },
  "bb5e1a2b22f9d5": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html><html lang=\\\"es\\\"><head><meta charset=\\\"utf-8\\\"><title>Notas</title><style>body { font-family: sans-serif }</style><style>.hecha { color: gray }</style></head><body><nav><a href=\\\"/\\\">Inicio</a></nav><main><h1>Notas</h1><p class=\\\"hecha\\\">✔ pan</p><p>· té</p></main><footer>Hecho con Pug</footer></body></html>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bbd43994d91408": {
+  "salida": "    START TRANSACTION\nbeforeInsert\n    INSERT INTO \"notas\"(\"id\", \"texto\", \"hech\nafterInsert Pagar la luz\n    COMMIT\nconfirmado: ahora sí, el correo\n--- save\n    START TRANSACTION\n    UPDATE \"notas\" SET \"texto\" = $1 WHERE \"i\nafterUpdate · antes: Comprar pan\n    COMMIT\nconfirmado: ahora sí, el correo\n--- update\n    UPDATE \"notas\" SET \"texto\" = $1 WHERE \"i\nafterUpdate · antes: ni idea\n--- query\n    UPDATE notas SET texto = 'A mano' WHERE \n",
   "error": "",
   "codigo": 0
  },
@@ -2546,6 +3491,11 @@
  },
  "be7981fd0591ea": {
   "salida": "Enviados: 2\nFallaron: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bf295ddfe3cecf": {
+  "salida": "SQL: SELECT \"Nota\".\"id\", \"Nota\".\"texto\", \"persona\".\"id\" AS \"persona.id\", \"persona\".\"nombre\" AS \"persona.nombre\" FROM \"notas\" AS \"Nota\" LEFT OUTER JOIN \"personas\" AS \"persona\" ON \"Nota\".\"persona_id\" = \"persona\".\"id\" WHERE \"Nota\".\"id\" = 2;\n{ texto: 'Llamar al banco', persona: { nombre: 'Ana' } }\nSQL: SELECT \"Persona\".\"id\", \"Persona\".\"nombre\", \"notas\".\"id\" AS \"notas.id\" FROM \"personas\" AS \"Persona\" INNER JOIN \"notas\" AS \"notas\" ON \"Persona\".\"id\" = \"notas\".\"persona_id\" AND \"notas\".\"hecha\" = false ORDER BY \"Persona\".\"id\";\n[ 'Ana: 2', 'Luis: 1' ]\nSQL: SELECT \"Persona\".\"id\", \"Persona\".\"nombre\", \"notas\".\"id\" AS \"notas.id\" FROM \"personas\" AS \"Persona\" LEFT OUTER JOIN \"notas\" AS \"notas\" ON \"Persona\".\"id\" = \"notas\".\"persona_id\" AND \"notas\".\"hecha\" = false ORDER BY \"Persona\".\"id\";\n[ 'Ana: 2', 'Luis: 1', 'Marta: 0' ]\nSQL: SELECT \"Persona\".\"id\", \"Persona\".\"nombre\" FROM \"personas\" AS \"Persona\" ORDER BY \"Persona\".\"id\";\nSQL: SELECT \"Nota\".* FROM (SELECT * FROM (SELECT \"id\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" = 1 ORDER BY \"Nota\".\"id\" DESC LIMIT 1) AS sub UNION ALL SELECT * FROM (SELECT \"id\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" = 2 ORDER BY \"Nota\".\"id\" DESC LIMIT 1) AS sub UNION ALL SELECT * FROM (SELECT \"id\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" = 3 ORDER BY \"Nota\".\"id\" DESC LIMIT 1) AS sub) AS \"Nota\";\n[ 'Ana: 1', 'Luis: 1', 'Marta: 0' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -2589,8 +3539,18 @@
   "error": "",
   "codigo": 0
  },
+ "c0b26b033745fc": {
+  "salida": "5 true false\ntrue false 5 consultas\n",
+  "error": "",
+  "codigo": 0
+ },
  "c1a44c37e53787": {
   "salida": "{ id: 1, texto: 'pan', justo: true }\n5 [ 'Ver' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c1cb63885e4d17": {
+  "salida": "SQL: select \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" from \"notas\" where \"notas\".\"id\" = $1 [ 2 ]\n[\n  {\n    id: 2,\n    texto: 'Llamar al banco',\n    hecha: false,\n    creada: 2026-03-02T10:00:00.000Z,\n    personaId: 1\n  }\n]\nSQL: select \"notas\".\"texto\", \"personas\".\"nombre\" from \"notas\" inner join \"personas\" on \"personas\".\"id\" = \"notas\".\"persona_id\" where \"notas\".\"hecha\" = $1 order by \"notas\".\"id\" [ false ]\n[\n  { texto: 'Llamar al banco', persona: 'Ana' },\n  { texto: 'Regar las plantas', persona: 'Luis' },\n  { texto: 'Leer un capítulo', persona: 'Ana' }\n]\n{ sql: 'select \"id\" from \"notas\" limit $1', params: [ 1 ] }\n",
   "error": "",
   "codigo": 0
  },
@@ -2629,6 +3589,11 @@
   "error": "",
   "codigo": 0
  },
+ "c450c70699de3d": {
+  "salida": "Mongo: personas.findOne({\"_id\":99}, {\"projection\":{\"_id\":1}})\ntarjeta · required · el plan pro pide tarjeta\nnombre · required · el nombre es obligatorio\nedad · min · no puede ser -3\npadrino · user defined · esa persona no existe\nMongo: personas.findOne({\"_id\":1}, {\"projection\":{\"_id\":1}})\nMongo: socios.insertOne({\"_id\":1,\"nombre\":\"Eva\",\"edad\":30,\"plan\":\"gratis\",\"padrino\":1}, {})\nMongo: socios.updateOne({\"_id\":1}, {\"$set\":{\"edad\":-3}})\nsin reglas: 1\ncon reglas: no puede ser -4\n",
+  "error": "",
+  "codigo": 0
+ },
  "c4b1a9682aea20": {
   "salida": "{ changes: 1, lastInsertRowid: 1 }\n[ [Object: null prototype] { id: 2, texto: 'llamar a Ana', hecha: 0 } ]\n2\n",
   "error": "",
@@ -2644,13 +3609,33 @@
   "error": "",
   "codigo": 0
  },
+ "c5ba2d390f5a65": {
+  "salida": "true\ntrue\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
  "c5e6b376e1f964": {
   "salida": "true false\n",
   "error": "",
   "codigo": 0
  },
+ "c5e79f9c5a471c": {
+  "salida": "¿pendientes? true\n[ 'Prioridad1772445600000', 'Titulo1772532000000' ]\n[\n  { titulo: 'Comprar pan', prioridad: 3 },\n  { titulo: 'Llamar al banco', prioridad: 1 }\n]\n[ 'creada', 'hecha', 'id', 'persona_id', 'prioridad', 'texto' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c610f6933eb252": {
+  "salida": "Mongo: personas.findOne({\"_id\":3}, {\"projection\":{\"_id\":1}})\nMongo: notas.insertOne({\"_id\":5,\"texto\":\"Pagar la luz\",\"hecha\":false,\"etiquetas\":[],\"creada\":\"2026-03-05T00:00:00.000Z\",\"persona\":3}, {})\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":\"/notas/5\",\"texto\":\"{\\\"_id\\\":5}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
  "c64fc5077a44d0": {
   "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":1,\\\"nombre\\\":\\\"casa\\\"},{\\\"id\\\":2,\\\"nombre\\\":\\\"trabajo\\\"}],\\\"total\\\":2}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c6c8e9dafca2bc": {
+  "salida": "select * from \"notas\" where \"hecha\" = false limit 1\n",
   "error": "",
   "codigo": 0
  },
@@ -2666,6 +3651,16 @@
  },
  "c7577e8bda3e4b": {
   "salida": "SQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"hecha\" = false order by \"n0\".\"id\" asc\nnada enviado todavía; save: undefined\nSQL: begin\nSQL: update \"notas\" set \"hecha\" = case when (\"id\" = 2) then true when (\"id\" = 3) then true else \"hecha\" end where \"id\" in (2, 3) returning \"id\"\nSQL: commit\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c783dd5ffbf860": {
+  "salida": "api.ejemplo.com\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c795fc3ead642e": {
+  "salida": "SQL: select \"id\", \"texto\" from \"notas\" where \"hecha\" = $1 and \"texto\" ilike $2 order by \"id\" asc limit $3\n[\n  { id: 2, texto: 'Llamar al banco' },\n  { id: 3, texto: 'Regar las plantas' }\n]\nSQL: select \"id\", \"texto\" from \"notas\" where \"hecha\" = $1 and \"texto\" ilike $2 order by \"id\" limit $3\n[\n  { id: 2, texto: 'Llamar al banco' },\n  { id: 3, texto: 'Regar las plantas' }\n]\n",
   "error": "",
   "codigo": 0
  },
@@ -2729,8 +3724,18 @@
   "error": "",
   "codigo": 0
  },
+ "cb36e0cc1f5104": {
+  "salida": "Mongo: notas.insertOne({\"_id\":5,\"texto\":\"Pagar la luz\",\"hecha\":false,\"etiquetas\":[],\"creada\":\"2026-03-05T00:00:00.000Z\",\"persona\":3}, {})\nMongo: notas.findOne({\"_id\":5}, {})\nMongo: notas.updateOne({\"_id\":5}, {\"$set\":{\"hecha\":true,\"etiquetas\":[\"casa\"]}})\nMongo: notas.updateOne({\"_id\":99}, {\"$set\":{\"hecha\":true}})\n{\n  acknowledged: true,\n  modifiedCount: 0,\n  upsertedId: null,\n  upsertedCount: 0,\n  matchedCount: 0\n}\nMongo: notas.findOneAndUpdate({\"_id\":5}, {\"$push\":{\"etiquetas\":\"urgente\"}})\nMongo: notas.findOneAndUpdate({\"_id\":5}, {\"$push\":{\"etiquetas\":\"luz\"}})\ncasa → casa, urgente, luz\nMongo: notas.deleteOne({\"_id\":5}, {})\nMongo: notas.findOne({\"_id\":5}, {})\n{ acknowledged: true, deletedCount: 1 } null\n✘ CastError _id\nMongo: notas.findOne({\"_id\":99}, {})\n✘ DocumentNotFoundError\n",
+  "error": "",
+  "codigo": 0
+ },
  "cb54db57375dce": {
   "salida": "/ 303 /\n/ 303 /\n/1/borrar 303 /\n<li>2 té</li>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cbc6a8e6d5350a": {
+  "salida": "1\n6\nvaya true\n",
   "error": "",
   "codigo": 0
  },
@@ -2739,8 +3744,18 @@
   "error": "",
   "codigo": 0
  },
+ "cc1833a869d1f9": {
+  "salida": "SQL: INSERT INTO \"public\".\"notas\" (\"texto\") VALUES ($1) RETURNING \"notas\".\"id\", \"notas\".\"texto\" [ 'Se queda' ]\nSQL: INSERT INTO \"public\".\"notas_etiquetas\" (\"nota_id\", \"etiqueta_id\") VALUES ($1, $2) RETURNING \"notas_etiquetas\".\"etiqueta_id\", \"notas_etiquetas\".\"nota_id\" [ 5, 1 ]\n{ id: 5, texto: 'Se queda' }\nSQL: INSERT INTO \"public\".\"notas\" (\"texto\") VALUES ($1) RETURNING \"notas\".\"id\", \"notas\".\"texto\" [ 'Se deshace' ]\nSQL: INSERT INTO \"public\".\"notas_etiquetas\" (\"nota_id\", \"etiqueta_id\") VALUES ($1, $2) RETURNING \"notas_etiquetas\".\"etiqueta_id\", \"notas_etiquetas\".\"nota_id\" [ 6, 99 ]\n✘ notas_etiquetas_etiqueta_id_fkey\nSQL: INSERT INTO \"public\".\"notas\" (\"texto\") VALUES ($1) RETURNING \"notas\".\"creada\", \"notas\".\"hecha\", \"notas\".\"id\", \"notas\".\"persona_id\", \"notas\".\"texto\" [ 'La de fuera' ]\nSQL: INSERT INTO \"public\".\"notas\" (\"texto\") VALUES ($1) RETURNING \"notas\".\"creada\", \"notas\".\"hecha\", \"notas\".\"id\", \"notas\".\"persona_id\", \"notas\".\"texto\" [ 'La de dentro' ]\n✘ mejor no\nSQL: SELECT \"notas\".\"texto\" AS \"texto\" FROM \"public\".\"notas\" WHERE \"notas\".\"id\" > $1 ORDER BY \"notas\".\"id\" ASC [ 4 ]\n[ { texto: 'Se queda' }, { texto: 'La de fuera' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "cc2ec47c3dff52": {
   "salida": "{\"hola\":\"Ana\",\"idioma\":\"es\"}\n{\"hola\":\"Luis\",\"idioma\":\"en\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cc3ac00acb3903": {
+  "salida": "[ 'nombre: entre 2 y 30 letras', 'correo: no es válido' ]\n[] 3\n",
   "error": "",
   "codigo": 0
  },
@@ -2759,8 +3774,23 @@
   "error": "",
   "codigo": 0
  },
+ "ccc7553b089004": {
+  "salida": "SQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"id\" in (1, 2, 3) order by \"n0\".\"id\" asc\n--- todavía no ha salido nada\nSQL: begin\nSQL: insert into \"notas\" (\"texto\", \"hecha\", \"persona_id\") values ('Pagar la luz', false, 3) returning \"id\", \"creada\"\nSQL: update \"notas\" set \"texto\" = case when (\"id\" = 1) then 'Comprar pan integral' else \"texto\" end, \"hecha\" = case when (\"id\" = 2) then true else \"hecha\" end where \"id\" in (1, 2) returning \"id\"\nSQL: delete from \"notas\" where \"id\" in (3)\nSQL: commit\n--- otro flush, sin cambios\n",
+  "error": "",
+  "codigo": 0
+ },
  "cd1587d5f344fd": {
   "salida": "/notas 200\n/notas/ 200\n/NOTAS 200\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cd3c32f4973ca6": {
+  "salida": "SQL: INSERT INTO \"public\".\"notas\" (\"texto\") VALUES ($1) RETURNING \"notas\".\"id\", \"notas\".\"hecha\", \"notas\".\"persona_id\" [ 'Pagar la luz' ]\n{ id: 5, hecha: false, personaId: null }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cdb6f77c15c947": {
+  "salida": "{ id: 5, texto: 'Pagar la luz', hecha: false }\n{ id: 5, texto: 'Pagar la luz', hecha: true } null\ntrue false undefined\n",
   "error": "",
   "codigo": 0
  },
@@ -2771,6 +3801,21 @@
  },
  "ce04c06b706d4c": {
   "salida": "intento 1: respondió 503\nintento 2: respondió 503\n200 aquí estoy\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ce6c39b4c5c405": {
+  "salida": "SQL: select count(*) as count from \"notas\" where (\"notas\".\"hecha\" = $1 and \"notas\".\"texto\" ilike $2); [ false, '%l%' ]\nSQL: select \"id\", \"texto\" from \"notas\" where (\"notas\".\"hecha\" = $1 and \"notas\".\"texto\" ilike $2) order by \"notas\".\"texto\", \"notas\".\"id\" limit $3 [ false, '%l%', 2 ]\n3 [\n  { id: 4, texto: 'Leer un capítulo' },\n  { id: 2, texto: 'Llamar al banco' }\n]\nSQL: select \"id\" from \"notas\" where (\"notas\".\"hecha\" = $1 or \"notas\".\"persona_id\" is null) order by \"notas\".\"creada\" desc [ true ]\n[ { id: 1 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cf5eac0689824d": {
+  "salida": "",
+  "error": "validateString(arg, 'path');\n      ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"path\" argument must be of type string. Received undefined\n    at file:///app/programa.mjs:3:1 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "cf6c01a4fcd8af": {
+  "salida": "  gancho: [ 'texto' ]\nSQL: INSERT INTO \"notas\" (\"id\",\"texto\",\"hecha\",\"creada\") VALUES (DEFAULT,$1,$2,$3) RETURNING \"id\",\"texto\",\"hecha\",\"creada\",\"persona_id\";\n[Pagar la luz]\ndesde la tabla:\nSQL: UPDATE \"notas\" SET \"texto\"=$1 WHERE \"id\" = $2\nSQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 5;\n[  sin limpiar ]\ndesde la tabla, fila a fila:\nSQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 5;\n  gancho: [ 'texto' ]\nSQL: UPDATE \"notas\" SET \"texto\"=$1 WHERE \"id\" = $2\nSQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 5;\n[limpio]\n400 nombre\nSQL: INSERT INTO \"personas\" (\"id\",\"nombre\",\"correo\") VALUES (DEFAULT,$1,$2) RETURNING \"id\",\"nombre\",\"correo\";\n409 correo\n",
   "error": "",
   "codigo": 0
  },
@@ -2789,6 +3834,11 @@
   "error": "",
   "codigo": 0
  },
+ "d075b5e661c877": {
+  "salida": "listo\n",
+  "error": "",
+  "codigo": 0
+ },
  "d0c04711bb8396": {
   "salida": "✔ crear y leer\n✔ sin sesión no se crea\n✔ lo ajeno no se ve por ningún camino\n✔ diez notas, una sola búsqueda de autores\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
@@ -2796,6 +3846,11 @@
  },
  "d13e22a3615bf9": {
   "salida": "{\n  sql: 'INSERT INTO \"notas\" (\"texto\", \"hecha\") VALUES ($1, $2) RETURNING *',\n  valores: [ \"D'Artagnan\", false ]\n}\nINSERT INTO \"personas\" (\"nombre\") VALUES ($1) RETURNING *\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d16e7601a5af31": {
+  "salida": "[ 3, 3, 3, 3 ]\n[ 'notas_pkey', 'notas_prioridad_index' ]\n✘ 23502\nfalse\n",
   "error": "",
   "codigo": 0
  },
@@ -2814,8 +3869,28 @@
   "error": "",
   "codigo": 0
  },
+ "d218294bc5ad84": {
+  "salida": "3 3 29\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d2247a593112f4": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/app/sumar' imported from /app/programa.mjs {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///app/sumar'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "d2e647bb6ae737": {
   "salida": "@@{\"estado\":400,\"nombre\":\"Bad Request\",\"tipo\":\"application/problem+json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"title\\\":\\\"El límite no vale\\\",\\\"status\\\":400,\\\"detail\\\":\\\"limite: debe ser 100 o menos; llegó 500\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d2e6843d98a7d4": {
+  "salida": "pg        1 consulta(s) · 2 Ana [casa,urgente] · 3 Luis [casa]\nkysely    1 consulta(s) · 2 Ana [casa,urgente] · 3 Luis [casa]\ndrizzle   1 consulta(s) · 2 Ana [casa,urgente] · 3 Luis [casa]\nmikro     2 consulta(s) · 2 Ana [casa,urgente] · 3 Luis [casa]\nmongoose  2 consulta(s) · 2 Ana [casa,urgente] · 3 Luis [casa]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d3c0d45a967a0e": {
+  "salida": "[\n  { persona: 'Ana', texto: 'Leer un capítulo' },\n  { persona: 'Luis', texto: 'Regar las plantas' }\n]\n3\n",
   "error": "",
   "codigo": 0
  },
@@ -2823,6 +3898,16 @@
   "salida": "✔ lo que dice una persona lo oyen todas\n✔ un mensaje vacío no se difunde\n✔ un mensaje roto no tira el servidor\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
   "error": "",
   "codigo": 0
+ },
+ "d452eaacbdc1f6": {
+  "salida": "SQL: START TRANSACTION \nSQL: INSERT INTO \"etiquetas\"(\"id\", \"nombre\") VALUES (DEFAULT, $1) RETURNING \"id\" [ 'dentro' ]\nSQL: INSERT INTO \"etiquetas\"(\"id\", \"nombre\") VALUES (DEFAULT, $1) RETURNING \"id\" [ 'por fuera' ]\nSQL: ROLLBACK \n✘ algo falló\nSQL: SELECT \"Etiqueta\".\"id\" AS \"Etiqueta_id\", \"Etiqueta\".\"nombre\" AS \"Etiqueta_nombre\" FROM \"etiquetas\" \"Etiqueta\" ORDER BY \"Etiqueta\".\"id\" ASC \n[ 'casa', 'urgente', 'ocio', 'por fuera' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d4812a9f624db8": {
+  "salida": "sigo\n",
+  "error": "new UnhandledPromiseRejection(reason);\n      ^\n\nUnhandledPromiseRejection: This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). The promise rejected with the reason \"disco lleno\".\n  code: 'ERR_UNHANDLED_REJECTION'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "d4cdcd6e11139e": {
   "salida": "con Atomics: 20000000\ncon ++, ¿llegó a 20 millones? false\n",
@@ -2864,6 +3949,11 @@
   "error": "",
   "codigo": 0
  },
+ "d657d784c27305": {
+  "salida": "",
+  "error": "file:///app/programa.mjs:4\ntarea.emit('error', new Error('se cortó'));\n                    ^\n\nError: se cortó\n    at file:///app/programa.mjs:4:21\nEmitted 'error' event at:\n    at file:///app/programa.mjs:4:7\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "d68ea4c8c6ad41": {
   "salida": "200 null <h1>La tienda</h1>\n200 null [{\"id\":1,\"nombre\":\"pan\",\"precio\":2},{\"id\":2,\"nombre\":\"queso\",\"precio\":9},{\"id\":3,\"nombre\":\"té\",\"precio\":4}]\n200 null [{\"id\":1,\"nombre\":\"pan\",\"precio\":2},{\"id\":3,\"nombre\":\"té\",\"precio\":4}]\n200 null {\"id\":2,\"nombre\":\"queso\",\"precio\":9}\n404 null {\"error\":\"No existe\"}\n301 null → /\n",
   "error": "",
@@ -2873,6 +3963,11 @@
   "salida": "",
   "error": "/app/node_modules/pug-error/lib/index.js:34\n    var err = new Error(fullMessage);\n              ^\n\nError: Pug:4:1\n    2| ul\n    3|     li pan\n  > 4|   li té\n-------^\n    5| \n\nInconsistent indentation. Expecting either 0 or 4 spaces/tabs.\n  code: 'PUG:INCONSISTENT_INDENTATION',\n  msg: 'Inconsistent indentation. Expecting either 0 or 4 spaces/tabs.',\n  line: 4,\n  column: 1,\n  filename: undefined,\n  src: '\\nul\\n    li pan\\n  li té\\n',\n  toJSON: [Function (anonymous)]\n}\n\nNode.js v26.15.1",
   "codigo": 1
+ },
+ "d6c1194bb61436": {
+  "salida": "{ id: 5 }\n[ 'Leer un capítulo', 'Ordenar libros' ] [ 'Llamar al banco' ] []\n",
+  "error": "",
+  "codigo": 0
  },
  "d7c81be92a0608": {
   "salida": "Avisos encendidos\n",
@@ -2889,6 +3984,11 @@
   "error": "triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\n[TypeError: fetch failed] {\n  [cause]: HTTPParserError: Response does not match the HTTP/1.1 protocol (Expected HTTP/, RTSP/ or ICE/)\n    code: undefined,\n    data: '<h1>Hola</h1>'\n  }\n}\n\nNode.js v26.15.1",
   "codigo": 1
  },
+ "d83db01eb95391": {
+  "salida": "2\n1 update\n3\n",
+  "error": "",
+  "codigo": 0
+ },
  "d88357f8bfc740": {
   "salida": "",
   "error": "file:///app/suelta.mjs:4\nconst enviarCorreo = async () => { throw new Error('correo caído'); };\n                                         ^\n\nError: correo caído\n    at enviarCorreo (file:///app/suelta.mjs:4:42)\n    at file:///app/suelta.mjs:7:3\n\nNode.js v26.15.1",
@@ -2903,6 +4003,11 @@
   "salida": "{ id: 1, texto: 'pan', hecha: true }\n{ id: 1, texto: 'pan de molde', hecha: true }\nundefined true false undefined\n",
   "error": "",
   "codigo": 0
+ },
+ "d92820ebbb028a": {
+  "salida": "",
+  "error": "Warning: Failed to load the ES module: /app/programa.cjs. Make sure to set \"type\": \"module\" in the nearest package.json file or use the .mjs extension.\n/app/programa.cjs:1\nimport { readFileSync } from 'node:fs';\n^^^^^^\n\nSyntaxError: Cannot use import statement outside a module\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "d961f0ab3a8450": {
   "salida": "cada rato     ¡Hola! muchas peticiones\nespera larga  ¡Hola! 1 petición\nSSE           ¡Hola! 1 petición\n",
@@ -2941,6 +4046,11 @@
  },
  "db26a63d7f9c31": {
   "salida": "primero\nsegundo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "db3cf3f511bd72": {
+  "salida": "set names 'utf8';\n\nalter table \"tareas\" add \"prioridad\" int not null default 3;\nalter table \"tareas\" rename column \"texto\" to \"titulo\";\n[{\"id\":1,\"titulo\":\"Pagar la luz\",\"prioridad\":3}]\n",
   "error": "",
   "codigo": 0
  },
@@ -2984,6 +4094,11 @@
   "error": "",
   "codigo": 0
  },
+ "dd1943ea538c4f": {
+  "salida": "listo\n",
+  "error": "",
+  "codigo": 0
+ },
  "dd66759ab37b34": {
   "salida": "Lista: 1,2,3\nLista: [ 1, 2, 3 ]\n",
   "error": "",
@@ -2991,6 +4106,11 @@
  },
  "dd6a284a666210": {
   "salida": "✔ crea y devuelve dónde quedó\n✔ no deja pasar del máximo\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ddb978875c05d9": {
+  "salida": "0\n",
   "error": "",
   "codigo": 0
  },
@@ -3039,13 +4159,28 @@
   "error": "",
   "codigo": 0
  },
+ "e0131614030b62": {
+  "salida": "[ 'de Ana', 'de Luis' ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "e0221208796210": {
   "salida": "125000\n",
   "error": "",
   "codigo": 0
  },
+ "e077031d30bbf4": {
+  "salida": "",
+  "error": "ErrorCaptureStackTrace(err);\n      ^\n\nError: ENOENT: no such file or directory, open 'datos/lista.txt'\n    at async file:///app/leer.mjs:3:1 {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/datos/lista.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "e0a5e64c55412a": {
   "salida": "{\"texto\":\"pan\",\"id\":99}\n{\"texto\":\"pan\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e0a67f6a3de769": {
+  "salida": "2 3 6\n[ { producto: 'Pan', unidades: 5 }, { producto: 'Sal', unidades: 1 } ]\n[ 'lineas.2.unidades' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -3066,6 +4201,11 @@
  },
  "e12c5113775e71": {
   "salida": "PAN: 2,50 €\nTÉ &lt;VERDE&gt;: 4,00 €\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e1889ee4eec822": {
+  "salida": "[ 'texto' ] [] null\nPan integral\n",
   "error": "",
   "codigo": 0
  },
@@ -3109,6 +4249,11 @@
   "error": "",
   "codigo": 0
  },
+ "e35d2d22ac7124": {
+  "salida": "[2,true,\"{\\\"id\\\":0,\\\"texto\\\":\\\"Prueba\\\",\\\"persona\\\":\\\"Marta\\\",\\\"etiquetas\\\":[]}\",null,false,0]\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
  "e3eb27e0b61889": {
   "salida": "uno\nlatido\ndos\nlatido\ntres\nfin\n",
   "error": "",
@@ -3134,6 +4279,11 @@
   "error": "",
   "codigo": 0
  },
+ "e5264913ef7d83": {
+  "salida": "",
+  "error": "href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at file:///app/direccion.mjs:1:1 {\n  code: 'ERR_INVALID_URL',\n  input: '/notas?pagina=2'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "e5ab75d553372c": {
   "salida": "mundo\n",
   "error": "",
@@ -3146,6 +4296,11 @@
  },
  "e60a19636bb2be": {
   "salida": "{\"pendientes\":[{\"id\":\"1\",\"texto\":\"pan\"}],\"hechas\":[{\"id\":\"2\",\"texto\":\"pan rallado\"}]}\n{\"pendientes\":[{\"id\":\"1\",\"texto\":\"pan\",\"creada\":\"hoy\"}],\"hechas\":[{\"id\":\"2\",\"texto\":\"pan rallado\",\"creada\":\"hoy\"},{\"id\":\"3\",\"texto\":\"té\",\"creada\":\"hoy\"}]}\nerror\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e652e7fdb2078e": {
+  "salida": "movido\n",
   "error": "",
   "codigo": 0
  },
@@ -3186,6 +4341,11 @@
  },
  "e85243f7c15f89": {
   "salida": "EJS         <ul><li class=\"hecha\">pan</li><li>té</li></ul>\nPug         <ul><li class=\"hecha\">pan</li><li>té</li></ul>\nHandlebars  <ul><li class=\"hecha\">pan</li><li>té</li></ul>\n\n¿Iguales? true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e8b30cf38bcad7": {
+  "salida": "SQL: select \"texto\", \"creada\" from \"notas\" where \"notas\".\"hecha\" = $1 order by \"notas\".\"creada\" desc limit $2 [ false, 2 ]\n[\n  { texto: 'Leer un capítulo', creada: 2026-03-04T10:00:00.000Z },\n  { texto: 'Regar las plantas', creada: 2026-03-03T10:00:00.000Z }\n]\n",
   "error": "",
   "codigo": 0
  },
@@ -3304,8 +4464,18 @@
   "error": "",
   "codigo": 0
  },
+ "ecf0f1e90e534e": {
+  "salida": "Mongo: notas.findOne({\"_id\":1}, {})\n1\nMongo: personas.find({\"_id\":{\"$in\":[1]}}, {\"projection\":{\"nombre\":1}})\nAna 1\nMongo: personas.find({}, {\"sort\":{\"_id\":1}})\nMongo: notas.find({\"hecha\":false,\"persona\":{\"$in\":[1,2,3]}}, {\"sort\":{\"_id\":1},\"projection\":{\"texto\":1,\"persona\":1}})\nAna [ 'Llamar al banco', 'Leer un capítulo' ]\nLuis [ 'Regar las plantas' ]\nMarta []\nMongo: notas.find({}, {\"sort\":{\"_id\":1}})\nMongo: personas.find({\"nombre\":\"Luis\",\"_id\":{\"$in\":[1,2]}}, {})\n[ undefined, undefined, 'Luis', undefined ]\nMongo: personas.deleteOne({\"_id\":2}, {})\nMongo: notas.findOne({\"_id\":3}, {})\nMongo: notas.findOne({\"_id\":3}, {})\nMongo: personas.find({\"_id\":{\"$in\":[2]}}, {})\n2 null\n",
+  "error": "",
+  "codigo": 0
+ },
  "ed140f050d8a56": {
   "salida": "Ana 2\nLuis 1\nMarta 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ed71ac992c0e7a": {
+  "salida": "{ id: 5, texto: 'Pagar la luz' }\ntrue false\n[ 'Regar las plantas', 'Leer un capítulo', 'Pagar la luz' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -3313,6 +4483,11 @@
   "salida": "┌─────────┬─────────┬────────┐\n│ (index) │ nombre  │ precio │\n├─────────┼─────────┼────────┤\n│ 0       │ 'pan'   │ 3      │\n│ 1       │ 'queso' │ 9      │\n└─────────┴─────────┴────────┘\n",
   "error": "",
   "codigo": 0
+ },
+ "ee465ecc127c7a": {
+  "salida": "",
+  "error": "const bytesRead = (await PromisePrototypeThen(\n                       ^\n\nError: EISDIR: illegal operation on a directory, read\n    at async file:///app/leer.mjs:3:1 {\n  errno: -4068,\n  code: 'EISDIR',\n  syscall: 'read'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
  },
  "ee63abb338448c": {
   "salida": "solo hechas\n",
@@ -3339,6 +4514,11 @@
   "error": "",
   "codigo": 0
  },
+ "f03735dd3a46f4": {
+  "salida": "[\n  { nombre: 'Ana', total: 3 },\n  { nombre: 'Luis', total: 1 },\n  { nombre: 'Marta', total: 0 }\n]\n[ { nombre: 'Ana', total: 3 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
  "f04e12c660b8fc": {
   "salida": "guardar pedido\n404\n",
   "error": "",
@@ -3346,6 +4526,11 @@
  },
  "f0ad59e9dde2ac": {
   "salida": "POST /entrar 200\nGET /notas 200 {\"de\":\"ana\"}\nPOST /renovar 200\n  ¡código repetido! Familia anulada\nPOST /renovar 401\nPOST /renovar 401\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f1996df8be25e6": {
+  "salida": "{\"titulo\":\"Pan\",\"estado\":\"nueva\",\"prioridad\":3,\"etiquetas\":[\"a\",\"2\"],\"lugar\":{\"ciudad\":\"Lima\",\"piso\":4}}\n[ 'estado', 'titulo' ]\n",
   "error": "",
   "codigo": 0
  },
@@ -3359,6 +4544,11 @@
   "error": "",
   "codigo": 0
  },
+ "f2f6f81e71d5b1": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\nerror: invalid input syntax for type integer: \"p.id\"\n    at async file:///app/referencia.mjs:5:1\n    at async file:///app/referencia.mjs:5:1 {\n  length: 147,\n  severity: 'ERROR',\n  code: '22P02',\n  detail: undefined,\n  hint: undefined,\n  position: undefined,\n  internalPosition: undefined,\n  internalQuery: undefined,\n  where: \"unnamed portal parameter $1 = '...'\",\n  schema: undefined,\n  table: undefined,\n  column: undefined,\n  dataType: undefined,\n  constraint: undefined,\n  file: 'numutils.c',\n  line: '617',\n  routine: 'pg_strtoint32_safe'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "f308cca7c70513": {
   "salida": "&lt;b&gt;pan &amp; &quot;queso&quot;&lt;/b&gt;\nd&#39;hoy &amp;lt; 42\n",
   "error": "",
@@ -3371,6 +4561,11 @@
  },
  "f33ce0d3f45ec3": {
   "salida": "{ titulo: 'Momo' }\nLa API respondió 404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f3547ba8d2391d": {
+  "salida": "playa.txt archivo\n",
   "error": "",
   "codigo": 0
  },
@@ -3409,6 +4604,16 @@
   "error": "",
   "codigo": 0
  },
+ "f6285a4cdf5b65": {
+  "salida": "{ id: 3, texto: 'Regar las plantas', persona: 'Luis' } null\n{ id: 5, texto: 'Pagar la luz', persona: 'Marta' } false\n{ id: 6, texto: 'De nadie', persona: null }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f663b70aef8a60": {
+  "salida": "",
+  "error": "/app/node_modules/pg-protocol/dist/parser.js:306\n        : new messages_1.DatabaseError(messageValue, LATEINIT_LENGTH, name);\n          ^\n\nerror: select \"persona_id\", \"texto\", count(*) from \"notas\" group by \"persona_id\" - column \"notas.texto\" must appear in the GROUP BY clause or be used in an aggregate function\n  length: 178,\n  severity: 'ERROR',\n  code: '42803',\n  detail: undefined,\n  hint: undefined,\n  position: '22',\n  internalPosition: undefined,\n  internalQuery: undefined,\n  where: undefined,\n  schema: undefined,\n  table: undefined,\n  column: undefined,\n  dataType: undefined,\n  constraint: undefined,\n  file: 'parse_agg.c',\n  line: '1557',\n  routine: 'substitute_grouped_columns_mutator'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
  "f66713f3ea77b0": {
   "salida": "{ puerto: 3000, api: Clave(****) }\n",
   "error": "",
@@ -3424,8 +4629,23 @@
   "error": "",
   "codigo": 0
  },
+ "f72d9bf16a4cd1": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"[{\\\"id\\\":2,\\\"texto\\\":\\\"Llamar al banco\\\",\\\"persona\\\":\\\"Ana\\\",\\\"etiquetas\\\":[\\\"casa\\\",\\\"urgente\\\"]},{\\\"id\\\":3,\\\"texto\\\":\\\"Regar las plantas\\\",\\\"persona\\\":\\\"Luis\\\",\\\"etiquetas\\\":[\\\"casa\\\"]}]\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f7b5d82056d832": {
+  "salida": "{ puerto: 3000 }\n",
+  "error": "",
+  "codigo": 0
+ },
  "f7f1fbbb738bf4": {
   "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":{\\\"codigo\\\":\\\"no_existe\\\",\\\"mensaje\\\":\\\"Esa nota no existe\\\"}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f87058b0691013": {
+  "salida": "{ id: 5, texto: 'Pagar la luz' }\nnull 1 0\ntrue false\n",
   "error": "",
   "codigo": 0
  },
@@ -3479,6 +4699,16 @@
   "error": "",
   "codigo": 0
  },
+ "fd860173c78aaf": {
+  "salida": "5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fdc8c26c7254be": {
+  "salida": "{ texto: 'Regar las plantas', persona: 'Luis', etiquetas: [ 'casa' ] } { texto: 'De nadie', persona: null, etiquetas: [] } null\n¿pide el correo? false\n",
+  "error": "",
+  "codigo": 0
+ },
  "fe4f7ec41cb573": {
   "salida": "intento 6 → 429, espera 60 s\n[ { value: 'Marta', score: 150 }, { value: 'Luis', score: 140 } ]\nOK\nnull\n",
   "error": "",
@@ -3516,6 +4746,11 @@
  },
  "ff9b3dbb050ff6": {
   "salida": "pasó un rato\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ffb88722ad6dec": {
+  "salida": "eva@correo.dev E A\nnotNull Violation: Contacto.nombre cannot be null\n",
   "error": "",
   "codigo": 0
  }

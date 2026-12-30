@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 const { Schema, model } = mongoose;
 
 // Enseña cada operación que sale hacia MongoDB
-mongoose.set('debug', (coleccion, operacion, ...datos) => console.log(`Mongo: ${coleccion}.${operacion}(${datos.slice(0, 2).map((d) => JSON.stringify(d)).join(', ')})`));
+mongoose.set('debug', (coleccion, operacion, ...datos) => console.log(`Mongo: ${coleccion}.${operacion}(${datos.slice(0, 2).map((d) => JSON.stringify(d, (k, v) => (k === 'session' ? undefined : v))).join(', ')})`));
 mongoose.set('autoIndex', false);
 
 export const Persona = model('Persona', new Schema({

@@ -16,7 +16,9 @@
     "preview": "astro preview",
     "astro": "astro",
     "chuleta": "node herramientas/chuleta.mjs",
-    "enlaces": "node herramientas/enlaces.mjs"
+    "enlaces": "node herramientas/enlaces.mjs",
+    "fichas": "node herramientas/fichas.mjs",
+    "apoyo": "node herramientas/apoyo.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",

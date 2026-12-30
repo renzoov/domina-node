@@ -1,0 +1,76 @@
+# Novedades por versión, de la más nueva a la más vieja. Fuente: el registro de cambios de Node y el calendario de nodejs/Release.
+revisado: 30 de diciembre de 2026
+versiones:
+  - n: 27
+    estado: En pruebas
+    fechas: Alpha desde octubre de 2026. Sale el 22 de abril de 2027 y pasa a LTS en octubre.
+    dice: La primera con el calendario nuevo, de una versión al año. Desde ella, todas llegan a LTS.
+    l: 0-7
+  - n: 26
+    estado: LTS, la de este curso
+    fechas: Salió el 5 de mayo de 2026. LTS desde el 28 de octubre. Con arreglos hasta abril de 2029.
+    dice: Fechas modernas sin instalar nada y varias piezas que antes pedían un paquete.
+    trae:
+      - ['`Temporal`', 'Fechas y horas sin las trampas de `Date`.', "const fin = Temporal.PlainDate.from('2026-01-31').add({ months: 1 });\nconsole.log(fin.toString());", '2026-02-28', 18-5]
+      - ['`Map.getOrInsert`', 'Lee un valor y, si no está, lo crea.', "const grupos = new Map();\ngrupos.getOrInsert('casa', []).push('pan');\nconsole.log(grupos.get('casa'));", "[ 'pan' ]"]
+      - ['`Iterator.concat`', 'Recorre varias listas seguidas sin juntarlas.', "console.log([...Iterator.concat([1, 2], new Set([3]))]);", '[ 1, 2, 3 ]']
+      - ['`util.debounce` y `util.throttle`', 'Una junta las llamadas seguidas en una; la otra pone un máximo por segundo. Desde la 26.10.', "import { throttle } from 'node:util';\n\nconsole.log(typeof throttle(() => {}, 2, 1000));", function, 5-5]
+    ademas:
+      - '`node:sqlite` es candidato a estable. La clase se llama ahora `Database`; `DatabaseSync` sigue funcionando.'
+      - 'Archivos `.zip` en `node:zlib` (26.8) y medidas con `node:bench` (26.9), los dos en prueba.'
+    fuera:
+      - '`--experimental-transform-types`: para `enum` y decoradores hace falta `tsx` o compilar.'
+      - '`response.writeHeader()`: se llama `writeHead()`.'
+      - 'Los módulos `_stream_readable` y parecidos: usa `node:stream`.'
+      - '`module.register()` avisa de que desaparecerá.'
+  - n: 25
+    estado: Terminada
+    fechas: De octubre de 2025 a junio de 2026. Era impar, así que nunca fue LTS.
+    dice: Sus cambios están en la 26.
+    trae:
+      - ['Bytes a texto y vuelta', '`Uint8Array` convierte a base64 y hexadecimal.', "console.log(new Uint8Array([104, 105]).toBase64());", aGk=, 6-2]
+    ademas:
+      - '`localStorage` existe en Node, si le das un archivo con `--localstorage-file`.'
+      - 'Los permisos cubren también la red: `--allow-net`.'
+      - 'Un ejecutable en un solo paso: `node --build-sea`.'
+      - 'Los tipos de TypeScript y `require` de un ESM pasan a estables.'
+    fuera:
+      - '`fs.rmdir` con `recursive`: usa `fs.rm`.'
+      - '`SlowBuffer` y `fs.F_OK`: usa `Buffer` y `fs.constants.F_OK`.'
+  - n: 24
+    estado: LTS, en mantenimiento
+    fechas: Salió el 6 de mayo de 2025. Con arreglos hasta abril de 2028.
+    dice: Limpieza automática con `using` y pruebas más cómodas.
+    trae:
+      - ['`using`', 'Cierra algo solo al salir del bloque.', "{\n  using archivo = { [Symbol.dispose]: () => console.log('cerrado') };\n  console.log('trabajo');\n}", "trabajo\ncerrado"]
+      - ['`URLPattern` sin importar', 'Compara direcciones con un modelo.', "const ruta = new URLPattern({ pathname: '/notas/:id' });\nconsole.log(ruta.test('http://localhost/notas/7'));", 'true', 10-2]
+      - ['`RegExp.escape`', 'Usa un texto del usuario dentro de una expresión regular.', "console.log(new RegExp(RegExp.escape('c++')).test('uso c++'));", 'true']
+      - ['`Error.isError`', 'Dice si algo es un error de verdad.', "console.log(Error.isError(new TypeError()), Error.isError('no'));", true false, 4-8]
+    ademas:
+      - 'npm 11.'
+      - '`node:test` espera solo a las pruebas que van dentro de otras.'
+      - '`AsyncLocalStorage` cuesta menos.'
+      - '`fs.glob` es estable.'
+    fuera:
+      - '`url.parse()` avisa: usa `new URL()`.'
+      - 'Pasar `args` junto con `shell: true` en `spawn` avisa: es peligroso.'
+  - n: 22
+    estado: LTS, termina pronto
+    fechas: Salió el 24 de abril de 2024. **Sus arreglos acaban en abril de 2027.**
+    dice: La que juntó CommonJS y ESM, y la primera que ejecuta TypeScript. Si sigues en ella, planea el cambio.
+    trae:
+      - ['Métodos de los iteradores', '`map`, `filter` y `take` sin crear listas intermedias.', "const pares = new Set([1, 2, 3, 4]).values().filter((n) => n % 2 === 0);\nconsole.log([...pares]);", '[ 2, 4 ]']
+      - ['Operaciones con conjuntos', '`union`, `intersection` y `difference`.', "console.log(new Set([1, 2]).union(new Set([2, 3])));", 'Set(3) { 1, 2, 3 }']
+    ademas:
+      - '`require` puede cargar ESM (desde la 22.12).'
+      - 'Ejecuta archivos `.ts` (desde la 22.18).'
+      - '`node:sqlite` sin opción especial (desde la 22.13).'
+      - '`node --run`, `--watch` estable y `WebSocket` como cliente.'
+    fuera:
+      - "`import … assert { type: 'json' }`: se escribe `with`."
+subir:
+  - 'Mira qué versión usas en cada sitio: tu computadora, el servidor y las pruebas automáticas.'
+  - 'Lee «Se fue» de cada versión que saltas.'
+  - 'Ejecuta tus pruebas con la nueva y los avisos a la vista: `node --trace-deprecation --test`.'
+  - 'Si un paquete tiene partes compiladas, bórralo y vuelve a instalar: `npm ci`.'
+  - 'Cambia `engines` en el `package.json` y la imagen de Docker en el mismo cambio.'

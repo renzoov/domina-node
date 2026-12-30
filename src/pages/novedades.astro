@@ -1,0 +1,26 @@
+---
+import crudo from '../datos/novedades.yaml?raw';
+import Base from '../layouts/Base.astro';
+import { datos, leccion } from '../util/apoyo';
+import { enLinea, solo } from '../util/render';
+import { plano } from '../datos/temario';
+interface V { n: number; estado: string; fechas: string; dice: string; l?: string; trae?: [string, string, string, unknown, string?][]; ademas?: string[]; fuera?: string[] }
+const { revisado, versiones, subir } = datos<{ revisado: string; versiones: V[]; subir: string[] }>(crudo);
+---
+<Base titulo="Novedades de Node.js 22, 24, 26 y 27 en español · domina.node" descripcion="Qué trae cada versión de Node.js, qué se fue y hasta cuándo recibe arreglos. Con ejemplos cortos y los pasos para subir de versión.">
+  <main id="contenido" class="apo">
+    <h1>Novedades</h1>
+    <p class="intro">Lo que cambia para ti en cada versión de Node, sin la lista completa. Revisado el {revisado}.</p>
+    <ul class="salta" aria-label="Versiones">{versiones.map((v) => <li><a href={`#node-${v.n}`}>Node {v.n}</a></li>)}<li><a href="#subir">Subir de versión</a></li></ul>
+    {versiones.map((v, k) => (
+      <section class="ver" id={`node-${v.n}`} style={`--c:var(--a${(k % 3) + 1})`}>
+        <h2>Node {v.n}<small>{v.estado}</small></h2>
+        <p class="pa" set:html={enLinea(v.fechas)} />
+        <p><Fragment set:html={enLinea(v.dice)} />{v.l && <> <a href={leccion(v.l, 'Novedades')?.url}>Cómo leer las versiones</a></>}</p>
+        {v.trae && <div class="hojas">{v.trae.map(([t, d, c, sale, l]) => <article class="ed"><h3 set:html={enLinea(t)} /><div class="dice"><Fragment set:html={enLinea(d)} />{l && <> <a href={leccion(l, `Novedades, ${t}`)?.url}>Lección {l.replace('-', '.')}<span class="oculto">: {plano(t)}</span></a></>}</div><Fragment set:html={solo(c)} /><div class="sal"><pre tabindex="0">{String(sale)}</pre></div></article>)}</div>}
+        <div class="dos">{v.ademas && <div><h3>También</h3><ul>{v.ademas.map((x) => <li set:html={enLinea(x)} />)}</ul></div>}{v.fuera && <div><h3>Se fue o avisa</h3><ul>{v.fuera.map((x) => <li set:html={enLinea(x)} />)}</ul></div>}</div>
+      </section>
+    ))}
+    <section class="ver" id="subir" style="--c:var(--a1)"><h2>Subir de versión sin sustos</h2><ol>{subir.map((x) => <li set:html={enLinea(x)} />)}</ol></section>
+  </main>
+</Base>

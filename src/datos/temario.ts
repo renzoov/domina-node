@@ -382,9 +382,9 @@ export const lecciones = secciones.flatMap((s) => s.lecciones);
 export const paginas = secciones.flatMap((s) => [...s.lecciones, s.repaso]);
 export const direccion = (l: Leccion) => `/${l.seccion.slug}/${l.slug}`;
 export const deLinea = (i: number) => secciones.filter((s) => s.linea === i);
-export const lineas: { titulo: string; corto: string; secciones: string[] }[] = [
-  { titulo: 'Node.js a fondo', corto: 'Node.js a fondo', secciones: deLinea(0).map((s) => s.titulo) },
-  { titulo: 'Express y sus alternativas', corto: 'Express', secciones: deLinea(1).map((s) => s.titulo) },
-  { titulo: 'Datos y ORM', corto: 'Datos y ORM', secciones: deLinea(2).map((s) => s.titulo) },
-  { titulo: 'Node en producción', corto: 'Producción', secciones: ['Organizar el proyecto', 'Pruebas', 'Depurar y observar', 'Seguridad', 'Rendimiento y escala', 'Desplegar', 'Reportes en PDF y Excel'] },
+export const lineas: { titulo: string; corto: string; lema: string; slug: string; secciones: string[] }[] = [
+  { titulo: 'Node.js a fondo', corto: 'Node.js a fondo', lema: 'Cómo funciona Node por dentro y todo lo que ya trae, hasta una API sin instalar nada.', slug: 'node-js-a-fondo', secciones: deLinea(0).map((s) => s.titulo) },
+  { titulo: 'Express y sus alternativas', corto: 'Express', lema: 'Express de principio a fin, y cuándo conviene Fastify, Hono, GraphQL, WebSockets o gRPC.', slug: 'express-y-sus-alternativas', secciones: deLinea(1).map((s) => s.titulo) },
+  { titulo: 'Datos y ORM', corto: 'Datos y ORM', lema: 'PostgreSQL y MongoDB desde Node, con siete herramientas comparadas en la práctica.', slug: 'datos-y-orm', secciones: deLinea(2).map((s) => s.titulo) },
+  { titulo: 'Node en producción', corto: 'Producción', lema: 'Pruebas, seguridad, rendimiento y despliegue de una aplicación real.', slug: 'node-en-produccion', secciones: ['Organizar el proyecto', 'Pruebas', 'Depurar y observar', 'Seguridad', 'Rendimiento y escala', 'Desplegar', 'Reportes en PDF y Excel'] },
 ];

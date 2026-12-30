@@ -14,7 +14,9 @@ export function sinTipos(src, { decoradores = true } = {}) {
     switch (x.type) {
       case 'TSInterfaceDeclaration': case 'TSTypeAliasDeclaration': case 'TSDeclareFunction': return borra(x.start, x.end);
       case 'TSTypeAnnotation': case 'TSTypeParameterDeclaration': case 'TSTypeParameterInstantiation': return borra(x.start, x.end);
-      case 'TSAsExpression': case 'TSSatisfiesExpression': case 'TSNonNullExpression': ve(x.expression); return borra(x.expression.end, x.end);
+      // La expresión puede ir entre paréntesis, que el árbol no cuenta: `(await f())!`, `(a ?? b) as T`
+      case 'TSNonNullExpression': ve(x.expression); return borra(x.end - 1, x.end);
+      case 'TSAsExpression': case 'TSSatisfiesExpression': { ve(x.expression); const i = x.expression.end; return borra(i + src.slice(i, x.end).search(/\b(?:as|satisfies)\b/), x.end); }
       case 'TSEnumDeclaration': return x.declare ? borra(x.start, x.end) : noVa('TypeScript enum is not supported in strip-only mode', x);
       case 'TSModuleDeclaration': return borra(x.start, x.end);
       case 'ImportDeclaration': if (x.importKind === 'type') return borra(x.start, x.end); return sueltos(x);

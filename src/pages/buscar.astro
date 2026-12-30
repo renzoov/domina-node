@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base titulo="Buscar · domina.node" descripcion="Busca en las lecciones, los errores, el glosario y las chuletas de domina.node." noindex>
+  <main id="contenido" class="apo">
+    <h1>Buscar</h1>
+    <p class="intro">En las lecciones, los errores, el glosario, las chuletas y los paquetes que Node ya trae.</p>
+    <form class="arr" role="search"><label class="bus">¿Qué buscas?<input type="search" name="q" autocomplete="off" placeholder="subir archivos" data-q /></label></form>
+    <p class="hay" data-hay role="status"></p>
+    <ul class="salta" aria-label="Filtrar por tipo" data-tipos hidden></ul>
+    <ol class="hallo" data-res></ol>
+  </main>
+</Base>
+<script>
+  import { busca, type Entrada } from '../guiones/buscador';
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!, q = $<HTMLInputElement>('[data-q]'), hay = $('[data-hay]'), res = $('[data-res]'), tipos = $('[data-tipos]'), TOPE = 40;
+  let indice: Promise<Entrada[]> | undefined, tipo = '', turno = 0;
+  const trae = () => (indice ??= fetch('/indice.json').then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).catch((e) => { indice = undefined; throw e; }));
+  async function pinta() {
+    const yo = ++turno, t = q.value.trim(); history.replaceState(null, '', t ? `?q=${encodeURIComponent(t)}` : location.pathname);
+    if (!t) { hay.textContent = ''; res.replaceChildren(); tipos.hidden = true; return; }
+    let todo: Entrada[]; try { todo = busca(await trae(), t); } catch { if (yo === turno) hay.textContent = 'No se pudo cargar el buscador. Revisa tu conexión y vuelve a escribir.'; return; }
+    if (yo !== turno) return;
+    const cuenta = new Map<string, number>(); for (const e of todo) cuenta.set(e.k, (cuenta.get(e.k) ?? 0) + 1); if (tipo && !cuenta.has(tipo)) tipo = '';
+    const van = tipo ? todo.filter((e) => e.k === tipo) : todo;
+    hay.textContent = !van.length ? 'Nada con esas palabras. Prueba con una sola, o con su nombre en inglés.' : van.length > TOPE ? `${van.length} resultados. Estos son los ${TOPE} mejores.` : `${van.length} ${van.length === 1 ? 'resultado' : 'resultados'}`;
+    tipos.hidden = cuenta.size < 2;
+    tipos.replaceChildren(...[['', todo.length] as [string, number], ...cuenta].map(([k, n]) => { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = `${k || 'Todo'} ${n}`; b.setAttribute('aria-pressed', String(k === tipo)); b.onclick = () => { tipo = k; void pinta().then(() => tipos.querySelector<HTMLElement>('[aria-pressed=true]')?.focus()); }; li.append(b); return li; }));
+    res.replaceChildren(...van.slice(0, TOPE).map((e) => { const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small'), b = document.createElement('b'), d = document.createElement('span'); a.href = e.u; s.textContent = e.k; b.textContent = e.t; d.textContent = e.d; a.append(s, b, d); li.append(a); return li; }));
+  }
+  q.value = new URLSearchParams(location.search).get('q') ?? ''; q.oninput = () => void pinta(); q.form!.onsubmit = (e) => { e.preventDefault(); void pinta(); };
+  if (q.value) void pinta(); q.focus({ preventScroll: true });
+</script>

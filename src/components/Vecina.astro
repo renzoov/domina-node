@@ -1,0 +1,7 @@
+---
+// Botón a otra lección: una señal con su flecha, que apunta hacia donde lleva.
+import { enLinea } from '../util/render';
+interface Props { url: string; rotulo: string; titulo: string; va: 'ant' | 'sig' }
+const { url, rotulo, titulo, va } = Astro.props;
+---
+<a class={va} href={url} rel={va === 'ant' ? 'prev' : 'next'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={va === 'ant' ? 'M20 12H5M11 5l-7 7 7 7' : 'M4 12h15M13 5l7 7-7 7'} /></svg><span><small>{rotulo}</small><b set:html={enLinea(titulo)} /></span></a>

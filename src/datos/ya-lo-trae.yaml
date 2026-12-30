@@ -1,0 +1,407 @@
+# Node ya lo trae. p: paquetes, t: con qué se reemplaza, d: desde qué versión (con «prueba» si aún no es estable), que: resumen, antes / ahora: código, queda: cuándo seguir con el paquete, l: lección.
+# «npm run chuleta» ejecuta «ahora» con Node 26 y compara lo que escribe con «sale». archivos, args y banderas: lo que necesita para correr. `sh: si` es una orden de terminal y no se ejecuta.
+- g: Configurar y arrancar
+  notas:
+    - p: [dotenv]
+      t: '`--env-file`'
+      d: Node 20.6
+      que: Carga un archivo `.env` al arrancar, sin una línea de código.
+      antes: "import 'dotenv/config';"
+      ahora: |
+        // node --env-file=.env programa.mjs
+        console.log(process.env.PUERTO);
+      archivos: { .env: 'PUERTO=3000' }
+      banderas: [--env-file=.env]
+      sale: '3000'
+      queda: Necesitas que una variable use el valor de otra dentro del mismo archivo.
+      l: 1-6
+    - p: [nodemon]
+      t: '`--watch`'
+      d: Node 18.11
+      que: Reinicia el programa cuando cambia uno de sus archivos.
+      antes: npx nodemon servidor.mjs
+      ahora: node --watch servidor.mjs
+      sh: si
+      queda: Quieres reglas propias, como esperar un rato o ejecutar otra orden antes.
+      l: 1-6
+    - p: [ts-node, tsx]
+      t: node programa.ts
+      d: Node 22.18
+      que: Ejecuta TypeScript quitando los tipos. No los comprueba; de eso se encarga `tsc --noEmit`.
+      antes: npx tsx programa.ts
+      ahora: node programa.ts
+      sh: si
+      queda: Usas `enum`, decoradores o rutas del `tsconfig.json`.
+      l: 1-8
+    - p: [cross-env]
+      t: '`--env-file` y `node --run`'
+      d: Node 22
+      que: Las variables van en un archivo, así que da igual cómo las escriba cada terminal.
+      antes: cross-env MODO=prueba node programa.mjs
+      ahora: node --env-file=prueba.env programa.mjs
+      sh: si
+      l: 3-6
+- g: Programas de consola
+  notas:
+    - p: [minimist, yargs, commander]
+      t: '`parseArgs`'
+      d: Node 18.3
+      que: Lee las opciones que alguien escribe en la terminal.
+      antes: |
+        import minimist from 'minimist';
+        const o = minimist(process.argv.slice(2));
+      ahora: |
+        import { parseArgs } from 'node:util';
+
+        const { values, positionals } = parseArgs({
+          allowPositionals: true,
+          options: { color: { type: 'string', short: 'c' } },
+        });
+        console.log(values.color, positionals);
+      args: [-c, rojo, foto.png]
+      sale: "rojo [ 'foto.png' ]"
+      queda: Quieres órdenes con sus propias opciones, o la ayuda escrita sola.
+      l: 9-4
+    - p: [chalk, picocolors, kleur]
+      t: '`styleText`'
+      d: Node 20.12
+      que: Da color al texto. Respeta `NO_COLOR` y no colorea si la salida va a un archivo.
+      antes: |
+        import chalk from 'chalk';
+        console.log(chalk.green('listo'));
+      ahora: |
+        import { styleText } from 'node:util';
+
+        console.log(styleText('green', 'listo'));
+        console.log(styleText(['bold', 'red'], 'error'));
+      sale: "listo\nerror"
+      l: 9-6
+    - p: [inquirer, prompts]
+      t: '`readline/promises`'
+      d: Node 17
+      que: Pregunta algo y espera la respuesta.
+      antes: |
+        import { input } from '@inquirer/prompts';
+        const nombre = await input({ message: '¿Tu nombre?' });
+      ahora: |
+        import { createInterface } from 'node:readline/promises';
+
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        const nombre = await rl.question('¿Tu nombre? ');
+        rl.close();
+        console.log(`Hola, ${nombre}`);
+      entrada: "Ana\n"
+      sale: Hola, Ana
+      queda: Quieres listas para elegir con las flechas o casillas.
+      l: 9-5
+    - p: [strip-ansi]
+      t: '`stripVTControlCharacters`'
+      d: Node 16.11
+      que: Quita los códigos de color de un texto.
+      antes: "import stripAnsi from 'strip-ansi';"
+      ahora: |
+        import { stripVTControlCharacters } from 'node:util';
+
+        console.log(stripVTControlCharacters('\x1b[32mlisto\x1b[39m').length);
+      sale: '5'
+      l: 9-6
+- g: Archivos
+  notas:
+    - p: [rimraf, del]
+      t: '`fs.rm`'
+      d: Node 14.14
+      que: Borra una carpeta con todo lo que tiene, sin quejarse si no existe.
+      antes: |
+        import { rimraf } from 'rimraf';
+        await rimraf('dist');
+      ahora: |
+        import { rm } from 'node:fs/promises';
+
+        await rm('dist', { recursive: true, force: true });
+      despues: "import { existsSync } from 'node:fs'; console.log(existsSync('dist'));"
+      archivos: { dist/a.js: '1' }
+      sale: 'false'
+      l: 5-3
+    - p: [mkdirp, make-dir]
+      t: '`mkdir` con `recursive`'
+      d: Node 10.12
+      que: Crea todas las carpetas del camino.
+      antes: |
+        import { mkdirp } from 'mkdirp';
+        await mkdirp('datos/2026/01');
+      ahora: |
+        import { mkdir } from 'node:fs/promises';
+
+        await mkdir('datos/2026/01', { recursive: true });
+      despues: "import { existsSync } from 'node:fs'; console.log(existsSync('datos/2026/01'));"
+      sale: 'true'
+      l: 5-3
+    - p: [glob, fast-glob, globby]
+      t: '`fs.glob`'
+      d: Node 22 (estable en 24)
+      que: Busca archivos con un patrón.
+      antes: |
+        import { glob } from 'glob';
+        const rutas = await glob('src/**/*.js');
+      ahora: |
+        import { glob } from 'node:fs/promises';
+
+        const rutas = await Array.fromAsync(glob('src/**/*.js'));
+        console.log(rutas.length);
+      archivos: { src/a.js: '1', src/b/c.js: '2', src/d.txt: '3' }
+      sale: '2'
+      l: 5-3
+    - p: [fs-extra, ncp]
+      t: '`fs.cp`'
+      d: Node 16.7 (estable en 22.3)
+      que: Copia una carpeta entera.
+      antes: |
+        import fs from 'fs-extra';
+        await fs.copy('fotos', 'copia');
+      ahora: |
+        import { cp, readdir } from 'node:fs/promises';
+
+        await cp('fotos', 'copia', { recursive: true });
+        console.log(await readdir('copia'));
+      archivos: { fotos/playa.txt: arena }
+      sale: "[ 'playa.txt' ]"
+      l: 5-3
+    - p: [adm-zip, yauzl, archiver]
+      t: '`ZipFile` y `ZipBuffer`'
+      d: Node 26.8 (en prueba)
+      que: Lee y crea archivos `.zip`. Todavía puede cambiar.
+      queda: Es para producción, hasta que lo de Node sea estable.
+      l: 9-3
+- g: Red
+  notas:
+    - p: [node-fetch, axios, got, cross-fetch]
+      t: '`fetch`'
+      d: Node 18 (estable en 21)
+      que: Pide datos por HTTP igual que en el navegador.
+      antes: |
+        import axios from 'axios';
+        const { data } = await axios.get(url);
+      antes_oculto: |
+        import { createServer } from 'node:http';
+        const servidor = createServer((q, r) => { r.setHeader('content-type', 'application/json'); r.end('{"texto":"pan"}'); }).listen(0); servidor.unref();
+        const url = `http://127.0.0.1:${servidor.address().port}/`;
+      ahora: |
+        const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) throw new Error(`Respondió ${res.status}`);
+        console.log(await res.json());
+      sale: "{ texto: 'pan' }"
+      queda: Te ahorran trabajo los interceptores o los reintentos ya hechos.
+      l: 8-9
+    - p: [form-data]
+      t: '`FormData` y `Blob`'
+      d: Node 18
+      que: Arma un formulario con archivos para enviarlo con `fetch`.
+      antes: "import FormData from 'form-data';"
+      ahora: |
+        const form = new FormData();
+        form.append('foto', new Blob(['abc']), 'a.txt');
+        console.log(form.get('foto').name, form.get('foto').size);
+      sale: a.txt 3
+      l: 8-9
+    - p: [ws]
+      t: '`WebSocket`, solo como cliente'
+      d: Node 22
+      que: Se conecta a un servidor de WebSockets.
+      antes: "import WebSocket from 'ws';"
+      ahora: |
+        console.log(typeof WebSocket); // ya existe, sin importar nada
+      sale: function
+      queda: Escribes el **servidor**. Node no trae uno.
+      l: 21-4
+    - p: [abort-controller, p-timeout]
+      t: '`AbortSignal`'
+      d: Node 17.3
+      que: Cancela una tarea o le pone un tiempo límite.
+      antes: "import pTimeout from 'p-timeout';"
+      ahora: |
+        import { setTimeout as espera } from 'node:timers/promises';
+
+        const signal = AbortSignal.timeout(20);
+        await espera(5000, null, { signal }).catch((e) => console.log(e.name));
+      sale: AbortError
+      l: 4-5
+    - p: [path-to-regexp, url-pattern]
+      t: '`URLPattern`'
+      d: Node 24 (en prueba)
+      que: Compara una dirección con un modelo y saca sus partes.
+      antes: "import { match } from 'path-to-regexp';"
+      ahora: |
+        const ruta = new URLPattern({ pathname: '/notas/:id' });
+        const m = ruta.exec('http://localhost/notas/7');
+        console.log(m.pathname.groups.id);
+      sale: '7'
+      l: 10-2
+- g: Datos y seguridad
+  notas:
+    - p: [uuid, nanoid]
+      t: '`randomUUID`'
+      d: Node 14.17
+      que: Crea un identificador que nadie más tendrá.
+      antes: "import { v4 as uuid } from 'uuid';"
+      ahora: |
+        import { randomUUID } from 'node:crypto';
+
+        console.log(randomUUID().length);
+      sale: '36'
+      queda: Quieres identificadores más cortos, o necesitas otra variante de UUID.
+      l: 9-2
+    - p: [bcrypt, bcryptjs]
+      t: '`scrypt` o `argon2`'
+      d: Node 10.5 (`argon2`, 24.7)
+      que: Guarda contraseñas sin que se puedan recuperar.
+      antes: |
+        import bcrypt from 'bcrypt';
+        const hash = await bcrypt.hash(clave, 12);
+      ahora: |
+        import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+
+        const sal = randomBytes(16);
+        const hash = scryptSync('mi clave', sal, 64);
+        console.log(timingSafeEqual(hash, scryptSync('mi clave', sal, 64)));
+      sale: 'true'
+      queda: Ya tienes contraseñas guardadas con bcrypt.
+      l: 17-3
+    - p: [better-sqlite3, sqlite3]
+      t: '`node:sqlite`'
+      d: Node 22.13 (candidato a estable)
+      que: Una base de datos en un archivo, sin instalar ni compilar nada.
+      antes: |
+        import Database from 'better-sqlite3';
+        const db = new Database('notas.db');
+      ahora: |
+        import { DatabaseSync } from 'node:sqlite';
+
+        const db = new DatabaseSync(':memory:');
+        db.exec('CREATE TABLE notas (id INTEGER PRIMARY KEY, texto TEXT)');
+        db.prepare('INSERT INTO notas (texto) VALUES (?)').run('pan');
+        console.log(db.prepare('SELECT texto FROM notas').get().texto);
+      sale: pan
+      l: 9-1
+    - p: [lodash.clonedeep, rfdc]
+      t: '`structuredClone`'
+      d: Node 17
+      que: Copia un objeto entero, también fechas y mapas.
+      antes: "import cloneDeep from 'lodash.clonedeep';"
+      ahora: |
+        const nota = { fecha: new Date(0), etiquetas: new Set(['casa']) };
+        const copia = structuredClone(nota);
+        copia.etiquetas.add('hoy');
+        console.log(nota.etiquetas.size, copia.etiquetas.size);
+      sale: 1 2
+      queda: El objeto lleva funciones, porque eso no lo copia.
+      l: 7-4
+    - p: [lodash.debounce, p-throttle]
+      t: '`util.debounce` y `util.throttle`'
+      d: Node 26.10
+      que: 'Con `debounce`, muchas llamadas seguidas acaban en una. Con `throttle`, hay un máximo por segundo y el resto espera.'
+      antes: "import debounce from 'lodash.debounce';"
+      ahora: |
+        import { debounce } from 'node:util';
+
+        const guardar = debounce((t) => console.log('guardo', t), 20);
+        guardar('p');
+        guardar('pa');
+        guardar('pan');
+      sale: guardo pan
+      queda: Tu programa debe funcionar en Node 24.
+      l: 5-5
+    - p: [deep-equal, fast-deep-equal]
+      t: '`isDeepStrictEqual`'
+      d: Node 9
+      que: Dice si dos objetos tienen lo mismo dentro.
+      antes: "import equal from 'fast-deep-equal';"
+      ahora: |
+        import { isDeepStrictEqual } from 'node:util';
+
+        console.log(isDeepStrictEqual({ a: [1, 2] }, { a: [1, 2] }));
+      sale: 'true'
+      l: 9-6
+    - p: [moment, dayjs, date-fns]
+      t: '`Temporal` e `Intl`'
+      d: Node 26
+      que: Suma días, cambia de zona horaria y escribe fechas en español.
+      antes: |
+        import dayjs from 'dayjs';
+        dayjs('2026-01-31').add(1, 'month');
+      ahora: |
+        const dia = Temporal.PlainDate.from('2026-01-31').add({ months: 1 });
+        console.log(dia.toString());
+        console.log(dia.toLocaleString('es', { dateStyle: 'long' }));
+      sale: "2026-02-28\n28 de febrero de 2026"
+      queda: Tu programa debe funcionar en Node 24.
+      l: 18-5
+- g: Pruebas y asincronía
+  notas:
+    - p: [jest, mocha, chai]
+      t: '`node:test` y `node:assert`'
+      d: Node 20
+      que: Escribe y ejecuta pruebas con `node --test`.
+      antes: |
+        test('suma', () => {
+          expect(suma(2, 3)).toBe(5);
+        });
+      ahora: |
+        import test from 'node:test';
+        import assert from 'node:assert/strict';
+
+        const suma = (a, b) => a + b;
+        test('suma', () => assert.equal(suma(2, 3), 5));
+      sale: 'pass 1'
+      queda: Pruebas componentes de React o Vue; ahí va mejor Vitest.
+      l: 10-8
+    - p: [delay, sleep-promise]
+      t: '`timers/promises`'
+      d: Node 15
+      que: Espera un rato con `await`.
+      antes: "import delay from 'delay';"
+      ahora: |
+        import { setTimeout as espera } from 'node:timers/promises';
+
+        console.log(await espera(20, 'ya'));
+      sale: ya
+      l: 4-2
+    - p: [es6-promisify, pify]
+      t: '`util.promisify`'
+      d: Node 8
+      que: Convierte una función con callback en una promesa.
+      antes: "import pify from 'pify';"
+      ahora: |
+        import { promisify } from 'node:util';
+
+        const suma = (a, b, listo) => listo(null, a + b);
+        console.log(await promisify(suma)(2, 3));
+      sale: '5'
+      l: 4-1
+    - p: [get-stream, raw-body]
+      t: '`stream/consumers`'
+      d: Node 16.7
+      que: Junta todo un stream en un texto, un JSON o un `Buffer`.
+      antes: "import getStream from 'get-stream';"
+      ahora: |
+        import { Readable } from 'node:stream';
+        import { json } from 'node:stream/consumers';
+
+        console.log(await json(Readable.from(['{"a":', '1}'])));
+      sale: '{ a: 1 }'
+      l: 8-6
+    - p: [execa]
+      t: '`child_process` con promesas'
+      d: Node 8
+      que: Ejecuta otro programa y espera lo que responde.
+      antes: |
+        import { execa } from 'execa';
+        const { stdout } = await execa('node', ['-p', '2+3']);
+      ahora: |
+        import { execFile } from 'node:child_process';
+        import { promisify } from 'node:util';
+
+        const { stdout } = await promisify(execFile)('node', ['-p', '2+3']);
+        console.log(stdout.trim());
+      sale: '5'
+      queda: Encadenas muchos programas o necesitas que funcionen igual los `.cmd` de Windows.
+      l: 7-1

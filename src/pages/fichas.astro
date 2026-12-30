@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { fichas, pdf } from '../util/fuentes';
+import { lineas } from '../datos/temario';
+const van = lineas.map((l, i) => ({ l, i, suyas: fichas.filter((f) => f.seccion.linea === i) })).filter((x) => x.suyas.length);
+---
+<Base titulo="Fichas de Node.js en PDF para imprimir · domina.node" descripcion="Lo esencial de cada sección del curso de Node.js en una o dos hojas: para repasar, imprimir o llevar sin conexión. Gratis y en español.">
+  <main id="contenido" class="apo">
+    <h1>Fichas en PDF</h1>
+    <p class="intro">Una por sección, con las ideas que resumen cada lección. Para repasar, imprimir o llevar sin conexión.</p>
+    {van.map(({ l, i, suyas }) => (
+      <section style={`--c:var(--a${(i % 3) + 1})`}>
+        <h2>Línea {i + 1}: {l.titulo}</h2>
+        <ul class="fpdf">{suyas.map(({ seccion: s, lecciones }) => <li><i>{s.n}</i><div><b>{s.titulo}</b><small>{lecciones.length} lecciones</small></div><a href={`/ficha/${s.slug}`}>Ver<span class="oculto">: {s.titulo}</span></a><a class="bt p" href={pdf(s.slug)} download>PDF<span class="oculto">: {s.titulo}</span></a></li>)}</ul>
+      </section>
+    ))}
+  </main>
+</Base>

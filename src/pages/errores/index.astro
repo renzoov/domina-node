@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ancla } from '../../util/apoyo';
+import { errores } from '../../util/fuentes';
+import { enLinea } from '../../util/render';
+const grupos = [...new Set(errores.map((e) => e.g))];
+---
+<Base titulo="Errores de Node.js en español y cómo arreglarlos · domina.node" descripcion="ENOENT, EADDRINUSE, ERR_MODULE_NOT_FOUND, fetch failed y más errores de Node.js y npm: qué significan, por qué pasan y cómo se arreglan.">
+  <main id="contenido" class="apo">
+    <h1>Errores de Node</h1>
+    <p class="intro">{errores.length} errores de Node y de npm, con su causa y su arreglo. Escribe el código o pega el mensaje entero.</p>
+    <div class="arr"><label class="bus">¿Qué te dice?<input type="search" data-pega autocomplete="off" spellcheck="false" placeholder="Error: listen EADDRINUSE: address already in use :::3000" /></label></div>
+    <p class="hay" data-hay role="status"></p>
+    <ul class="salta" aria-label="Grupos">{grupos.map((g) => <li><a href={`#${ancla(g)}`}>{g}</a></li>)}</ul>
+    {grupos.map((g, k) => (
+      <section data-grupo style={`--c:var(--a${(k % 3) + 1})`}>
+        <h2 id={ancla(g)}>{g}</h2>
+        <ul class="fallos">{errores.filter((e) => e.g === g).map((e) => <li data-codigo={e.c} data-busca-en={`${e.c} ${e.que} ${e.busca}`}><a href={`/errores/${e.id}`}><b>{e.c}</b><span set:html={enLinea(e.que)} /></a></li>)}</ul>
+      </section>
+    ))}
+  </main>
+</Base>
+<script>
+  import { pega } from '../../guiones/filtro';
+  pega();
+</script>

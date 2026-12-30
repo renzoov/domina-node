@@ -1,0 +1,28 @@
+---
+// Una chuleta: trozos de código por temas, para buscar, copiar e imprimir. La usan la de Node y la de Express.
+import { ancla, datos, leccion } from '../util/apoyo';
+import { solo } from '../util/render';
+import { lineas, terminal } from '../util/color';
+interface Nota { t: string; c: string; l: string; sh?: string }
+interface Props { crudo: string; titulo: string; intro: string; ejemplo: string }
+const { crudo, titulo, intro, ejemplo } = Astro.props;
+const grupos = datos<{ t: string; notas: Nota[] }[]>(crudo).map((g) => ({ ...g, notas: g.notas.map((n) => ({ ...n, url: leccion(n.l, `${titulo}, ${n.t}`)?.url, html: n.sh ? `<div class="cod"><pre tabindex="0">${lineas(terminal(n.c.trimEnd()))}</pre></div>` : solo(n.c) })) }));
+---
+<main id="contenido" class="apo">
+  <h1>{titulo}</h1>
+  <p class="intro">{grupos.reduce((n, g) => n + g.notas.length, 0)} {intro}</p>
+  <div class="arr"><label class="bus">¿Qué quieres hacer?<input type="search" data-busca autocomplete="off" placeholder={ejemplo} /></label><button type="button" class="bt b" data-imprime>Imprimir</button></div>
+  <p class="hay" data-hay role="status"></p>
+  <ul class="salta" aria-label="Temas">{grupos.map((g) => <li><a href={`#${ancla(g.t)}`}>{g.t}</a></li>)}</ul>
+  {grupos.map((g, k) => (
+    <section data-grupo style={`--c:var(--a${(k % 3) + 1})`}>
+      <h2 id={ancla(g.t)}>{g.t}</h2>
+      <div class="hojas">{g.notas.map((n) => <article class="ed" data-ficha={`${n.t} ${g.t} ${n.c}`}><h3>{n.t}</h3><Fragment set:html={n.html} /><p><button type="button" data-copia>Copiar<span class="oculto">: {n.t}</span></button>{n.url && <a href={n.url}>Lección {n.l.replace('-', '.')}<span class="oculto">: {n.t}</span></a>}</p></article>)}</div>
+    </section>
+  ))}
+</main>
+<script>
+  import { copia, filtro } from '../guiones/filtro';
+  filtro(['trozo', 'trozos']); copia();
+  document.querySelector<HTMLButtonElement>('[data-imprime]')!.onclick = () => print();
+</script>

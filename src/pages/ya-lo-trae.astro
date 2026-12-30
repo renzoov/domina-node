@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { ancla } from '../util/apoyo';
+import { reemplazos } from '../util/fuentes';
+import { enLinea, solo } from '../util/render';
+import { lineas, terminal } from '../util/color';
+import { plano } from '../datos/temario';
+const total = reemplazos.reduce((n, g) => n + g.notas.reduce((m, x) => m + x.p.length, 0), 0), html = (c: string, sh?: string) => (sh ? `<div class="cod"><pre tabindex="0">${lineas(terminal(c.trimEnd()))}</pre></div>` : solo(c));
+---
+<Base titulo="Node.js ya lo trae: paquetes que puedes quitar · domina.node" descripcion="dotenv, nodemon, axios, uuid, chalk, rimraf, jest… Qué paquetes de npm puedes quitar, con qué los reemplaza Node.js y desde qué versión.">
+  <main id="contenido" class="apo">
+    <h1>Node ya lo trae</h1>
+    <p class="intro">{total} paquetes que quizá ya no necesitas. Cada uno dice con qué se reemplaza, desde qué versión y cuándo conviene quedárselo.</p>
+    <div class="arr"><label class="bus">¿Qué paquete usas?<input type="search" data-busca autocomplete="off" spellcheck="false" placeholder="dotenv" /></label></div>
+    <p class="hay" data-hay role="status"></p>
+    <ul class="salta" aria-label="Temas">{reemplazos.map((g) => <li><a href={`#${ancla(g.g)}`}>{g.g}</a></li>)}</ul>
+    {reemplazos.map((g, k) => (
+      <section data-grupo style={`--c:var(--a${(k % 3) + 1})`}>
+        <h2 id={ancla(g.g)}>{g.g}</h2>
+        <div class="hojas">{g.notas.map((n) => <article class="ed trae" id={n.id} data-ficha={`${n.p.join(' ')} ${plano(n.t)} ${plano(n.que)}`}>
+          <h3><s>{n.p.join(', ')}</s><span set:html={enLinea(n.t)} /><small>{n.d}</small></h3>
+          <div class="dice"><Fragment set:html={enLinea(n.que)} /></div>
+          {n.antes && <div class="va-antes"><small>Con el paquete</small><Fragment set:html={html(n.antes, n.sh)} /></div>}
+          {n.ahora && <div><small>Con Node</small><Fragment set:html={html(n.ahora, n.sh)} /></div>}
+          {n.queda && <div class="dice queda"><b>Quédate con el paquete si…</b> <Fragment set:html={enLinea(n.queda[0].toLowerCase() + n.queda.slice(1))} /></div>}
+          <p>{n.ahora ? <button type="button" data-copia>Copiar<span class="oculto">: {plano(n.t)}</span></button> : <span></span>}{n.leccion && <a href={n.leccion.url}>Lección {n.l.replace('-', '.')}<span class="oculto">: {plano(n.leccion.titulo)}</span></a>}</p>
+        </article>)}</div>
+      </section>
+    ))}
+  </main>
+</Base>
+<script>
+  import { copia, filtro } from '../guiones/filtro';
+  filtro(['resultado', 'resultados']); copia();
+</script>

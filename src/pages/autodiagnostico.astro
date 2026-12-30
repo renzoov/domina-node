@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Vecina from '../components/Vecina.astro';
 import { lee } from '../util/render';
 import { publicadas } from '../util/publicadas';
 import texto from '../content/autodiagnostico.md?raw';
@@ -14,7 +15,7 @@ const cuerpo = lee(texto.replace(/\r\n/g, '\n'), 'Autodiagnóstico'), primera = 
         <p class="intro">Para seguir estas lecciones solo necesitas JavaScript. Seis preguntas te dirán si estás listo o qué repasar. No bloquean nada: puedes empezar cuando quieras.</p>
         <Fragment set:html={cuerpo} />
         <section class="blo" id="resultado" aria-live="polite"><h2>Tu resultado</h2><p>Responde las seis preguntas para verlo.</p></section>
-        <nav class="vecinas" aria-label="Seguir"><a class="sig" href={primera.url}><small>Empezar</small>{primera.titulo}</a></nav>
+        <nav class="vecinas" aria-label="Seguir"><Vecina va="sig" url={primera.url} rotulo="Empezar" titulo={primera.titulo} /></nav>
       </article>
     </div>
   </main>

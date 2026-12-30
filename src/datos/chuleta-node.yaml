@@ -1,0 +1,393 @@
+# Chuleta de Node. t: qué hace, c: código, l: lección, sale: lo que debe aparecer al ejecutarlo. antes / despues: código que no se enseña. archivos, args, banderas, entrada: lo que necesita. sh: orden de terminal, no se ejecuta.
+- t: Terminal
+  notas:
+    - t: Arrancar
+      l: 1-6
+      sh: si
+      c: |
+        node programa.mjs
+        node --watch servidor.mjs        # reinicia al guardar
+        node --env-file=.env programa.mjs
+        node --run dev                   # un script del package.json
+        node -p "process.version"        # evalúa y escribe
+    - t: Buscar un fallo
+      l: 1-4
+      sh: si
+      c: |
+        node --inspect-brk programa.mjs  # abre chrome://inspect
+        node --trace-warnings programa.mjs
+        node --check programa.mjs        # solo revisa la sintaxis
+    - t: npm de cada día
+      l: 3-7
+      sh: si
+      c: |
+        npm init -y
+        npm install express
+        npm install -D typescript
+        npm ci              # instala justo lo del lockfile
+        npm outdated        # qué tiene versión nueva
+        npm audit           # fallos de seguridad conocidos
+- t: Programa
+  notas:
+    - t: Argumentos y opciones
+      l: 9-4
+      c: |
+        import { parseArgs } from 'node:util';
+
+        const { values, positionals } = parseArgs({
+          allowPositionals: true,
+          options: {
+            salida: { type: 'string', short: 's', default: 'fin.txt' },
+            verboso: { type: 'boolean', short: 'v' },
+          },
+        });
+      despues: 'console.log(values.salida, values.verboso, positionals);'
+      args: [a.txt, -v]
+      sale: "fin.txt true [ 'a.txt' ]"
+    - t: Entorno y código de salida
+      l: 1-5
+      c: |
+        const puerto = Number(process.env.PORT ?? 3000);
+        if (!Number.isInteger(puerto)) {
+          console.error('PORT debe ser un número');
+          process.exitCode = 1;
+        }
+      despues: console.log(puerto);
+      sale: '3000'
+    - t: Cerrar con calma
+      l: 7-3
+      c: |
+        for (const s of ['SIGINT', 'SIGTERM']) {
+          process.once(s, () => servidor.close(() => process.exit(0)));
+        }
+      antes: "const servidor = { close: (f) => { console.log('cierro'); f(); } };\n"
+      despues: "process.emit('SIGINT');"
+      sale: cierro
+    - t: Carpeta de este archivo
+      l: 5-2
+      c: |
+        import.meta.dirname;    // su carpeta
+        import.meta.filename;   // su ruta completa
+        new URL('./datos.json', import.meta.url);
+      despues: console.log(typeof import.meta.dirname);
+      sale: string
+    - t: Preguntar en la terminal
+      l: 9-5
+      c: |
+        import { createInterface } from 'node:readline/promises';
+
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        const nombre = await rl.question('¿Tu nombre? ');
+        rl.close();
+      despues: "console.log('Hola, ' + nombre);"
+      entrada: "Ana\n"
+      sale: Hola, Ana
+- t: Archivos
+  notas:
+    - t: Leer y escribir
+      l: 5-1
+      c: |
+        import { appendFile, readFile, writeFile } from 'node:fs/promises';
+
+        await writeFile('nota.txt', 'pan\n');
+        await appendFile('nota.txt', 'leche\n');
+        const texto = await readFile('nota.txt', 'utf8');
+      despues: console.log(JSON.stringify(texto));
+      sale: '"pan\nleche\n"'
+    - t: Leer JSON, con reserva si no existe
+      l: 5-7
+      c: |
+        import { readFile } from 'node:fs/promises';
+
+        async function config(ruta) {
+          try {
+            return JSON.parse(await readFile(ruta, 'utf8'));
+          } catch (error) {
+            if (error.code === 'ENOENT') return {};
+            throw error;
+          }
+        }
+      despues: "console.log(await config('no.json'));"
+      sale: '{}'
+    - t: Carpetas
+      l: 5-3
+      c: |
+        import { mkdir, readdir, rm } from 'node:fs/promises';
+
+        await mkdir('a/b', { recursive: true });
+        const nombres = await readdir('a');
+        await rm('a', { recursive: true, force: true });
+      despues: console.log(nombres);
+      sale: "[ 'b' ]"
+    - t: Buscar con un patrón
+      l: 5-3
+      c: |
+        import { glob } from 'node:fs/promises';
+
+        for await (const ruta of glob('src/**/*.js')) {
+          console.log(ruta);
+        }
+      archivos: { src/a.js: '1' }
+      sale: a.js
+    - t: Guardar sin dejarlo a medias
+      l: 5-6
+      c: |
+        import { rename, writeFile } from 'node:fs/promises';
+
+        await writeFile('datos.json.tmp', JSON.stringify(datos));
+        await rename('datos.json.tmp', 'datos.json');
+      antes: "import { readFileSync } from 'node:fs'; const datos = { a: 1 };\n"
+      despues: "console.log(readFileSync('datos.json', 'utf8'));"
+      sale: '{"a":1}'
+    - t: Rutas
+      l: 5-2
+      c: |
+        import path from 'node:path';
+
+        path.join('datos', 'hoy', 'a.txt'); // une con la barra del sistema
+        path.basename('/fotos/a.jpg');      // 'a.jpg'
+        path.extname('a.jpg');              // '.jpg'
+        path.resolve('a.txt');              // completa, desde donde ejecutas
+      despues: "console.log(path.basename('/fotos/a.jpg'), path.extname('a.jpg'));"
+      sale: a.jpg .jpg
+- t: Streams
+  notas:
+    - t: Leer un archivo enorme por líneas
+      l: 6-9
+      c: |
+        import { open } from 'node:fs/promises';
+
+        const archivo = await open('registro.log');
+        for await (const linea of archivo.readLines()) {
+          if (linea.includes('ERROR')) console.log(linea);
+        }
+      archivos: { registro.log: "ok\nERROR uno\n" }
+      sale: ERROR uno
+    - t: Comprimir sin llenar la memoria
+      l: 6-8
+      c: |
+        import { createReadStream, createWriteStream } from 'node:fs';
+        import { pipeline } from 'node:stream/promises';
+        import { createGzip } from 'node:zlib';
+
+        await pipeline(
+          createReadStream('registro.log'),
+          createGzip(),
+          createWriteStream('registro.log.gz'),
+        );
+      archivos: { registro.log: hola }
+      despues: "import { gunzipSync } from 'node:zlib'; import { readFileSync } from 'node:fs'; console.log(gunzipSync(readFileSync('registro.log.gz')).toString());"
+      sale: hola
+    - t: Transformar con un generador
+      l: 6-7
+      c: |
+        import { Readable } from 'node:stream';
+        import { pipeline } from 'node:stream/promises';
+
+        await pipeline(
+          Readable.from(['pan\n', 'sal\n']),
+          async function* (trozos) {
+            for await (const t of trozos) yield String(t).toUpperCase();
+          },
+          process.stdout,
+        );
+      sale: "PAN\nSAL"
+    - t: Bytes y texto
+      l: 6-2
+      c: |
+        const b = Buffer.from('año', 'utf8'); // 4 bytes
+        b.toString('hex');
+        b.toString('base64url');
+        Buffer.concat([b, Buffer.from('!')]).toString();
+      despues: "console.log(b.length, b.toString('hex'));"
+      sale: 4 61c3b16f
+- t: Asincronía
+  notas:
+    - t: Esperar un rato
+      l: 4-2
+      c: |
+        import { setTimeout as espera } from 'node:timers/promises';
+
+        await espera(500);
+      despues: "console.log('ya');"
+      sale: ya
+    - t: Varias a la vez
+      l: 4-1
+      c: |
+        const [a, b] = await Promise.all([pedir(1), pedir(2)]);
+        const todas = await Promise.allSettled([pedir(1), pedir(0)]);
+        const bien = todas.filter((r) => r.status === 'fulfilled');
+      antes: "const pedir = async (n) => { if (!n) throw new Error('no'); return n; };\n"
+      despues: console.log(a, b, bien.length);
+      sale: 1 2 1
+    - t: Poner un límite de tiempo
+      l: 4-5
+      c: |
+        const signal = AbortSignal.timeout(3000);
+        const res = await fetch(url, { signal });
+      antes: "const url = 'data:,hola';\n"
+      despues: console.log(await res.text());
+      sale: hola
+    - t: Eventos
+      l: 4-3
+      c: |
+        import { EventEmitter, once } from 'node:events';
+
+        const canal = new EventEmitter();
+        canal.on('nota', (n) => console.log(n));
+        setTimeout(() => canal.emit('nota', 'pan'), 10);
+        const [primera] = await once(canal, 'nota');
+      despues: "console.log('primera', primera);"
+      sale: "pan\nprimera pan"
+    - t: Datos de la petición en curso
+      l: 4-7
+      c: |
+        import { AsyncLocalStorage } from 'node:async_hooks';
+
+        const peticion = new AsyncLocalStorage();
+        const anota = (t) => console.log(peticion.getStore().id, t);
+        peticion.run({ id: 'a1' }, () => anota('guardada'));
+      sale: a1 guardada
+- t: HTTP
+  notas:
+    - t: Un servidor
+      l: 8-4
+      c: |
+        import { createServer } from 'node:http';
+
+        const servidor = createServer((req, res) => {
+          const { pathname } = new URL(req.url, 'http://localhost');
+          if (pathname !== '/salud') return res.writeHead(404).end();
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ ok: true }));
+        });
+        servidor.listen(3000);
+      servidor: [/salud, '200 {"ok":true}']
+    - t: Leer el cuerpo en JSON
+      l: 8-6
+      c: |
+        import { json } from 'node:stream/consumers';
+
+        const datos = await json(req);
+      antes: "import { Readable } from 'node:stream'; const req = Readable.from(['{\"a\":1}']);\n"
+      despues: console.log(datos);
+      sale: '{ a: 1 }'
+    - t: Servir un archivo
+      l: 8-8
+      c: |
+        import { createReadStream } from 'node:fs';
+        import { pipeline } from 'node:stream/promises';
+
+        res.setHeader('Content-Type', 'image/jpeg');
+        await pipeline(createReadStream('foto.jpg'), res);
+      antes: "import { PassThrough } from 'node:stream'; import { text } from 'node:stream/consumers'; const res = new PassThrough(); res.setHeader = () => {}; const todo = text(res);\n"
+      despues: console.log(await todo);
+      archivos: { foto.jpg: bytes }
+      sale: bytes
+    - t: Enviar JSON con fetch
+      l: 8-9
+      c: |
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ texto: 'pan' }),
+        });
+        if (!res.ok) throw new Error(`Respondió ${res.status}`);
+        const nota = await res.json();
+      antes: "import { createServer } from 'node:http'; const servidor = createServer((q, r) => q.pipe(r)).listen(0); servidor.unref(); const url = `http://127.0.0.1:${servidor.address().port}/`;\n"
+      despues: console.log(nota);
+      sale: "{ texto: 'pan' }"
+- t: Procesos e hilos
+  notas:
+    - t: Ejecutar otro programa
+      l: 7-1
+      c: |
+        import { execFile } from 'node:child_process';
+        import { promisify } from 'node:util';
+
+        const { stdout } = await promisify(execFile)('node', ['--version']);
+      despues: console.log(stdout.trim());
+      sale: v26
+    - t: Un cálculo pesado en otro hilo
+      l: 7-4
+      c: |
+        import { isMainThread, parentPort, Worker, workerData } from 'node:worker_threads';
+
+        if (isMainThread) {
+          const w = new Worker(new URL(import.meta.url), { workerData: 1e6 });
+          w.on('message', (total) => console.log(total));
+        } else {
+          let total = 0;
+          for (let i = 0; i < workerData; i++) total += i;
+          parentPort.postMessage(total);
+        }
+      sale: '499999500000'
+- t: Datos y seguridad
+  notas:
+    - t: SQLite sin instalar nada
+      l: 9-1
+      c: |
+        import { DatabaseSync } from 'node:sqlite';
+
+        const db = new DatabaseSync('notas.db');
+        db.exec('CREATE TABLE IF NOT EXISTS notas (id INTEGER PRIMARY KEY, texto TEXT)');
+        db.prepare('INSERT INTO notas (texto) VALUES (?)').run('pan');
+        const notas = db.prepare('SELECT * FROM notas').all();
+      despues: console.log(notas.length, notas[0].texto); db.close();
+      sale: 1 pan
+    - t: Identificador, resumen y secreto
+      l: 9-2
+      c: |
+        import { hash, randomBytes, randomUUID } from 'node:crypto';
+
+        randomUUID();                       // identificador
+        hash('sha256', 'hola');             // huella de un texto
+        randomBytes(32).toString('base64url'); // secreto
+      despues: "console.log(hash('sha256', 'hola').slice(0, 8));"
+      sale: b221d9db
+    - t: Guardar una contraseña
+      l: 17-3
+      c: |
+        import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+
+        const sal = randomBytes(16);
+        const guardado = scryptSync(clave, sal, 64);
+        const vale = timingSafeEqual(guardado, scryptSync(intento, sal, 64));
+      antes: "const clave = 'a', intento = 'a';\n"
+      despues: console.log(vale);
+      sale: 'true'
+- t: Pruebas y medidas
+  notas:
+    - t: Probar con lo que trae Node
+      l: 10-8
+      c: |
+        import assert from 'node:assert/strict';
+        import { test } from 'node:test';
+
+        test('suma', () => assert.equal(2 + 3, 5));
+        test('falla', async () => {
+          await assert.rejects(async () => { throw new Error('no'); }, /no/);
+        });
+      sale: pass 2
+    - t: Ejecutar las pruebas
+      l: 10-8
+      sh: si
+      c: |
+        node --test                       # todas
+        node --test --watch
+        node --test --test-name-pattern="suma"
+        node --test --experimental-test-coverage
+    - t: Medir cuánto tarda
+      l: 2-6
+      c: |
+        const inicio = performance.now();
+        trabajo();
+        console.log(`${(performance.now() - inicio).toFixed(1)} ms`);
+      antes: "const trabajo = () => {};\n"
+      sale: ' ms'
+    - t: Mirar un objeto entero
+      l: 9-6
+      c: |
+        console.dir(objeto, { depth: null });
+      antes: "const objeto = { a: { b: { c: { d: 1 } } } };\n"
+      sale: 'd: 1'

@@ -1,0 +1,8 @@
+---
+import crudo from '../datos/chuleta-node.yaml?raw';
+import Base from '../layouts/Base.astro';
+import Chuleta from '../components/Chuleta.astro';
+---
+<Base titulo="Chuleta de Node.js 26 en español · domina.node" descripcion="Trozos de Node.js 26 listos para copiar: archivos, streams, HTTP, procesos, SQLite, cifrado y pruebas. Se busca, se copia y se imprime.">
+  <Chuleta {crudo} titulo="Chuleta de Node" intro="trozos de código solo con lo que trae Node, sin instalar nada. Todos se probaron con Node 26." ejemplo="leer un archivo" />
+</Base>

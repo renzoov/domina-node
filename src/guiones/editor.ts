@@ -3,6 +3,7 @@ import { pinta, limpio, consultas } from '../util/color';
 import { basesDe } from '../util/paquetes.mjs';
 import { cartero } from '../util/cartero.mjs';
 import { ejecuta, type Resultado } from './motor';
+import './pliega';
 
 export function editor(caja: HTMLElement, texto: string, archivo = 'x.mjs') {
   caja.innerHTML = '<pre aria-hidden="true"></pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código"></textarea>';
@@ -13,10 +14,10 @@ export function editor(caja: HTMLElement, texto: string, archivo = 'x.mjs') {
   return { get valor() { return ta.value; }, set valor(t: string) { ta.value = t; pon(); } };
 }
 /** El error como lo enseñaría Node, sin sus líneas internas */
-export const errorCorto = (e: string) => { const l = e.split('\n').filter((x) => x.trim() && !/^Node\.js v/.test(x)); const i = l.findIndex((x) => /^(\[?\w*(?:Error|Rejection|Warning)|Uncaught)/.test(x)); return l.slice(Math.max(0, i)).slice(0, 8).join('\n'); };
+export const errorCorto = (e: string) => { const l = e.split('\n').filter((x) => x.trim() && !/^Node\.js v/.test(x)); const i = l.findIndex((x) => /^(\[?\w*(?:Error|Rejection|Warning)\b|Uncaught)/.test(x)); return l.slice(Math.max(0, i)).slice(0, 8).join('\n'); };
 /** Los colores de la terminal, como en Node */
 const color = (t: string) => { let n = 0; return t.replace(/\x1b\[(\d+)m/g, (_, c) => { if (/^(0|2[2-9]|39|49)$/.test(c)) return n ? (n--, '</span>') : ''; n++; return `<span class="t${c}">`; }) + '</span>'.repeat(n); };
-export function cuenta(r: Resultado, tope = 3) {
+export function cuenta(r: Resultado, tope = r.tope ?? 3) {
   const fin = r.codigo === 'corte' ? `El programa no terminó: se detuvo a los ${tope} segundos.` : r.codigo === 'mucho' ? 'Escribió demasiado y se detuvo. ¿Hay un bucle sin fin?' : '';
   return (color(consultas(limpio(r.salida))) + (r.error ? `<span class="mal">${limpio(errorCorto(r.error))}</span>\n` : '') + (fin ? `<span class="mal">${fin}</span>` : '')).trimEnd() || '<i>(no escribió nada)</i>';
 }

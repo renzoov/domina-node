@@ -65,6 +65,16 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 - Todos los ORM usan las mismas tablas: personas, notas y etiquetas (`src/datos/bases/`).
 - Se escribe en JavaScript. Solo TypeORM va en TypeScript, por los decoradores (`motor/tipos.js`; en Node, con `tsx`).
 
+**Lo que hizo falta al escribir las secciones 25 a 32:**
+
+- **El mismo reto en cada ORM:** el cierre de cada sección pide la misma función, `panel({ hecha, etiqueta, pagina })`, con la misma salida. En la 32, `bases/repos/` tiene cinco versiones de un contrato, sobre PostgreSQL y MongoDB.
+- **Tiempos de la 32.2:** medidos el 2026-12-30 con Node 26 y PostgreSQL en la misma máquina: 20 000 notas, mediana de 300 vueltas, dos pasadas. Son fijos en el texto; no se vuelven a medir al construir.
+- **Contexto dentro de los paquetes:** `motor.mjs` reescribe `await` y `try` en Sequelize y MikroORM, para que `AsyncLocalStorage` no se pierda dentro de ellos.
+- **Errores de Drizzle compartidos** entre sus paquetes, para que `instanceof` funcione en el navegador.
+- **MongoDB simulado:** `explain` solo de `find`, con un plan sencillo, y `$facet` con el orden de campos real.
+- **Una sola conexión** en el PostgreSQL del navegador: una consulta por fuera de una transacción abierta se queda esperando. Esos ejemplos van en bloques `real`.
+- **`archivo: programa.ts`** en un ejercicio, para los que usan decoradores.
+
 ## Prueba técnica (2026-12-29)
 
 24 programas ejecutados en Node 26.15.1 y en el simulador, dentro de un Worker en un marco aislado. Chromium 156, Firefox 157 y WebKit 27.2. Prototipo en [`prueba-tecnica/`](prueba-tecnica/README.md).
@@ -101,11 +111,17 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 
 **Portada**, con el menú lateral de siempre:
 
-1. **Entrada:** una petición animada recorre el servidor y vuelve con su respuesta.
+1. **Entrada:** una petición animada recorre el servidor y vuelve con su respuesta. El texto va a la izquierda y el gráfico a la derecha (2026-12-30).
 2. **¿Por qué Node?:** tres situaciones reales.
 3. **Pruébalo aquí:** un servidor pequeño para cambiar y enviarle una petición.
 4. **Quién lo creó:** Ryan Dahl, 2009, con el nombre animado. El bloque de Express (TJ Holowaychuk, 2010), más pequeño, se publica con la línea 2; los bocetos ya le reservan sitio.
 5. **El camino:** las cuatro líneas y los proyectos.
+
+**Página de cada línea** (2026-12-30): los botones de arriba llevan a `/node-js-a-fondo`, `/express-y-sus-alternativas` y `/datos-y-orm`, con sus secciones, todas las lecciones y lo leído. La línea 4 tendrá la suya cuando se escriba.
+
+**Final de cada lección** (2026-12-30): semáforo para marcarla como leída, anterior y siguiente, y «Avísame en GitHub», que abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, que hay que crear en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
+
+**Letras:** se piden antes de pintar y con `font-display: block`, para que nunca se vea otra (`astro.config.mjs` y `Base.astro`).
 
 ## Proyectos de la línea 1
 
@@ -127,8 +143,12 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
 - [x] **3. Muestra.** El usuario pidió empezar directamente con todas las secciones de la línea 1 (2026-12-29).
 - [x] **4. Lecciones de la línea 1**: 92 lecciones, 11 cierres y el autodiagnóstico, en local. Falta que el usuario las revise. Cómo se escriben: [`escribir-lecciones.md`](escribir-lecciones.md).
 - [x] **4b. Línea 2, Express y sus alternativas**: secciones 11 a 22, 110 lecciones y 12 cierres, en local (2026-12-29). Con ella, «¿Cuál uso?» (`/cual-uso`), la chuleta de Express (`/chuleta-express`) y el bloque de Express en la portada. Falta que el usuario las revise.
-- [ ] **4c. Línea 3, Datos y ORM**: en pausa desde el 2026-12-30, a pedido del usuario. Listas en local las secciones **23 y 24** (20 lecciones y 2 cierres). Faltan de la 25 a la 32 (81 lecciones y 8 cierres). El motor ya ejecuta todas sus librerías. Hasta que esté completa, la construcción la deja fuera.
-- [ ] **5. Páginas de apoyo de la línea 1** (glosario, errores, Node ya lo trae, novedades, chuleta de Node, fichas y buscador).
+- [x] **4c. Línea 3, Datos y ORM**: secciones 23 a 32, 101 lecciones y 10 cierres, en local (2026-12-30). Falta que el usuario las revise.
+- [x] **5. Páginas de apoyo**, en local (2026-12-30): glosario (101 palabras), errores (49, una página por error), «Node ya lo trae» (61 paquetes), chuleta de Node (36 trozos), novedades (22 a 27), fichas en PDF (33, una por sección) y buscador. Falta que el usuario las revise.
+  - Los datos están en `src/datos/*.yaml`. `npm run salidas` ejecuta los ejemplos de los errores, y `npm run chuleta`, los de las demás, con Node 26.
+  - Las fichas salen de «En resumen» de cada lección. **Si cambia un resumen: `npm run build && npm run fichas`**; `npm run enlaces` avisa si un PDF quedó viejo.
+  - `npm run apoyo` prueba en un navegador el buscador, los filtros, copiar y plegar, y que nada se desborde.
+  - Novedades lleva la fecha de revisión en `novedades.yaml`: hay que repasarla con cada versión de Node. La próxima, la 27, el 22 de abril de 2027.
 - [ ] **6. Los seis proyectos.**
 - [ ] **7. Revisión final y publicación.**
 

@@ -10,7 +10,7 @@ Cada lección es un archivo `src/content/lecciones/<sección>-<lección>.md` (`5
 |---|---|
 | `elige` | `enunciado`, `codigo?`, `opciones`, `correcta` (desde 0), `bien`, `mal` |
 | `orden` | `rotulo?`, `enunciado`, `codigo?`, `pasos` en el orden correcto, `bien`, `mal` |
-| `funciona` | `inicio`, `solucion`, `prueba?`, `salida`, `archivos?`, `args?`, `entrada?`, `pistas`, `veto?` con `aviso?`, `bien` |
+| `funciona` | `inicio`, `solucion`, `prueba?`, `salida`, `archivo?` (`programa.mjs`; con decoradores, `programa.ts`), `archivos?`, `args?`, `entrada?`, `pistas`, `veto?` con `aviso?`, `bien` |
 | `detective` | `codigo`, `linea`, `bien`, `mal` |
 | `comando` | `piezas`, `sobran`, `bien`, `mal` |
 
@@ -68,7 +68,10 @@ npm run salidas            # ejecuta lo nuevo con Node 26 y guarda src/datos/sal
 npm run salidas -- 5-3     # y enseña lo que responde esa lección
 npm run simulador -- 5     # con `astro dev` encendido: simulador contra Node, y páginas en teléfono y computadora
 node herramientas/referencias.mjs 24   # a qué lección apunta cada «(23.8)»
-npm run chuleta            # ejecuta los trozos de la chuleta de Express y revisa los de «¿Cuál uso?»
+node herramientas/base-viva.mjs "<orden>" src/datos/bases/notas.sql   # deja PostgreSQL encendido mientras corre una orden; con notas.json, MongoDB. No a la vez que `salidas`
+npm run chuleta            # ejecuta los trozos de las chuletas, «Node ya lo trae» y Novedades, y revisa los de «¿Cuál uso?»
+npm run fichas             # tras construir: los PDF de las secciones cuyo «En resumen» cambió
+npm run apoyo              # tras construir: prueba en un navegador las páginas de apoyo
 npm run build              # tipos y construcción
 npm run enlaces            # después de construir: enlaces rotos, y títulos y descripciones repetidos
 ```

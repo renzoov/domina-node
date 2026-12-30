@@ -8,8 +8,8 @@ export const PAQUETES = {
   graphql: [], dataloader: [], 'graphql-yoga': ['graphql'], '@apollo/server': ['graphql'], '@as-integrations/express5': ['express', '@apollo/server'], '@apollo/server/standalone': ['@apollo/server'], '@apollo/server/plugin/drainHttpServer': [],
   protobufjs: [], ws: [], 'socket.io': [], 'socket.io-client': [],
   hono: [], 'hono/cors': [], 'hono/logger': [], 'hono/http-exception': [], 'hono/client': [], 'hono/validator': ['hono/http-exception'], 'hono/cookie': [], '@hono/node-server': [], '@hono/zod-validator': ['hono/validator', 'zod'],
-  pg: [], knex: ['pg'], kysely: [], 'drizzle-orm': [], 'drizzle-orm/pg-core': [], 'drizzle-orm/node-postgres': ['pg'], sequelize: ['pg'], 'reflect-metadata': [], typeorm: ['pg', 'reflect-metadata'], '@mikro-orm/core': [], '@mikro-orm/postgresql': ['@mikro-orm/core', 'pg'],
-  '@prisma/orm-postgres/runtime': ['pg'], '@prisma/orm-postgres/static': [],
+  pg: [], knex: ['pg'], kysely: [], 'drizzle-orm': [], 'drizzle-orm/pg-core': [], 'drizzle-orm/node-postgres': ['pg', 'drizzle-orm'], sequelize: ['pg'], 'reflect-metadata': [], typeorm: ['pg', 'reflect-metadata'], '@mikro-orm/core': [], '@mikro-orm/postgresql': ['@mikro-orm/core', 'pg'],
+  '@prisma/orm-postgres/runtime': ['pg'], '@prisma/orm-postgres/static': [], '@prisma/orm-postgres/orm-client': [],
   mongodb: [], mongoose: [], redis: [],
 };
 // Qué base de datos necesita cada paquete
