@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>prueba</title><script type="module">
+const obrero = await (await fetch('/obrero.js')).text();
+const MARCO = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src blob:"><script>
+let w; onmessage = ({ data }) => { if (data.corta) { w?.terminate(); return; }
+ w = new Worker(URL.createObjectURL(new Blob([data.obrero], { type: 'text/javascript' })), {});
+ w.onerror = (e) => parent.postMessage({ tipo: 'roto', texto: e.message + ' ' + e.lineno }, '*');
+ w.onmessage = (e) => { if (e.data.tipo === 'listo') { parent.postMessage({ tipo: 'listo' }, '*'); w.postMessage(data.trabajo); } else parent.postMessage(e.data, '*'); }; };
+<\/script>`;
+window.ejecuta = (trabajo, tope = 4000) => new Promise((si) => {
+  const m = document.createElement('iframe'); m.sandbox = 'allow-scripts'; m.srcdoc = MARCO; const r = { salida: '', error: '', codigo: null }; const t0 = performance.now(); let reloj;
+  const acaba = () => { clearTimeout(reloj); removeEventListener('message', oye); m.contentWindow.postMessage({ corta: 1 }, '*'); r.ms = Math.round(performance.now() - t0); setTimeout(() => m.remove(), 20); si(r); };
+  const oye = (e) => { if (e.source !== m.contentWindow) return; const d = e.data; if (d.tipo === 'listo') { r.arranque = Math.round(performance.now() - t0); reloj = setTimeout(() => { r.codigo = 'corte'; acaba(); }, tope); } else if (d.tipo === 'stdout') r.salida += d.texto; else if (d.tipo === 'stderr') r.error += d.texto; else if (d.tipo === 'fin') { r.codigo = d.codigo; r.rastro = d.rastro; acaba(); } else if (d.tipo === 'roto') { r.codigo = 'roto'; r.error += d.texto; acaba(); } };
+  addEventListener('message', oye); m.onload = () => m.contentWindow.postMessage({ obrero, trabajo }, '*'); document.body.append(m);
+}); window.lista = true;
+</script><body>

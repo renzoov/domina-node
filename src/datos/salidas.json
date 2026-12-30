@@ -1,0 +1,3522 @@
+{
+ "0005c9c9bb8b7c": {
+  "salida": "",
+  "error": "file:///app/comparar.mjs:3\ntimingSafeEqual(Buffer.from('abc'), Buffer.from('abcd'));\n^\n\nRangeError: Input buffers must have the same byte length\n    at file:///app/comparar.mjs:3:1 {\n  code: 'ERR_CRYPTO_TIMING_SAFE_EQUAL_LENGTH'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "00094aaa3152bd": {
+  "salida": "",
+  "error": "return this.module.evaluateSync();\n                       ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   hecha: false,\n-   hecha: true,\n    id: 1,\n    texto: 'pan'\n  }\n\n    at file:///app/suma.test.mjs:5:8 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { id: 1, texto: 'pan', hecha: false },\n  expected: { id: 1, texto: 'pan', hecha: true },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "002a2e599e4107": {
+  "salida": "200 [\"pan\"]\n201 [\"pan\",\"leche\"]\n200 [\"pan\",\"leche\"]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "01b186ced6a7bd": {
+  "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"Esa nota no existe\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "023345f4397ed7": {
+  "salida": "1. empiezo\n2. leído esperando: pan y leche\n3. sigo con lo mío\n4. leído sin esperar: pan y leche\n",
+  "error": "",
+  "codigo": 0
+ },
+ "026140ea3e9f65": {
+  "salida": "150000 bytes, 3 trozos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "029b1c42eddb43": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'express' imported from /app/tienda.mjs {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "02e2cee0b0b682": {
+  "salida": "permiso 201\nsubida 200\nsin firma 403\nlista 204\nver los bytes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "031c65541d73e4": {
+  "salida": "<Buffer 08 01> { id: 1, texto: '', hecha: false }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0340a16e0a8cc0": {
+  "salida": "https://tienda.com/buscar?q=pan+y+caf%C3%A9\n2 3\nfunction undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "035bf6e858c420": {
+  "salida": "{\"tipo\":\"error\",\"codigo\":\"sin_nombre\"}\n{\"tipo\":\"bienvenida\",\"conectados\":2}\n{\"tipo\":\"mensaje\",\"de\":\"Ana\",\"texto\":\"¡Hola!\"}\n---\n{\"tipo\":\"error\",\"codigo\":\"no_entiendo\"}\n{\"tipo\":\"error\",\"codigo\":\"no_entiendo\"}\n{\"tipo\":\"mensaje\",\"de\":\"Ana\",\"texto\":\"¡Hola!\"}\n{\"tipo\":\"error\",\"codigo\":\"no_entiendo\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "03bfac0fdb1e33": {
+  "salida": "servidor: entra alguien\ncliente recibe: eco: hola\nservidor: se fue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "040d194ec1f4a2": {
+  "salida": "GET /salud 200 {\"ok\":true}\nPOST /salud 404 {\"error\":\"No existe\"}\nGET / 404 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "05a95f1eb54767": {
+  "salida": "",
+  "error": "throw new ERR_USE_AFTER_CLOSE('readline');\n            ^\n\nError [ERR_USE_AFTER_CLOSE]: readline was closed\n    at file:///app/cerrada.mjs:6:10 {\n  code: 'ERR_USE_AFTER_CLOSE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0612e978f2443d": {
+  "salida": "1 → pan\n9 → NOT_FOUND: Esa nota no existe\n  servidor: la base 10.0.0.4 no responde\n2 → INTERNAL: Error interno\n3 → DEADLINE_EXCEEDED\n  servidor: lo dejo, ya no espera nadie\n4 → al intento 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "066584103cf067": {
+  "salida": "[ 'Llamar al banco', 'Leer un capítulo' ]\nSQL: select \"n\".\"texto\" from \"notas\" as \"n\" inner join \"personas\" as \"p\" on \"p\".\"id\" = \"n\".\"persona_id\" where \"p\".\"nombre\" = 'Ana' and \"n\".\"hecha\" = false order by \"n\".\"id\" asc\n[ 'Llamar al banco', 'Leer un capítulo' ]\nSQL: SELECT \"Nota\".\"id\", \"Nota\".\"texto\", \"Nota\".\"hecha\", \"Nota\".\"creada\", \"Nota\".\"persona_id\" AS \"personaId\", \"persona\".\"id\" AS \"persona.id\", \"persona\".\"nombre\" AS \"persona.nombre\", \"persona\".\"correo\" AS \"persona.correo\" FROM \"notas\" AS \"Nota\" INNER JOIN \"personas\" AS \"persona\" ON \"Nota\".\"persona_id\" = \"persona\".\"id\" AND \"persona\".\"nombre\" = 'Ana' WHERE \"Nota\".\"hecha\" = false ORDER BY \"Nota\".\"id\";\n[ 'Llamar al banco (Ana)', 'Leer un capítulo (Ana)' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "07915e6053b867": {
+  "salida": "31\nSin datos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "07deaae39e5947": {
+  "salida": "{\"nota\":{\"texto\":\"pan\",\"autor\":{\"nombre\":\"Ana\"}}}\n{\"nota\":{\"autor\":{\"notas\":[{\"texto\":\"pan\",\"autor\":{\"id\":\"1\"}},{\"texto\":\"sal\",\"autor\":{\"id\":\"1\"}}]}}}\n{\"nota\":null}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "08240d8636b456": {
+  "salida": "/notas/1 200 {\"id\":1,\"texto\":\"comprar pan\",\"autor\":\"Ana\"}\n/notas/9 404 {\"error\":{\"codigo\":\"not_found\",\"mensaje\":\"No existe\"}}\n/notas/abc 400 {\"error\":{\"codigo\":\"id\",\"mensaje\":\"El id es un número\"}}\n  registro: UNAVAILABLE\n/notas/1 503 {\"error\":{\"codigo\":\"unavailable\",\"mensaje\":\"Inténtalo más tarde\"}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "08c3b05e43d3ce": {
+  "salida": "",
+  "error": "throw new ERR_INVALID_ARG_TYPE(\n        ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The first argument must be of type string or an instance of Buffer, ArrayBuffer, or Array or an Array-like Object. Received type number (5)\n    at file:///app/numero.mjs:1:18 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0900d057a3056d": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"index.html para /perfil/ajustes\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "093ed352c793fe": {
+  "salida": "",
+  "error": "return await PromisePrototypeThen(\n         ^\n\nError: ENOTEMPTY: directory not empty, rmdir 'docs'\n    at async file:///app/borrar.mjs:3:1 {\n  errno: -4051,\n  code: 'ENOTEMPTY',\n  syscall: 'rmdir',\n  path: '/app/docs'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0945fdaab2acd5": {
+  "salida": "Ana [ 'Comprar pan', 'Llamar al banco', 'Leer un capítulo' ]\nLuis [ 'Regar las plantas' ]\nMarta []\n[] 1 consulta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "099cd57536c1ce": {
+  "salida": "<Buffer 48 6f 6c 61>\n72 4\nH\nHola, Ana\ntrue 6\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "09de272c5017ea": {
+  "salida": "{ total: 4, repetidas: [ 'SELECT nombre WHERE id = $1' ] }\n{ total: 0, repetidas: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0a8c50423b935d": {
+  "salida": "\n<h1>Pedido de Ana &amp; Luis</h1>\n  <ol>\n    <li>Pan x2 ¡barato!,</li>\n    <li>Queso x1</li>\n  </ol>\n\n\n<h1>Pedido de Eva</h1>\n  <p>Eva no pidió nada.</p>\n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0b8d7a39ea1a8d": {
+  "salida": "",
+  "error": "file:///app/tarea.mjs:6\n  return contexto.getStore().persona;\n                            ^\n\nTypeError: Cannot read properties of undefined (reading 'persona')\n    at quien (file:///app/tarea.mjs:6:29)\n    at file:///app/tarea.mjs:9:13\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0bafd89252ffe0": {
+  "salida": "Comprar pan · Ana\nLlamar al banco · Ana\nRegar las plantas · Luis\nLeer un capítulo · Ana\n2 consultas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0bb681a6154ca8": {
+  "salida": "200 pan\n500 Error: sin disco\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0c801761a362a3": {
+  "salida": "",
+  "error": "validateFunction(original, 'original');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"original\" argument must be of type function. Received undefined\n    at file:///app/nada.mjs:3:14 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0d7bf04a7faba9": {
+  "salida": "{ guardadas: 2, rechazadas: 1 }\n{ guardadas: 0, rechazadas: 0 }\n{ code: 13, details: 'Se cortó la importación' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0e3057e51b4b6d": {
+  "salida": "relation \"no_existe\" does not exist\n[ { nombre: 'Ana' } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0e31939415ad63": {
+  "salida": "app: todos pasan por aquí\nrouter: solo /admin\n@@{\"estado\":403,\"nombre\":\"Forbidden\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"Solo administración\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0e3595fe0f2239": {
+  "salida": "Escuchando en http://localhost:3000\nGET /\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<h1>Hola desde Node</h1>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0f2ea2b05e0b77": {
+  "salida": "[\n  { texto: 'Comprar pan', nota: 0.75 },\n  { texto: 'Regar las plantas', nota: 0.75 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0f5cff69176b97": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package '@tienda/precios' imported from /app/index.mjs {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "0f77d9bc5dc31a": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":null,\"lugar\":null,\"texto\":\"Libro 42, precio en soles\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "0f87d8eb05279b": {
+  "salida": "{ id: 1, texto: 'pan', hecha: false }\n{ id: 1, texto: 'leche', hecha: true }\n{ id: 1, texto: 'pan', hecha: true }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "11311f220ea485": {
+  "salida": "sigo\natrapado: uy\n",
+  "error": "",
+  "codigo": 0
+ },
+ "114d0fd1574ab1": {
+  "salida": "&lt;b onclick=&quot;x&quot;&gt;Tom &amp; Ana&#39;s&lt;/b&gt;\n&amp;lt; 7 []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1219d8d413661b": {
+  "salida": "[ '6 correr', '5 leer' ] bjo1\n[ '4 sal', '2 té' ] bjoy\n[ '1 pan' ] bjox\n{\"persona\":{\"notas\":{\"total\":1,\"nodos\":[{\"autor\":{\"nombre\":\"Luis\"}}]}}}\nCursor incorrecto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "12ade6da691a7f": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":7,\\\"texto\\\":\\\"pan\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "139e4318a55198": {
+  "salida": "undefined no está\n",
+  "error": "",
+  "codigo": 0
+ },
+ "13b68ece61f7b3": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<form><input name=\\\"q\\\" value=\\\"pan\\\"><button>Buscar</button></form>\\n<div id=\\\"lista\\\"><ul>\\n  <li>comprar pan</li><li>pan rallado</li>\\n</ul>\\n</div>\\n<script>\\n  const campo = document.querySelector('[name=q]');\\n  campo.addEventListener('input', async () => {\\n    const r = await fetch('/notas?q=' + encodeURIComponent(campo.value), { headers: { 'X-Trozo': '1' } });\\n    document.querySelector('#lista').innerHTML = await r.text();\\n  });\\n</script>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "13cb397c18cfe9": {
+  "salida": "nadie no entra: Unexpected server response: 401\ntrampa no entra: Unexpected server response: 403\nana entra\nluis entra\nana ← no puedes\nana ← borrada la 1\nluis fuera: 4001 Sesión caducada\nana fuera: 4001 Sesión cerrada\n",
+  "error": "",
+  "codigo": 0
+ },
+ "13d163b363cc01": {
+  "salida": "l&#39;agua\nl'agua\nl&#x27;agua\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1474b51b3eeb42": {
+  "salida": "A\nB\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1553e105bc0830": {
+  "salida": "[ 'a', 'b', 'c /x' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "157e2035550412": {
+  "salida": "vale: 7 lector 900 segundos\nsin la clave también se lee: lector\ncaducado: ERR_JWT_EXPIRED\nfalso: ERR_JWS_SIGNATURE_VERIFICATION_FAILED\nbasura: ERR_JWS_INVALID\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1688bd657d7654": {
+  "salida": "null\n{\n  \"id\": 1,\n  \"texto\": \"pan\"\n}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "16b23f726324ce": {
+  "salida": "{\n  id: 1,\n  correo: 'ana@correo.com',\n  destino: 'correo',\n  creado: '1767000000000'\n}\n{ id: 2, telefono: '555', destino: 'telefono' }\ncorreo a ana@correo.com\nmensaje al 555\nsin destino\n",
+  "error": "",
+  "codigo": 0
+ },
+ "16cef6f2c17c30": {
+  "salida": "true false\nnúmero negativo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1781628f9f60bd": {
+  "salida": "movidas: 3\nmovidas: 1\nmovidas: 0\n[\n  { id: 1, contenido: 'Comprar pan' },\n  { id: 2, contenido: 'Llamar al banco' }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "179086734ca4f7": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<title>Notas</title>\\n<link rel=\\\"stylesheet\\\" href=\\\"/estilos.css\\\">\\n<h1>Mis notas</h1>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "17b81ac89330e0": {
+  "salida": "string false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "17f9d078a8e712": {
+  "salida": "301\n",
+  "error": "",
+  "codigo": 0
+ },
+ "180383e1af6340": {
+  "salida": "500 {\"error\":\"ups\"}\n404 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "18a3a9eefbc28a": {
+  "salida": "{ pedido: 1, total: 38 }\n{ quedan: '3,0', pedidos: 1, lineas: 2 }\nsin existencias: 2\n{ quedan: '3,0', pedidos: 1, lineas: 2 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "18d8345da94e0c": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\nAggregateError [ECONNREFUSED]: \n  code: 'ECONNREFUSED',\n  [errors]: [\n    Error: connect ECONNREFUSED ::1:5999\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '::1',\n      port: 5999\n    },\n    Error: connect ECONNREFUSED 127.0.0.1:5999\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 5999\n    }\n  ]\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "18de11fec4b5d3": {
+  "salida": "",
+  "error": "triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\n[DOMException [TimeoutError]: The operation was aborted due to timeout]\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "18fb0f11a2a441": {
+  "salida": "{ ok: true, nota: { id: 1, texto: 'pan' } }\n{ ok: false, error: 'texto' }\n{ ok: false, error: 'texto' }\n{ ok: false, error: 'texto' }\n{ a: [], b: [ 'pan' ] } 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "19460aad1017cd": {
+  "salida": "Hola, Ana\npor defecto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1979984112746a": {
+  "salida": "3 pan\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1995be06e91528": {
+  "salida": "listo\n",
+  "error": "validateFunction(callback, 'callback');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"callback\" argument must be of type function. Received undefined\n    at file:///app/aviso.mjs:3:1 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "199fbce652473d": {
+  "salida": "<h1>Hoy</h1><ul class=\"notas\"><li>pan</li><li>té</li></ul>\n<h1>Hoy</h1><p>Nada</p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "19a6455d260b5a": {
+  "salida": "3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "19b8f8db8e5d78": {
+  "salida": "S/\nS/ 10\ncargado cuando hizo falta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1add9ea5c7c05b": {
+  "salida": "[ 3, [ 'Ana', 3 ] ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1b3f2dfa1a0516": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'debug' imported from /app/fantasma.mjs {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "1b531fc58c08b2": {
+  "salida": "",
+  "error": "this.reject(new DNSException(err, 'getaddrinfo', this.hostname));\n                ^\n\nError: getaddrinfo ENOTFOUND mi-ap1.invalid {\n  errno: -3008,\n  code: 'ENOTFOUND',\n  syscall: 'getaddrinfo',\n  hostname: 'mi-ap1.invalid'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "1b66407234b94b": {
+  "salida": "{ texto: 'pan', hecha: false }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1b92ab210ee9c5": {
+  "salida": "",
+  "error": "const err = new Error(handle[kCloseReason] ?? 'file closed');\n                ^\n\nError: file closed\n    at file:///app/cerrado.mjs:5:15 {\n  code: 'EBADF',\n  syscall: 'writeFile'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "1b9cfd9df2ba0f": {
+  "salida": "10 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1c8c567dc05002": {
+  "salida": "1 por canal abierto\nTypeError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1cd01e9d4e9650": {
+  "salida": "",
+  "error": "<anonymous_script>:12\n    ;  for (const n of nota) { \n                       ^\n\nReferenceError: ejs:3\n    1| <h1>Notas</h1>\n    2| <ul>\n >> 3| <% for (const n of nota) { %>\n    4|   <li><%= n %></li>\n    5| <% } %>\n    6| </ul>\n\nnota is not defined\n    at file:///app/vista.mjs:10:5 {\n  path: ''\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "1d5f81270bb509": {
+  "salida": "un objeto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1dd437dad3ee24": {
+  "salida": "1. archivo leído\n4. nextTick\n5. promesa\n3. setImmediate\n2. temporizador\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1e263574ddfaf5": {
+  "salida": "[][té]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1e87fd3a9f78ff": {
+  "salida": "texto: 7001 letras\ncontent-encoding: gzip\naccess-control-allow-origin: https://miweb.com\nx-powered-by: null\nx-content-type-options: nosniff\nstrict-transport-security: max-age=31536000; includeSubDomains\nOPTIONS: 204 GET,HEAD,PUT,PATCH,POST,DELETE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1e91971ee2b246": {
+  "salida": "true\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1f38e0155cd7e4": {
+  "salida": "1 pendiente 1000 \n2 pendiente 3000 \n3 pendiente 7000 \n4 fallida 7000 sin red\n{ intentos: 1, estado: 'hecha' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1f76281764200f": {
+  "salida": "sin canal: { ana: [ '¡Hola! (vía copia 1)' ], luis: [], eva: [] }\ncon canal: {\n  ana: [ '¡Hola! (vía copia 1)' ],\n  luis: [ '¡Hola! (vía copia 2)' ],\n  eva: []\n}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "1fb6971eadd438": {
+  "salida": "stock: pan\ncorreo: pan\n¡primera venta!\ncorreo: queso\nescuchan: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2027845df18730": {
+  "salida": "",
+  "error": "/app/node_modules/pug-error/lib/index.js:34\n    var err = new Error(fullMessage);\n              ^\n\nError: pagina.pug:2:1\n\nOnly named blocks and mixins can appear at the top level of an extending template\n    at file:///app/fuera.mjs:7:5 {\n  code: 'PUG:UNEXPECTED_NODES_IN_EXTENDING_ROOT',\n  msg: 'Only named blocks and mixins can appear at the top level of an extending template',\n  line: 2,\n  column: 1,\n  filename: 'pagina.pug',\n  src: undefined,\n  toJSON: [Function (anonymous)]\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "20afe73611428b": {
+  "salida": "entero   number 7\ncuenta   string 1\nprecio   string 19.90\nsi       boolean true\nmomento  object 2026-03-01T10:00:00.000Z\nobjeto   object { a: 1 }\nlista    object [ 1, 2 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "20db595018c92f": {
+  "salida": "9007199254740992\n9007199254740993n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "216af9e0711a26": {
+  "salida": "true true false\n{ ana: [ '+luis', 'luis: hola' ], luis: [ 'luis: hola' ], eva: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "22e7d76b3b150a": {
+  "salida": "¿el hijo terminó bien? false\nel padre sigue en pie\n",
+  "error": "",
+  "codigo": 0
+ },
+ "23114d3459c190": {
+  "salida": "{ \"puerto\": 8080 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "232c19ecd22511": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":null,\"lugar\":null,\"texto\":\"Hola, mundo\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2339d988f731a9": {
+  "salida": "",
+  "error": "/app/node_modules/handlebars/dist/cjs/handlebars/compiler/helpers.js:28\n    throw new _exception2['default'](open.path.original + \" doesn't match \" + close, errorNode);\n          ^\n\nError: each doesn't match if - 1:3\n    at file:///app/cierre.mjs:3:62 {\n  description: undefined,\n  fileName: undefined,\n  lineNumber: 1,\n  endLineNumber: 1,\n  number: undefined,\n  column: 3,\n  endColumn: 7\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "23b50d966407ea": {
+  "salida": "uno\ndos\ntres\n",
+  "error": "",
+  "codigo": 0
+ },
+ "246ed3f1834bb1": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: listen EADDRINUSE: address already in use :::3000\n    at file:///app/ocupado.mjs:4:21\nEmitted 'error' event on Server instance at:\n  code: 'EADDRINUSE',\n  errno: -4091,\n  syscall: 'listen',\n  address: '::',\n  port: 3000\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "25c05b58d6189d": {
+  "salida": "hola, ana\n{ code: 16, details: 'Identifícate' }\n{ code: 16, details: 'Identifícate' }\n{ code: 16, details: 'Identifícate' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "25cb178a1d6996": {
+  "salida": "no las veo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "272b63b5d1a464": {
+  "salida": "en miweb.com: true\nen m1web.com: false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "27786be1ea885c": {
+  "salida": "true true false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "277c0c02fe39e0": {
+  "salida": "obrero: tarea 1 falló, se reintentará\nobrero: tarea 2 falló, se reintentará\nobrero: tarea 3 hecha (intento 1)\nobrero: tarea 1 hecha (intento 2)\nobrero: tarea 2 falló, se reintentará\nobrero: tarea 2 falló, sin más intentos\n┌─────────┬────┬───────────┬──────────┬──────────────────────────┐\n│ (index) │ id │ estado    │ intentos │ error                    │\n├─────────┼────┼───────────┼──────────┼──────────────────────────┤\n│ 0       │ 1  │ 'hecha'   │ 2        │ 'servicio caído'         │\n│ 1       │ 2  │ 'fallida' │ 3        │ 'la dirección no existe' │\n│ 2       │ 3  │ 'hecha'   │ 1        │ null                     │\n└─────────┴────┴───────────┴──────────┴──────────────────────────┘\n",
+  "error": "",
+  "codigo": 0
+ },
+ "27cefe87e16da2": {
+  "salida": "{}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "287dea42cfa2e3": {
+  "salida": "false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "28b65f3c4036a0": {
+  "salida": "b\nempieza\ntermina\n",
+  "error": "",
+  "codigo": 0
+ },
+ "28db504250b9a6": {
+  "salida": "Se puede llamar a:\n  Ver(VerRequest) → Nota\n  Crear(CrearRequest) → Nota\n  Seguir(SeguirRequest) → muchas Nota\nUna nota tiene:\n  1 int32 id\n  2 string texto\n  3 Estado estado\n  4 lista de string etiquetas\nEstados: { PENDIENTE: 1, HECHA: 2 }\n¿Vale? sí\n¿Vale? id: integer expected\n",
+  "error": "",
+  "codigo": 0
+ },
+ "29235f54ea2045": {
+  "salida": "",
+  "error": "new UnhandledPromiseRejection(reason);\n      ^\n\nUnhandledPromiseRejection: This error originated either by throwing inside of an async function without a catch block, or by rejecting a promise which was not handled with .catch(). The promise rejected with the reason \"no hay conexión\".\n  code: 'ERR_UNHANDLED_REJECTION'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "2a0272094bf9ff": {
+  "salida": "false true false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2a3cb2c751a529": {
+  "salida": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3Iiwicm9sIjoibGVjdG9yIn0.S--IWZv_NroBv4b1BdkpsWcUwXnVq509urGsoMayihE\n{ sub: '7', rol: 'lector' } null\nnull null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2a5acb7d4c3f42": {
+  "salida": "gzip true true\nundefined true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2a7b95d42be18e": {
+  "salida": "revisión 1: empieza\nrevisión 1: termina\nrevisión 2: empieza\nrevisión 2: termina\nrevisión 3: empieza\nrevisión 3: termina\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2ab4d877de146e": {
+  "salida": "image/png image/jpeg\napplication/pdf null null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2abb7e34f44b18": {
+  "salida": "200 Hola, Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2b63d7240f8031": {
+  "salida": "[ '201 {\"pago\":1,\"monto\":20}', '409 {\"error\":\"Sigue en curso\"}' ]\n201 {\"pago\":1,\"monto\":20}\nCobros: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2b897ed6e59bdd": {
+  "salida": "201 {\"texto\":\"a\",\"n\":1}\n400 {\"error\":{\"codigo\":\"datos_incorrectos\",\"campos\":[\"texto\",\"n\"]}}\n400 {\"error\":{\"codigo\":\"datos_incorrectos\",\"campos\":[\"p\"]}}\n200 {\"p\":3}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2c5558040a9f36": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError [ERR_STREAM_WRITE_AFTER_END]: write after end\n    at file:///app/tarde.mjs:5:8\nEmitted 'error' event on WriteStream instance at:\n  code: 'ERR_STREAM_WRITE_AFTER_END'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "2c67b357f73ecb": {
+  "salida": "[[\"ana\",{\"n\":1}],[\"luis\",{\"n\":1}],[\"ana\",{\"n\":2}]] 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2cb21157b1ce6e": {
+  "salida": "/buscar\ncafé con leche\n[ '', null ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2cbd80283a37cd": {
+  "salida": "Express  200 {\"id\":1,\"texto\":\"pan\"} | 404 {\"error\":\"No existe la nota 9\"}\nFastify  200 {\"id\":1,\"texto\":\"pan\"} | 404 {\"error\":\"No existe la nota 9\"}\nHono     200 {\"id\":1,\"texto\":\"pan\"} | 404 {\"error\":\"No existe la nota 9\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2ccb833a6df0ac": {
+  "salida": "function\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2db89562c72663": {
+  "salida": "abiertas: 2 · en fila: 3\n· se abrió una conexión\n· se abrió una conexión\n10\n20\n30\n40\n50\nabiertas: 2 · libres: 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2dd312a067c1c1": {
+  "salida": "hola\n",
+  "error": "validateFunction(callback, 'callback');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"callback\" argument must be of type function. Received undefined\n    at file:///app/tick.mjs:1:9 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "2df27826bdebb0": {
+  "salida": "",
+  "error": "throw new ERR_HTTP_HEADERS_SENT('set');\n    ^\n\nError [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client\n    at Server.<anonymous> (file:///app/dos-veces.mjs:5:13) {\n  code: 'ERR_HTTP_HEADERS_SENT'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "2e10bd2e4c1d58": {
+  "salida": "servidor: /notas.v1.Notas/Ver p1 ana\ncliente: para ana\nservidor: /notas.v1.Notas/Ver p2 ¿quién?\ncliente: UNAUTHENTICATED: Identifícate\nservidor: /notas.v1.Notas/Ver p3 ¿quién?\ncliente: UNAUTHENTICATED: Identifícate\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2e3d87062ccc41": {
+  "salida": "GET / 200\nGET /nada 404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2e788a566e72c4": {
+  "salida": "",
+  "error": "const error = new UVException({\n                  ^\n\nError: ENOENT: no such file or directory, watch 'apuntes'\n    at file:///app/nada.mjs:3:1 {\n  errno: -4058,\n  syscall: 'watch',\n  code: 'ENOENT',\n  path: 'apuntes',\n  filename: 'apuntes'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "2f3af14c77cdfa": {
+  "salida": "1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2f7f61b83dca78": {
+  "salida": "creada: { id: 5, texto: 'Pagar la luz', hecha: false }\n┌─────────┬────┬─────────────────────┐\n│ (index) │ id │ texto               │\n├─────────┼────┼─────────────────────┤\n│ 0       │ 5  │ 'Pagar la luz'      │\n│ 1       │ 4  │ 'Leer un capítulo'  │\n│ 2       │ 3  │ 'Regar las plantas' │\n└─────────┴────┴─────────────────────┘\ncambiadas: 3\nborrada: Llamar al banco\nborrar la 999: 0 filas, y ningún error\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2f9b184b39ba09": {
+  "salida": "producto,precio\npan,3\nqueso,9\n\n30 bytes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "2fcbf0f94fb2ff": {
+  "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: req.query.q.toUpperCase is not a function</pre>\\n</body>\\n</html>\\n\"}\n",
+  "error": "TypeError: req.query.q.toUpperCase is not a function\n    at file:///app/repetido.mjs:4:49",
+  "codigo": 0
+ },
+ "30b7fa5fae22f0": {
+  "salida": "uno\n",
+  "error": "",
+  "codigo": 0
+ },
+ "30ca9670529bb7": {
+  "salida": "Tom &amp;amp; Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "31091ccae4a7ad": {
+  "salida": "se colgó y lo detuve (SIGTERM)\n",
+  "error": "",
+  "codigo": 0
+ },
+ "312ffee45fe6c9": {
+  "salida": "✔ crear y ver\n✔ los errores llevan su código\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "317023f19e2fad": {
+  "salida": "Compras: pan y leche\n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "319dfb3e687cbb": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<title>Notas</title>\\n<h1>Mis notas</h1>\\n<p>Esta página salió de un archivo.</p>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "319e0c0172dfa4": {
+  "salida": "empieza A\nempieza B\ntermina B\ntermina A\n",
+  "error": "",
+  "codigo": 0
+ },
+ "31c8aaed4d8f3d": {
+  "salida": "",
+  "error": "file:///app/esquema.mjs:5\nNota.parse({ texto: 5 });\n     ^\n\nZodError: [\n  {\n    \"expected\": \"string\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"texto\"\n    ],\n    \"message\": \"Invalid input: expected string, received number\"\n  },\n  {\n    \"expected\": \"boolean\",\n    \"code\": \"invalid_type\",\n    \"path\": [\n      \"hecha\"\n    ],\n    \"message\": \"Invalid input: expected boolean, received undefined\"\n  }\n]\n    at file:///app/esquema.mjs:5:6\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "31c9cc0a07e92a": {
+  "salida": "1999 -5 0 9007199254740991 RangeError TypeError TypeError TypeError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3287eda5bc4bbd": {
+  "salida": "50 ms después, sigue\ncerrado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "32d3cd9ae63e2c": {
+  "salida": "",
+  "error": "throw error;\n    ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find module '/app/precios' imported from /app/app.mjs {\n  code: 'ERR_MODULE_NOT_FOUND',\n  url: 'file:///app/precios'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "33547ce37ccf34": {
+  "salida": "carpeta fotos\narchivo notas.txt\n",
+  "error": "",
+  "codigo": 0
+ },
+ "34fbcad59d5300": {
+  "salida": "normal  {\"personas\":[{\"nombre\":\"Ana\",\"notas\":[{\"texto\":\"pan\"},{\"texto\":\"pan\"}]}]}\nhonda   MUY_HONDA: Máximo 5 niveles\ncara    MUY_CARA: Cuesta 10101 y el máximo es 1000\nlarga   GRAPHQL_PARSE_FAILED: Syntax Error: Document contains more than 200 tokens. Parsing aborted.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "35607ff367a1dc": {
+  "salida": "Luis recibe los datos de Luis\nAna recibe los datos de Luis\n",
+  "error": "",
+  "codigo": 0
+ },
+ "35b5cbe618cab1": {
+  "salida": "nadie GET /notas → 401 {\"error\":\"Inicia sesión\"}\nana   GET /notas → 200 [{\"id\":41,\"dueño\":1,\"texto\":\"de Ana\"}]\nana   GET /notas/42 → 404 {\"error\":\"No existe\"}\nana   GET /admin/todas → 403 {\"error\":\"No tienes permiso\"}\neva   GET /admin/todas → 200 {\"total\":2}\neva   DELETE /notas/42 → 204 \nana   DELETE /notas/41 → 204 \n",
+  "error": "",
+  "codigo": 0
+ },
+ "35ea98ddb5ef9c": {
+  "salida": "41c3b16f20e29895\nQcOxbyDimJU=\n8 letras en latin1\nAño ☕\n3 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "35ff1f3dc4877e": {
+  "salida": "{ value: 3, done: false }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "36105a74dff372": {
+  "salida": "EJS        <p>&lt;img src=x onerror=alert(1)&gt;</p>\nPug        <p>&lt;img src=x onerror=alert(1)&gt;</p>\nHandlebars <p>&lt;img src&#x3D;x onerror&#x3D;alert(1)&gt;</p>\n\nSin escapar:\nEJS        <p><img src=x onerror=alert(1)></p>\n\nPara un script: {\"texto\":\"\\u003c/script>\\u003cscript>alert(1)\"}\n\nEnlaces: https://ana.example #\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3706eb2f3672eb": {
+  "salida": "",
+  "error": "file:///app/regla.mjs:6\ndb.prepare('INSERT INTO notas (texto) VALUES (?)').run('');\n                                                   ^\n\nError: CHECK constraint failed: length(texto) > 0\n    at file:///app/regla.mjs:6:52 {\n  code: 'ERR_SQLITE_ERROR',\n  errcode: 275,\n  errstr: 'constraint failed'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "37b82afaaffbf2": {
+  "salida": "rechazado: JOSENotSupported\n",
+  "error": "",
+  "codigo": 0
+ },
+ "37b8e2d06b43a4": {
+  "salida": "true false false true false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "37b99622f073d8": {
+  "salida": "#1 GET /rapida\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"peticion\\\":1}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "38045d4a3a244a": {
+  "salida": "a\nc\nb\n",
+  "error": "",
+  "codigo": 0
+ },
+ "383a1a3a3c674b": {
+  "salida": "<nav><a class=\"boton\" href=\"/entrar\">Entrar</a><a class=\"boton\" href=\"/salir\">Salir</a></nav>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "38ff106be0be43": {
+  "salida": "22000 bytes antes\nmenos de 500 después\n¿igual? true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "391a1d2924ce58": {
+  "salida": "400 null <form method=\"post\"><input name=\"texto\" value=\"  \"><b>Escribe algo</b></form>\n303 /notas \n[ 'pan & té' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3933ffb7306ebe": {
+  "salida": "anotado\nTimeoutError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "396b9fa125b3de": {
+  "salida": "nadie [ 'SIN_SESION' ]\n   yo        null\n   misNotas  null\n   directa   null\n   rodeo     {\"nombre\":\"Luis\",\"correo\":null,\"notas\":[]}\ns-ana \n   yo        {\"nombre\":\"Ana\"}\n   misNotas  [{\"texto\":\"regalo de Luis\"}]\n   directa   null\n   rodeo     {\"nombre\":\"Luis\",\"correo\":null,\"notas\":[]}\ns-eva \n   yo        {\"nombre\":\"Eva\"}\n   misNotas  []\n   directa   {\"texto\":\"sorpresa\"}\n   rodeo     {\"nombre\":\"Luis\",\"correo\":\"luis@correo.com\",\"notas\":[{\"texto\":\"sorpresa\"}]}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3a7c46aab0fdbc": {
+  "salida": "202 202 202 401 202\n202\nMap(3) { 'a' => 'enviado', 'b' => 'enviado', 'c' => 'fallido' }\nenvíos: 1 2 3 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3b6e40c35c312f": {
+  "salida": "agregada 1\nagregada 2\nhecha 1\nno existe 9\n✔ 1 comprar pan\n· 2 llamar\n· 2 llamar\nno conozco la orden bailar\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3b7efa68ccb58c": {
+  "salida": "",
+  "error": "throw new ERR_REQUIRE_ASYNC_MODULE(filename, parent, locations);\n    ^\n\nError [ERR_REQUIRE_ASYNC_MODULE]: require() cannot be used on an ESM graph with top-level await. Use import() instead. To see where the top-level await comes from, use --experimental-print-required-tla.\nRequired module: /app/config.mjs\nRequire stack:\n- /app/viejo.cjs\n  code: 'ERR_REQUIRE_ASYNC_MODULE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "3ccb460fd31e08": {
+  "salida": "todavía usan la v1: node\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":1,\\\"nombre\\\":\\\"Ana Ruiz\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3d66f84f3f8f0e": {
+  "salida": "manejador: la base no contesta\n@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"Algo salió mal\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3d82a12f5ce79e": {
+  "salida": "SyntaxError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3d84d9e4489737": {
+  "salida": "64\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3ddd477890f6ea": {
+  "salida": "",
+  "error": "/app/node_modules/handlebars/dist/cjs/handlebars/runtime.js:351\n    throw new _exception2['default']('The partial ' + options.name + ' could not be found');\n          ^\n\nError: The partial tarjeta could not be found\n    at file:///app/sinparte.mjs:3:36 {\n  description: undefined,\n  fileName: undefined,\n  lineNumber: undefined,\n  endLineNumber: undefined,\n  number: undefined\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "3ebbc0351b7240": {
+  "salida": "1 2 3 4\n[ 'barra de pan', 'pan de molde' ] [ \"agua d'hoy\" ] []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3f4ec0de0e63b0": {
+  "salida": "1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "3f661406ba0564": {
+  "salida": "undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "403dc9a9ced2e6": {
+  "salida": "",
+  "error": "throw new ERR_IMPORT_ATTRIBUTE_MISSING(url, 'type', validType);\n        ^\n\nTypeError [ERR_IMPORT_ATTRIBUTE_MISSING]: Module \"file:///app/datos.json\" needs an import attribute of \"type: json\" {\n  code: 'ERR_IMPORT_ATTRIBUTE_MISSING'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "408bd6959efc41": {
+  "salida": "",
+  "error": "<anonymous_script>:1\n\n\nSyntaxError: Unexpected end of JSON input\n    at file:///app/vacio.mjs:3:6\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "40cf5014351268": {
+  "salida": "20\n40\n",
+  "error": "",
+  "codigo": 0
+ },
+ "40ec1c7fd36ea9": {
+  "salida": "Hola, Ana. Te habla Node.\nHola, Luis. Te habla Node.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "422fd5ae387f5d": {
+  "salida": "atiendo a Ana\natiendo a Luis\nresultado: 500500\nworker terminado: 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "426f350cee4312": {
+  "salida": "SQL: SELECT \"Nota\".*, \"persona\".\"id\" AS \"persona.id\", \"persona\".\"nombre\" AS \"persona.nombre\", \"persona\".\"correo\" AS \"persona.correo\", \"etiquetas\".\"id\" AS \"etiquetas.id\", \"etiquetas\".\"nombre\" AS \"etiquetas.nombre\", \"etiquetas->notas_etiquetas\".\"nota_id\" AS \"etiquetas.notas_etiquetas.notaId\", \"etiquetas->notas_etiquetas\".\"etiqueta_id\" AS \"etiquetas.notas_etiquetas.etiquetaId\" FROM (SELECT \"Nota\".\"id\", \"Nota\".\"texto\", \"Nota\".\"hecha\", \"Nota\".\"creada\", \"Nota\".\"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" ORDER BY \"Nota\".\"id\" LIMIT 2) AS \"Nota\" LEFT OUTER JOIN \"personas\" AS \"persona\" ON \"Nota\".\"personaId\" = \"persona\".\"id\" LEFT OUTER JOIN ( \"notas_etiquetas\" AS \"etiquetas->notas_etiquetas\" INNER JOIN \"etiquetas\" AS \"etiquetas\" ON \"etiquetas\".\"id\" = \"etiquetas->notas_etiquetas\".\"etiqueta_id\") ON \"Nota\".\"id\" = \"etiquetas->notas_etiquetas\".\"nota_id\" ORDER BY \"Nota\".\"id\";\n2 notas\nSQL: SELECT \"id\", \"texto\" FROM \"notas\" AS \"Nota\" ORDER BY \"Nota\".\"id\" LIMIT 2;\n[ 'Comprar pan', 'Llamar al banco' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "42a6c50d488fd5": {
+  "salida": "401 {\"error\":\"Inicia sesión\"}\n200 {\"id\":1,\"nombre\":\"Ana\"}\n401 {\"error\":\"Inicia sesión\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "42b8e98504552f": {
+  "salida": "el de Express\n",
+  "error": "",
+  "codigo": 0
+ },
+ "42c796b04595ad": {
+  "salida": "✔ crea, lista, cambia y borra\n✔ todos los errores tienen la misma forma\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "43746434003b33": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\n \\\"datos\\\": [\\n  {\\n   \\\"id\\\": 1,\\n   \\\"texto\\\": \\\"comprar pan\\\",\\n   \\\"hecha\\\": true\\n  },\\n  {\\n   \\\"id\\\": 2,\\n   \\\"texto\\\": \\\"pan para Ana\\\",\\n   \\\"hecha\\\": false\\n  }\\n ],\\n \\\"total\\\": 4,\\n \\\"pagina\\\": 1,\\n \\\"limite\\\": 2\\n}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "437e0eca062af8": {
+  "salida": "a\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "437fd72011e4ad": {
+  "salida": "fibonacci: 832040\nel hijo terminó: 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "43826178c06bcf": {
+  "salida": "string\n",
+  "error": "",
+  "codigo": 0
+ },
+ "443b9e0d381356": {
+  "salida": "@@{\"estado\":401,\"nombre\":\"Unauthorized\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"Falta la clave\"}\n",
+  "error": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client\n    at file:///app/sinreturn.mjs:8:32 {\n  code: 'ERR_HTTP_HEADERS_SENT'\n}",
+  "codigo": 0
+ },
+ "44d74f55eee9e4": {
+  "salida": "a��o\naño\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4505220cda19b8": {
+  "salida": "[1] buscando\n[2] buscando\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4529d98e0e2e8f": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":7,\\\"texto\\\":\\\"pan\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "45a14b41bd26bb": {
+  "salida": "[\n {\n  \"nombre\": \"Ana\",\n  \"notas\": [\n   {\n    \"id\": 1,\n    \"texto\": \"Comprar pan\"\n   },\n   {\n    \"id\": 2,\n    \"texto\": \"Llamar al banco\"\n   },\n   {\n    \"id\": 4,\n    \"texto\": \"Leer un capítulo\"\n   }\n  ]\n },\n {\n  \"nombre\": \"Luis\",\n  \"notas\": [\n   {\n    \"id\": 3,\n    \"texto\": \"Regar las plantas\"\n   }\n  ]\n },\n {\n  \"nombre\": \"Marta\",\n  \"notas\": []\n }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "475a0b0821285e": {
+  "salida": "b221d9dbb083a7f33428d7c2a3c3198ae925614d70210e28716ccaa7cd4ddb79\n3b952738efe124f6b34181cb9e608432741ab05df195462dc98b26f50f9ef217\nfirma: 359513f46708e54e …\n36 letras tiene un UUID\n43 letras tiene este código\ndado lanzado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "476c51561eab8e": {
+  "salida": "3\nnull\n",
+  "error": "",
+  "codigo": 0
+ },
+ "480c5b4057c949": {
+  "salida": "/chat chat\n/precios?a=1 precios\n/otra rechazada\n/constructor rechazada\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4875fc78040935": {
+  "salida": "",
+  "error": "file:///app/nulo.mjs:3\nif (!cuerpo.texto) console.log('falta el texto');\n            ^\n\nTypeError: Cannot read properties of null (reading 'texto')\n    at file:///app/nulo.mjs:3:13\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "4953dd79ebe3a5": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<title>Tienda</title>\\n<main><h1>Tienda</h1>\\n  <article><b>Pan</b> 2,00 €</article>  <article><b>Té</b> 4,50 €</article></main>\\n<footer>Hecho con Handlebars</footer>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "495ddfd7047c8a": {
+  "salida": "recibo nota 1\nrecibo nota 2\nrecibo nota 3\nservidor: se fue el cliente\nimportadas 20000\neco HOLA\neco ADIÓS\nfin\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4aad5ae968d1cd": {
+  "salida": "Soy HTTP normal\nservidor: piden websocket en /sala\nservidor: 10 bytes, <Buffer 81 84> → hola\npágina: Eco: hola\nservidor: adiós 1000\npágina: cerrado 1000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4ab9cb2cc03f2e": {
+  "salida": "\n── sin índice\nLimit (actual rows=3.00 loops=1)\n  ->  Sort (actual rows=3.00 loops=1)\n        Sort Key: creada DESC\n        Sort Method: top-N heapsort  Memory: 25kB\n        ->  Seq Scan on notas (actual rows=10.00 loops=1)\n              Filter: (persona_id = 7)\n              Rows Removed by Filter: 49990\n\n── con índice\nLimit (actual rows=3.00 loops=1)\n  ->  Index Scan Backward using notas_persona_creada on notas (actual rows=3.00 loops=1)\n        Index Cond: (persona_id = 7)\n        Index Searches: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4b778326794ff3": {
+  "salida": "{}\n{ id: '7' }\nnull null null\n{ persona: 'José', id: '3' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4bc0b90fc4e12e": {
+  "salida": "/olvide 202 {\"mensaje\":\"Si tienes cuenta, te enviamos un enlace\"}\n/olvide 202 {\"mensaje\":\"Si tienes cuenta, te enviamos un enlace\"}\ncorreos enviados: 1\n/nueva-clave 204 \n/nueva-clave 400 {\"error\":\"El enlace no vale o ya caducó\"}\n{ clave: 'girasol amarillo', sesiones: [] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4bf91c50996e64": {
+  "salida": "URIError 400\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4ca87f5fec201a": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: spawn ffmpeg-que-no-tengo ENOENT\nEmitted 'error' event on ChildProcess instance at:\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'spawn ffmpeg-que-no-tengo',\n  path: 'ffmpeg-que-no-tengo',\n  spawnargs: [ '-version' ]\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "4cb10935503d47": {
+  "salida": "<Buffer 08 96 01 12 03 70 61 6e 18 01> 10 bytes; en JSON, 37\n  campo 1: número 150\n  campo 2: 3 bytes pan\n  campo 3: número 1\nmil notas: 50794 bytes en JSON, 20763 en Protocol Buffers\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4d656590930400": {
+  "salida": "Total: 118\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4dc469145f72ef": {
+  "salida": "bien 200 {\"clima\":{\"grados\":19},\"noticias\":[\"Sale Node 26\"]}\nroto 200 {\"clima\":{\"grados\":19},\"noticias\":null}\nlento 200 {\"clima\":{\"grados\":19},\"noticias\":null}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4dd05753207dd1": {
+  "salida": "foto.jpg ocupa 2048 bytes\nFalló: sin conexión\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4e633bd9bf2805": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<h1>Notas</h1>\\n<form method=\\\"post\\\" action=\\\"/notas\\\">\\n  <input name=\\\"texto\\\" value=\\\"\\\" aria-label=\\\"Nota nueva\\\"> <button>Guardar</button>\\n  \\n</form>\\n<ul><li>comprar pan</li></ul>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4e9565e086a037": {
+  "salida": "Escuchando en http://localhost:3000\nGET /\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<h1>Hola desde Express</h1>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4e97e497ba93f8": {
+  "salida": "bien 5\na mitad\n5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4ec4702bc08c51": {
+  "salida": "",
+  "error": "file:///app/regla.mjs:6\ndb.prepare('INSERT INTO notas (texto) VALUES (?)').run(null);\n                                                   ^\n\nError: NOT NULL constraint failed: notas.texto\n    at file:///app/regla.mjs:6:52 {\n  code: 'ERR_SQLITE_ERROR',\n  errcode: 1299,\n  errstr: 'constraint failed'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "4f25c7b7bfaacd": {
+  "salida": "¡un mes!\n",
+  "error": "TimeoutOverflowWarning: 2592000000 does not fit into a 32-bit signed integer.\nTimeout duration was set to 1.",
+  "codigo": 0
+ },
+ "4f355b44c032ac": {
+  "salida": "GET /notas\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":false},{\\\"id\\\":2,\\\"texto\\\":\\\"llamar a Ana\\\",\\\"hecha\\\":true}]}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "4ff3bbb955102e": {
+  "salida": "[\n  5,   null, null,\n  100, null, null,\n  20\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "50dfbda0f6bec3": {
+  "salida": "404 <h1>No está</h1>\n404 {\"error\":\"No existe\"}\n404 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "50ea3af8c60c61": {
+  "salida": "",
+  "error": "throw new ERR_UNKNOWN_ENCODING(encoding);\n          ^\n\nTypeError [ERR_UNKNOWN_ENCODING]: Unknown encoding: utf-88\n    at file:///app/mal.mjs:1:33 {\n  code: 'ERR_UNKNOWN_ENCODING'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "50eeefe32e6387": {
+  "salida": "GET 200\nPOST 401\nDELETE 401\nPOST 200\n",
+  "error": "",
+  "codigo": 0
+ },
+ "511b7f8a7e0b2c": {
+  "salida": "s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\nHSmrc0sMlYUkAGmm5OPpG2HaGWk=\n",
+  "error": "",
+  "codigo": 0
+ },
+ "51d5fbf281f834": {
+  "salida": "uno dos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "526fd51867073f": {
+  "salida": "{\"n\":1}\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5278d848e78b22": {
+  "salida": "7 200 {\"id\":7,\"texto\":\"pan\"}\n9 404 Not Found\nsiete 400 Bad Request\n-1 400 Bad Request\n1.5 400 Bad Request\n",
+  "error": "",
+  "codigo": 0
+ },
+ "52a9f47e7b5336": {
+  "salida": "{\"hecha\":false} {\"hecha\":false}\n{\"texto\":\" té \"} {\"texto\":\"té\"}\n{} no vale\n{\"texto\":\"\"} no vale\n{\"hehca\":true} no vale\n",
+  "error": "",
+  "codigo": 0
+ },
+ "533894dba4f014": {
+  "salida": "respondió: las ocho\ncódigo: 3\ndijo: no encuentro la foto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "534506bb242b21": {
+  "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>Error: Failed to lookup view &quot;inicio&quot; in views directory &quot;/web/views&quot;</pre>\\n</body>\\n</html>\\n\"}\n",
+  "error": "Error: Failed to lookup view \"inicio\" in views directory \"/web/views\"\n    at file:///app/sinvista.mjs:7:32\n  view: View {\n    defaultEngine: 'ejs',\n    ext: '.ejs',\n    name: 'inicio',\n    root: '/web/views',\n    engine: [Function (anonymous)],\n    path: undefined\n  }\n}",
+  "codigo": 0
+ },
+ "537b81b6a7176a": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\"},{\\\"id\\\":2,\\\"texto\\\":\\\"pan para Ana\\\"}],\\\"total\\\":3,\\\"pagina\\\":1,\\\"limite\\\":2}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "54d0b986a181ef": {
+  "salida": "llegó: GET /hola?de=Ana HTTP/1.1\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/plain; charset=utf-8\",\"lugar\":null,\"texto\":\"Pediste /hola?de=Ana con GET\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "55c69160f95451": {
+  "salida": "43000 → menos de 200: true\n¿igual? true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "569ed06741ab38": {
+  "salida": "GET /notas/7\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":\\\"7\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5731581921e880": {
+  "salida": "HTTP/1.1 200 OK\nConnection: close\nContent-Length: 10\n\nBienvenida\n",
+  "error": "",
+  "codigo": 0
+ },
+ "578c3d87885f52": {
+  "salida": "HTTP/1.1 400 Bad Request\n",
+  "error": "",
+  "codigo": 0
+ },
+ "57abda15803f16": {
+  "salida": "normal\ntick 1\ntick 2\npromesa\nsiguiente vuelta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5812f49cfde46b": {
+  "salida": "¿Escuchando? EADDRINUSE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "58e1a4b30fd8f5": {
+  "salida": "para:   [ 'ana@correo.com' ]\nasunto: Tu pedido n.º 1041 va en camino\ntexto:\nHola, Ana:\nTu pedido va en camino.\nSíguelo aquí: https://miweb.com/pedidos/1041\nhtml: <h1>Hola, Ana</h1>\n<p>Tu pedido n.º 1041 va en camino:</p>\n<ul><li>Pan</li><li>Té &lt;verde&gt;</li></ul>\n<p><a href=\"https://miweb.com/pedidos/1041\">Seguir el pedido</a></p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5936759040acf2": {
+  "salida": "",
+  "error": "validateFunction(callback, 'cb');\n  ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"cb\" argument must be of type function. Received undefined\n    at file:///app/sin-funcion.mjs:3:4 {\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "595005da2bb8d7": {
+  "salida": "",
+  "error": "file:///app/aviso.mjs:1\nalert('Compra guardada');\n^\n\nReferenceError: alert is not defined\n    at file:///app/aviso.mjs:1:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "5960a6a034ef40": {
+  "salida": "true 5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5a111d689a34e1": {
+  "salida": "3 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5a65e91d8c413c": {
+  "salida": "Atendido: la base no contesta\n@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"Algo salió mal\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5a7931b01fc004": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html><html lang=\\\"es\\\"><head><meta charset=\\\"utf-8\\\"><title>Hoy</title></head><body><h1>Hoy</h1><ul><li><input type=\\\"checkbox\\\" disabled checked> comprar pan</li><li><input type=\\\"checkbox\\\" disabled> pilas &lt;AA&gt;</li></ul></body></html>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5adc6875a72fc4": {
+  "salida": "200 {\"recuento\":{\"té\":0,\"café\":0}}\n201 {\"recuento\":{\"té\":1,\"café\":0}}\n201 {\"recuento\":{\"té\":1,\"café\":1}}\n409 {\"error\":\"repetido\"}\n404 {\"error\":\"no_existe\"}\n404 {\"error\":\"no_existe\"}\n400 {\"error\":\"datos\"}\n400 {\"error\":\"datos\"}\n201 {\"recuento\":{\"té\":2,\"café\":1}}\n¿Hono igual? true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5ae6b7b75237ea": {
+  "salida": "[ { id: 3, n: 'Eva' }, null, { id: 1, n: 'Ana' } ]\n[]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5aeb3a61a922b1": {
+  "salida": "/x true\n/texto false\n/no false\n/y false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5be971b2ca8bb9": {
+  "salida": "200 { hora: null } Unexpected error.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5c5a38b1b4a473": {
+  "salida": "3\n0\n1\n2\n3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5cc5ab2ef5b494": {
+  "salida": "En Lima, laborables a las 9:\n   2027-01-01T14:00:00.000Z\n   2027-01-04T14:00:00.000Z\n   2027-01-05T14:00:00.000Z\nactiva: true\ncopia A: envío el resumen n.º 1\ncopia B: ya lo hace otra copia\ncopia A: envío el resumen n.º 2\ncopia B: ya lo hace otra copia\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5d45f80c0723e5": {
+  "salida": "listo true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5dbd17a20e02b9": {
+  "salida": "Resultado: 42\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5dc46c9341c3e9": {
+  "salida": "SQL: INSERT INTO \"notas\" (\"texto\",\"persona_id\") VALUES ($1,$2) RETURNING \"id\" AS \"id\", \"texto\" AS \"texto\", \"hecha\" AS \"hecha\", \"persona_id\" AS \"personaId\" [ 'Pagar la luz', 2 ]\n{ id: 5, texto: 'Pagar la luz', hecha: false, personaId: 2 }\nSQL: UPDATE \"notas\" SET \"hecha\" = $1 WHERE \"persona_id\" = $2 AND \"hecha\" = $3 [ true, 1, false ]\n2\nSQL: SELECT \"id\" AS \"id\", \"texto\" AS \"texto\", \"hecha\" AS \"hecha\", \"persona_id\" AS \"personaId\" FROM \"notas\" WHERE \"persona_id\" = $1 ORDER BY id [ 2 ]\n[\n  { id: 3, texto: 'Regar las plantas', hecha: false, personaId: 2 },\n  { id: 5, texto: 'Pagar la luz', hecha: false, personaId: 2 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5e6290c85c5694": {
+  "salida": "{\"llego\":\"nada\"}\n{\"llego\":{\"texto\":\"pan\"}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5e720dd33898d7": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<h1>Vía libre</h1>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5eb8bc60b5ff3b": {
+  "salida": "data: hola\n\n|\nid: 0\nevent: nota\ndata: {\"texto\":\"a\\nb\"}\n\n|\ndata: uno\ndata: dos\n\n|\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5ecbf4f0c7efe9": {
+  "salida": "Para el QR: otpauth://totp/MiWeb:ana@correo.com?secret=<32 letras>&issuer=MiWeb\ncorrecto:         true\nel mismo otra vez: false\ndos minutos tarde: false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5efeff984010a2": {
+  "salida": "200 {\"texto\":\"pan\"}\n200 {\"texto\":\"pan de molde\"}\n413 \n",
+  "error": "",
+  "codigo": 0
+ },
+ "5f2b3b706a4fcd": {
+  "salida": "43 false true false\nfalse false\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "5fbc01272e5430": {
+  "salida": "Set-Cookie: visitas=s%3A1.ySyWzC%2BGaPBZZugK%2F2mylLgrNrp7VyugpgNOCQM15iE; Path=/; HttpOnly; SameSite=Lax\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"visitas\\\":1}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "60401f6c20c09f": {
+  "salida": "2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6054466e0d51fd": {
+  "salida": "GET /paginas 401 { error }\nPOST /registro 400 { error }\nPOST /registro 201 {\"correo\":\"ana@x.com\"}\nPOST /registro 409 { error }\nPOST /entrar 401 { error }\nPOST /entrar 200 {\"correo\":\"ana@x.com\"}\nPOST /registro 201 {\"correo\":\"luis@x.com\"}\ncookies distintas: true\nPOST /paginas 201 {\"id\":1,\"texto\":\"querido diario\"}\nGET /paginas 200 [{\"id\":1,\"texto\":\"querido diario\"}]\nGET /paginas 200 []\nGET /paginas/1 404 { error }\nGET /paginas/1 200 {\"id\":1,\"texto\":\"querido diario\"}\nPOST /salir-de-todo 204 \nGET /paginas 401 { error }\nGET /paginas 200 []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6068421571513f": {
+  "salida": "200 [{\"id\":\"1\",\"texto\":\"pan\",\"de\":\"ana\"}]\n200 {\"data\":{\"misNotas\":[{\"texto\":\"pan\"}]}}\n200 {\"errors\":[{\"message\":\"Entra primero\",\"extensions\":{\"code\":\"SIN_SESION\"}}],\"data\":null}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "607deaf35fddd6": {
+  "salida": "Arrancaría en el puerto 8080\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6088046424eb01": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError [ERR_IPC_CHANNEL_CLOSED]: Channel closed\n    at file:///app/colgado.mjs:5:6\nEmitted 'error' event on ChildProcess instance at:\n  code: 'ERR_IPC_CHANNEL_CLOSED'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "60939e32748593": {
+  "salida": "GET /libros 200  {\"datos\":[],\"total\":0}\nPOST /libros 201 /libros/1 {\"id\":1,\"titulo\":\"Momo\"}\nPOST /libros 201 /libros/2 {\"id\":2,\"titulo\":\"Rayuela\"}\nPOST /libros 400  { error }\nPOST /libros 400  { error }\nPOST /libros 400  { error }\nGET /libros/1 200  {\"id\":1,\"titulo\":\"Momo\"}\nDELETE /libros/1 204  \"\"\nDELETE /libros/1 404  { error }\nGET /libros 200  {\"datos\":[{\"id\":2,\"titulo\":\"Rayuela\"}],\"total\":1}\nGET /otra 404  { error }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "60aa8c56ebcd1f": {
+  "salida": "leer algo que no está: ENOENT (open)\nleer una carpeta: EISDIR (read)\ncrear una que ya existe: EEXIST (mkdir)\nescribir sin carpeta: ENOENT (open)\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6193978a99e2f0": {
+  "salida": "nuevo → viejo  { id: 1, texto: 'pan', hecha: false }\nviejo → nuevo  { id: 1, texto: 'pan', hecha: true, color: '' }\nreciclado      { id: 1, texto: 'pan', hecha: true }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6197ee01bf93dc": {
+  "salida": "https://miweb.com https://miweb.com\nhttps://admin.miweb.com https://admin.miweb.com\nhttps://otra.com null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "619a8a769fbba2": {
+  "salida": "Puntos: 50\n",
+  "error": "",
+  "codigo": 0
+ },
+ "61cd1881b554a5": {
+  "salida": "5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "62a1a9fe684b83": {
+  "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"codigo\\\":\\\"no_existe\\\",\\\"error\\\":\\\"No existe la nota 9\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "62d23c1eecad01": {
+  "salida": "/ ana 200 {\"hola\":\"ana\"}\n/admin/notas ana 403 {\"error\":\"Solo Eva\"}\n/admin/notas eva 200 [\"pan\",\"té\"]\nbase cerrada\n",
+  "error": "",
+  "codigo": 0
+ },
+ "630f5923718b3e": {
+  "salida": "Handlebars: []\nPug:        <p></p>\nEJS:        nombre is not defined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "63c026e5d7b0f0": {
+  "salida": "lo atendió Express\n",
+  "error": "",
+  "codigo": 0
+ },
+ "63c33f33102c93": {
+  "salida": "{ total: 17984, workers: 4 }\n{ total: 25, workers: 3 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "641ca6eb6d566a": {
+  "salida": "200 application/json; charset=utf-8 {\"ok\":true}\n404 application/json; charset=utf-8 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "645b1f657864a2": {
+  "salida": "201\n200 hola\n200 hola\n204 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "648735d2fbf057": {
+  "salida": "pan y leche\n",
+  "error": "",
+  "codigo": 0
+ },
+ "64b83bfd71e95c": {
+  "salida": "",
+  "error": "href = bindingUrl.parse(input, base, true);\n                        ^\n\nTypeError: Invalid URL\n    at file:///app/sin-base.mjs:1:13 {\n  code: 'ERR_INVALID_URL',\n  input: '/libros?pagina=2'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "65603d97ab6b5b": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\n  \\\"nombre\\\": \\\"API de notas\\\",\\n  \\\"entorno\\\": \\\"development\\\",\\n  \\\"https\\\": false\\n}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "65f5bd509e8cde": {
+  "salida": "GET / 200 Inicio\nGET /saludo?nombre=Ana 200 Hola, Ana\nGET /saludo 200 Hola, visitante\nGET /nada 404 No existe\nPOST / 404 No existe\n",
+  "error": "",
+  "codigo": 0
+ },
+ "65fca3382d43e8": {
+  "salida": "[\n  {\n    \"texto\": \"instalar Node\",\n    \"hecha\": true\n  },\n  {\n    \"texto\": \"estudiar streams\",\n    \"hecha\": false\n  }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "66573f2c2ff415": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"No existe\\\"}\"}\n",
+  "error": "Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client\n    at file:///app/doble.mjs:6:7 {\n  code: 'ERR_HTTP_HEADERS_SENT'\n}",
+  "codigo": 0
+ },
+ "666386b4dd747f": {
+  "salida": "200\n404\n404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6697a7ef3916ee": {
+  "salida": "",
+  "error": "file:///app/estado.ts:1\nenum Estado { Abierto, Cerrado }\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nSyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript enum is not supported in strip-only mode {\n  code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "66b23953cbf290": {
+  "salida": "tic\ntic\nfin\n",
+  "error": "",
+  "codigo": 0
+ },
+ "66bcbab97b9944": {
+  "salida": "Ana:  guardada, versión 2\nLuis: 409: otra persona la cambió. Recarga y vuelve a intentarlo\n{ id: 2, texto: 'Llamar al banco a las 10', version: 2 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "66e5221fa84114": {
+  "salida": "",
+  "error": "F:\\CODIGO\\Proyectos\\domina-node\\node_modules\\path-to-regexp\\dist\\index.js:108\n                    throw new PathError(`Missing parameter name at index ${index}`, str);\n                          ^\n\nPathError [TypeError]: Missing parameter name at index 1: *; visit https://git.new/pathToRegexpError for info {\n  originalPath: '*'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "682515cb676457": {
+  "salida": "martes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "684f608cae1e7c": {
+  "salida": "[ 5, 4 ] NA true\n[ 3, 2 ] Mg true\n[ 1 ] MQ false\n{ nodos: [], cursor: null, hayMas: false } 100\n",
+  "error": "",
+  "codigo": 0
+ },
+ "685470e92aacfb": {
+  "salida": "512 B\n2 KB\n1.5 MB\n",
+  "error": "",
+  "codigo": 0
+ },
+ "686dd8422be306": {
+  "salida": "✔ crea, lista, cambia y borra\n✔ todos los errores tienen la misma forma\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "693af0a4428bf7": {
+  "salida": "¡Calor! 31\n¡Calor! 40\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6a38f9f1ad070a": {
+  "salida": "→ Notas/ver {\"id\":1}\n→ Notas/contar {}\n{ id: 1, texto: 'pan' } 0\n→ Notas/ver {\"id\":2}\nNo existe [ 'ver', 'contar' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6ad49693d4ae33": {
+  "salida": "query [ 10, 60 ]\nmutation [ 60, 10 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6b9e68b291856f": {
+  "salida": "Ana tiene 30 años y vive en Lima\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6bdcd7e09862cb": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<title>Tienda</title>\\n<main><article><b>Pan</b> 2,00 €</article>\\n\\n</main>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6c7ef538f03e7e": {
+  "salida": "|&lt;b&gt;hola&lt;/b&gt;|<b>hola</b>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6cd51a8df1b216": {
+  "salida": "{\"message\":\"Error interno\",\"extensions\":{\"code\":\"INTERNAL_SERVER_ERROR\"}}\n{\"message\":\"Entra primero\",\"extensions\":{\"code\":\"SIN_SESION\"}}\n[{\"message\":\"Cannot query field \\\"nada\\\" on type \\\"Query\\\".\",\"extensions\":{\"code\":\"GRAPHQL_VALIDATION_FAILED\"}}]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6cf9c2381bf4c8": {
+  "salida": "0 8\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6d645ff3213891": {
+  "salida": "[ 'a', 'b' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6d798d5269b92e": {
+  "salida": "normal\ntick\ninmediato\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6e5fe80ea1ebd0": {
+  "salida": "{\n  'ana (portátil)': [ 'pan en casa', 'para las dos', 'solo para Ana' ],\n  'ana (teléfono)': [ 'pan en casa', 'para las dos', 'solo para Ana' ],\n  'luis (portátil)': [ 'pan en casa', 'para las dos' ],\n  'eva (portátil)': [ 'para las dos' ]\n}\nen casa: Set(2) { 'ana', 'luis' }\n/admin: Solo para administradores\n/admin: pasa Eva\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6e948cf915fc6d": {
+  "salida": "mi-primer-paquete\ncafe-te-y-mas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6eeb6cbf744fe4": {
+  "salida": "",
+  "error": "file:///app/varias.mjs:2\nconst mal = async () => { throw new Error('La base no responde'); };\n                                ^\n\nError: La base no responde\n    at mal (file:///app/varias.mjs:2:33)\n    at file:///app/varias.mjs:4:47\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "6f0a71bee931e2": {
+  "salida": "Ana Ruiz string\n{ nombre: 'Ana Ruiz', edad: '30', acepta: 'on' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6f0c2547eab2b4": {
+  "salida": "¿Edad? Escribe un número\n¿Edad? Escribe un número\n¿Edad? El año que viene: 13\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6f78879e77e0a0": {
+  "salida": "404 no_existe No existe la nota 7\ntrue true 409\n",
+  "error": "",
+  "codigo": 0
+ },
+ "6fb6bed30747e1": {
+  "salida": "av_1 200 {\"recibido\":true}\nav_1 200 {\"repetido\":true}\nav_2 401 Unauthorized\nav_3 401 Unauthorized\nen la cola: [ { tipo: 'pago.completado', pedido: 41 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7001f1dd706204": {
+  "salida": "",
+  "error": "ErrorCaptureStackTrace(err);\n      ^\n\nError: ENOENT: no such file or directory, open 'datos/lista.txt'\n    at async file:///app/leer.mjs:3:15 {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/datos/lista.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "70efc9e6dc4b5f": {
+  "salida": "",
+  "error": "file:///app/codificado.mjs:1\ndecodeURIComponent('/%');\n^\n\nURIError: URI malformed\n    at file:///app/codificado.mjs:1:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "712b9cb5087aaf": {
+  "salida": "<ul><li class=\"nota\">pan</li><li class=\"nota\">&lt;té&gt;</li></ul>\ntrue true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7137b9309d3609": {
+  "salida": "",
+  "error": "file:///app/titulo.mjs:1\ndocument.title = 'Mi página';\n^\n\nReferenceError: document is not defined\n    at file:///app/titulo.mjs:1:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "71439d0195117e": {
+  "salida": "visitas: 42\n",
+  "error": "",
+  "codigo": 0
+ },
+ "717044546ae734": {
+  "salida": "500 <pre>Internal Server Error</pre>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "717f7119507ac1": {
+  "salida": "trozo 1: write devolvió true, reserva 10\ntrozo 2: write devolvió false, reserva 20\ndrain: vacío otra vez\ntrozo 3: write devolvió true, reserva 10\ntrozo 4: write devolvió false, reserva 20\ndrain: vacío otra vez\ntrozo 5: write devolvió true, reserva 10\n",
+  "error": "",
+  "codigo": 0
+ },
+ "719220761737d0": {
+  "salida": "SELECT * FROM notas\nSELECT * FROM notas WHERE hecha = $1 AND id > $2 ORDER BY id LIMIT 5 [ false, 10 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "721684fcdca84d": {
+  "salida": "VÍA LIBRE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "727252d2d47373": {
+  "salida": "",
+  "error": "file:///app/sin-await.mjs:3\nfor (const x of Readable.from(['a', 'b'])) {\n                         ^\n\nTypeError: Readable.from is not a function or its return value is not iterable\n    at file:///app/sin-await.mjs:3:26\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "72a691538d090a": {
+  "salida": "[ 100, 20, 60, 40, 80 ]\nmáximo a la vez: 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "73064ce01745c9": {
+  "salida": "404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "73274b6a6fbf25": {
+  "salida": "<h1>Hoy</h1><p>0 notas</p>\n[] 11\n",
+  "error": "",
+  "codigo": 0
+ },
+ "73d8dd4900aeb0": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: ENOENT: no such file or directory, open 'fantasma.txt'\nEmitted 'error' event on ReadStream instance at:\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/fantasma.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "7422d272589645": {
+  "salida": "5\n<Buffer 00 61 73 6d>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7465111776ce6d": {
+  "salida": "15\n",
+  "error": "",
+  "codigo": 0
+ },
+ "74ba07cdb00427": {
+  "salida": "Hola, Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7539f874b805d8": {
+  "salida": "118 PEN\n",
+  "error": "",
+  "codigo": 0
+ },
+ "753e2d68ec3056": {
+  "salida": "@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":\"/notas/1\",\"texto\":\"{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":false}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "75c6feffe2e5a7": {
+  "salida": "007\n042\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7797ff4db5b13f": {
+  "salida": "llega 1\nllega 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "77a13dcb147e81": {
+  "salida": "/personas/1                    200 {\"id\":1,\"nombre\":\"Ana\"}\n/personas/9                    404 {\"error\":\"No existe\"}\n/personas/abc                  400 {\"error\":\"Revisa params\",\"campos\":[\"id: must be integer\"]}\n/personas                      200 {\"pagina\":1,\"limite\":20}\n/personas?pagina=0&limite=500  400 {\"error\":\"Revisa querystring\",\"campos\":[\"pagina: must be >= 1\",\"limite: must be <= 100\"]}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "77b0921461eab4": {
+  "salida": "Nombre del proyecto: ¿Usar base de datos? (s/n) \nCreando mi-tienda con base de datos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "780a5e5926ca7c": {
+  "salida": "igual   GET /notas \nigual   GET /notas/1 \nigual   GET /notas/9 \nDISTINTO GET /notas/ \n    node    404 {\"error\":\"No existe\"}\n    express 200 {\"datos\":[{\"id\":1,\"texto\":\"pan\"}]}\nDISTINTO DELETE /notas \n    node    200 {\"datos\":[{\"id\":1,\"texto\":\"pan\"}]}\n    express 404 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7816578992a907": {
+  "salida": "Express: TimeoutError\nFastify: {\"ok\":true}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7841e33e89e768": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":null,\"lugar\":null,\"texto\":\"Hola desde Node\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7859c13bf1ee61": {
+  "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: Cannot read properties of undefined (reading &#39;texto&#39;)</pre>\\n</body>\\n</html>\\n\"}\n",
+  "error": "TypeError: Cannot read properties of undefined (reading 'texto')\n    at file:///app/sincuerpo.mjs:6:33",
+  "codigo": 0
+ },
+ "78dab40e049251": {
+  "salida": "Nota { id: 5, texto: 'Pagar la luz', hecha: true } null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "79073017c21e52": {
+  "salida": "/api\n/api/notas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "798192c41f32cf": {
+  "salida": "40P01 deadlock detected\nlas que siguen: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "798ff60b6d2531": {
+  "salida": "",
+  "error": "const err = new Error(message);\n              ^\n\nError: incorrect header check\n    at file:///app/no-era.mjs:3:1 {\n  errno: -3,\n  code: 'Z_DATA_ERROR'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "79dc255806e1a4": {
+  "salida": "0\n1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "79e3c80f92ef5d": {
+  "salida": "undefined Cannot query field \"titulo\" on type \"Nota\".\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7a95f54efaf124": {
+  "salida": "<p>titulo</p><p>Hoy</p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7a9868107bd1c3": {
+  "salida": "Tareas: 1000\nSegundos: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7baf8524d2e5cd": {
+  "salida": "antes: 1000000\ndespués: 0\nvolvió: 1000000 bytes, el primero vale 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7bd70ad698a1b7": {
+  "salida": "200 text/html; charset=utf-8 <h1>Hola, Ana</h1>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7bdb6d6854cc95": {
+  "salida": "{\"persona\":\"ana\"}\n{\"estado\":403}\n{\"estado\":403}\n{\"estado\":401}\n{\"estado\":401}\n{\"estado\":401}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7cd964490c65cb": {
+  "salida": "medida: 21\nmedida: 24\nmedida: 33\ndemasiado calor\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7d2010e3412cfd": {
+  "salida": "42\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7d564192c96c80": {
+  "salida": "https://accounts.google.com code mi-web https://miweb.com/entrar/google/vuelta true\n43 true true S256\nfalse true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7d67637de02b62": {
+  "salida": "✔ aplica el descuento\n✔ rechaza descuentos imposibles\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7dd113f92665b3": {
+  "salida": "",
+  "error": "file:///app/causa.mjs:4\n  throw new Error('No se pudo leer la configuración', { cause: error });\n        ^\n\nError: No se pudo leer la configuración\n    at file:///app/causa.mjs:4:9\n    ... 5 lines matching cause stack trace ...\n  [cause]: SyntaxError: Expected property name or '}' in JSON at position 2 (line 1 column 3)\n      at file:///app/causa.mjs:2:8\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "7e7bbdf28cbbfb": {
+  "salida": "",
+  "error": "throw new ERR_PARSE_ARGS_UNKNOWN_OPTION(\n            ^\n\nTypeError [ERR_PARSE_ARGS_UNKNOWN_OPTION]: Unknown option '--puetro'\n    at file:///app/opcion.mjs:3:1 {\n  code: 'ERR_PARSE_ARGS_UNKNOWN_OPTION'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "7ee24a1b668430": {
+  "salida": "",
+  "error": "file:///app/enorme.mjs:1\nconst texto = 'x'.repeat(600 * 1024 * 1024);\n                  ^\n\nRangeError: Invalid string length\n    at file:///app/enorme.mjs:1:19\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "7f11242697b77b": {
+  "salida": "59 287082\n1111111109 081804\n1234567890 005924\n2000000000 279037\ntrue false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7f5591e3660eea": {
+  "salida": "bytes: 10\nletras: 9\n¿carpeta? false\nrecién escrito\n",
+  "error": "",
+  "codigo": 0
+ },
+ "7fc4bb30683013": {
+  "salida": "a.txt\nfotos/2026/gato.png\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8074b3469c4028": {
+  "salida": "9 admin  sí sí sí no\n9 editor sí sí no no\n9 lector sí no no no\n1 lector sí sí sí no\n9 raro   no no no no\n1 raro   sí sí sí no\n",
+  "error": "",
+  "codigo": 0
+ },
+ "80d394ba7c8104": {
+  "salida": "1. registrar: GET /notas?clave=abc\n2. conClave\n3. ruta\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"de\\\":\\\"Ana\\\",\\\"notas\\\":[\\\"pan\\\"]}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "814da02e6b4f49": {
+  "salida": "V8 14\n",
+  "error": "",
+  "codigo": 0
+ },
+ "81e5db2529272e": {
+  "salida": "worker: 4 - principal: sigo aquí\n",
+  "error": "",
+  "codigo": 0
+ },
+ "82187b24bc1569": {
+  "salida": "Versión de Node: v26.15.1\nMemoria usada: sí la sé\n¿Hay página? undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "822e7fcb808323": {
+  "salida": "{ id: '1', de: 'ana' } null null SIN_SESION\nNO_EXISTE SIN_SESION 2 NO_EXISTE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "82300bf95614b7": {
+  "salida": "$argon2id$m=19456,t=2,p=1$<sal>$<huella>\ncorrecta:   true\nincorrecta: false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "83436142ff7b13": {
+  "salida": "Puerto: 8080\nTienda: Pan y Café\nTipo de PUERTO: string\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8427b24f9a041c": {
+  "salida": "Total: 9\n",
+  "error": "",
+  "codigo": 0
+ },
+ "844e47d00eb00d": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"1\\\":\\\"comprar pan\\\",\\\"2\\\":\\\"llamar a Ana\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "84e233bb070ded": {
+  "salida": "Tipo: TypeError\nMensaje: Cannot read properties of undefined (reading 'nombre')\nEl programa sigue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "852e4db18ac6c9": {
+  "salida": "[ 'Nota.hecha' ]\n[ 'Query.notas' ] []\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8541044ad08c20": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":false}],\\\"total\\\":1,\\\"pagina\\\":1,\\\"limite\\\":20}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "85926999b9606a": {
+  "salida": "/perfil 401 {\"error\":\"Inicia sesión\"}\n/registro 201 {\"correo\":\"ana@correo.com\"}\n/registro 409 {\"error\":\"Ese correo ya tiene cuenta\"}\n/entrar 401 {\"error\":\"El correo o la contraseña no coinciden\"}\n/entrar 401 {\"error\":\"El correo o la contraseña no coinciden\"}\n/entrar 200 {\"correo\":\"ana@correo.com\"}\n/perfil 200 {\"correo\":\"ana@correo.com\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "85dcaf8d8f0f62": {
+  "salida": "text/html; charset=utf-8\napplication/json; charset=utf-8\n",
+  "error": "",
+  "codigo": 0
+ },
+ "861c4d823ad198": {
+  "salida": "latido 1\nlatido 2\nlatido 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "86266bb46cca61": {
+  "salida": "8080\n3000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8626d51342545e": {
+  "salida": "Cálculo terminado\nSonó tarde\n",
+  "error": "",
+  "codigo": 0
+ },
+ "862e4ce983cd48": {
+  "salida": "antes: false\ndespués: true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "869305445eae87": {
+  "salida": "true\nfalse\nfalse\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "86b5e1d4ae9118": {
+  "salida": "nombre,nota\nAna,18\nLuis,15\n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "86dcb275424178": {
+  "salida": "200 Hola, Íñigo\n400 JSON incorrecto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "86fdfe5d466eab": {
+  "salida": "Regar las plantas null · 2 consultas\n[ { hechas: 2 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "875d7c25a15323": {
+  "salida": "201 204\n2 true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8761827fb70c00": {
+  "salida": "autores [ 'a', 'b' ]\n{\"libros\":[{\"titulo\":\"Rayuela\",\"autor\":{\"nombre\":\"Cortázar\"}},{\"titulo\":\"Bestiario\",\"autor\":{\"nombre\":\"Cortázar\"}},{\"titulo\":\"Ficciones\",\"autor\":{\"nombre\":\"Borges\"}}]}\n{\"libros\":[{\"titulo\":\"Rayuela\"}]}\nDATOS_INCORRECTOS\nSIN_SESION\n{\"prestar\":{\"titulo\":\"Rayuela\",\"libre\":false,\"prestadoA\":\"ana\"}}\nOCUPADO\nNO_EXISTE\n{\"libros\":[{\"libre\":false,\"prestadoA\":null}]}\n{\"libros\":[{\"libre\":false,\"prestadoA\":\"ana\"}]}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "87622c547f136b": {
+  "salida": "A\nC\nB\n",
+  "error": "",
+  "codigo": 0
+ },
+ "87a7aeae6ea553": {
+  "salida": "1\nturno de otro\n2\n3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "87fba572930e05": {
+  "salida": "pan: 3\nNo vendemos oro\n",
+  "error": "",
+  "codigo": 0
+ },
+ "88d772f1b125f7": {
+  "salida": "{\"x\":false}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8a203f1b321f91": {
+  "salida": "/notas {\"get\":{\"summary\":\"Lista las notas\",\"responses\":{\"200\":{\"description\":\"Lista las notas\"}}},\"post\":{\"summary\":\"Crea una nota\",\"responses\":{\"201\":{\"description\":\"Crea una nota\"}}}}\n/notas/{id} {\"get\":{\"summary\":\"Ve una nota\",\"responses\":{\"200\":{\"description\":\"Ve una nota\"}}}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8aa0dac808b86f": {
+  "salida": "{\"texto\":\"pan\",\"autor\":{\"nombre\":\"Ana\"}}\n[{\"etiquetas\":[{\"nombre\":\"casa\"},{\"nombre\":\"hoy\"}],\"jefe\":null}]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8c01a8d352e428": {
+  "salida": "respondió al intento 3\nse rindió: ocupado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8c04e1cfdb7c92": {
+  "salida": "pan 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8c691d9cc699e5": {
+  "salida": "Node encaja\nsaca el cálculo del hilo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8cec0ce7adca0d": {
+  "salida": "máximo en la reserva: 20\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d0dc15c544300": {
+  "salida": "nuevo datos.txt\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d14d7752eb09d": {
+  "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":\\\"No existe GET /nots\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d39b2bb2ac32b": {
+  "salida": "<Buffer 81 04 68 6f 6c 61> <Buffer 81 02 c3 b1> <Buffer 81 00>\nRangeError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d5f6d8c9c822a": {
+  "salida": "pagado\nCHECK constraint failed: saldo >= 0\n[ 'Ana: 20', 'Luis: 30' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d6aa57cbe7d0d": {
+  "salida": "sigo con lo mío\nllegó: empiezo con vídeo\nllegó: voy por la mitad\nllegó: listo\nterminó con código 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8d9a4eddac7d91": {
+  "salida": "49\n144\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8e27c5b100a20a": {
+  "salida": "sopa, arroz, flan\n1 s\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8e447be5a70422": {
+  "salida": "uno dos\ntres cuatro\nNo llegó nada\ncinco\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8f7ed60b454e5c": {
+  "salida": "/ver /api /api/ver\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8f8423411f94ab": {
+  "salida": "VÍA LIBRE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "8fad85e9cc897d": {
+  "salida": "lento { notas { texto autor { nombre } } }\n  SQL SELECT * FROM notas \n  SQL SELECT * FROM personas WHERE id = ? [ 1 ]\n  SQL SELECT * FROM personas WHERE id = ? [ 2 ]\n  SQL SELECT * FROM personas WHERE id = ? [ 1 ]\n  SQL SELECT * FROM personas WHERE id = ? [ 3 ]\n  SQL SELECT * FROM personas WHERE id = ? [ 1 ]\n  SQL SELECT * FROM personas WHERE id = ? [ 2 ]\n  → 7 consultas, 6 filas\nlento { personas { nombre notas { texto } } }\n  SQL SELECT * FROM personas \n  SQL SELECT * FROM notas WHERE persona_id = ? [ 1 ]\n  SQL SELECT * FROM notas WHERE persona_id = ? [ 2 ]\n  SQL SELECT * FROM notas WHERE persona_id = ? [ 3 ]\n  → 4 consultas, 3 filas\nrapido { notas { texto autor { nombre } } }\n  SQL SELECT * FROM notas \n  SQL SELECT * FROM personas WHERE id IN (?, ?, ?) [ 1, 2, 3 ]\n  → 2 consultas, 6 filas\nrapido { personas { nombre notas { texto } } }\n  SQL SELECT * FROM personas \n  SQL SELECT * FROM notas WHERE persona_id IN (?, ?, ?) [ 1, 2, 3 ]\n  → 2 consultas, 3 filas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "90051ffa817657": {
+  "salida": "POST /g {\"query\":\"q\",\"variables\":{\"x\":1}}\n{ a: 1 }\nPOST /g {\"query\":\"q\"}\nHTTP 502 undefined undefined\nPOST /g {\"query\":\"q\"}\nNo SIN { a: null }\nPOST /g {\"query\":\"q\"}\nMal undefined null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "904cb15ef8df9b": {
+  "salida": "Ignorado: regalo\nIgnorado: cine=doce\nTotal: 50\n",
+  "error": "",
+  "codigo": 0
+ },
+ "905ed8e3b40482": {
+  "salida": "true false false\nfalse false false false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "90b509bfda6ab3": {
+  "salida": "Visita 1\nVisita 2\nVisita 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9141e183124247": {
+  "salida": "EJS         <h1>Hoy</h1><li>pan</li><li>té</li>\nPug         <h1>Hoy</h1><li>pan</li><li>té</li>\nHandlebars  <h1>Hoy</h1><li>pan</li><li>té</li>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "91eb326fb4d142": {
+  "salida": "[ 'Leer un capítulo', 'Llamar al banco' ] WyIyMDI2LTAz…\n[ 'Comprar pan' ] null\n[ 'Regar las plantas', 'Llamar al banco' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9258d98a8a360b": {
+  "salida": "{\"hora\":9,\"nota\":null}\nCannot return null for non-nullable field Nota.texto.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "925b4be99c5341": {
+  "salida": "{ notas { texto } }\n  200 {\"data\":{\"notas\":[{\"texto\":\"comprar pan\"},{\"texto\":\"llamar\"}]}}\n{ notas { texto autor { nombre } } }\n  Nota.autor de la 7\n  Nota.autor de la 8\n  200 {\"data\":{\"notas\":[{\"texto\":\"comprar pan\",\"autor\":{\"nombre\":\"Ana\"}},{\"texto\":\"llamar\",\"autor\":{\"nombre\":\"Luis\"}}]}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "929b7078885898": {
+  "salida": "cálculo\ndespués\n",
+  "error": "",
+  "codigo": 0
+ },
+ "929c59cc737230": {
+  "salida": "{\"_id\":7,\"cliente\":\"Ana\",\"lineas\":[{\"producto\":\"taza\",\"cantidad\":2},{\"producto\":\"libro\",\"cantidad\":1}]}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "92a5ff80a77cb7": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nTypeError [ERR_INVALID_ARG_TYPE]: The \"chunk\" argument must be of type string or an instance of Buffer, TypedArray, or DataView. Received an instance of Object\n    at Transform.transform [as _transform] (file:///app/objeto.mjs:5:5)\n    at file:///app/objeto.mjs:9:3\nEmitted 'error' event on Transform instance at:\n  code: 'ERR_INVALID_ARG_TYPE'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "93052c63ea25dc": {
+  "salida": "",
+  "error": "const self = new Error();\n                 ^\n\nDOMException [DataCloneError]: () => console.log('listo') could not be cloned.\n    at file:///app/funcion.mjs:3:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "932a2787dbc44f": {
+  "salida": "",
+  "error": "file:///app/viejo.mjs:1\nconst fs = require('node:fs');\n           ^\n\nReferenceError: require is not defined in ES module scope, you can use import instead\n    at file:///app/viejo.mjs:1:12\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "9362963a338020": {
+  "salida": "function undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "94676dcc0f76b9": {
+  "salida": "líneas: 10000\ntrozo más grande: 65536 bytes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "94f20a1c23fe15": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\n[Error: ENOENT: no such file or directory, open 'fantasma.txt'] {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/fantasma.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "95711c7daa1a49": {
+  "salida": "SQL: SELECT \"id\", \"texto\", \"hecha\", \"creada\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"id\" = 2;\ncambió: [ 'texto' ]\nSQL: UPDATE \"notas\" SET \"texto\"=$1 WHERE \"id\" = $2\ntrue function\n",
+  "error": "",
+  "codigo": 0
+ },
+ "95a1cc466c0441": {
+  "salida": "5 4 → 4\n3 2 → 2\n1 → null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "95e4ba51ead78c": {
+  "salida": "404 {\"error\":{\"codigo\":\"no_existe\",\"mensaje\":\"Esa nota no existe\"}}\n500 {\"error\":{\"codigo\":\"interno\",\"mensaje\":\"Error interno\"}}\n500 {\"error\":{\"codigo\":\"interno\",\"mensaje\":\"Error interno\"}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "95fe0da3feb57e": {
+  "salida": "43 true false 64\nana@x.com null null\nnull 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "96f524ac35dc54": {
+  "salida": "{ nota(id: 7) { texto largo autor { nombre } } }\n  → {\"nota\":{\"texto\":\"comprar pan\",\"largo\":11,\"autor\":{\"nombre\":\"Ana\"}}}\n{ notas(hecha: true) { id autor { nombre } } }\n  → {\"notas\":[{\"id\":\"8\",\"autor\":null}]}\n{ nota(id: 99) { texto } }\n  → {\"nota\":null}\n{ nota { texto } }\n  → [\n  'Argument \"Query.nota(id:)\" of type \"ID!\" is required, but it was not provided.'\n]\n{ nota(id: 7) }\n  → [\n  'Field \"nota\" of type \"Nota\" must have a selection of subfields. Did you mean \"nota { ... }\"?'\n]\n{ nota(id: 7) { texto \n  → [ 'Syntax Error: Expected Name, found <EOF>.' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "97a3bf3106510c": {
+  "salida": "  (502, intento 1)\n{ nota: { texto: 'nota 1', autor: { nombre: 'Ana' } } }\nNO_DISPONIBLE — El servicio de personas no responde\nparcial: { nota: { texto: 'nota 2', autor: null } }\nSIN_SESION\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9853ea1a3ed4f9": {
+  "salida": "",
+  "error": "file:///app/callback.mjs:3\n    throw new Error('dentro del temporizador');\n    ^\n\nError: dentro del temporizador\n    at Timeout._onTimeout (file:///app/callback.mjs:3:11)\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "98d09b24dd25b9": {
+  "salida": "null 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "99708ccabb90be": {
+  "salida": "recibí 4 bytes\nrecibí 5 bytes\nya no viene nada más\n",
+  "error": "",
+  "codigo": 0
+ },
+ "99e79c925a74aa": {
+  "salida": "200 {\"data\":{\"saluda\":\"Hola, mundo\"}}\n200 {\"data\":{\"saluda\":\"Hola, Ana\"}}\n400 {\"errors\":[{\"message\":\"Cannot query field \\\"despide\\\" on type \\\"Query\\\".\",\"locations\":[{\"line\":1,\"column\":3}]}]}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "99ffd65401610e": {
+  "salida": "\"Caminante, n\"\n\"o hay camino\"\n\",\\nse hace ca\"\n\"mino al anda\"\n\"r.\\n\"\nno hay más\narchivo cerrado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9a1257d1d86c74": {
+  "salida": "Inicio\nSon las 10\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9abddff160ce32": {
+  "salida": "queso 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9acef8e5e602cf": {
+  "salida": "preparo\nvisita\nvisita\nvisita\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9ada1577e50336": {
+  "salida": "1 error\n{\"x\":2,\"y\":3}\n{\"suma\":2}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9b006ca54a1c88": {
+  "salida": "recibe 1 progreso {\"tanto\":10}\nrecibe 2 progreso {\"tanto\":20}\nrecibe 3 progreso {\"tanto\":30}\nse corta en el 3\n  (se fue; quedan 0)\nrecibe 4 progreso {\"tanto\":40}\nrecibe 5 progreso {\"tanto\":50}\nrecibe 6 progreso {\"tanto\":60}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9b1ca62ec1728b": {
+  "salida": "[\n  { nombre: 'Ana', cuantas: 3 },\n  { nombre: 'Luis', cuantas: 1 },\n  { nombre: 'Marta', cuantas: 0 }\n]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9b58dd2edd16b8": {
+  "salida": "",
+  "error": "throw er; // Unhandled 'error' event\n    ^\n\nError: connect ECONNREFUSED 127.0.0.1:4999\nEmitted 'error' event on Socket instance at:\n  errno: -4078,\n  code: 'ECONNREFUSED',\n  syscall: 'connect',\n  address: '127.0.0.1',\n  port: 4999\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "9c225b2b9d85e9": {
+  "salida": "118\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9c25215851f967": {
+  "salida": "[ 'Regar las plantas', 'Llamar al banco' ]\n[ 'Leer un capítulo' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9c32f5a8464dee": {
+  "salida": "GET /api/notas/1 200 rápida\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json\",\"lugar\":null,\"texto\":\"{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9c43c4bf709578": {
+  "salida": "{ de: 'PostgreSQL', total: 4, hechas: 1 }\n{ de: 'Redis', total: 4, hechas: 1 }\n{ de: 'PostgreSQL', total: 4, hechas: 2 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9d1365d711b206": {
+  "salida": "Hola, Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9d597b07656ecf": {
+  "salida": "/notas 200 notas\n/admin 403 Forbidden\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9d8d3386721f5c": {
+  "salida": "me detengo en 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9ecc6d90d1526a": {
+  "salida": "A lista a los 100 ms (ayudante 1)\nB lista a los 100 ms (ayudante 2)\nC lista a los 100 ms (ayudante 3)\nD lista a los 100 ms (ayudante 4)\nE lista a los 200 ms (ayudante 1)\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9f1a8b0e5fb6d9": {
+  "salida": "se fue antes\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9fd15cc279acb5": {
+  "salida": "{ 'filtro[color]': 'azul' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "9fe189b24143be": {
+  "salida": "404 no_existe\n400 json_roto\n413 muy_grande\n415 peticion\n500 interno\n500 interno\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a0299fada48441": {
+  "salida": "",
+  "error": "ErrorCaptureStackTrace(err);\n      ^\n\nError: ENOENT: no such file or directory, open 'datos/lista.txt'\n    at async file:///app/leer.mjs:3:13 {\n  errno: -4058,\n  code: 'ENOENT',\n  syscall: 'open',\n  path: '/app/datos/lista.txt'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "a03a720d16cbca": {
+  "salida": "HOLA, ANA\nHOLA, ANA\nHOLA, LUIS\nHOLA, LUIS\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a09987ee4fbbd2": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<html lang=\\\"es\\\">\\n<meta charset=\\\"utf-8\\\">\\n<title>Mis notas</title>\\n<h1>Notas (2)</h1>\\n<form method=\\\"post\\\">\\n  <label>Nueva: <input name=\\\"texto\\\" required maxlength=\\\"200\\\"></label>\\n  <button>Guardar</button>\\n</form>\\n<ul>\\n  <li>comprar pan</li>\\n  <li>&lt;script&gt;robar()&lt;/script&gt;</li>\\n</ul>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a09defa874169b": {
+  "salida": "{\"crearNota\":{\"id\":\"1\",\"texto\":\"pan\",\"hecha\":false},\"completarNota\":{\"hecha\":true}}\n[{\"code\":\"DATOS_INCORRECTOS\",\"campo\":\"texto\"}]\n[{\"code\":\"NO_EXISTE\"}]\n{\"total\":1}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a0a705afe268d9": {
+  "salida": "POST http://localhost:3000/api/notas\n201 { id: 2, texto: 'pan rallado' }\nGET http://localhost:3000/api/notas?q=pan\n200 {\n  datos: [ { id: 1, texto: 'comprar pan' }, { id: 2, texto: 'pan rallado' } ]\n}\nGET http://localhost:3000/api/notas/9\n404 { error: 'No existe' }\nhttp://localhost:3000/api/notas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a0ca76afd5e7cd": {
+  "salida": "- pan\n- leche\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a1972629e94cfd": {
+  "salida": "201 /notas/1 \"{\\\"id\\\":1,\\\"texto\\\":\\\"pan\\\"}\"\n204 null \"\"\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a248eb6c54589b": {
+  "salida": "{ id: 1, texto: 'pan' }\n{ code: 5, details: 'No existe' }\n{ code: 13, details: 'Error interno' }\n{ code: 13, details: 'Error interno' }\nsin respuesta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a250db0733c9ca": {
+  "salida": "{\"crearNota\":{\"__typename\":\"Nota\",\"id\":\"1\",\"texto\":\"comprar pan\"}} \n{\"crearNota\":{\"__typename\":\"DatosIncorrectos\",\"campo\":\"texto\",\"mensaje\":\"Escribe algo\"}} \n{\"completarNota\":{\"hecha\":true}} \n{\"a\":\"1\",\"b\":null} [ 'b: NO_EXISTE' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a4364bc0a37b12": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\n[TypeError: fetch failed] {\n  [cause]: Error: connect ECONNREFUSED 127.0.0.1:4999\n    errno: -4078,\n    code: 'ECONNREFUSED',\n    syscall: 'connect',\n    address: '127.0.0.1',\n    port: 4999\n  }\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "a5278b89ed0db6": {
+  "salida": "43 true { persona: 1 } null\nnull { persona: 2 }\nnull\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a545e4bfa6e8c3": {
+  "salida": "1 4 2 3\n1 2 3 4\n1 2 3 4\n{ sigue: true }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a56863b0d552a0": {
+  "salida": "",
+  "error": "/app/node_modules/ejs/lib/esm/ejs.js:179\n      throw new Error('Could not find the include file \"' +\n            ^\n\nError: /web/pagina.ejs:1\n >> 1| <%- include(\"menu\") %>\n\nCould not find the include file \"menu\"\n    at eval (\"/web/pagina.ejs\":10:17)\n    at file:///app/parte.mjs:3:5 {\n  path: '/web/pagina.ejs'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "a5b3f573225907": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<style>.hecha { text-decoration: line-through }</style>\\n\\n\\n<h1>1 pendiente</h1>\\n\\n\\n  <ul>\\n        <li class=\\\"hecha\\\">comprar pan</li>\\n        <li class=\\\"\\\">pilas &lt;AA&gt;</li>\\n      </ul>\\n\\n\\n\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a5b8ede4ef9efa": {
+  "salida": "[]\n[ 'hecha: número 3 libre' ]\n[ 'id: int32 → string' ]\n[]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a6653462fbac73": {
+  "salida": "/publico 200 2\n/privado/lista 401 \n/privado/lista 200 [\"pan\",\"té\"]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a704f437406292": {
+  "salida": "sin azar: 1000 a la vez\ncon azar: menos de 300 por décima\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a7dc11c9979f2d": {
+  "salida": "[ 'hecha 1', 'saltada', 'saltada' ]\nuy hecha 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a82d8bbbc5d0c9": {
+  "salida": "→ GET /notas\n← 200\n@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":null,\"lugar\":null,\"texto\":\"Notas de Ana\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "a9fc6e18f92d9a": {
+  "salida": "vendidas: 2 · { quedan: 0 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "aa462ddb9b90a3": {
+  "salida": "antes: 82891 bytes\n¿menos de la décima parte? true\nrecuperadas: 2000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "aabc7c5d587410": {
+  "salida": "",
+  "error": "process.nextTick(() => { throw err; });\n                           ^\nRangeError [Error]: no hay raíz de un negativo\n    at MessagePort.<anonymous> (file:///app/raiz.mjs:4:20)\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "aba6692e429d87": {
+  "salida": "[ 2, 4, 6, 8, 10 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "abb2409f193edb": {
+  "salida": "lote [ 1, 2 ]\nlote [ 3 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "abe0df34fc6ae1": {
+  "salida": "",
+  "error": "file:///app/precio.mjs:3\nconsole.log('Precio en ' + moneda.toUpperCase());\n                                  ^\n\nTypeError: Cannot read properties of undefined (reading 'toUpperCase')\n    at file:///app/precio.mjs:3:35\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "ac594b48d012c2": {
+  "salida": "→ entra Ana\nhola, Ana\n← sale\n→ entra nadie\n401\n← sale\n",
+  "error": "",
+  "codigo": 0
+ },
+ "acb6aa4ad803e6": {
+  "salida": "1. pan\n2. leche\n3. uvas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ad02102bed0540": {
+  "salida": "",
+  "error": "file:///app/sin-oyente.mjs:5\ndescarga.emit('error', new Error('Se cortó la conexión'));\n                       ^\n\nError: Se cortó la conexión\n    at file:///app/sin-oyente.mjs:5:24\nEmitted 'error' event at:\n    at file:///app/sin-oyente.mjs:5:10\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "ae4c31d282514b": {
+  "salida": "3…\n2…\n1…\n¡vía libre!\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ae7018f0692473": {
+  "salida": "",
+  "error": "/app/node_modules/router/index.js:406\n      throw new TypeError('argument handler must be a function')\n            ^\n\nTypeError: argument handler must be a function\n    at file:///app/exporta.mjs:5:5\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "aed4fc7a705cbd": {
+  "salida": "✔ crea una nota y luego se puede ver\n✔ rechaza una nota sin texto\n✔ responde 404 si no existe\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "aef60858aa449e": {
+  "salida": "@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":\"/notas/1\",\"texto\":\"{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":false}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "af8a89befcca74": {
+  "salida": "✔ PostgreSQL · base «notas», 1 + 1 = 2\n✔ MongoDB · ping: 1\n✔ Redis · PONG\n",
+  "error": "",
+  "codigo": 0
+ },
+ "afee7bf526249a": {
+  "salida": "[ { nombre: 'Ana', saldo: 400 }, { nombre: 'Luis', saldo: 300 } ]\n✘ cuentas_saldo_check\n[ { nombre: 'Ana', saldo: 400 }, { nombre: 'Luis', saldo: 300 } ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b01b99a086b55d": {
+  "salida": "ana 200 1 null {\"ok\":true}\nana 200 0 null {\"ok\":true}\nana 429 0 1 {\"error\":\"Demasiadas peticiones\"}\nluis 200 1 null {\"ok\":true}\nana 200 1 null {\"ok\":true}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b0667d809d36a6": {
+  "salida": "2\n3\nno hay raíz de un negativo\n4\n5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b0901f735f3241": {
+  "salida": "{ id: 1, texto: 'pan', hecha: false } { id: 2, texto: 'té', hecha: false }\nllena 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b0ce53213d7398": {
+  "salida": "guardando…\nadiós 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b22a456dde4708": {
+  "salida": "object { texto: 'pan', hecha: false }\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"texto\\\":\\\"pan\\\",\\\"hecha\\\":false}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b2311584ada1d2": {
+  "salida": "todavía no existe\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b27c49f345d951": {
+  "salida": "error 2\nerror 4\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b2aa54939072a2": {
+  "salida": "201 {\"id\":1,\"nombre\":\"Ana\",\"personas\":4,\"hora\":\"20:30\"}\n409 {\"codigo\":\"ocupada\"}\n400 {\"codigo\":\"datos\",\"campos\":[\"nombre\",\"personas\",\"hora\"]}\n400 {\"codigo\":\"json\"}\n404 {\"codigo\":\"no_existe\"}\n500 {\"codigo\":\"interno\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b2e0b30768f4ba": {
+  "salida": "Escuchando en el 50051\nservidor: Ver { id: 1 }\ncliente: { etiquetas: [ 'casa' ], id: 1, texto: 'comprar pan' }\nservidor: Crear { etiquetas: [], texto: 'llamar a Luis' }\ncliente: { etiquetas: [], id: 2, texto: 'llamar a Luis' }\nApagado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b37310c39195c6": {
+  "salida": "{ n: 1 }\n",
+  "error": "return Promise.reject(new TypeError(\"Body is unusable: Body has already been read\"));\n                              ^\n\nTypeError: Body is unusable: Body has already been read\n    at file:///app/dos-veces.mjs:4:21\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "b3b5a79199aedd": {
+  "salida": "{\"texto\":\"pan\",\"hecha\":false}\nmal: texto\nmal: texto,hecha\nmal: texto\nmal: cuerpo\n{\"texto\":\"a\",\"hecha\":true}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b3c203c9527098": {
+  "salida": "(se ejecuta moneda)\n(se ejecuta precios)\n118 S/\nEste archivo: /app/app.mjs\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b47cbee4dd0785": {
+  "salida": "Búsqueda cancelada\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b4be20deb56806": {
+  "salida": "{}\n{\"consulta\":\"SELECT * FROM usuarios\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b50d22f2f6afd6": {
+  "salida": "undefined\npan\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b56c5d6ae2ab59": {
+  "salida": "{ puerto: 3000 }\nSyntaxError\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b57218038c75bc": {
+  "salida": "{\n  _id: 1,\n  texto: 'Comprar pan',\n  autor: { id: 1, nombre: 'Ana' },\n  comentarios: 3,\n  ultimos: [ 'Que sea grande', 'Ya fui yo' ]\n}\ncopias corregidas: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b6ea7355681182": {
+  "salida": "@@{\"estado\":500,\"nombre\":\"Internal Server Error\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html>\\n<html lang=\\\"en\\\">\\n<head>\\n<meta charset=\\\"utf-8\\\">\\n<title>Error</title>\\n</head>\\n<body>\\n<pre>TypeError: path must be absolute or specify root to res.sendFile</pre>\\n</body>\\n</html>\\n\"}\n",
+  "error": "TypeError: path must be absolute or specify root to res.sendFile\n    at file:///app/relativa.mjs:4:32",
+  "codigo": 0
+ },
+ "b841104b5fe82c": {
+  "salida": "{\n  cliente: { nombre: 'Ana', direccion: { calle: 'Sol 12', ciudad: [Object] } },\n  lineas: [ { producto: 'pan', cantidad: 2 } ]\n}\n{\n  cliente: {\n    nombre: 'Ana',\n    direccion: {\n      calle: 'Sol 12',\n      ciudad: {\n        nombre: 'Lima',\n        zona: {\n          codigo: 15\n        }\n      }\n    }\n  },\n  lineas: [\n    {\n      producto: 'pan',\n      cantidad: 2\n    }\n  ]\n}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b8663a4aa8de10": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<title>Mis notas</title>\\n<p>Hola, visita</p>\\n<h1>Mis notas</h1>\\n<p>Tienes 2 notas.</p>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b86ad391e0a7c7": {
+  "salida": "404 {\"error\":{\"codigo\":\"not_found\",\"mensaje\":\"Esa nota no existe\"}}\n503 {\"error\":{\"codigo\":\"unavailable\",\"mensaje\":\"Inténtalo más tarde\"}}\n400 {\"error\":{\"codigo\":\"invalid_argument\",\"mensaje\":\"Falta el texto\"}}\n500 {\"error\":{\"codigo\":\"internal\",\"mensaje\":\"Inténtalo más tarde\"}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b86c9fd567c220": {
+  "salida": "",
+  "error": "triggerUncaughtException(\n    ^\n\n[CompileError: WebAssembly.instantiate(): expected magic word 00 61 73 6d, found 3c 68 74 6d @+0]\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "b87035dc11fb7a": {
+  "salida": "{ codigo: null, aviso: 'SIGTERM' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b89f8f4f76e6dd": {
+  "salida": "servidor: Luis fuera, 1006\nquedan: [ 'Ana' ]\nservidor: Ana fuera, 1006\npágina: conectada\npágina: cortada (1006), intento 1\npágina: conectada\npágina: cerrada del todo, 1000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b89f9a9295cbd2": {
+  "salida": "[ 'Pan con pan, comida de tontos', 'Recetas de panes' ]\n[ 'Cocinar arroz' ]\n[ 'Pan con pan, comida de tontos' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "b935f8069e3d9d": {
+  "salida": "",
+  "error": "/app/node_modules/path-to-regexp/dist/index.js:130\n                throw new PathError(`Unexpected ${value} at index ${index - 1}`, str);\n                      ^\n\nPathError [TypeError]: Unexpected ? at index 10: /notas/:id?; visit https://git.new/pathToRegexpError for info {\n  originalPath: '/notas/:id?'\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "b94ef71ffb9926": {
+  "salida": "Total: 16\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ba6898882d6f98": {
+  "salida": "ano-nuevo-en-peru\nhola-mundo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ba9036f74c92b0": {
+  "salida": "primera  [ 5, 4 ]\noffset   [ 4, 3 ]\ncursor   [ 3, 2 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "badfabe55ba62d": {
+  "salida": "404 general\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bae9d807fde976": {
+  "salida": "Estoy en Node\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bb12d5cf039800": {
+  "salida": "recibí 23 letras\n@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":null,\"lugar\":null,\"texto\":\"Guardada: comprar pan\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bb3186665132d0": {
+  "salida": "Hola, Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bb5e1a2b22f9d5": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!DOCTYPE html><html lang=\\\"es\\\"><head><meta charset=\\\"utf-8\\\"><title>Notas</title><style>body { font-family: sans-serif }</style><style>.hecha { color: gray }</style></head><body><nav><a href=\\\"/\\\">Inicio</a></nav><main><h1>Notas</h1><p class=\\\"hecha\\\">✔ pan</p><p>· té</p></main><footer>Hecho con Pug</footer></body></html>\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bc213af030a6d2": {
+  "salida": "Hoy uní tres streams sin fugas.\n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bc3824eca99892": {
+  "salida": "5 7\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bc77085e693554": {
+  "salida": "",
+  "error": "MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 nueva listeners added to [EventEmitter]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit",
+  "codigo": 0
+ },
+ "bdf42fba809daa": {
+  "salida": "200 Express {\"datos\":[{\"id\":1,\"texto\":\"pan\"}]}\n200 Express {\"id\":1,\"texto\":\"pan\"}\n404 Express {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "be4762e7e06da8": {
+  "salida": "{\"total\":7}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "be7981fd0591ea": {
+  "salida": "Enviados: 2\nFallaron: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bf59ca19b62d0f": {
+  "salida": "6 22 43 true true\ntrue true false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bf622ba15ad17d": {
+  "salida": "1. pan\n2. leche\n3. uvas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "bf84baad287096": {
+  "salida": "",
+  "error": "<anonymous_script>:1\n{ \"puerto\": 3000, }\n                  ^\n\nSyntaxError: Expected double-quoted property name in JSON at position 18 (line 1 column 19)\n    at file:///app/leer.mjs:3:20\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "bff654affb77a6": {
+  "salida": "",
+  "error": "reject(new AbortError(undefined, { cause: signal?.reason }));\n           ^\n\nAbortError: The operation was aborted\n  code: 'ABORT_ERR',\n  [cause]: DOMException [TimeoutError]: The operation was aborted due to timeout\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "c021958d53b736": {
+  "salida": "201\n204\n404\n404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c025dbec8ae32e": {
+  "salida": "latido\ntotal 4501500\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c0716fea7b11a0": {
+  "salida": "cabeceras completas en 60 s\npetición completa en 300 s\nconexión sin uso: 5 s\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c0a0c218cf4585": {
+  "salida": "{ hola }\n   yoga   200 {\"hola\":\"Hola\"} \n   apollo 200 {\"hola\":\"Hola\"} \n{ roto }\n   yoga   200 {\"roto\":null} Unexpected error.\n   apollo 200 {\"roto\":null} contraseña: 1234\n{ nada }\n   yoga   200 undefined Cannot query field \"nada\" on type \"Query\".\n   apollo 400 undefined Cannot query field \"nada\" on type \"Query\".\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c1a44c37e53787": {
+  "salida": "{ id: 1, texto: 'pan', justo: true }\n5 [ 'Ver' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c1ff21e6ccb861": {
+  "salida": "400 {\"error\":\"Falta el texto\"}\n#2 clave 1234 rechazada por 10.0.0.5\n500 {\"error\":\"Algo salió mal\",\"peticion\":2}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c22ea533304123": {
+  "salida": "ana@x.com | Te damos la bienvenida, Ana | true true true true\nfalse true true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c300bdb541f553": {
+  "salida": "{\"producto\":\"pan\",\"precio\":\"3\"}\n{\"producto\":\"queso de cabra\",\"precio\":\"9\"}\n{\"producto\":\"vino\",\"precio\":\"19\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c30b266c24f5a7": {
+  "salida": "{ e: 3 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c3346d74e2f208": {
+  "salida": "[ 'inicio.md', 'node' ]\n[ 'docs/inicio.md', 'docs/node/eventos.md' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c3839fd224bfe0": {
+  "salida": "200 listo antes,ruta,después\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c407cbcc72b3ed": {
+  "salida": "1 { a }\n2 { a { b } c }\n4 { a { b { c { d } } } x { y } }\n2 { a { ... on B { c } } }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c4b1a9682aea20": {
+  "salida": "{ changes: 1, lastInsertRowid: 1 }\n[ [Object: null prototype] { id: 2, texto: 'llamar a Ana', hecha: 0 } ]\n2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c545c02621c473": {
+  "salida": "pan 42\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c550ca265d69e9": {
+  "salida": "true Error\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c5e6b376e1f964": {
+  "salida": "true false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c64fc5077a44d0": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":1,\\\"nombre\\\":\\\"casa\\\"},{\\\"id\\\":2,\\\"nombre\\\":\\\"trabajo\\\"}],\\\"total\\\":2}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c6cf9128a4ed8f": {
+  "salida": "┌─────────┬────┬────────┬──────────┬──────────┬────────┐\n│ (index) │ id │ nombre │ producto │ cantidad │ precio │\n├─────────┼────┼────────┼──────────┼──────────┼────────┤\n│ 0       │ 7  │ 'Ana'  │ 'taza'   │ 2        │ 9      │\n│ 1       │ 7  │ 'Ana'  │ 'libro'  │ 1        │ 20     │\n└─────────┴────┴────────┴──────────┴──────────┴────────┘\n{\n  _id: 7,\n  cliente: { id: 1, nombre: 'Ana' },\n  lineas: [\n    { producto: 'taza', cantidad: 2, precio: 9 },\n    { producto: 'libro', cantidad: 1, precio: 20 }\n  ]\n}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c70ed6c568c1a6": {
+  "salida": "[ '001-cosas', '002-fecha' ]\n[]\n✘ relation \"nada\" does not exist\n{ otra: null, n: 2 }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c7577e8bda3e4b": {
+  "salida": "SQL: select \"n0\".* from \"notas\" as \"n0\" where \"n0\".\"hecha\" = false order by \"n0\".\"id\" asc\nnada enviado todavía; save: undefined\nSQL: begin\nSQL: update \"notas\" set \"hecha\" = case when (\"id\" = 2) then true when (\"id\" = 3) then true else \"hecha\" end where \"id\" in (2, 3) returning \"id\"\nSQL: commit\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c7f0aa551d198b": {
+  "salida": "@@{\"estado\":400,\"nombre\":\"Bad Request\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":{\\\"codigo\\\":\\\"json_roto\\\",\\\"mensaje\\\":\\\"El cuerpo no es JSON válido\\\"}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c830f378cfcf9b": {
+  "salida": "100 100 200 300\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c8458aaa3e887e": {
+  "salida": "node.md cambió: versión 2\nnode.md cambió: versión 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c8ef4dd89a2873": {
+  "salida": "4\n",
+  "error": "leyendo lista.txt…",
+  "codigo": 0
+ },
+ "c927e8d8c5d380": {
+  "salida": "true\nfalse\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c9791d3663f06a": {
+  "salida": "REST    3 viajes, 246 letras → comprar pan Ana 2\nGraphQL 1 viaje,   115 letras → {\"nota\":{\"texto\":\"comprar pan\",\"autor\":{\"nombre\":\"Ana\"},\"etiquetas\":[{\"nombre\":\"casa\"},{\"nombre\":\"hoy\"}]}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "c9a8d6cefe7867": {
+  "salida": "{ id: 1, texto: 'pan' }\n[ 'not_found', 'Esa nota no existe' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ca2d1a03adc8f8": {
+  "salida": "fotos/playa.webp\nfotos/2026.verano/sol.final.webp\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ca36c13eea42c7": {
+  "salida": "Todo guardado\n",
+  "error": "file:///app/lista.mjs:2\n  throw new Error(`No pude guardar ${nombre}`);\n        ^\n\nError: No pude guardar pan\n    at guardar (file:///app/lista.mjs:2:9)\n    at file:///app/lista.mjs:7:11\n    at file:///app/lista.mjs:6:20\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "ca423f84d24943": {
+  "salida": "@@{\"estado\":400,\"nombre\":\"Bad Request\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n\\n\\n<form method=\\\"post\\\" action=\\\"/notas\\\">\\n  <label>Nota <input name=\\\"texto\\\" value=\\\"\\\"\\n    aria-invalid=\\\"true\\\" aria-describedby=\\\"e-texto\\\"></label>\\n  <p id=\\\"e-texto\\\">Escribe algo</p>\\n\\n  <select name=\\\"prioridad\\\">\\n    \\n      <option >baja</option>\\n    \\n      <option selected>alta</option>\\n    \\n  </select>\\n  <button>Guardar</button>\\n</form>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "caacc10815ecf8": {
+  "salida": "Ana recibe { texto: 'pan' }\nAna recibe { texto: 'té' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "caf557173295cb": {
+  "salida": "pato\ngato\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cb54db57375dce": {
+  "salida": "/ 303 /\n/ 303 /\n/1/borrar 303 /\n<li>2 té</li>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cbf36418e41bc4": {
+  "salida": "{\"libro\":{\"titulo\":\"Pedro Páramo\",\"paginas\":120}}\n{\"libro\":null}\n{\"libros\":[{\"id\":\"1\",\"paginas\":600},{\"id\":\"2\",\"paginas\":120},{\"id\":\"3\",\"paginas\":null}]}\n{\"libros\":[{\"titulo\":\"Rayuela\"}]}\n\"1 error\"\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cc2ec47c3dff52": {
+  "salida": "{\"hola\":\"Ana\",\"idioma\":\"es\"}\n{\"hola\":\"Luis\",\"idioma\":\"en\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cc4270ed2dc4db": {
+  "salida": "200\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cca226cfe81477": {
+  "salida": "{ id: 1, quedan: 0 }\n{ hay: 0 }\n[ 9, 'No queda' ]\n[ 13, 'Error interno' ]\n[ 4, 'Tiempo agotado' ]\n{ code: 12, details: 'No existe Volar' } { code: 12, details: 'No existe toString' } [ 7, 5, 7, 6, 9 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ccb93ad4e1ae39": {
+  "salida": "{ total: 7 } · se calculó 1 vez\nle quedan 60 segundos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cd1587d5f344fd": {
+  "salida": "/notas 200\n/notas/ 200\n/NOTAS 200\n",
+  "error": "",
+  "codigo": 0
+ },
+ "cdc4ac4ff125df": {
+  "salida": "padre\nhijo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ce04c06b706d4c": {
+  "salida": "intento 1: respondió 503\nintento 2: respondió 503\n200 aquí estoy\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d0103a3c045758": {
+  "salida": "Hola desde un stream de la web\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d05de694e474cb": {
+  "salida": "jpg/playa.JPG\njpg/sol.jpg\notros/LEEME\npdf/tarea.pdf\nviejos/x.txt\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d06315a044136f": {
+  "salida": "2\n4\n6\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d0c04711bb8396": {
+  "salida": "✔ crear y leer\n✔ sin sesión no se crea\n✔ lo ajeno no se ve por ningún camino\n✔ diez notas, una sola búsqueda de autores\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d13e22a3615bf9": {
+  "salida": "{\n  sql: 'INSERT INTO \"notas\" (\"texto\", \"hecha\") VALUES ($1, $2) RETURNING *',\n  valores: [ \"D'Artagnan\", false ]\n}\nINSERT INTO \"personas\" (\"nombre\") VALUES ($1) RETURNING *\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d172b491ce5055": {
+  "salida": "a: empieza (1 a la vez)\nb: empieza (2 a la vez)\nc: empieza (2 a la vez)\nd: empieza (2 a la vez)\ne: empieza (2 a la vez)\nf: empieza (2 a la vez)\ntodo descargado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d19d962dfa2104": {
+  "salida": "en un bucle                  5 consultas\ncon Promise.all              5 consultas\ninclude, con JOIN            1 consulta\ninclude, en lote             2 consultas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d1b3fc5bcb2dfd": {
+  "salida": "[1] Ana: buscando\n[2] Luis: buscando\n[2] Luis: encontrado\n[1] Ana: encontrado\n[-] nadie: fuera\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d2e647bb6ae737": {
+  "salida": "@@{\"estado\":400,\"nombre\":\"Bad Request\",\"tipo\":\"application/problem+json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"title\\\":\\\"El límite no vale\\\",\\\"status\\\":400,\\\"detail\\\":\\\"limite: debe ser 100 o menos; llegó 500\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d425427f77a857": {
+  "salida": "✔ lo que dice una persona lo oyen todas\n✔ un mensaje vacío no se difunde\n✔ un mensaje roto no tira el servidor\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d4cdcd6e11139e": {
+  "salida": "con Atomics: 20000000\ncon ++, ¿llegó a 20 millones? false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d4fb2b94bdc48f": {
+  "salida": "0 255\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d550e8dfe8de49": {
+  "salida": "12 bytes sin sentido\ntoken de Ana\nUnsupported state or unable to authenticate data\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d5b62567607b78": {
+  "salida": "tienda 1.4.0\n[ 'ms', 'zod' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d5f2ab279661e4": {
+  "salida": "GET http://localhost:3000/api/notas\nDELETE http://localhost:3000/api/notas/7 POST http://localhost:3000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d603946691d60e": {
+  "salida": "respuesta: HOLA DESDE EL PADRE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d6101525ba4a1e": {
+  "salida": "[ [ 'fastify', 30 ], [ 'node', 28 ], [ 'express', 11 ] ]\n[ 11, 9, 100 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d61d970ca39e3b": {
+  "salida": "undefined\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d68ea4c8c6ad41": {
+  "salida": "200 null <h1>La tienda</h1>\n200 null [{\"id\":1,\"nombre\":\"pan\",\"precio\":2},{\"id\":2,\"nombre\":\"queso\",\"precio\":9},{\"id\":3,\"nombre\":\"té\",\"precio\":4}]\n200 null [{\"id\":1,\"nombre\":\"pan\",\"precio\":2},{\"id\":3,\"nombre\":\"té\",\"precio\":4}]\n200 null {\"id\":2,\"nombre\":\"queso\",\"precio\":9}\n404 null {\"error\":\"No existe\"}\n301 null → /\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d6b17aadbd4050": {
+  "salida": "",
+  "error": "/app/node_modules/pug-error/lib/index.js:34\n    var err = new Error(fullMessage);\n              ^\n\nError: Pug:4:1\n    2| ul\n    3|     li pan\n  > 4|   li té\n-------^\n    5| \n\nInconsistent indentation. Expecting either 0 or 4 spaces/tabs.\n  code: 'PUG:INCONSISTENT_INDENTATION',\n  msg: 'Inconsistent indentation. Expecting either 0 or 4 spaces/tabs.',\n  line: 4,\n  column: 1,\n  filename: undefined,\n  src: '\\nul\\n    li pan\\n  li té\\n',\n  toJSON: [Function (anonymous)]\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "d7c81be92a0608": {
+  "salida": "Avisos encendidos\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d7e2cde2dc228e": {
+  "salida": "1\nfalse\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d8281159cea5d1": {
+  "salida": "",
+  "error": "triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\n[TypeError: fetch failed] {\n  [cause]: HTTPParserError: Response does not match the HTTP/1.1 protocol (Expected HTTP/, RTSP/ or ICE/)\n    code: undefined,\n    data: '<h1>Hola</h1>'\n  }\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "d88357f8bfc740": {
+  "salida": "",
+  "error": "file:///app/suelta.mjs:4\nconst enviarCorreo = async () => { throw new Error('correo caído'); };\n                                         ^\n\nError: correo caído\n    at enviarCorreo (file:///app/suelta.mjs:4:42)\n    at file:///app/suelta.mjs:7:3\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "d8bd35905e2fa2": {
+  "salida": "true false true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d8ca5b8db101c8": {
+  "salida": "{ id: 1, texto: 'pan', hecha: true }\n{ id: 1, texto: 'pan de molde', hecha: true }\nundefined true false undefined\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d961f0ab3a8450": {
+  "salida": "cada rato     ¡Hola! muchas peticiones\nespera larga  ¡Hola! 1 petición\nSSE           ¡Hola! 1 petición\n",
+  "error": "",
+  "codigo": 0
+ },
+ "d9bed8ddba09a9": {
+  "salida": "",
+  "error": "file:///app/sin-red.mjs:5\n  respuesta.end(nota.texto);\n                     ^\n\nTypeError: Cannot read properties of undefined (reading 'texto')\n    at Server.<anonymous> (file:///app/sin-red.mjs:5:22)\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "da623477290b2b": {
+  "salida": "false\n",
+  "error": "",
+  "codigo": 0
+ },
+ "da643bc1a66514": {
+  "salida": "200 { ciudad: 'Lima', grados: 19 }\n404 ¿ok? false\n201 { id: 1, ciudad: 'Quito' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "da8d90f76758ba": {
+  "salida": "204 tema=oscuro; Path=/; HttpOnly; SameSite=Lax\nclaro oscuro\n400\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dac22c851bc1ee": {
+  "salida": "@@{\"estado\":201,\"nombre\":\"Created\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"texto\\\":\\\"comprar pan\\\",\\\"prioridad\\\":\\\"media\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dae3c087584d2c": {
+  "salida": "true 24 letras\n[\n  { texto: 'Leer un capítulo', etiquetas: [ 'ocio' ] },\n  { texto: 'Llamar al banco', etiquetas: [ 'casa', 'urgente' ] },\n  { texto: 'Pagar la luz', etiquetas: [] },\n  { texto: 'Regar las plantas', etiquetas: [ 'casa' ] }\n]\nencontradas: 1 · cambiadas: 1\n{\n  _id: 2,\n  texto: 'Llamar al banco',\n  hecha: true,\n  etiquetas: [ 'casa', 'urgente', 'hoy' ],\n  persona: 1,\n  veces: 1\n}\n[ 'casa', 'jardín' ]\nborradas: 2\nquedan: 3\n",
+  "error": "",
+  "codigo": 0
+ },
+ "db26a63d7f9c31": {
+  "salida": "primero\nsegundo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "db7cafc1d3fb40": {
+  "salida": "5 en orden y termina en tienda\nmoneda → precios\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dbc596725c891d": {
+  "salida": "20 + 22 = 42\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dc3f5b42e256fa": {
+  "salida": "'compr':1 'mejor':3 'pan':4\n\npanes\n┌─────────┬──────────────────┬────────┬───────────────────────────────────────────────────┐\n│ (index) │ titulo           │ nota   │ trozo                                             │\n├─────────┼──────────────────┼────────┼───────────────────────────────────────────────────┤\n│ 0       │ 'Comprar pan'    │ '0.67' │ 'Una guía para elegir «panes» con buena corteza.' │\n│ 1       │ 'Arroz perfecto' │ '0.24' │ 'Sirve con «pan» tostado.'                        │\n└─────────┴──────────────────┴────────┴───────────────────────────────────────────────────┘\n\ncorteza or riego\n┌─────────┬──────────────────────┬────────┬───────────────────────────────────────────────────┐\n│ (index) │ titulo               │ nota   │ trozo                                             │\n├─────────┼──────────────────────┼────────┼───────────────────────────────────────────────────┤\n│ 0       │ 'Comprar pan'        │ '0.12' │ 'Una guía para elegir panes con buena «corteza».' │\n│ 1       │ 'Cuidar las plantas' │ '0.12' │ '«Riego» y luz.'                                  │\n└─────────┴──────────────────────┴────────┴───────────────────────────────────────────────────┘\n\n((( &&\n┌─────────┐\n│ (index) │\n├─────────┤\n└─────────┘\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dc6d910b71a602": {
+  "salida": "",
+  "error": "/app/node_modules/mongodb/lib/operations/update.js:63\n            throw new error_1.MongoInvalidArgumentError('Update document requires atomic operators');\n                  ^\n\nMongoInvalidArgumentError: Update document requires atomic operators\n    at file:///app/sinset.mjs:4:42 {\n  errorLabelSet: Set(0) {}\n}\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "dc6e5932b221f2": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"datos\\\":[{\\\"id\\\":3,\\\"texto\\\":\\\"empanadas\\\",\\\"hecha\\\":false},{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":false}],\\\"total\\\":2,\\\"pagina\\\":1,\\\"limite\\\":20}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dc7b0d8a756796": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":2,\\\"texto\\\":\\\"llamar a Ana\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dc7f5fdb30283e": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"text/html; charset=utf-8\",\"lugar\":null,\"texto\":\"<!doctype html>\\n<meta charset=\\\"utf-8\\\">\\n<title>Notas</title>\\n<nav><a href=\\\"/\\\">Notas</a> · <a href=\\\"/ayuda\\\">Ayuda</a></nav>\\n<main><h1>Notas</h1>\\n\\n  <article>📌 pan</article>\\n\\n\\n  <article>📌 té</article>\\n\\n\\n</main>\\n<footer>Hecho con EJS</footer>\\n\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dc86cd2f578341": {
+  "salida": "lote [ 1, 2, 3 ]\n[ 10, 20, 10, 30 ]\nlote [ 4 ]\n20 40\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dd66759ab37b34": {
+  "salida": "Lista: 1,2,3\nLista: [ 1, 2, 3 ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dd6a284a666210": {
+  "salida": "✔ crea y devuelve dónde quedó\n✔ no deja pasar del máximo\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "de0fc494164c82": {
+  "salida": "SQL: SELECT \"Nota\".\"id\", \"Nota\".\"texto\", \"persona\".\"id\" AS \"persona.id\", \"persona\".\"nombre\" AS \"persona.nombre\" FROM \"notas\" AS \"Nota\" LEFT OUTER JOIN \"personas\" AS \"persona\" ON \"Nota\".\"persona_id\" = \"persona\".\"id\";\nSQL: SELECT \"Persona\".\"id\", \"Persona\".\"nombre\" FROM \"personas\" AS \"Persona\";\nSQL: SELECT \"id\", \"texto\", \"persona_id\" AS \"personaId\" FROM \"notas\" AS \"Nota\" WHERE \"Nota\".\"persona_id\" IN (1, 2, 3);\n",
+  "error": "",
+  "codigo": 0
+ },
+ "de51d44f96f6d2": {
+  "salida": "<ul><li class=\"hecha\">pan</li><li>té &amp; miel</li></ul>\n<p>Nada pendiente</p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "decf12ccdb98a5": {
+  "salida": "201 {\"id\":1,\"texto\":\"pan\",\"prioridad\":3}\n201 {\"id\":1,\"texto\":\"té\",\"prioridad\":5}\n400 \n400 \n400 \n",
+  "error": "",
+  "codigo": 0
+ },
+ "defcbdba3c64b5": {
+  "salida": "sale con 2\n",
+  "error": "",
+  "codigo": 2
+ },
+ "df5b740240402b": {
+  "salida": "construyo por c.js\nconstruyo por d.js\n",
+  "error": "",
+  "codigo": 0
+ },
+ "df7fb60942d52c": {
+  "salida": "Hola, Ana\nAdiós, Ana\nnode_modules/saludos/index.js\n",
+  "error": "",
+  "codigo": 0
+ },
+ "df80984cfe9875": {
+  "salida": "JOIN: Marta no sale\n┌─────────┬────────┬─────────────────────┐\n│ (index) │ nombre │ texto               │\n├─────────┼────────┼─────────────────────┤\n│ 0       │ 'Ana'  │ 'Comprar pan'       │\n│ 1       │ 'Ana'  │ 'Llamar al banco'   │\n│ 2       │ 'Luis' │ 'Regar las plantas' │\n│ 3       │ 'Ana'  │ 'Leer un capítulo'  │\n└─────────┴────────┴─────────────────────┘\nLEFT JOIN: Marta sí\n┌─────────┬─────────┬───────┐\n│ (index) │ nombre  │ notas │\n├─────────┼─────────┼───────┤\n│ 0       │ 'Ana'   │ 3     │\n│ 1       │ 'Luis'  │ 1     │\n│ 2       │ 'Marta' │ 0     │\n└─────────┴─────────┴───────┘\nMuchos a muchos: dos saltos\n┌─────────┬─────────────────────┬─────────────────┐\n│ (index) │ texto               │ etiquetas       │\n├─────────┼─────────────────────┼─────────────────┤\n│ 0       │ 'Comprar pan'       │ 'casa'          │\n│ 1       │ 'Llamar al banco'   │ 'casa, urgente' │\n│ 2       │ 'Regar las plantas' │ 'casa'          │\n│ 3       │ 'Leer un capítulo'  │ 'ocio'          │\n└─────────┴─────────────────────┴─────────────────┘\n",
+  "error": "",
+  "codigo": 0
+ },
+ "df89d3be0bed94": {
+  "salida": "c3 c4 null\nnull null 1 c5\n",
+  "error": "",
+  "codigo": 0
+ },
+ "dfba1459f34b9d": {
+  "salida": "/index.html → index.html\n/img/a%20b.png → img/a b.png\n/../.env → null\n/..%2f..%2fclave → null\n/../publico-privado/x → null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e0221208796210": {
+  "salida": "125000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e0a5e64c55412a": {
+  "salida": "{\"texto\":\"pan\",\"id\":99}\n{\"texto\":\"pan\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e0ecc4379edab1": {
+  "salida": "",
+  "error": "file:///app/hola.mjs:1\nconsole.log('Hola'\n            ^^^^^^\n\nSyntaxError: missing ) after argument list\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "e0f0bc77f150a9": {
+  "salida": "",
+  "error": "file:///app/caja.mjs:2\n  return productos[0].precio + productos[1].precio;\n                                            ^\n\nTypeError: Cannot read properties of undefined (reading 'precio')\n    at sumar (file:///app/caja.mjs:2:45)\n    at cobrar (file:///app/caja.mjs:6:10)\n    at file:///app/caja.mjs:9:13\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "e1284777f0017d": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"openapi\\\":\\\"3.1.0\\\",\\\"info\\\":{\\\"title\\\":\\\"API de notas\\\",\\\"version\\\":\\\"1.0.0\\\"},\\\"paths\\\":{\\\"/notas\\\":{\\\"post\\\":{\\\"summary\\\":\\\"Crea una nota\\\",\\\"requestBody\\\":{\\\"required\\\":true,\\\"content\\\":{\\\"application/json\\\":{\\\"schema\\\":{\\\"$ref\\\":\\\"#/components/schemas/NuevaNota\\\"}}}},\\\"responses\\\":{\\\"201\\\":{\\\"description\\\":\\\"Creada\\\",\\\"content\\\":{\\\"application/json\\\":{\\\"schema\\\":{\\\"$ref\\\":\\\"#/components/schemas/Nota\\\"}}}},\\\"400\\\":{\\\"description\\\":\\\"Datos incorrectos\\\"}}}}},\\\"components\\\":{\\\"schemas\\\":{\\\"NuevaNota\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"texto\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":1,\\\"maxLength\\\":200,\\\"description\\\":\\\"Lo que hay que recordar\\\"},\\\"hecha\\\":{\\\"default\\\":false,\\\"type\\\":\\\"boolean\\\"}},\\\"required\\\":[\\\"texto\\\"]},\\\"Nota\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"texto\\\":{\\\"type\\\":\\\"string\\\",\\\"minLength\\\":1,\\\"maxLength\\\":200,\\\"description\\\":\\\"Lo que hay que recordar\\\"},\\\"hecha\\\":{\\\"default\\\":false,\\\"type\\\":\\\"boolean\\\"},\\\"id\\\":{\\\"type\\\":\\\"integer\\\",\\\"minimum\\\":-9007199254740991,\\\"maximum\\\":9007199254740991}},\\\"required\\\":[\\\"texto\\\",\\\"hecha\\\",\\\"id\\\"],\\\"additionalProperties\\\":false}}}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e12c5113775e71": {
+  "salida": "PAN: 2,50 €\nTÉ &lt;VERDE&gt;: 4,00 €\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e194607d8c28ba": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":7,\\\"texto\\\":\\\"pan\\\",\\\"enlace\\\":\\\"/api/notas/7\\\"}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e1ec6943a20ef9": {
+  "salida": "✔ guardado\n✖ sin conexión\n  tardó 12 ms\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e1f8e82ff1543a": {
+  "salida": "proceso: tarde\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e25b122ffd9f44": {
+  "salida": "-2147483648\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e2a40c9184e0f1": {
+  "salida": "Total: 31\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e2af4784f5d125": {
+  "salida": "POST: 201\npágina recibió: {\"tipo\":\"nota\",\"nota\":{\"id\":1,\"texto\":\"comprar pan\"}}\npágina: 1001 Reinicio\napagado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e2f38e44e36d8d": {
+  "salida": "Tienes 2 productos\nEl primero es pan y cuesta 3\n{ lista: { cosas: { dentro: [Object] } } }\n",
+  "error": "Esto es un aviso",
+  "codigo": 0
+ },
+ "e3172d628fab1d": {
+  "salida": "uno\ntres\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e3eb27e0b61889": {
+  "salida": "uno\nlatido\ndos\nlatido\ntres\nfin\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e403d23a55e573": {
+  "salida": "A toma { id: 1, que: 'correo' }\nB toma { id: 2, que: 'pdf' }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e42807154a1e21": {
+  "salida": "404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e4930dc3af7b40": {
+  "salida": "",
+  "error": "file:///app/entregado.mjs:4\nconst vista = new Uint8Array(bytes);\n              ^\n\nTypeError: Cannot perform Construct on a detached ArrayBuffer\n    at file:///app/entregado.mjs:4:15\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "e4a6a73a67dd72": {
+  "salida": "respuesta de /a\nrespuesta de /b\nrespuesta de /lento\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e5ab75d553372c": {
+  "salida": "mundo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e5d90deb7708cb": {
+  "salida": "200  {\"datos\":[{\"id\":2,\"titulo\":\"Ficciones\",\"autor\":\"Borges\"},{\"id\":3,\"titulo\":\"El Aleph\",\"autor\":\"Borges\"}],\"total\":2}\n200  {\"id\":1,\"titulo\":\"Rayuela\",\"autor\":\"Cortázar\"}\n400  string\n404  string\n200  portada 1 en png\n200  portada 2 en jpg\n201 /v1/libros/4 {\"id\":4,\"titulo\":\"Pedro Páramo\",\"autor\":\"Rulfo\"}\n200  {\"id\":4,\"titulo\":\"Pedro Páramo\",\"autor\":\"Rulfo\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e60a19636bb2be": {
+  "salida": "{\"pendientes\":[{\"id\":\"1\",\"texto\":\"pan\"}],\"hechas\":[{\"id\":\"2\",\"texto\":\"pan rallado\"}]}\n{\"pendientes\":[{\"id\":\"1\",\"texto\":\"pan\",\"creada\":\"hoy\"}],\"hechas\":[{\"id\":\"2\",\"texto\":\"pan rallado\",\"creada\":\"hoy\"},{\"id\":\"3\",\"texto\":\"té\",\"creada\":\"hoy\"}]}\nerror\ntrue\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e6eedb6e1d00e5": {
+  "salida": "a 201 {\"id\":1}\na 201 {\"id\":1}\nb 201 {\"id\":2}\na 201 {\"id\":1}\npedidos: 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e6f9e79156c90a": {
+  "salida": "sigo como si nada\nÚltima red: la tarjeta no respondió\nOrigen: unhandledRejection\n",
+  "error": "",
+  "codigo": 1
+ },
+ "e76bf4ce26538a": {
+  "salida": "data: {\"data\":{\"cuentaAtras\":3}}\ndata: {\"data\":{\"cuentaAtras\":2}}\ndata: {\"data\":{\"cuentaAtras\":1}}\ndata: {\"data\":{\"cuentaAtras\":0}}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e781735bb614b3": {
+  "salida": "GET /notas/1 200 {\"id\":1,\"texto\":\"pan\"}\nGET /notas/x 400 \nGET /notas/0 400 \nDELETE /notas/1 204 \nDELETE /notas/1 404 {\"error\":\"No existe\"}\nGET /notas/1 404 {\"error\":\"No existe\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e78240a8c36209": {
+  "salida": "",
+  "error": "file:///app/repetido.mjs:3\nnew RegExp(`^${camino.replace(/:(\\w+)/g, '(?<$1>[^/]+)')}$`);\n^\n\nSyntaxError: Invalid regular expression: /^/personas/(?<id>[^/]+)/notas/(?<id>[^/]+)$/: Duplicate capture group name\n    at file:///app/repetido.mjs:3:1\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "e7c4004389ec1e": {
+  "salida": "201 {\"titulo\":\"La playa\",\"original\":\"cañón.png\",\"bytes\":8}\n415 {\"error\":\"Solo PNG o JPEG\"}\n413 {\"error\":\"LIMIT_FILE_SIZE\",\"campo\":\"foto\"}\n400 {\"error\":\"LIMIT_UNEXPECTED_FILE\",\"campo\":\"imagen\"}\nguardadas: 1\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e7e5c1886ff4f1": {
+  "salida": "Ana: { ok: true, nota: { id: 1, texto: 'comprar pan' } }\nLuis: { id: 1, texto: 'comprar pan' }\nAna: { ok: false, error: 'Escribe algo' }\nAna: operation has timed out\nservidor: se fue, client namespace disconnect\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e85243f7c15f89": {
+  "salida": "EJS         <ul><li class=\"hecha\">pan</li><li>té</li></ul>\nPug         <ul><li class=\"hecha\">pan</li><li>té</li></ul>\nHandlebars  <ul><li class=\"hecha\">pan</li><li>té</li></ul>\n\n¿Iguales? true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e8b79aee756fb9": {
+  "salida": "fotos/playa.final.png\nplaya.final.png .png\n{\n  root: '',\n  dir: 'fotos',\n  base: 'playa.final.png',\n  ext: '.png',\n  name: 'playa.final'\n}\n/app/fotos/playa.png\n../fotos/playa.png\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e90a5aa58a00ad": {
+  "salida": "Los trenes salen a las 8\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e90c486a8580c2": {
+  "salida": "atrapado: se rompió\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e919123952aa4f": {
+  "salida": "Ver { code: 5, details: 'Esa nota no existe' }\nCrear { id: 1, texto: 'pan', etiquetas: [ 'casa' ] }\nCrear { code: 3, details: 'Falta el texto' }\nVer { id: 1, texto: 'pan', etiquetas: [ 'casa' ] }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e9878ac876e656": {
+  "salida": "{\n \"resumen\": {\n  \"pendientes\": 2\n },\n \"pendientes\": [\n  {\n   \"id\": \"1\",\n   \"texto\": \"comprar pan\"\n  }\n ],\n \"hechas\": [\n  {\n   \"id\": \"2\",\n   \"texto\": \"pan rallado\"\n  }\n ]\n}\nValue \"PERDIDA\" does not exist in \"Estado\" enum.\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e99ee3c66a42f8": {
+  "salida": "GET /libros?libre=si 200 {\"datos\":[{\"id\":1,\"titulo\":\"Momo\",\"persona\":null}]}\nPOST /libros/1/prestamo 201 {\"id\":1,\"titulo\":\"Momo\",\"persona\":\"Ana\"}\nPOST /libros/1/prestamo 409 prestado\nGET /libros?libre=si 200 {\"datos\":[]}\nDELETE /libros/2/prestamo 204 \"\"\nDELETE /libros/2/prestamo 409 libre\nPOST /libros/2/prestamo 400 datos\nPOST /libros/2/prestamo 400 datos\nPOST /libros/9/prestamo 404 no_existe\nGET /libros?libre=tal 400 datos\nGET /nada 404 no_existe\n",
+  "error": "",
+  "codigo": 0
+ },
+ "e9bcdf9da29079": {
+  "salida": "999\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ea35dff41351d0": {
+  "salida": "llegaste ahora\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ea4e08576fc2b2": {
+  "salida": "200 <h1>La página</h1>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ea6c20e22fca32": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"deNode\\\":{\\\"metodo\\\":\\\"POST\\\",\\\"url\\\":\\\"/notas/7?color=azul\\\",\\\"tipo\\\":\\\"application/json\\\"},\\\"deExpress\\\":{\\\"ruta\\\":\\\"/notas/7\\\",\\\"params\\\":{\\\"id\\\":\\\"7\\\"},\\\"consulta\\\":{\\\"color\\\":\\\"azul\\\"},\\\"cuerpo\\\":{\\\"texto\\\":\\\"pan\\\"}}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ea71f577c1f622": {
+  "salida": "/fotos/7.png?hasta=1000 43\nfotos/7.png null null null null\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eacb19085d132d": {
+  "salida": "{ address: '127.0.0.1', family: 4 }\n1 dirección\nENOTFOUND → no-existe.invalid\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ead0f346592884": {
+  "salida": "atrapado: no se pudo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eb0cf3bde3b27d": {
+  "salida": "200 lista\n200 nota 7\n404 \n",
+  "error": "",
+  "codigo": 0
+ },
+ "eb22e1efe08366": {
+  "salida": "me quedan 0 bytes\n255 155 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eb8ae3ec22e385": {
+  "salida": "<h1>Tienda</h1><article><b>Pan</b> 2 €</article><article><b>Té</b> 4 €</article>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eb97fdffeda4e9": {
+  "salida": "true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ebfc6a36be807d": {
+  "salida": "<ul><li>Pan: 2 €</li><li>Té: 4 €</li></ul>\n<ul><li>Vacío</li></ul>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ec0fcd3f22dddb": {
+  "salida": "",
+  "error": "Warning: Detected unsettled top-level await at file:///app/nunca.mjs:4\nawait once(cola, 'abierta');\n^",
+  "codigo": 13
+ },
+ "ec21ee1497238a": {
+  "salida": "localhost:3000/entrar → 302 \nlocalhost:4000/autorizar → 302 \nlocalhost:3000/entrar/vuelta → 200 Hola, Ana\nlocalhost:3000/entrar/vuelta → 400 Esta vuelta no es de una ida tuya\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ec56182d53b80d": {
+  "salida": "normal    : sigue dentro, 1 respuestas\nmal JSON  : sigue dentro, 1 respuestas\n  servidor: Max payload size exceeded\ngigante   : 1009 , 0 respuestas\nametrallar: 1008 Más despacio, 5 respuestas\ntres a la vez: [ 1008, 'dentro', 'dentro' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ecc8d09621082c": {
+  "salida": "{\"nombre\":\"Ana Ruiz\"}\n{\"nombre\":\"Ana\",\"apellido\":\"Ruiz\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ece5746ec14092": {
+  "salida": "GET /notas → consultas: 1\nGET /notas-con-autor → consultas: 5  ⚠ revisa esta ruta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ed140f050d8a56": {
+  "salida": "Ana 2\nLuis 1\nMarta 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ed7897fc06c18d": {
+  "salida": "┌─────────┬─────────┬────────┐\n│ (index) │ nombre  │ precio │\n├─────────┼─────────┼────────┤\n│ 0       │ 'pan'   │ 3      │\n│ 1       │ 'queso' │ 9      │\n└─────────┴─────────┴────────┘\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ee63abb338448c": {
+  "salida": "solo hechas\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eea807ed7e9f84": {
+  "salida": "Express  200 application/json; charset=utf-8  {\"id\":7,\"texto\":\"pan\"}\nFastify  200 application/json; charset=utf-8  {\"id\":7,\"texto\":\"pan\"}\nHono     200 application/json                 {\"id\":7,\"texto\":\"pan\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "eeac4c2d560ab5": {
+  "salida": "0 <Buffer 00>\n1 <Buffer 01>\n127 <Buffer 7f>\n128 <Buffer 80 01>\n150 <Buffer 96 01>\n300 <Buffer ac 02>\n1000000 <Buffer c0 84 3d>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ef1ad677a5196d": {
+  "salida": "orden: ABRIR\norden: CERRAR\norden: SALIR\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ef60e310325276": {
+  "salida": "400 <form method=\"post\"><input name=\"nombre\" value=\"Ana\"><input name=\"texto\" value=\"\" class=\"mal\"></form>\n303 /\n303 /\n<h1>Visitas: 2</h1>\n<p><b>Luis</b> &lt;script&gt;alert(1)&lt;/script&gt;</p>\n<p><b>Ana</b> ¡Qué bonito!</p>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f04e12c660b8fc": {
+  "salida": "guardar pedido\n404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f0ad59e9dde2ac": {
+  "salida": "POST /entrar 200\nGET /notas 200 {\"de\":\"ana\"}\nPOST /renovar 200\n  ¡código repetido! Familia anulada\nPOST /renovar 401\nPOST /renovar 401\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f20cf641615bff": {
+  "salida": "Comprar pan · Ana\nLlamar al banco · Ana\nRegar las plantas · Luis\nLeer un capítulo · Ana\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f21a4a969b8177": {
+  "salida": "→ entra\n   ruta: empieza\n← vuelve\n   ruta: responde\n✔ enviada 200\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f308cca7c70513": {
+  "salida": "&lt;b&gt;pan &amp; &quot;queso&quot;&lt;/b&gt;\nd&#39;hoy &amp;lt; 42\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f308dc25517a5d": {
+  "salida": "200 OK 10\naño nuevo\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f33ce0d3f45ec3": {
+  "salida": "{ titulo: 'Momo' }\nLa API respondió 404\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f3e53402ca29d3": {
+  "salida": "@@{\"estado\":200,\"nombre\":\"OK\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"id\\\":1,\\\"texto\\\":\\\"comprar pan\\\",\\\"hecha\\\":true}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f3e80783a54a72": {
+  "salida": "SIGTERM: no acepto más\ncliente: pago hecho\nproceso terminado: 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f40207512f1af1": {
+  "salida": "Estimada Ana:\n\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f4175451359f38": {
+  "salida": "formulario\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f44d7df70fc6c8": {
+  "salida": "SELECT id, texto FROM notas WHERE texto = '' OR '1'='1'\n→ pegada: 4 filas\n→ con $1: 0 filas\netiquetas que quedan: 0\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f56953342ce59b": {
+  "salida": "listo\ndemasiado lento\nfetch failed\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f56f12b88b34e5": {
+  "salida": "postgres localhost 5432 notas\nana db.tienda.dev 6000 tienda\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f66713f3ea77b0": {
+  "salida": "{ puerto: 3000, api: Clave(****) }\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f687b609ccb3bc": {
+  "salida": "",
+  "error": "file:///app/vacio.mjs:8\n  throw new Error(`${code} en «${column}»: ${message}`);\n        ^\n\nError: 23502 en «texto»: null value in column \"texto\" of relation \"notas\" violates not-null constraint\n    at file:///app/vacio.mjs:8:9\n\nNode.js v26.15.1",
+  "codigo": 1
+ },
+ "f6c6511b3c514f": {
+  "salida": "{ texto: 'pan', hecha: false, etiquetas: [] }\ntexto\nhecha\netiquetas.0\ntexto\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f7f1fbbb738bf4": {
+  "salida": "@@{\"estado\":404,\"nombre\":\"Not Found\",\"tipo\":\"application/json; charset=utf-8\",\"lugar\":null,\"texto\":\"{\\\"error\\\":{\\\"codigo\\\":\\\"no_existe\\\",\\\"mensaje\\\":\\\"Esa nota no existe\\\"}}\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f8e3a9985645fb": {
+  "salida": "línea 2: 09:01 error: sin red\nlínea 4: 09:05 error: disco lleno\n",
+  "error": "",
+  "codigo": 0
+ },
+ "f962b2a099ad70": {
+  "salida": "1 int32 id\n2 string nombre\n3 int64 precio_centavos\n4 repeated string etiquetas\nVerProducto VerProductoRequest → Producto int32\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fa559996869651": {
+  "salida": "hecha: A\nhecha: C\nfallo: B\nhecha: D\nvacía, máximo a la vez: 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fa598edb2c28d2": {
+  "salida": "GET / → no sé quién eres \nPOST /entrar → dentro (cookie nueva)\nGET / → hola, Ana. Visita 1 \nGET / → hola, Ana. Visita 2 \nPOST /salir → fuera (cookie nueva)\nGET / → no sé quién eres \n",
+  "error": "",
+  "codigo": 0
+ },
+ "fa60378c822741": {
+  "salida": "error 1\nerror 2\ntotal: 2\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fb3e2cb30330ed": {
+  "salida": "127.0.0.1\n127.0.0.1\nnull\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fb7ee10e8bf132": {
+  "salida": "Ana recibió:\n  {\"tipo\":\"bienvenida\",\"conectados\":2}\n  {\"tipo\":\"entra\",\"quien\":\"Luis\"}\n  {\"tipo\":\"mensaje\",\"de\":\"Luis\",\"texto\":\"¡Hola, Ana!\"}\n  {\"tipo\":\"sale\",\"quien\":\"Luis\"}\nLuis recibió:\n  {\"tipo\":\"entra\",\"quien\":\"Ana\"}\n  {\"tipo\":\"error\",\"codigo\":\"sin_nombre\"}\n  {\"tipo\":\"bienvenida\",\"conectados\":2}\n  {\"tipo\":\"mensaje\",\"de\":\"Luis\",\"texto\":\"¡Hola, Ana!\"}\n  {\"tipo\":\"error\",\"codigo\":\"no_entiendo\"}\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fc111b74506d66": {
+  "salida": "sigue: true\nana: estado 100 null | baja | puja 120 Ana | puja 130 Luis | puja 131 Ana | vendido 131 Ana | cierre 1000\nluis: estado 100 null | puja 120 Ana | datos | datos | datos | puja 130 Luis | puja 131 Ana | vendido 131 Ana | cierre 1000\neva: estado 130 Luis | puja 131 Ana | vendido 131 Ana | cierre 1000\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fc50b3c4462817": {
+  "salida": "desde la ruta\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fc874ae30d6b45": {
+  "salida": "undefined\ndentro\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fe4f7ec41cb573": {
+  "salida": "intento 6 → 429, espera 60 s\n[ { value: 'Marta', score: 150 }, { value: 'Luis', score: 140 } ]\nOK\nnull\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fe54979eb9fa7a": {
+  "salida": "[ 'rojo' ] [ 'rojo', 'azul' ] [] [] [ 'azul' ]\n",
+  "error": "",
+  "codigo": 0
+ },
+ "fe9ebd06d8ecf8": {
+  "salida": "23\n",
+  "error": "",
+  "codigo": 0
+ },
+ "feb06f3353ed07": {
+  "salida": "{ id: 1, texto: 'comprar pan' }\n3 respuestas\n5 NOT_FOUND — Esa nota no existe\nUNAVAILABLE\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ff1fbcbd4116b1": {
+  "salida": "[ 500, 1000, 2000, 16000, 30000, 30000 ]\n1000 1500\ntrue true true\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ff21eb15756e32": {
+  "salida": "pan\nleche\n\n[ 'pan', 'leche' ]\n<Buffer 70 61 6e 0a 6c 65 63 68 65 0a>\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ff655665828372": {
+  "salida": "Tardó demasiado\n",
+  "error": "",
+  "codigo": 0
+ },
+ "ff9b3dbb050ff6": {
+  "salida": "pasó un rato\n",
+  "error": "",
+  "codigo": 0
+ }
+}

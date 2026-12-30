@@ -1,0 +1,5 @@
+// node docs/bocetos/servidor.mjs → http://localhost:4391
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const raiz = path.dirname(fileURLToPath(import.meta.url)), T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+export const sirve = (puerto) => http.createServer((q, r) => { const f = path.join(raiz, decodeURIComponent(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); if (!f.startsWith(raiz + path.sep) || !T[path.extname(f)] || !fs.existsSync(f)) { r.statusCode = 404; return r.end('No está'); } r.setHeader('content-type', T[path.extname(f)]); r.setHeader('cache-control', 'no-store'); fs.createReadStream(f).pipe(r); }).listen(puerto, '127.0.0.1');
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { sirve(4391); console.log('http://localhost:4391'); }

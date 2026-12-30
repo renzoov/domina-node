@@ -1,0 +1,27 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Prueba del simulador</title>
+<style>body{background:#111;color:#eee;font:16px/1.5 system-ui;margin:16px}pre{white-space:pre-wrap;font-size:13px;color:#fb8}iframe{display:none}#r{font-size:20px}</style>
+<h1>Prueba del simulador</h1><p id="r">Probando…</p><div id="d"></div><p id="ua"></p>
+<script type="module">
+const obrero = await (await fetch('/obrero.js')).text();
+const MARCO = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src blob:"><script>
+let w; onmessage = ({ data }) => { if (data.corta) { w?.terminate(); return; }
+ w = new Worker(URL.createObjectURL(new Blob([data.obrero], { type: 'text/javascript' })), {});
+ w.onerror = (e) => parent.postMessage({ tipo: 'roto', texto: e.message + ' ' + e.lineno }, '*');
+ w.onmessage = (e) => { if (e.data.tipo === 'listo') { parent.postMessage({ tipo: 'listo' }, '*'); w.postMessage(data.trabajo); } else parent.postMessage(e.data, '*'); }; };
+<\/script>`;
+window.ejecuta = (trabajo, tope = 4000) => new Promise((si) => {
+  const m = document.createElement('iframe'); m.sandbox = 'allow-scripts'; m.srcdoc = MARCO; const r = { salida: '', error: '', codigo: null }; const t0 = performance.now(); let reloj;
+  const acaba = () => { clearTimeout(reloj); removeEventListener('message', oye); m.contentWindow.postMessage({ corta: 1 }, '*'); r.ms = Math.round(performance.now() - t0); setTimeout(() => m.remove(), 20); si(r); };
+  const oye = (e) => { if (e.source !== m.contentWindow) return; const d = e.data; if (d.tipo === 'listo') { r.arranque = Math.round(performance.now() - t0); reloj = setTimeout(() => { r.codigo = 'corte'; acaba(); }, tope); } else if (d.tipo === 'stdout') r.salida += d.texto; else if (d.tipo === 'stderr') r.error += d.texto; else if (d.tipo === 'fin') { r.codigo = d.codigo; r.rastro = d.rastro; acaba(); } else if (d.tipo === 'roto') { r.codigo = 'roto'; r.error += d.texto; acaba(); } };
+  addEventListener('message', oye); m.onload = () => m.contentWindow.postMessage({ obrero, trabajo }, '*'); document.body.append(m);
+}); window.lista = true;
+</script>
+<script type="module">
+while (!window.lista) await new Promise((r) => setTimeout(r, 20));
+const $ = (i) => document.getElementById(i); $('ua').textContent = navigator.userAgent;
+const limpia = (t) => t.replace(/'\/app\/([^'\n]*)'/g, "'$1'").split('\n').filter((l) => !/^\s+at /.test(l)).join('\n');
+const { lib, casos } = await (await fetch('/casos.json')).json(); let bien = 0; const ms = [], arr = [];
+for (const c of casos) { const r = await ejecuta({ archivos: { [c.n]: c.src, ...lib }, principal: c.n, rapido: true }, 8000); ms.push(r.ms); arr.push(r.arranque); if (limpia(r.salida) === c.salida && r.codigo === c.codigo) bien++; else { const p = document.createElement('pre'); p.textContent = `${c.n} (${r.codigo})\nNode:\n${c.salida}\nSimulador:\n${limpia(r.salida)}\n${r.error}`; $('d').append(p); } $('r').textContent = `${ms.length} de ${casos.length}…`; }
+const v = await ejecuta({ archivos: { 'a.mjs': 'while (true);' }, principal: 'a.mjs' }, 1500); const s = await ejecuta({ archivos: { 'a.mjs': 'console.log("vivo")' }, principal: 'a.mjs' });
+const m = (a) => a.sort((x, y) => x - y)[a.length >> 1]; $('r').textContent = `${bien} de ${casos.length} iguales a Node 26. Arranque ${m(arr)} ms, caso ${m(ms)} ms, el peor ${ms.at(-1)} ms. Bucle infinito: ${v.codigo === 'corte' && s.salida.trim() === 'vivo' ? 'cortado' : 'FALLA'}.`; window.hecho = true;
+</script></html>

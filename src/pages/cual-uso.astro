@@ -1,0 +1,46 @@
+---
+import crudo from '../datos/cual-uso.yaml?raw';
+import Base from '../layouts/Base.astro';
+import { datos, leccion } from '../util/apoyo';
+import { enLinea, solo } from '../util/render';
+import { plano } from '../datos/temario';
+type Rama = number | { p: string; si: Rama; no: Rama };
+interface Salida { v: string; dice: string; codigo: string; archivo?: string; l: string }
+const html = (r: Rama): Rama => (typeof r === 'number' ? r : { p: enLinea(r.p), si: html(r.si), no: html(r.no) }), finales = (r: Rama): number[] => (typeof r === 'number' ? [r] : [...finales(r.si), ...finales(r.no)]);
+const dudas = datos<{ id: string; t: string; dice: string; rama: Rama; salidas: Salida[] }[]>(crudo).map((d) => {
+  const van = new Set(finales(d.rama)); if (van.size !== d.salidas.length || Math.max(...van) !== d.salidas.length - 1) throw new Error(`¿Cuál uso?, ${d.id}: las respuestas no llevan a todas las opciones`);
+  return { ...d, rama: html(d.rama), salidas: d.salidas.map((s) => ({ ...s, leccion: leccion(s.l, `¿Cuál uso?, ${d.id}`) })) };
+});
+---
+<Base titulo="¿Cuál uso? Decisiones de Node.js · domina-node" descripcion="Express o Fastify, REST o GraphQL, sesión o JWT, SSE o Socket.IO… Responde una o dos preguntas y llega a la opción que te conviene." seccion={11}>
+  <main id="contenido" class="apo">
+    <h1>¿Cuál uso?</h1>
+    <p class="intro">{dudas.length} dudas de todos los días. Responde una, dos o tres preguntas y llega a la opción que te conviene.</p>
+    <ul class="salta" aria-label="Dudas">{dudas.map((d) => <li><a href={`#${d.id}`}>{plano(d.t).replace(/^¿|\?$/g, '')}</a></li>)}</ul>
+    {dudas.map((d, k) => (
+      <section class="cual" id={d.id} data-cual={JSON.stringify(d.rama)} style={`--c:var(--a${(k % 3) + 1})`}>
+        <h2 set:html={enLinea(d.t)} />
+        <p class="pa" set:html={enLinea(d.dice)} />
+        <div class="desvio" hidden>
+          <p data-p aria-live="polite"></p>
+          <div class="fila"><button type="button" class="bt p" data-si>Sí</button><button type="button" class="bt p b" data-no>No</button><button type="button" class="bt p b" data-otra hidden>Responder otra vez</button></div>
+        </div>
+        <ul class="opciones">{d.salidas.map((s) => <li><h3 set:html={enLinea(s.v)} /><p set:html={enLinea(s.dice)} /><div class="ed"><Fragment set:html={solo(s.codigo, s.archivo ?? '')} /></div>{s.leccion && <p class="va"><a href={s.leccion.url}>Lección {s.l.replace('-', '.')}: {plano(s.leccion.titulo)}</a></p>}</li>)}</ul>
+      </section>
+    ))}
+  </main>
+</Base>
+<script>
+  type Rama = number | { p: string; si: Rama; no: Rama };
+  document.querySelectorAll<HTMLElement>('[data-cual]').forEach((s) => {
+    const q = <T extends HTMLElement>(x: string) => s.querySelector<T>(x)!, raiz = JSON.parse(s.dataset.cual!) as Rama, p = q('[data-p]'), si = q('[data-si]'), no = q('[data-no]'), otra = q('[data-otra]'), sale = [...s.querySelectorAll<HTMLElement>('.opciones li')];
+    let en = raiz;
+    const pinta = () => {
+      const fin = typeof en === 'number'; p.innerHTML = typeof en === 'number' ? `Para ti: <b>${sale[en].querySelector('h3')!.innerHTML}</b>` : en.p;
+      si.hidden = no.hidden = fin; otra.hidden = !fin; sale.forEach((l, i) => { l.classList.toggle('esta', i === en); l.classList.toggle('otra', fin && i !== en); });
+    };
+    const ir = (r: 'si' | 'no') => { if (typeof en !== 'number') en = en[r]; pinta(); if (typeof en === 'number') otra.focus({ preventScroll: true }); };
+    si.onclick = () => ir('si'); no.onclick = () => ir('no'); otra.onclick = () => { en = raiz; pinta(); si.focus({ preventScroll: true }); };
+    q('.desvio').hidden = false; pinta();
+  });
+</script>

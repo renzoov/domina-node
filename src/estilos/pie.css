@@ -1,0 +1,21 @@
+/* Pie: la franja animada y, debajo, la firma pequeña */
+.pi{margin-top:56px;background:#060d20;color:#c3d0ee;font:15px/1.45 var(--ft),sans-serif}
+.pi .fr{display:block;width:100%;height:120px}
+.pi .q{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 16px;padding:16px clamp(16px,2.3vw,32px) 18px}
+.pi .q>svg{width:48px;height:48px;flex:none}
+.pi .tx{flex:1 1 260px}
+.pi strong{display:block;font:800 18px/1.2 var(--fh);letter-spacing:-.02em;color:#f2f6ff}
+.pi p{margin:3px 0 0;max-width:none}
+.pi .por{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
+.pi .por>span{font-weight:700;color:#ffb800}
+.pi .por canvas{width:164px;height:44px}
+.pi .gh{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #5f7fc4;color:#f2f6ff;overflow:hidden;background:linear-gradient(#17e88f,#17e88f) left/0 100% no-repeat,#0a1530;transition:background-size .3s,color .3s,border-color .3s}
+.pi .gh svg{width:22px;height:22px}
+.pi .gh:is(:hover,:focus-visible){background-size:100% 100%,auto;color:#00190e;border-color:#17e88f}
+.pi .gh:is(:hover,:focus-visible) svg{animation:ghv .55s}
+@keyframes ghv{0%{transform:none}49%{transform:translateX(36px)}50%{transform:translateX(-36px)}100%{transform:none}}
+.pi .gh:focus-visible{outline:3px solid #ffb800;outline-offset:3px}
+@media(max-width:560px){.pi .fr{height:104px}
+.pi .por{margin-left:-64px;gap:4px 8px;margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.pi .gh{transition:none}
+.pi .gh svg{animation:none!important}}

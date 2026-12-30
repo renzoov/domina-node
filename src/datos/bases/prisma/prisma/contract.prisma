@@ -1,0 +1,45 @@
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model Persona {
+  id     Int    @id @default(autoincrement())
+  nombre String
+  correo String @unique
+  notas  Nota[]
+
+  @@map("personas")
+}
+
+model Nota {
+  id        Int      @id @default(autoincrement())
+  texto     String
+  hecha     Boolean  @default(false)
+  creada    DateTime @default(now())
+  personaId Int?     @map("persona_id")
+  persona   Persona? @relation(fields: [personaId], references: [id], onDelete: Cascade)
+  etiquetas Etiqueta[]
+
+  @@map("notas")
+}
+
+model Etiqueta {
+  id     Int    @id @default(autoincrement())
+  nombre String @unique
+  notas  Nota[]
+
+  @@map("etiquetas")
+}
+
+model NotaEtiqueta {
+  notaId     Int      @map("nota_id")
+  etiquetaId Int      @map("etiqueta_id")
+  nota       Nota     @relation(fields: [notaId], references: [id], onDelete: Cascade)
+  etiqueta   Etiqueta @relation(fields: [etiquetaId], references: [id], onDelete: Cascade)
+
+  @@id([notaId, etiquetaId])
+  @@map("notas_etiquetas")
+}

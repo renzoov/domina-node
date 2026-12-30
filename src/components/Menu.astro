@@ -1,0 +1,26 @@
+---
+import { secciones, deLinea, lineas, direccion } from '../datos/temario';
+import { entrada, esta } from '../util/publicadas';
+import { enLinea } from '../util/render';
+interface Props { actual?: string; seccion?: number }
+const { actual, seccion } = Astro.props;
+const APOYO = [...(entrada(1) ? [['¿Cuál uso?', '/cual-uso'], ['Chuleta de Express', '/chuleta-express']] : []), ['¿Tu JavaScript alcanza?', '/autodiagnostico']];
+const linea = secciones[seccion ?? 0].linea, suyas = deLinea(linea), total = suyas.reduce((n, s) => n + s.lecciones.length, 0);
+---
+<nav class="lado" aria-label="Lecciones" id="menu">
+  <a class="marca" href="/"><img src="/logo.svg" alt="" width="44" height="44" /><span><b>domina-node</b><small>Vía libre</small></span></a>
+  <button class="cierra" aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg></button>
+  <input class="busca" type="search" placeholder="Buscar una lección" aria-label="Buscar una lección" autocomplete="off" />
+  <div class="avance" data-total={total}><b>Línea {linea + 1}: {lineas[linea].titulo}</b><span>0 de {total} lecciones</span><div class="barra"><i style="width:0"></i></div></div>
+  <ol class="secs">
+    {suyas.map((s) => <li data-total={s.lecciones.length} data-ids={s.lecciones.map((l) => l.id).join(' ')}>
+      <details open={s.n === seccion}>
+        <summary class:list={{ aqui: s.n === seccion }}><i>{s.n}</i><span>{s.titulo}</span><small>0/{s.lecciones.length}</small></summary>
+        <ol class="sub">{s.lecciones.map((l) => <li>{esta(l.id) ? <a href={direccion(l)} data-id={l.id} aria-current={l.id === actual ? 'page' : undefined} set:html={enLinea(l.titulo)} /> : <span set:html={enLinea(l.titulo)} />}</li>)}{esta(s.repaso.id) && <li><a class="rp" href={direccion(s.repaso)} data-id={s.repaso.id} aria-current={s.repaso.id === actual ? 'page' : undefined}>{s.repaso.titulo}</a></li>}</ol>
+      </details>
+    </li>)}
+  </ol>
+  <div class="mano"><b>Para tener a mano</b>{APOYO.map(([t, u]) => <a href={u} aria-current={Astro.url.pathname.replace(/(\.html|\/)$/, '') === u ? 'page' : undefined}>{t}</a>)}</div>
+  <p class="nada" hidden>No hay lecciones con ese nombre.</p>
+</nav>
+<div class="velo"></div>

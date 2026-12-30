@@ -1,0 +1,146 @@
+{
+ "01-orden.mjs": {
+  "codigo": 0,
+  "salida": "1 inicio\n2 fin\nnextTick\npromesa\nmicrotarea\ntemporizador 5\n",
+  "error": "",
+  "crudo": ""
+ },
+ "02-fases.mjs": {
+  "codigo": 0,
+  "salida": "E/S\nnextTick\npromesa\ninmediato\ntick del inmediato\ninmediato 2\ntemporizador\n",
+  "error": "",
+  "crudo": ""
+ },
+ "03-ticks.mjs": {
+  "codigo": 0,
+  "salida": "async antes\nt1\nt2\nt3 anidado\np1\nasync despues\np desde t1\np2\nasync 2\nt final\nt desde p\notro temporizador\n",
+  "error": "",
+  "crudo": ""
+ },
+ "04-temporizadores.mjs": {
+  "codigo": 0,
+  "salida": "object true\n10\n20\n30 a b\nvez 1\nvez 2\nvez 3\n",
+  "error": "",
+  "crudo": ""
+ },
+ "05-promesas-de-tiempo.mjs": {
+  "codigo": 0,
+  "salida": "valor\nya\nAbortError ABORT_ERR The operation was aborted\nrapido\n",
+  "error": "",
+  "crudo": ""
+ },
+ "06-eventos.mjs": {
+  "codigo": 0,
+  "salida": "primero\nA pan 2\nuna vez\nprimero\nA te 1\ntrue true false\n2 [ 'venta' ]\n[ 'hoy' ]\ndato 1\ndato 2\nsin quien escuche\n",
+  "error": "",
+  "crudo": ""
+ },
+ "07-archivos.mjs": {
+  "codigo": 0,
+  "salida": "hola ñ\nfin\n<Buffer 68 6f 6c 61 20 c3 b1 0a 66 69 6e>\n11 [ 'b', 'uno.txt' ]\nENOENT open ENOENT: no such file or directory, open 'tmp/nada.txt'\nEEXIST mkdir EEXIST: file already exists, mkdir 'tmp/a'\nENOENT scandir ENOENT: no such file or directory, scandir 'tmp/x'\nEISDIR read EISDIR: illegal operation on a directory, read\nz .gz\nENOENT ENOENT: no such file or directory, open 'nada.txt'\nTypeError ERR_INVALID_ARG_TYPE The \"path\" argument must be of type string or an instance of Buffer or URL. Received undefined\nfalse\n",
+  "error": "",
+  "crudo": ""
+ },
+ "08-tuberia.mjs": {
+  "codigo": 0,
+  "salida": "4 200000 ABC\nABC\na\nb\nc\nENOENT\n",
+  "error": "",
+  "crudo": ""
+ },
+ "09-contrapresion.mjs": {
+  "codigo": 0,
+  "salida": "true 16\nescribe 4 en cola 4\nwrite 1 true 4 false\nwrite 2 true 8 false\nwrite 3 false 12 true\nescribe 4 en cola 8\nescribe 4 en cola 4\ndrain\nescribe 4 en cola 4\nwrite 4 true 4 false\nwrite 5 true 8 false\nwrite 6 false 12 true\nescribe 4 en cola 8\nescribe 4 en cola 4\ndrain\nescribe 4 en cola 4\nwrite 7 true 4 false\nwrite 8 true 8 false\nescribe 4 en cola 4\nterminado\nread 0\nread 1\ndata 0000\nread 2\nread 3\ndata 1111\nread 4\ndata 2222\ndata 3333\nend\n",
+  "error": "",
+  "crudo": ""
+ },
+ "10-servidor.mjs": {
+  "codigo": 0,
+  "salida": "200 OK true [{\"id\":1,\"texto\":\"pan\"}]\n{\n  connection: 'keep-alive',\n  'content-length': '24',\n  'content-type': 'application/json',\n  'keep-alive': 'timeout=5'\n}\n200 OK true []\n{\n  connection: 'keep-alive',\n  'content-length': '2',\n  'content-type': 'application/json',\n  'keep-alive': 'timeout=5'\n}\n201 Created true {\"id\":2,\"texto\":\"té ñ\"}\n{\n  connection: 'keep-alive',\n  'content-type': 'application/json',\n  'keep-alive': 'timeout=5',\n  'transfer-encoding': 'chunked',\n  'x-hecho': 'si'\n}\n200 OK true [{\"id\":1,\"texto\":\"pan\"},{\"id\":2,\"texto\":\"té ñ\"}]\n{\n  connection: 'keep-alive',\n  'content-length': '50',\n  'content-type': 'application/json',\n  'keep-alive': 'timeout=5'\n}\n200 OK true uno dos tres\n{\n  connection: 'keep-alive',\n  'keep-alive': 'timeout=5',\n  'transfer-encoding': 'chunked'\n}\n204 No Content true \n{ connection: 'keep-alive', 'keep-alive': 'timeout=5' }\n404 Not Found false no esta\n{\n  connection: 'keep-alive',\n  'keep-alive': 'timeout=5',\n  'transfer-encoding': 'chunked'\n}\ncerrado false\n",
+  "error": "",
+  "crudo": ""
+ },
+ "11-errores-http.mjs": {
+  "codigo": 0,
+  "salida": "EADDRINUSE listen 3457 listen EADDRINUSE: address already in use :::3457\nError ERR_HTTP_HEADERS_SENT Cannot set headers after they are sent to the client\nERR_HTTP_HEADERS_SENT Cannot write headers after they are sent to the client\nError ERR_HTTP_HEADERS_SENT Cannot set headers after they are sent to the client\nERR_HTTP_HEADERS_SENT Cannot write headers after they are sent to the client\nget 200 a\nTypeError fetch failed true\n",
+  "error": "",
+  "crudo": ""
+ },
+ "12-consola.mjs": {
+  "codigo": 0,
+  "salida": "Punto { x: 1, y: [ 1, 2, { z: [Object] } ] } [ undefined, null, -0, 1n, Symbol(s) ] { f: [Function: f], g: [class A], h: [Function: h] }\nMap(1) { 'a' => { b: 1 } } Set(2) { 1, 'x' } 1970-01-01T00:00:00.000Z /a/g <Buffer 68 6f 6c 61> Uint8Array(3) [ 0, 0, 0 ]\n<ref *1> { n: 1, yo: [Circular *1] }\nAna tiene 30 años {\"a\":1} [ 1, [length]: 1 ]\n[\n   0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11,\n  12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,\n  24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,\n  36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,\n  48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,\n  60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,\n  72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,\n  84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,\n  96, 97, 98, 99,\n  ... 20 more items\n]\n{\n  largo: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',\n  otro: 'yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy'\n}\nWeakMap { <items unknown> } [ <1 empty item>, 1 ] it's [ \"it's\" ]\n[Object: null prototype] {} [ [ 'a', [ 'b', [Array] ] ] ] fallo 2\n",
+  "error": "",
+  "crudo": ""
+ },
+ "13-modulos.mjs": {
+  "codigo": 0,
+  "salida": "3 3.14 { a: [ 1, 2 ] } [ 'PI', 'cuenta', 'default', 'sube' ]\n1 13-modulos.mjs true\ntrue\nERR_MODULE_NOT_FOUND\nERR_MODULE_NOT_FOUND Cannot find package 'no-instalado'\n",
+  "error": "",
+  "crudo": ""
+ },
+ "14-sin-atrapar.mjs": {
+  "codigo": 1,
+  "salida": "sale con 1\n",
+  "error": "TypeError: Cannot read properties of null (reading 'x')",
+  "crudo": "file:///C:/prueba/tmp/run-14-1/14-sin-atrapar.mjs:2\r\nfunction rompe() { null.x; } setTimeout(rompe, 5);\r\n                        ^\r\n\r\nTypeError: Cannot read properties of null (reading 'x')\r\n    at Timeout.rompe [as _onTimeout] (file:///C:/prueba/tmp/run-14-1/14-sin-atrapar.mjs:2:25)\r\n    at listOnTimeout (node:internal/timers:685:17)\r\n    at process.processTimers (node:internal/timers:618:7)\r\n\r\nNode.js v26.15.1\r\n"
+ },
+ "15-rechazo.mjs": {
+  "codigo": 1,
+  "salida": "sigue\nsale con 1\n",
+  "error": "RangeError: disco lleno",
+  "crudo": "file:///C:/prueba/tmp/run-15-1/15-rechazo.mjs:2\r\nasync function guarda() { throw new RangeError('disco lleno'); } guarda(); console.log('sigue');\r\n                                ^\r\n\r\nRangeError: disco lleno\r\n    at guarda (file:///C:/prueba/tmp/run-15-1/15-rechazo.mjs:2:33)\r\n    at file:///C:/prueba/tmp/run-15-1/15-rechazo.mjs:2:66\r\n    at #evaluateSync (node:internal/modules/esm/module_job:702:24)\r\n    at ModuleJobSync.runSync (node:internal/modules/esm/module_job:717:43)\r\n    at node:internal/modules/esm/loader:383:11\r\n    at TracingChannel.traceSync (node:diagnostics_channel:557:14)\r\n    at ModuleLoader.importForEntryPoint (node:internal/modules/esm/loader:372:21)\r\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:184:34)\r\n    at node:internal/main/run_main_module:33:47\r\n\r\nNode.js v26.15.1\r\n"
+ },
+ "16-proceso.mjs": {
+  "codigo": 3,
+  "salida": "sin salto|2 number\natrapado ups uncaughtException\nsigo vivo\nbeforeExit\nexit 3\n",
+  "error": "a stderr",
+  "crudo": "a stderr\n"
+ },
+ "17-contexto.mjs": {
+  "codigo": 0,
+  "salida": "en catch 1\nen catch 2\nfuera 2 undefined\nfuera undefined\nimmediate 1\notra 1\notra 2\nthen 1\ntick 1\ntimeout 1\ntras all 1\ntras all 2\ntras await 1\ntras await 2\n",
+  "error": "",
+  "crudo": ""
+ },
+ "18-bloqueo.mjs": {
+  "codigo": 0,
+  "salida": "bloqueado true\ndebia salir a los 10 ms\ninmediato\ntrue\n",
+  "error": "",
+  "crudo": ""
+ },
+ "19-buffers.mjs": {
+  "codigo": 0,
+  "salida": "<Buffer 61 c3 b1 e2 82 ac f0 9f 98 80> 10 YcOx4oKs8J+YgA== 61c3b1e282acf09f9880 añ\nhola <Buffer 07 07 07 07> <Buffer 61 62> 25027 -1 true\n{\"type\":\"Buffer\",\"data\":[104,105]} true 2\n",
+  "error": "",
+  "crudo": ""
+ },
+ "20-web-streams.mjs": {
+  "codigo": 0,
+  "salida": "A\nB\nhola\n",
+  "error": "",
+  "crudo": ""
+ },
+ "21-orden-con-await.mjs": {
+  "codigo": 0,
+  "salida": "promesa\ntras await\nnextTick\n",
+  "error": "",
+  "crudo": ""
+ },
+ "22-promesa-resuelta.mjs": {
+  "codigo": 0,
+  "salida": "Promise { <pending> } Promise { <pending> }\nPromise { 4 }\n",
+  "error": "",
+  "crudo": ""
+ },
+ "23-commonjs.cjs": {
+  "codigo": 0,
+  "salida": "3 1 2 23-commonjs.cjs object { a: [ 1, 2 ] }\nMODULE_NOT_FOUND\nMODULE_NOT_FOUND Cannot find module 'no-instalado'\nfunction true\ntick\npromesa\n",
+  "error": "",
+  "crudo": ""
+ },
+ "24-cjs-desde-esm.mjs": {
+  "codigo": 0,
+  "salida": "5 true [ 'sumar', 'veces' ]\n",
+  "error": "",
+  "crudo": ""
+ }
+}

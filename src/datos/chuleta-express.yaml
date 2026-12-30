@@ -1,0 +1,433 @@
+# Chuleta de Express. t: qué hace, c: código, l: lección, prueba: [petición, lo que debe aparecer en «estado cuerpo cabeceras»], antes: código que no se enseña.
+# «npm run chuleta» ejecuta cada trozo con Express y Node reales.
+- t: Empezar
+  notas:
+    - t: La aplicación más pequeña
+      l: 11-2
+      c: |
+        import express from 'express';
+
+        const app = express();
+        app.get('/', (req, res) => res.send('Hola'));
+
+        app.listen(3000, (error) => {
+          if (error) throw error;
+          console.log('http://localhost:3000');
+        });
+      prueba: [['GET /', '200 Hola']]
+    - t: Separar la aplicación del puerto, para probarla
+      l: 16-4
+      c: |
+        // app.mjs
+        export function crearApp({ notas }) {
+          const app = express();
+          app.get('/notas', (req, res) => res.json(notas.listar()));
+          return app;
+        }
+      despues: "const app = crearApp({ notas: { listar: () => ['pan'] } });"
+      prueba: [['GET /notas', '200 ["pan"]']]
+    - t: Ajustes que conviene poner
+      l: 11-6
+      c: |
+        app.disable('x-powered-by');
+        app.set('trust proxy', 1);      // solo si hay un proxy delante
+        app.set('json spaces', 2);
+      despues: "app.get('/', (req, res) => res.json({ a: 1 }));"
+      prueba: [['GET /', "{\n  \"a\": 1\n}"]]
+- t: Rutas
+  notas:
+    - t: Un método y una ruta
+      l: 12-1
+      c: |
+        app.get('/notas', (req, res) => res.json(notas));
+        app.post('/notas', (req, res) => res.status(201).json(req.body));
+        app.delete('/notas/:id', (req, res) => res.sendStatus(204));
+      antes: "const notas = ['pan']; app.use(express.json());"
+      prueba: [['GET /notas', '200 ["pan"]'], ['POST /notas {"a":1}', '201 {"a":1}'], ['DELETE /notas/1', '204']]
+    - t: Varios métodos en la misma ruta
+      l: 12-1
+      c: |
+        app.route('/notas/:id')
+          .get((req, res) => res.send('ver'))
+          .patch((req, res) => res.send('cambiar'))
+          .delete((req, res) => res.send('borrar'));
+      prueba: [['PATCH /notas/1', '200 cambiar'], ['DELETE /notas/1', '200 borrar']]
+    - t: Parámetros de la dirección
+      l: 12-2
+      c: |
+        app.get('/notas/:id', (req, res) => {
+          const id = Number(req.params.id);          // siempre llega como texto
+          if (!Number.isInteger(id)) return res.status(400).json({ error: 'El id es un número' });
+          res.json({ id });
+        });
+      prueba: [['GET /notas/7', '200 {"id":7}'], ['GET /notas/x', '400']]
+    - t: Revisar un parámetro en un solo sitio
+      l: 12-2
+      c: |
+        app.param('id', (req, res, next, id) => {
+          if (!/^\d+$/.test(id)) return res.status(400).json({ error: 'El id es un número' });
+          next();
+        });
+      despues: "app.get('/notas/:id', (req, res) => res.send(req.params.id));"
+      prueba: [['GET /notas/7', '200 7'], ['GET /notas/x', '400']]
+    - t: La consulta, después del ?
+      l: 12-3
+      c: |
+        // GET /notas?pagina=2&busca=pan
+        app.get('/notas', (req, res) => {
+          const pagina = Math.max(1, Number.parseInt(req.query.pagina, 10) || 1);
+          const busca = String(req.query.busca ?? '');
+          res.json({ pagina, busca });
+        });
+      prueba: [['GET /notas?pagina=2&busca=pan', '{"pagina":2,"busca":"pan"}'], ['GET /notas?pagina=-4', '{"pagina":1,"busca":""}']]
+    - t: Parte opcional y comodín, en Express 5
+      l: 12-4
+      c: |
+        app.get('/informe{.:formato}', (req, res) => res.send(req.params.formato ?? 'html'));
+        app.get('/docs/*partes', (req, res) => res.json(req.params.partes));   // una lista
+      prueba: [['GET /informe', '200 html'], ['GET /informe.pdf', '200 pdf'], ['GET /docs/a/b', '200 ["a","b"]']]
+    - t: Un archivo por recurso, con Router
+      l: 12-5
+      c: |
+        // rutas/notas.mjs
+        const rutas = express.Router();
+        rutas.get('/', (req, res) => res.send('todas'));
+        rutas.get('/:id', (req, res) => res.send(req.params.id));
+
+        // app.mjs
+        app.use('/notas', rutas);
+      prueba: [['GET /notas', '200 todas'], ['GET /notas/3', '200 3']]
+    - t: Router que ve los parámetros del padre
+      l: 12-5
+      c: |
+        const comentarios = express.Router({ mergeParams: true });
+        comentarios.get('/', (req, res) => res.send(`de la nota ${req.params.id}`));
+
+        app.use('/notas/:id/comentarios', comentarios);
+      prueba: [['GET /notas/5/comentarios', '200 de la nota 5']]
+- t: La petición
+  notas:
+    - t: Leer JSON
+      l: 13-4
+      c: |
+        app.use(express.json({ limit: '100kb' }));
+
+        app.post('/notas', (req, res) => {
+          const { texto } = req.body ?? {};     // sin cuerpo, req.body es undefined
+          res.json({ texto });
+        });
+      prueba: [['POST /notas {"texto":"pan"}', '200 {"texto":"pan"}'], ['POST /notas', '200 {}']]
+    - t: Leer un formulario HTML
+      l: 13-4
+      c: |
+        app.use(express.urlencoded({ extended: false }));
+      despues: "app.post('/f', (req, res) => res.json(req.body));"
+      prueba: [['POST /f texto=pan&hecha=si', '200 {"texto":"pan","hecha":"si"}']]
+    - t: Cabeceras y datos de la visita
+      l: 11-3
+      c: |
+        app.get('/quien', (req, res) => {
+          res.json({
+            agente: req.get('user-agent'),      // da igual mayúscula o minúscula
+            metodo: req.method,
+            ruta: req.path,
+            completa: req.originalUrl,
+            segura: req.secure,
+          });
+        });
+      prueba: [['GET /quien?a=1', '"metodo":"GET","ruta":"/quien","completa":"/quien?a=1","segura":false']]
+    - t: Validar con un esquema
+      l: 14-5
+      c: |
+        import { z } from 'zod';
+
+        const NuevaNota = z.object({ texto: z.string().trim().min(1).max(200) });
+
+        app.post('/notas', express.json(), (req, res) => {
+          const r = NuevaNota.safeParse(req.body);
+          if (!r.success) return res.status(400).json({ errores: z.flattenError(r.error).fieldErrors });
+          res.status(201).json(r.data);         // solo los campos del esquema
+        });
+      prueba: [['POST /notas {"texto":" pan ","rol":"admin"}', '201 {"texto":"pan"}'], ['POST /notas {}', '400 {"errores":{"texto":']]
+    - t: Subir un archivo
+      l: 18-1
+      c: |
+        import multer from 'multer';
+
+        const subida = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2_000_000, files: 1 } });
+
+        app.post('/fotos', subida.single('foto'), (req, res) => {
+          if (!req.file) return res.status(400).send('Falta la foto');
+          res.json({ bytes: req.file.size });
+        });
+      prueba: [['POST /fotos', '400 Falta la foto'], ['ARCHIVO /fotos foto', '200 {"bytes":3}']]
+- t: La respuesta
+  notas:
+    - t: Texto, JSON, estado y cabeceras
+      l: 11-4
+      c: |
+        app.get('/a', (req, res) => res.send('<h1>Hola</h1>'));
+        app.get('/b', (req, res) => res.status(201).json({ id: 1 }));
+        app.get('/c', (req, res) => res.sendStatus(204));
+        app.get('/d', (req, res) => res.set('Cache-Control', 'no-store').type('text').send('hola'));
+      prueba: [['GET /a', 'text/html'], ['GET /b', '201 {"id":1}'], ['GET /c', '204'], ['GET /d', 'no-store']]
+    - t: Redirigir
+      l: 11-4
+      c: |
+        app.post('/entrar', (req, res) => res.redirect(303, '/panel'));   // tras un formulario
+        app.get('/viejo', (req, res) => res.redirect(301, '/nuevo'));     // para siempre
+      prueba: [['POST /entrar', '303'], ['GET /viejo', '301']]
+    - t: Enviar o descargar un archivo
+      l: 11-4
+      c: |
+        app.get('/guia', (req, res) => res.sendFile('guia.txt', { root: 'publico' }));
+        app.get('/bajar', (req, res) => res.download('publico/guia.txt', 'guía.txt'));
+      prueba: [['GET /guia', '200 Soy la guía'], ['GET /bajar', 'attachment']]
+    - t: Carpeta de archivos estáticos
+      l: 11-5
+      c: |
+        app.use(express.static('publico', { maxAge: '1h' }));
+        app.use('/recursos', express.static('publico'));     // con prefijo
+      prueba: [['GET /guia.txt', 'max-age=3600'], ['GET /recursos/guia.txt', '200 Soy la guía']]
+    - t: Según lo que pida el cliente
+      l: 11-4
+      c: |
+        app.get('/nota', (req, res) => res.format({
+          html: () => res.send('<p>pan</p>'),
+          json: () => res.json({ texto: 'pan' }),
+          default: () => res.sendStatus(406),
+        }));
+      prueba: [['GET /nota', '200 <p>pan</p>'], ['JSON /nota', '200 {"texto":"pan"}']]
+    - t: Dibujar una plantilla
+      l: 15-2
+      c: |
+        app.set('views', 'vistas');
+        app.set('view engine', 'ejs');
+
+        app.get('/hola/:nombre', (req, res) => {
+          res.render('hola', { nombre: req.params.nombre });    // vistas/hola.ejs
+        });
+      prueba: [['GET /hola/Ana', '200 <h1>Hola, Ana</h1>'], ['GET /hola/%3Cb%3E', '&lt;b&gt;']]
+    - t: Enviar poco a poco (SSE)
+      l: 21-2
+      c: |
+        app.get('/avisos', (req, res) => {
+          res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+          const avisa = (dato) => res.write(`data: ${JSON.stringify(dato)}\n\n`);
+
+          avisa({ hora: Date.now() });
+          const reloj = setInterval(() => avisa({ hora: Date.now() }), 5000);
+          res.on('close', () => clearInterval(reloj));
+        });
+      prueba: [['FLUJO /avisos', '200 data: {"hora":']]
+- t: Middleware
+  notas:
+    - t: Escribir uno
+      l: 13-3
+      c: |
+        function mide(req, res, next) {
+          const inicio = performance.now();
+          res.on('finish', () => {
+            console.log(req.method, req.originalUrl, res.statusCode, `${(performance.now() - inicio).toFixed(1)} ms`);
+          });
+          next();
+        }
+
+        app.use(mide);
+      despues: "app.get('/', (req, res) => res.send('ok'));"
+      prueba: [['GET /', '200 ok']]
+    - t: Uno con opciones
+      l: 13-3
+      c: |
+        const exigeCabecera = (nombre) => (req, res, next) => {
+          if (!req.get(nombre)) return res.status(400).json({ error: `Falta ${nombre}` });
+          next();
+        };
+
+        app.post('/pagos', exigeCabecera('Idempotency-Key'), (req, res) => res.send('ok'));
+      prueba: [['POST /pagos', '400 {"error":"Falta Idempotency-Key"}']]
+    - t: Pasar datos a lo que sigue
+      l: 13-3
+      c: |
+        app.use((req, res, next) => {
+          res.locals.persona = 'Ana';       // también lo ven las plantillas
+          next();
+        });
+        app.get('/yo', (req, res) => res.send(res.locals.persona));
+      prueba: [['GET /yo', '200 Ana']]
+    - t: Un orden que funciona
+      l: 13-2
+      c: |
+        app.use(helmet());                          // 1. cabeceras de seguridad
+        app.use(express.static('publico'));         // 2. archivos
+        app.use(express.json());                    // 3. leer el cuerpo
+        app.use('/notas', rutasNotas);              // 4. rutas
+        app.use((req, res) => res.status(404).json({ error: 'No existe' }));   // 5. 404
+        app.use((error, req, res, next) => {        // 6. errores, al final
+          res.status(error.status ?? 500).json({ error: 'Algo falló' });
+        });
+      antes: "import helmet from 'helmet'; const rutasNotas = express.Router().get('/', () => { throw new Error('x'); });"
+      prueba: [['GET /notas', '500 {"error":"Algo falló"}'], ['GET /nada', '404 {"error":"No existe"}'], ['GET /guia.txt', 'x-content-type-options: nosniff']]
+    - t: Permitir otro dominio (CORS)
+      l: 13-6
+      c: |
+        import cors from 'cors';
+
+        app.use(cors({ origin: ['https://miweb.com'], credentials: true }));
+      despues: "app.get('/', (req, res) => res.send('ok'));"
+      prueba: [['ORIGEN /', 'access-control-allow-origin: https://miweb.com']]
+    - t: Limitar peticiones
+      l: 17-4
+      c: |
+        import { rateLimit } from 'express-rate-limit';
+
+        app.use('/entrar', rateLimit({ windowMs: 15 * 60_000, limit: 5, standardHeaders: 'draft-8', legacyHeaders: false }));
+      despues: "app.post('/entrar', (req, res) => res.send('ok'));"
+      prueba: [['POST /entrar', '200'], ['POST /entrar', '200'], ['POST /entrar', '200'], ['POST /entrar', '200'], ['POST /entrar', '200'], ['POST /entrar', '429']]
+- t: Errores
+  notas:
+    - t: Lanzar desde una ruta async
+      l: 14-2
+      c: |
+        app.get('/notas/:id', async (req, res) => {
+          const nota = await buscar(req.params.id);   // si falla, Express 5 lo recoge
+          if (!nota) throw Object.assign(new Error('Esa nota no existe'), { status: 404 });
+          res.json(nota);
+        });
+      antes: "const buscar = async (id) => (id === '1' ? { id } : null); process.env.NODE_ENV = 'production';"
+      prueba: [['GET /notas/1', '200 {"id":"1"}'], ['GET /notas/2', '404']]
+    - t: El manejador de errores
+      l: 14-1
+      c: |
+        app.use((error, req, res, next) => {          // los cuatro, siempre
+          if (res.headersSent) return next(error);
+          const estado = error.status ?? 500;
+          if (estado >= 500) console.error(error);
+          res.status(estado).json({ error: estado >= 500 ? 'Algo falló' : error.message });
+        });
+      antes: "app.use(express.json()); app.get('/a', () => { throw new Error('clave 1234'); });"
+      prueba: [['GET /a', '500 {"error":"Algo falló"}'], ['POST /a {mal', '400 {"error":']]
+    - t: Una clase para tus errores
+      l: 14-3
+      c: |
+        class ErrorHttp extends Error {
+          constructor(status, codigo, mensaje) {
+            super(mensaje);
+            this.name = 'ErrorHttp';
+            Object.assign(this, { status, codigo });
+          }
+        }
+        // throw new ErrorHttp(409, 'correo_repetido', 'Ese correo ya tiene cuenta');
+      despues: "app.get('/', () => { throw new ErrorHttp(409, 'x', 'y'); }); app.use((e, req, res, next) => res.status(e.status).json({ c: e.codigo, m: e.message, n: e.name }));"
+      prueba: [['GET /', '409 {"c":"x","m":"y","n":"ErrorHttp"}']]
+    - t: La página 404
+      l: 14-4
+      c: |
+        // después de todas las rutas y antes del manejador de errores
+        app.use((req, res) => {
+          res.status(404).json({ error: `No existe ${req.method} ${req.path}` });
+        });
+      prueba: [['GET /nada', '404 {"error":"No existe GET /nada"}']]
+- t: Entrar y proteger
+  notas:
+    - t: Una cookie segura
+      l: 17-1
+      c: |
+        res.cookie('tema', 'oscuro', {
+          httpOnly: true,          // no la lee el JavaScript de la página
+          secure: true,            // solo por HTTPS
+          sameSite: 'lax',
+          maxAge: 7 * 24 * 60 * 60_000,
+        });
+      envuelve: true
+      prueba: [['GET /', 'tema=oscuro; Max-Age=604800;'], ['GET /', 'HttpOnly; Secure; SameSite=Lax']]
+    - t: Sesiones
+      l: 17-2
+      c: |
+        import session from 'express-session';
+
+        app.use(session({
+          secret: process.env.SECRETO,
+          resave: false,
+          saveUninitialized: false,
+          cookie: { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production' },
+          // store: … Redis o tu base; la memoria es solo para desarrollo
+        }));
+      antes: "process.env.SECRETO = 'x'.repeat(40);"
+      despues: "app.get('/', (req, res) => { req.session.n = 1; res.send('ok'); });"
+      prueba: [['GET /', 'connect.sid=']]
+    - t: Iniciar y cerrar la sesión
+      l: 17-4
+      c: |
+        app.post('/entrar', async (req, res) => {
+          const persona = await comprobar(req.body);
+          if (!persona) return res.status(401).json({ error: 'Correo o clave incorrectos' });
+          req.session.regenerate((error) => {         // identificador nuevo al entrar
+            if (error) throw error;
+            req.session.personaId = persona.id;
+            res.json({ nombre: persona.nombre });
+          });
+        });
+        app.post('/salir', (req, res) => {
+          req.session.destroy(() => res.clearCookie('connect.sid').sendStatus(204));
+        });
+      antes: "import session from 'express-session'; app.use(express.json(), session({ secret: 'x', resave: false, saveUninitialized: false })); const comprobar = async (d) => (d.clave === 'bien' ? { id: 1, nombre: 'Ana' } : null);"
+      prueba: [['POST /entrar {"clave":"mal"}', '401'], ['POST /entrar {"clave":"bien"}', '200 {"nombre":"Ana"}'], ['POST /salir', '204']]
+    - t: Solo con sesión, y solo ciertos roles
+      l: 17-9
+      c: |
+        const conSesion = (req, res, next) =>
+          req.persona ? next() : res.status(401).json({ error: 'Identifícate' });
+
+        const conRol = (...roles) => (req, res, next) =>
+          roles.includes(req.persona.rol) ? next() : res.status(403).json({ error: 'No tienes permiso' });
+
+        app.delete('/personas/:id', conSesion, conRol('admin'), (req, res) => res.sendStatus(204));
+      antes: "app.use((req, res, next) => { if (req.query.rol) req.persona = { rol: req.query.rol }; next(); });"
+      prueba: [['DELETE /personas/1', '401'], ['DELETE /personas/1?rol=lector', '403'], ['DELETE /personas/1?rol=admin', '204']]
+    - t: Guardar una clave
+      l: 17-3
+      c: |
+        import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+        import { promisify } from 'node:util';
+        const deriva = promisify(scrypt);
+
+        async function guardar(clave) {
+          const sal = randomBytes(16);
+          return `${sal.toString('hex')}:${(await deriva(clave, sal, 64)).toString('hex')}`;
+        }
+        async function coincide(clave, guardada) {
+          const [sal, resumen] = guardada.split(':').map((t) => Buffer.from(t, 'hex'));
+          return timingSafeEqual(await deriva(clave, sal, 64), resumen);
+        }
+      despues: "app.get('/', async (req, res) => { const g = await guardar('a'); res.json([await coincide('a', g), await coincide('b', g)]); });"
+      prueba: [['GET /', '200 [true,false]']]
+- t: Probar y apagar
+  notas:
+    - t: Probar sin abrir un puerto fijo
+      l: 16-4
+      c: |
+        import { test } from 'node:test';
+        import assert from 'node:assert/strict';
+
+        test('GET /notas', async (t) => {
+          const servidor = app.listen(0);
+          t.after(() => servidor.close());
+          await new Promise((listo) => servidor.once('listening', listo));
+
+          const r = await fetch(`http://localhost:${servidor.address().port}/notas`);
+          assert.equal(r.status, 200);
+        });
+      antes: "app.get('/notas', (req, res) => res.json([]));"
+      prueba: [['GET /notas', '200 []']]
+    - t: Apagar sin cortar a nadie
+      l: 7-3
+      c: |
+        const servidor = app.listen(3000);
+
+        process.once('SIGTERM', () => {
+          servidor.close(() => process.exit(0));        // termina lo que está en marcha
+          setTimeout(() => process.exit(1), 10_000).unref();
+        });
+      despues: "app.get('/', (req, res) => res.send('ok'));"
+      prueba: [['GET /', '200 ok']]

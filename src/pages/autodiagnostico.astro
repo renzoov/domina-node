@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { lee } from '../util/render';
+import { publicadas } from '../util/publicadas';
+import texto from '../content/autodiagnostico.md?raw';
+const cuerpo = lee(texto.replace(/\r\n/g, '\n'), 'Autodiagnóstico'), primera = publicadas.find((l) => l.id === '1-1')!;
+---
+<Base titulo="¿Tu JavaScript alcanza? · domina-node" descripcion="Seis preguntas de JavaScript para saber si puedes empezar con Node.js o qué te conviene repasar antes. Sin registro y en cinco minutos.">
+  <main id="contenido">
+    <div class="lec sola">
+      <article>
+        <div class="miga">Antes de empezar · 5 min</div>
+        <h1>¿Tu JavaScript alcanza?</h1>
+        <p class="intro">Para seguir estas lecciones solo necesitas JavaScript. Seis preguntas te dirán si estás listo o qué repasar. No bloquean nada: puedes empezar cuando quieras.</p>
+        <Fragment set:html={cuerpo} />
+        <section class="blo" id="resultado" aria-live="polite"><h2>Tu resultado</h2><p>Responde las seis preguntas para verlo.</p></section>
+        <nav class="vecinas" aria-label="Seguir"><a class="sig" href={primera.url}><small>Empezar</small>{primera.titulo}</a></nav>
+      </article>
+    </div>
+  </main>
+</Base>
+<script>
+  import '../guiones/editor';
+  const ps = [...document.querySelectorAll<HTMLElement>('.predice')], dice = document.querySelector('#resultado p')!;
+  document.querySelector('article')!.addEventListener('click', () => {
+    const hechas = ps.filter((p) => p.querySelector('.op.ok')), bien = hechas.filter((p) => !p.querySelector('.op.no')).length;
+    if (!hechas.length) return;
+    if (hechas.length < ps.length) { dice.textContent = `Llevas ${hechas.length} de ${ps.length}.`; return; }
+    dice.textContent = `${bien} de ${ps.length}. ` + (bien >= 5 ? 'Tienes lo necesario: empieza con la sección 1.' : bien >= 3 ? 'Puedes empezar. Repasa a la vez los temas que fallaste, sobre todo si son las promesas.' : 'Te conviene repasar antes los temas que fallaste. Las lecciones usan promesas y funciones flecha desde el principio.');
+  });
+</script>

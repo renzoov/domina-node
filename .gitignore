@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# simulador unido por herramientas/motor.mjs
+public/motor.js
+public/sqlite.js
+public/sqlite.wasm
+public/paquetes/
+public/bases/

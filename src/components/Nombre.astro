@@ -1,0 +1,7 @@
+---
+// El nombre de una persona, con sus letras llegando una a una
+interface Props { de: string }
+const { de } = Astro.props; let n = 0;
+const partes = de.split(' ').map((p) => [...p].map((l) => [l, n++] as const));
+---
+<div class="nom" role="img" aria-label={de}>{partes.map((p) => <span aria-hidden="true">{p.map(([l, i]) => <span class="le" style={`--i:${i}`}>{l}</span>)}</span>)}</div>

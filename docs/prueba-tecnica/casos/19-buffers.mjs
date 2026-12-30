@@ -1,0 +1,2 @@
+const b = Buffer.from('añ€😀'); console.log(b, b.length, b.toString('base64'), b.toString('hex'), b.subarray(0, 3).toString()); console.log(Buffer.from('aG9sYQ==', 'base64').toString(), Buffer.alloc(4).fill(7), Buffer.concat([Buffer.from('a'), Buffer.from('b')]), b.readUInt16BE(0), Buffer.compare(Buffer.from('a'), Buffer.from('b')), b.equals(Buffer.from('añ€😀')));
+console.log(JSON.stringify(Buffer.from('hi')), Buffer.isBuffer(b), Buffer.byteLength('ñ'));

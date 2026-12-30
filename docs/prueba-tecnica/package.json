@@ -1,0 +1,1 @@
+{"name":"prueba-simulador","private":true,"type":"module","dependencies":{"acorn":"8.19.2","buffer":"6.0.3","events":"3.3.0","node-inspect-extracted":"3.3.6","node-win-x64":"26.15.1","path-browserify":"1.0.1","playwright":"1.64.1","readable-stream":"4.8.0","rolldown":"1.6.0","string_decoder":"1.4.0"}}

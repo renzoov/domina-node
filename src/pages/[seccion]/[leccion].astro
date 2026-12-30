@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import { publicadas } from '../../util/publicadas';
+import { enLinea, ejercicios, lee } from '../../util/render';
+import { plano } from '../../datos/temario';
+import { REPO } from '../../datos/sitio';
+export const getStaticPaths = () => publicadas.map((l, i) => ({ params: { seccion: l.seccion.slug, leccion: l.slug }, props: { l, antes: publicadas[i - 1], sig: publicadas[i + 1] } }));
+type P = (typeof publicadas)[number];
+const { l, antes, sig } = Astro.props as { l: P; antes?: P; sig?: P };
+const d = l.entrada.data, cuerpo = lee(l.entrada.body!, `Lección ${l.id}`), es = ejercicios(d.ejercicios, `Lección ${l.id}`);
+const falla = `${REPO}/issues/new?title=${encodeURIComponent(`Lección ${l.id.replace('-', '.')}: `)}&body=${encodeURIComponent(`Página: ${Astro.site}${l.url.slice(1)}\n\n¿Qué está mal?\n`)}`;
+---
+<Base titulo={`${plano(l.titulo)}${l.id.endsWith('repaso') ? `: ${l.seccion.titulo}` : ''} · domina-node`} descripcion={d.resumen} actual={l.id} seccion={l.seccion.n}>
+  <main id="contenido">
+    <div class="lec">
+      <article>
+        <div class="miga">{l.seccion.titulo} · {l.id.endsWith('repaso') ? 'cierre de la sección' : `lección ${l.n} de ${l.seccion.lecciones.length}`} · {d.minutos} min</div>
+        <h1 set:html={enLinea(l.titulo)} />
+        <p class="intro" set:html={enLinea(d.intro)} />
+        <Fragment set:html={cuerpo} />
+        <div class="extra"><button class="bt b" id="hecha">Marcar como leída</button><a href={falla} target="_blank" rel="noopener noreferrer">Reportar un error</a></div>
+        <nav class="vecinas" aria-label="Lecciones vecinas">
+          {antes && <a href={antes.url}><small>Anterior</small><Fragment set:html={enLinea(antes.titulo)} /></a>}
+          {sig && <a class="sig" href={sig.url}><small>Siguiente</small><Fragment set:html={enLinea(sig.titulo)} /></a>}
+        </nav>
+      </article>
+      <aside class="prac" aria-label="Ejercicios" data-id={l.id}><h2>¡A practicar!</h2><div class="pasos"></div><div class="eje"></div></aside>
+    </div>
+    <script is:inline type="application/json" id="ejercicios" set:html={JSON.stringify(es).replace(/</g, '\\u003c')} />
+  </main>
+</Base>
+<script>
+  import '../../guiones/editor';
+  import '../../guiones/practica';
+  import '../../guiones/escenas';
+  import { guarda, lee } from '../../guiones/progreso';
+  const id = document.querySelector<HTMLElement>('.prac')!.dataset.id!, b = document.querySelector<HTMLButtonElement>('#hecha')!;
+  const pinta = () => { const h = !!lee().hechas[id]; b.textContent = h ? 'Leída ✓' : 'Marcar como leída'; b.setAttribute('aria-pressed', String(h)); };
+  b.onclick = () => { guarda((p) => { if (p.hechas[id]) delete p.hechas[id]; else p.hechas[id] = Date.now(); }); pinta(); };
+  guarda((p) => { p.ultima = location.pathname; }); pinta();
+</script>

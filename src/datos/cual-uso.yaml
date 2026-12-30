@@ -1,0 +1,263 @@
+# ¿Cuál uso? rama: { p: pregunta, si, no }; un número es la salida elegida (desde 0). l: lección que lo explica.
+- id: framework
+  t: ¿Node solo, Express, Fastify u Hono?
+  dice: Los cuatro atienden la misma API. Cambia lo que traen hecho y dónde pueden correr.
+  rama: { p: '¿Es algo pequeño, con una o dos direcciones?', si: 0, no: { p: '¿Debe correr también fuera de Node, o compartir sus tipos con la página?', si: 3, no: { p: '¿Es una API nueva, con muchos datos que validar y documentar?', si: 2, no: 1 } } }
+  salidas:
+    - v: Solo Node
+      dice: Nada que instalar ni que actualizar. Con más de cinco rutas empezarás a escribir tu propio framework.
+      l: 10-10
+      codigo: |
+        import { createServer } from 'node:http';
+
+        createServer((req, res) => {
+          if (req.url === '/salud') return res.end('ok');
+          res.writeHead(404).end();
+        }).listen(3000);
+    - v: Express
+      dice: El más conocido. Cualquier duda ya tiene respuesta, y hay un paquete para casi todo. Si no sabes cuál, este.
+      l: 11-2
+      codigo: |
+        import express from 'express';
+
+        const app = express();
+        app.get('/notas/:id', (req, res) => {
+          res.json({ id: req.params.id });
+        });
+        app.listen(3000);
+    - v: Fastify
+      dice: Un esquema por ruta valida lo que entra, filtra lo que sale y sirve para la documentación.
+      l: 19-2
+      codigo: |
+        import Fastify from 'fastify';
+
+        const app = Fastify();
+        app.post('/notas', {
+          schema: { body: { type: 'object', required: ['texto'], properties: { texto: { type: 'string' } } } },
+        }, async (request) => ({ texto: request.body.texto }));
+        await app.listen({ port: 3000 });
+    - v: Hono
+      dice: Usa los `Request` y `Response` de la web. El mismo código corre en Node, Deno, Bun y servidores en el borde.
+      l: 19-5
+      codigo: |
+        import { Hono } from 'hono';
+        import { serve } from '@hono/node-server';
+
+        const app = new Hono();
+        app.get('/notas/:id', (c) => c.json({ id: c.req.param('id') }));
+        serve({ fetch: app.fetch, port: 3000 });
+- id: api
+  t: ¿REST, GraphQL o gRPC?
+  dice: No compiten tanto como parece. Muchas empresas usan REST por fuera y gRPC por dentro.
+  rama: { p: '¿Solo la llamarán tus propios servicios, sin navegadores de por medio?', si: { p: '¿Son varios servicios, o están en lenguajes distintos?', si: 2, no: 0 }, no: { p: '¿Muchas pantallas distintas piden datos muy relacionados entre sí?', si: 1, no: 0 } }
+  salidas:
+    - v: REST
+      dice: Una dirección por cosa. Se prueba con el navegador, la caché de HTTP funciona sola y la entiende todo el mundo.
+      l: 12-6
+      codigo: |
+        const r = await fetch('/notas/7');
+        const nota = await r.json();
+    - v: GraphQL
+      dice: Quien pregunta elige los campos. A cambio, un esquema que mantener y consultas que vigilar.
+      l: 20-1
+      codigo: |
+        const consulta = `{
+          nota(id: 7) { texto autor { nombre } }
+        }`;
+        const r = await fetch('/graphql', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: consulta }),
+        });
+    - v: gRPC
+      dice: Un contrato genera los dos lados de la llamada, y los mensajes son binarios. Pensado para servicios.
+      l: 22-1
+      archivo: notas.proto
+      codigo: |
+        service Notas {
+          rpc Ver (VerRequest) returns (Nota);
+        }
+- id: tiempo-real
+  t: ¿SSE, `ws` o Socket.IO?
+  dice: La pregunta no es cuál es más rápido, sino quién habla.
+  rama: { p: '¿La página también envía mensajes seguidos por esa conexión?', si: { p: '¿Quieres salas, reconexión y confirmaciones ya hechas?', si: 2, no: 1 }, no: 0 }
+  salidas:
+    - v: SSE
+      dice: Solo avisa el servidor. Es HTTP de siempre, y el navegador reconecta solo.
+      l: 21-2
+      codigo: |
+        const avisos = new EventSource('/avisos');
+        avisos.onmessage = (e) => console.log(e.data);
+    - v: '`ws`'
+      dice: Un WebSocket sin adornos. Control total, y lo que falte lo escribes tú.
+      l: 21-4
+      codigo: |
+        import { WebSocketServer } from 'ws';
+
+        const servidor = new WebSocketServer({ port: 3000 });
+        servidor.on('connection', (cliente) => {
+          cliente.on('message', (m) => cliente.send(`eco: ${m}`));
+        });
+    - v: Socket.IO
+      dice: Salas, confirmaciones y reconexión de serie. Necesita su propio cliente en la página.
+      l: 21-7
+      codigo: |
+        import { Server } from 'socket.io';
+
+        const io = new Server(3000);
+        io.on('connection', (socket) => {
+          socket.on('entrar', (sala) => socket.join(sala));
+          socket.on('mensaje', (sala, texto) => io.to(sala).emit('mensaje', texto));
+        });
+- id: sesion
+  t: ¿Sesión o JWT?
+  dice: Los dos viajan en una cookie `HttpOnly`. La diferencia es quién recuerda, si el servidor o el propio pase.
+  rama: { p: '¿Es una web con su propio servidor?', si: 0, no: { p: '¿Varios servicios deben creer quién eres sin preguntar a uno central?', si: 1, no: 0 } }
+  salidas:
+    - v: Sesión
+      dice: La cookie lleva un número y los datos quedan en tu servidor. Se puede cerrar al instante.
+      l: 17-2
+      codigo: |
+        app.post('/entrar', (req, res) => {
+          req.session.personaId = 1;
+          res.sendStatus(204);
+        });
+    - v: JWT
+      dice: Un pase firmado que se comprueba sin consultar la base. No se puede retirar, así que debe durar poco.
+      l: 17-6
+      codigo: |
+        import { SignJWT } from 'jose';
+
+        const pase = await new SignJWT({ rol: 'lector' })
+          .setProtectedHeader({ alg: 'HS256' })
+          .setSubject('1')
+          .setExpirationTime('10m')
+          .sign(clave);
+- id: paginas
+  t: ¿Plantillas o una aplicación en el navegador?
+  dice: Se decide pantalla por pantalla, no para toda la web.
+  rama: { p: '¿Se usa para arrastrar, editar o colaborar en vivo?', si: 3, no: { p: '¿Editará las plantillas gente que no programa?', si: 2, no: { p: '¿Vas a escribir muchas páginas desde cero y no te importa aprender otra sintaxis?', si: 1, no: 0 } } }
+  salidas:
+    - v: EJS
+      dice: HTML con JavaScript dentro. Nada nuevo que aprender. En la duda, este.
+      l: 15-3
+      archivo: notas.ejs
+      codigo: |
+        <% for (const nota of notas) { %>
+          <li><%= nota.texto %></li>
+        <% } %>
+    - v: Pug
+      dice: Sin etiquetas de cierre y con herencia entre páginas. Se escribe menos y hay que aprenderlo.
+      l: 15-5
+      archivo: notas.pug
+      codigo: |
+        each nota in notas
+          li= nota.texto
+    - v: Handlebars
+      dice: Casi sin lógica a propósito. La plantilla se mantiene simple.
+      l: 15-7
+      archivo: notas.hbs
+      codigo: |
+        {{#each notas}}
+          <li>{{texto}}</li>
+        {{/each}}
+    - v: Aplicación en el navegador
+      dice: React, Vue o Svelte, y tu servidor solo da datos. Más trabajo, a cambio de pantallas muy vivas.
+      l: 15-12
+      codigo: |
+        app.get('/api/notas', (req, res) => {
+          res.json(notas);          // la página la dibuja el navegador
+        });
+- id: graphql
+  t: ¿GraphQL Yoga o Apollo Server?
+  dice: Tu esquema y tus funciones valen en los dos. Lo que cambia es lo que los rodea.
+  rama: { p: '¿Tu equipo ya usa herramientas de Apollo, o une esquemas de varios equipos?', si: 1, no: 0 }
+  salidas:
+    - v: Yoga
+      dice: Ligero, con suscripciones de serie, y oculta los errores internos sin que se lo pidas.
+      l: 20-3
+      codigo: |
+        import { createServer } from 'node:http';
+        import { createYoga } from 'graphql-yoga';
+
+        createServer(createYoga({ schema })).listen(3000);
+    - v: Apollo
+      dice: El más conocido, y fuerte uniendo muchos esquemas. Acuérdate de `formatError`.
+      l: 20-4
+      codigo: |
+        import { ApolloServer } from '@apollo/server';
+        import { expressMiddleware } from '@as-integrations/express5';
+
+        const servidor = new ApolloServer({ typeDefs, resolvers });
+        await servidor.start();
+        app.use('/graphql', express.json(), expressMiddleware(servidor));
+- id: archivo
+  t: ¿Leer el archivo entero o por partes?
+  dice: No es lo mismo un archivo en tu computadora que cien personas pidiéndolo a la vez.
+  rama: { p: '¿Cabe de sobra en memoria, aunque lo pidan muchos a la vez?', si: 0, no: 1 }
+  salidas:
+    - v: '`readFile`'
+      dice: Una línea y lo tienes todo. Ideal para configuración, plantillas y archivos pequeños.
+      l: 5-1
+      codigo: |
+        import { readFile } from 'node:fs/promises';
+
+        const texto = await readFile('notas.txt', 'utf8');
+    - v: Un stream
+      dice: Va por trozos, con la memoria siempre baja. Para archivos grandes, subidas y descargas.
+      l: 6-8
+      codigo: |
+        import { createReadStream, createWriteStream } from 'node:fs';
+        import { pipeline } from 'node:stream/promises';
+        import { createGzip } from 'node:zlib';
+
+        await pipeline(createReadStream('grande.log'), createGzip(), createWriteStream('grande.log.gz'));
+- id: pesado
+  t: ¿Hilo, proceso o cola?
+  dice: Si un cálculo ocupa el hilo principal, nadie más recibe respuesta. Hay que sacarlo de ahí.
+  rama: { p: '¿Puedes responder ya y terminar el trabajo después?', si: 2, no: { p: '¿Lo hace otro programa, como `ffmpeg` o `git`?', si: 1, no: 0 } }
+  salidas:
+    - v: Worker thread
+      dice: Tu propio JavaScript en otro hilo. Para cálculos pesados cuyo resultado esperas.
+      l: 7-4
+      codigo: |
+        import { Worker } from 'node:worker_threads';
+        import { once } from 'node:events';
+
+        const hilo = new Worker('./calcula.mjs', { workerData: { hasta: 1e9 } });
+        const [resultado] = await once(hilo, 'message');
+    - v: Proceso hijo
+      dice: Otro programa, con su propia memoria. Si se cae, el tuyo sigue.
+      l: 7-1
+      codigo: |
+        import { spawn } from 'node:child_process';
+
+        spawn('ffmpeg', ['-i', 'entrada.mov', 'salida.mp4'], { stdio: 'inherit' });
+    - v: Una cola
+      dice: Lo apuntas, respondes y se hace aparte, con reintentos. Sobrevive a un reinicio.
+      l: 18-4
+      codigo: |
+        app.post('/informes', async (req, res) => {
+          const id = await cola.apuntar('informe', { mes: req.body.mes });
+          res.status(202).json({ id });
+        });
+- id: subidas
+  t: ¿Guardar los archivos en el disco o en S3?
+  dice: En tu computadora da igual. Al publicar, no.
+  rama: { p: '¿Tendrás varias copias del servidor, o un alojamiento que borra el disco en cada publicación?', si: 1, no: 0 }
+  salidas:
+    - v: El disco del servidor
+      dice: Simple y sin coste. Las copias de seguridad son cosa tuya.
+      l: 18-1
+      codigo: |
+        import multer from 'multer';
+
+        const subida = multer({ dest: 'subidas/', limits: { fileSize: 2_000_000 } });
+    - v: S3 o compatible
+      dice: Todas las copias ven los mismos archivos, y el navegador puede subirlos directamente con un enlace firmado.
+      l: 18-2
+      codigo: |
+        import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+
+        const s3 = new S3Client({ region: 'us-east-1' });
+        await s3.send(new PutObjectCommand({ Bucket: 'mis-fotos', Key: nombre, Body: datos }));

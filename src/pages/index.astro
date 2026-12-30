@@ -1,11 +1,27 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import SERVIDOR from '../content/portada.md?raw';
+import Nombre from '../components/Nombre.astro';
+import Base from '../layouts/Base.astro';
+import { lineas, secciones, direccion } from '../datos/temario';
+import { publicadas, entrada } from '../util/publicadas';
+import { lee } from '../util/render';
+import { DESCRIPCION } from '../datos/sitio';
+const POR = [['Atiende a muchos a la vez', 'Un chat, una tienda o una API pasan casi todo el tiempo esperando. Node no se queda parado: mientras espera a uno, atiende a los demás.'], ['El mismo lenguaje en todas partes', 'Si ya escribes JavaScript para el navegador, puedes escribir también el servidor, sin aprender otro lenguaje.'], ['Herramientas para tu día a día', 'Renombrar mil fotos, revisar un registro enorme o publicar tu propio comando: un archivo y listo.']];
+const primera = publicadas[0]?.url ?? '/', enlace = (t: string) => { const l = secciones.find((s) => s.titulo === t)?.lecciones.find((x) => publicadas.some((p) => p.id === x.id)); return l && direccion(l); };
 ---
-
-<Layout>
-	<Welcome />
-</Layout>
+<Base titulo="domina-node: Node.js a fondo, en español" descripcion={DESCRIPCION} portada>
+  <main id="contenido">
+    <section class="hero">
+      <div><h1>Nadie espera en <em>la vía principal</em></h1><p class="baja">Aprende Node.js desde los rieles: cada petición lenta se aparta a su propia vía y deja pasar a la que sigue.</p><div class="fila"><a class="bt" id="empieza" href={primera}>Empezar desde cero</a><a class="bt b" href="#prueba">Probar un servidor</a></div><p class="duda">¿Tu JavaScript alcanza? <a href="/autodiagnostico">Compruébalo con seis preguntas</a></p></div>
+      <div class="panel"><canvas id="esc" role="img" aria-label="Un patio de vías donde un solo cambio de agujas reparte los trenes"></canvas><div class="mandos"><button class="bt p" id="mas">Llegan 5 trenes</button><button class="bt p b" id="blo">Trabar el cambio de agujas</button><div class="cuenta"><span><b id="n1">0</b>en la entrada</span><span><b id="n2">0</b>en vías</span><span><b id="n3">0</b>despachados</span></div></div><p class="lee" id="lee"></p></div>
+    </section>
+    <section class="zona"><h2>¿Por qué Node?</h2><div class="tres">{POR.map(([a, b], i) => <div class="tar" style={`--c:var(--a${i + 1})`}><canvas data-i={i} aria-hidden="true"></canvas><h3>{a}</h3><p>{b}</p></div>)}</div></section>
+    <section class="zona" id="prueba"><h2>Tu primer servidor, aquí mismo</h2><p>Cambia el código, elige una dirección y envía la petición. No hay nada que instalar.</p><Fragment set:html={lee(SERVIDOR.replace(/\r\n/g, '\n'), 'Portada')} /></section>
+    <section class="zona"><h2>¿Quién lo creó?</h2><div class="autor"><canvas id="anio" role="img" aria-label="2009"></canvas><div><Nombre de="Ryan Dahl" /><p>Creó <b>Node.js</b> para atender muchas conexiones a la vez sin bloquearse. Lo presentó el 8 de noviembre de 2009, en la JSConf europea.</p><small>Node.js no es un lenguaje: es un entorno que ejecuta JavaScript fuera del navegador.</small></div></div>{entrada(1) && <div class="express"><b class="y">2010</b><Nombre de="TJ Holowaychuk" /><p>Creó <b>Express</b> cuando Node acababa de nacer, inspirado en Sinatra, una librería de Ruby. <a href={entrada(1)}>Conoce su historia</a></p></div>}</section>
+    <section class="zona" id="camino"><h2>El camino</h2><div class="lineas">{lineas.map((l, i) => <div class:list={['tar', { una: !i }]} style={`--c:var(${entrada(i) ? `--a${i + 1}` : '--linea'})`}><span class:list={['etq', { llena: !!entrada(i) }]}>{entrada(i) ? 'ya puedes empezar' : 'en construcción'}</span><h3>{l.titulo}</h3><ul>{l.secciones.map((s) => { const u = enlace(s); return <li>{u ? <a href={u}>{s}</a> : s}</li>; })}</ul></div>)}</div></section>
+  </main>
+</Base>
+<script>
+  import '../guiones/editor';
+  import '../guiones/portada';
+</script>
