@@ -260,7 +260,7 @@
   ]
  },
  "blog-con-administracion": {
-  "huella": "bba05b2c1169cd18",
+  "huella": "b9e336e879784e7a",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ La portada es una página completa, con su estilo\n    El estado de /: 200\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con otra página completa\n    Debe salir: 404\n    Y sale: 501\n  ✗ Cada página pone su propio `<title>`\n    Los títulos son «undefined» y «undefined»\n  ✗ El principio y el final se escriben una vez, y las páginas los incluyen\n    views/partes/arriba.ejs debe empezar con <!doctype html>\n\nFaltan 4.",

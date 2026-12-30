@@ -11,9 +11,13 @@ import { comprobar, guardar } from './claves.js';
 const raiz = path.join(import.meta.dirname, '..');
 
 const Articulo = z.object({
-  titulo: z.string('Escribe un título').trim().min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
+  titulo: z.string('Escribe un título').trim()
+    .min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
   cuerpo: z.string('Escribe algo').trim().min(1, 'Escribe algo'),
-  etiquetas: z.string().default('').transform((t) => [...new Set(t.toLowerCase().split(',').map((x) => x.trim()).filter(Boolean))]),
+  etiquetas: z.string().default('').transform((t) => {
+    const partes = t.toLowerCase().split(',').map((x) => x.trim());
+    return [...new Set(partes.filter(Boolean))];
+  }),
 });
 
 const Comentario = z.object({
@@ -23,7 +27,10 @@ const Comentario = z.object({
 
 // Lo que dice el navegador del archivo se puede inventar. Los primeros bytes, no tanto
 const FIRMAS = { png: '89504e47', jpg: 'ffd8ff' };
-const tipoDe = (bytes) => Object.keys(FIRMAS).find((t) => bytes.toString('hex', 0, 4).startsWith(FIRMAS[t]));
+const tipoDe = (bytes) => {
+  const inicio = bytes.toString('hex', 0, 4);
+  return Object.keys(FIRMAS).find((t) => inicio.startsWith(FIRMAS[t]));
+};
 
 export async function crearApp({ datos, admin, secreto, subidas }) {
   const relleno = await guardar('nadie usa esta clave');
@@ -48,10 +55,15 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   const formulario = express.urlencoded();
-  const exigeSesion = (req, res, next) => (req.session.dentro ? next() : res.redirect(303, '/entrar'));
+  const exigeSesion = (req, res, next) => {
+    if (req.session.dentro) return next();
+    res.redirect(303, '/entrar');
+  };
   const csrf = (req, res, next) => {
-    const trae = Buffer.from(String(req.body?._csrf ?? '')), espera = Buffer.from(req.session.csrf ?? '');
-    if (!espera.length || trae.length !== espera.length || !timingSafeEqual(trae, espera)) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
+    const trae = Buffer.from(String(req.body?._csrf ?? ''));
+    const espera = Buffer.from(req.session.csrf ?? '');
+    const vale = espera.length && trae.length === espera.length && timingSafeEqual(trae, espera);
+    if (!vale) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
     next();
   };
   const escribe = [exigeSesion, formulario, csrf];
@@ -69,26 +81,43 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     req.a = datos.porSlug(req.params.slug);
     next(req.a?.publicado ? undefined : 'route');   // un borrador no existe para los demás
   };
-  const enseña = (res, a, mas = {}) => res.render('articulo', { titulo: a.titulo, a, comentarios: datos.comentarios(a.id), valores: {}, errores: {}, gracias: false, ...mas });
+  const enseña = (res, a, mas = {}) => res.render('articulo', {
+    titulo: a.titulo, a, comentarios: datos.comentarios(a.id),
+    valores: {}, errores: {}, gracias: false, ...mas,
+  });
 
-  app.get('/articulos/:slug', publicado, (req, res) => enseña(res, req.a, { gracias: req.query.gracias === '1' }));
+  app.get('/articulos/:slug', publicado, (req, res) => {
+    enseña(res, req.a, { gracias: req.query.gracias === '1' });
+  });
 
-  const pocos = rateLimit({ windowMs: 60_000, limit: 5, legacyHeaders: false, message: 'Demasiados comentarios seguidos. Espera un minuto.' });
+  const pocos = rateLimit({
+    windowMs: 60_000, limit: 5, legacyHeaders: false,
+    message: 'Demasiados comentarios seguidos. Espera un minuto.',
+  });
   app.post('/articulos/:slug/comentarios', pocos, publicado, formulario, (req, res) => {
     const r = Comentario.safeParse(req.body ?? {});
-    if (!r.success) return enseña(res.status(400), req.a, { valores: req.body ?? {}, errores: z.flattenError(r.error).fieldErrors });
+    if (!r.success) {
+      const errores = z.flattenError(r.error).fieldErrors;
+      return enseña(res.status(400), req.a, { valores: req.body ?? {}, errores });
+    }
     datos.comentar(req.a.id, r.data);
     res.redirect(303, `/articulos/${req.a.slug}?gracias=1`);
   });
 
   // --- Entrar y salir ---
-  app.get('/entrar', (req, res) => res.render('entrar', { titulo: 'Entrar', correo: '', error: null }));
+  app.get('/entrar', (req, res) => {
+    res.render('entrar', { titulo: 'Entrar', correo: '', error: null });
+  });
 
   app.post('/entrar', formulario, async (req, res, next) => {
-    const correo = String(req.body?.correo ?? '').trim().toLowerCase(), clave = String(req.body?.clave ?? '');
+    const correo = String(req.body?.correo ?? '').trim().toLowerCase();
+    const clave = String(req.body?.clave ?? '');
     const existe = correo === admin.correo;
-    const vale = await comprobar(clave, existe ? admin.huella : relleno);     // siempre tarda lo mismo
-    if (!existe || !vale) return res.status(401).render('entrar', { titulo: 'Entrar', correo, error: 'El correo o la contraseña no coinciden' });
+    const vale = await comprobar(clave, existe ? admin.huella : relleno);  // siempre tarda igual
+    if (!existe || !vale) {
+      const error = 'El correo o la contraseña no coinciden';
+      return res.status(401).render('entrar', { titulo: 'Entrar', correo, error });
+    }
     req.session.regenerate((error) => {
       if (error) return next(error);
       req.session.dentro = true;
@@ -102,33 +131,54 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
 
   // --- El panel ---
   app.get('/panel', exigeSesion, (req, res) => {
-    res.render('panel', { titulo: 'Panel', articulos: datos.todos(), pendientes: datos.pendientes() });
+    const articulos = datos.todos(), pendientes = datos.pendientes();
+    res.render('panel', { titulo: 'Panel', articulos, pendientes });
   });
 
-  const editor = (res, valores, errores = {}) => res.render('editor', { titulo: valores.id ? 'Editar' : 'Nuevo artículo', valores, errores });
+  const editor = (res, valores, errores = {}) => {
+    const titulo = valores.id ? 'Editar' : 'Nuevo artículo';
+    res.render('editor', { titulo, valores, errores });
+  };
   app.param('id', (req, res, next, id) => {
     req.a = /^\d+$/.test(id) ? datos.porId(Number(id)) : undefined;
     next(req.a ? undefined : 'route');
   });
 
   app.get('/panel/articulos/nuevo', exigeSesion, (req, res) => editor(res, {}));
-  app.get('/panel/articulos/:id', exigeSesion, (req, res) => editor(res, { ...req.a, etiquetas: req.a.etiquetas.join(', ') }));
+  app.get('/panel/articulos/:id', exigeSesion, (req, res) => {
+    editor(res, { ...req.a, etiquetas: req.a.etiquetas.join(', ') });
+  });
 
   const guarda = (req, res) => {
     const r = Articulo.safeParse(req.body ?? {}), id = req.a?.id;
-    if (!r.success) return editor(res.status(400), { ...req.a, ...req.body, id }, z.flattenError(r.error).fieldErrors);
+    if (!r.success) {
+      const errores = z.flattenError(r.error).fieldErrors;
+      return editor(res.status(400), { ...req.a, ...req.body, id }, errores);
+    }
     const { id: hecho } = datos.guardar({ id, ...r.data });
     res.redirect(303, `/panel/articulos/${hecho}`);
   };
   app.post('/panel/articulos', escribe, guarda);
   app.post('/panel/articulos/:id', escribe, guarda);
-  app.post('/panel/articulos/:id/publicar', escribe, (req, res) => { datos.publicar(req.a.id); res.redirect(303, '/panel'); });
-  app.post('/panel/articulos/:id/retirar', escribe, (req, res) => { datos.retirar(req.a.id); res.redirect(303, '/panel'); });
-  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => { datos.borrar(req.a.id); res.redirect(303, '/panel'); });
+  app.post('/panel/articulos/:id/publicar', escribe, (req, res) => {
+    datos.publicar(req.a.id);
+    res.redirect(303, '/panel');
+  });
+  app.post('/panel/articulos/:id/retirar', escribe, (req, res) => {
+    datos.retirar(req.a.id);
+    res.redirect(303, '/panel');
+  });
+  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => {
+    datos.borrar(req.a.id);
+    res.redirect(303, '/panel');
+  });
 
   // El cuerpo llega en partes: hasta que multer no lo lee, no hay _csrf que mirar
-  const subida = multer({ storage: multer.memoryStorage(), limits: { fileSize: 1024 ** 2, files: 1 } });
-  app.post('/panel/articulos/:id/imagen', exigeSesion, subida.single('imagen'), csrf, async (req, res) => {
+  const subida = multer({
+    storage: multer.memoryStorage(), limits: { fileSize: 1024 ** 2, files: 1 },
+  });
+  const recibe = [exigeSesion, subida.single('imagen'), csrf];
+  app.post('/panel/articulos/:id/imagen', recibe, async (req, res) => {
     const tipo = req.file && tipoDe(req.file.buffer);
     if (!tipo) return res.status(415).send('Solo imágenes PNG o JPEG');
     const nombre = `${randomUUID()}.${tipo}`;       // nunca el nombre que trae
@@ -137,8 +187,14 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     res.redirect(303, `/panel/articulos/${req.a.id}`);
   });
 
-  app.post('/panel/comentarios/:cual/aprobar', escribe, (req, res) => { datos.aprobar(Number(req.params.cual)); res.redirect(303, '/panel'); });
-  app.post('/panel/comentarios/:cual/borrar', escribe, (req, res) => { datos.borrarComentario(Number(req.params.cual)); res.redirect(303, '/panel'); });
+  app.post('/panel/comentarios/:cual/aprobar', escribe, (req, res) => {
+    datos.aprobar(Number(req.params.cual));
+    res.redirect(303, '/panel');
+  });
+  app.post('/panel/comentarios/:cual/borrar', escribe, (req, res) => {
+    datos.borrarComentario(Number(req.params.cual));
+    res.redirect(303, '/panel');
+  });
 
   app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
   app.use((error, req, res, next) => {

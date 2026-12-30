@@ -12,6 +12,19 @@ pasos:
       - '`GET /` dibuja `portada.ejs`: el nombre del blog y una frase de saludo.'
       - 'Cualquier otra dirección responde 404 y dibuja `404.ejs`.'
       - 'Las dos incluyen `partes/arriba` y `partes/abajo`. Ninguna repite el `<!doctype html>`.'
+    servidor:
+      - titulo: 'La ruta de la portada'
+        archivo: src/app.js
+        texto: 'Borra la línea que dice «Todavía no hay blog» y pon esta. `res.render` busca `views/portada.ejs`, rellena sus huecos con el segundo dato y envía el HTML.'
+        codigo: |
+          app.get('/', (req, res) => {
+            res.render('portada', { titulo: 'Mi blog' });
+          });
+      - titulo: 'Lo que no existe'
+        archivo: src/app.js
+        texto: 'Express prueba las rutas de arriba abajo. Un `app.use` sin dirección, al final, recibe todo lo que nadie atendió. Sin `status(404)`, respondería 200, como si la página existiera.'
+        codigo: |
+          app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
     plantillas:
       - titulo: 'Una página entera'
         archivo: views/portada.ejs
@@ -31,14 +44,6 @@ pasos:
             </main>
           </body>
           </html>
-      - titulo: 'La ruta que la dibuja'
-        archivo: src/app.js
-        boceto: true
-        texto: 'Borra la línea que dice «Todavía no hay blog» y pon esta. El primer dato es el nombre del archivo, sin `.ejs`. El segundo, los valores de los huecos.'
-        codigo: |
-          app.get('/', (req, res) => {
-            res.render('portada', { titulo: 'Mi blog' });
-          });
       - titulo: 'Lo de arriba, a su archivo'
         archivo: views/partes/arriba.ejs
         texto: 'La página 404 necesitará lo mismo. Corta desde el principio hasta `<main>` y llévalo a `arriba.ejs`. De paso, añade la cabecera con el menú.'
@@ -106,6 +111,27 @@ pasos:
       - '`GET /`: los artículos publicados, cada uno con un enlace a `/articulos/<slug>`.'
       - '`GET /articulos/:slug`: el título y el texto. Una línea en blanco separa párrafos: cada uno va en su `<p>`.'
       - 'Un borrador responde 404, como si no existiera. Tu página 404 ya está hecha: `next()` lleva hasta ella.'
+    servidor:
+      - titulo: 'Enviar la lista'
+        archivo: src/app.js
+        texto: 'La misma ruta del paso 1, con un dato más. `datos.publicados()` ya los trae ordenados y sin borradores.'
+        codigo: |
+          app.get('/', (req, res) => {
+            res.render('portada', { titulo: 'Mi blog', articulos: datos.publicados() });
+          });
+      - titulo: 'Una ruta para todos los artículos'
+        archivo: src/app.js
+        boceto: true
+        texto: '`:slug` es un hueco en la dirección. Con `/articulos/pan-en-casa`, `req.params.slug` vale `pan-en-casa`.'
+        codigo: |
+          app.get('/articulos/:slug', (req, res) => {
+            const a = datos.porSlug(req.params.slug);
+            res.render('articulo', { titulo: a.titulo, a });
+          });
+      - titulo: 'Que un borrador no se vea'
+        archivo: src/app.js
+        reto: true
+        texto: 'Esa ruta tiene dos fallos: enseña los borradores, y se rompe si el artículo no existe. Añade una línea antes de `render`: si no hay artículo o no está publicado, sal con `next()` y responderá tu 404. Recuerda pedir `next` en la función.'
     plantillas:
       - titulo: 'Un artículo, escrito a mano'
         archivo: views/partes/tarjeta.ejs
@@ -188,6 +214,74 @@ pasos:
       - '`/entrar` enseña un formulario con `correo` y `clave`. Si algo falla: 401, el correo sigue escrito y el mensaje es el mismo en los dos casos.'
       - '`/panel` enseña **todos** los artículos. Sin sesión, redirige con un 303 a `/entrar`.'
       - '`POST /salir` destruye la sesión.'
+    servidor:
+      - titulo: 'La sesión'
+        archivo: src/app.js
+        texto: 'El navegador guarda una cookie con un número, y el servidor guarda lo que sabe de ese número. `httpOnly` impide que un script la lea. `saveUninitialized: false` evita crear sesiones a quien solo lee. Va antes de las rutas.'
+        codigo: |
+          import session from 'express-session';
+
+          app.use(session({
+            name: 'sid', secret: secreto, resave: false, saveUninitialized: false,
+            cookie: { httpOnly: true, sameSite: 'lax', secure: 'auto' },
+          }));
+      - titulo: 'Avisar a todas las plantillas'
+        archivo: src/app.js
+        texto: 'Lo que pones en `res.locals` llega a todas las vistas de esa petición. Así, el menú sabe si hay alguien dentro sin que cada ruta lo repita. `next()` deja seguir a la ruta.'
+        codigo: |
+          app.use((req, res, next) => {
+            res.locals.dentro = Boolean(req.session.dentro);
+            next();
+          });
+      - titulo: 'El formulario de entrada'
+        archivo: src/app.js
+        texto: '`express.urlencoded()` lee lo que envía un formulario y lo deja en `req.body`. Se guarda en una constante para ponerlo solo en las rutas que lo necesitan.'
+        codigo: |
+          const formulario = express.urlencoded();
+
+          app.get('/entrar', (req, res) => {
+            res.render('entrar', { titulo: 'Entrar', correo: '', error: null });
+          });
+      - titulo: 'Comprobar quién es'
+        archivo: src/app.js
+        texto: '`comprobar` compara la contraseña con su huella. Si el correo no existe, compara con una de relleno: tarda lo mismo y nadie averigua qué correos hay. `regenerate` da un número de sesión nuevo al entrar.'
+        codigo: |
+          import { comprobar, guardar } from './claves.js';
+
+          // Al principio de crearApp
+          const relleno = await guardar('nadie usa esta clave');
+
+          app.post('/entrar', formulario, async (req, res, next) => {
+            const correo = String(req.body?.correo ?? '').trim().toLowerCase();
+            const clave = String(req.body?.clave ?? '');
+            const existe = correo === admin.correo;
+            const vale = await comprobar(clave, existe ? admin.huella : relleno);  // siempre tarda igual
+            if (!existe || !vale) {
+              const error = 'El correo o la contraseña no coinciden';
+              return res.status(401).render('entrar', { titulo: 'Entrar', correo, error });
+            }
+            req.session.regenerate((error) => {
+              if (error) return next(error);
+              req.session.dentro = true;
+              res.redirect(303, '/panel');
+            });
+          });
+      - titulo: 'Una puerta para el panel'
+        archivo: src/app.js
+        texto: 'Un middleware que deja pasar o manda a `/entrar`. Se pone delante de cualquier ruta privada: `app.get("/panel", exigeSesion, …)`.'
+        codigo: |
+          const exigeSesion = (req, res, next) => {
+            if (req.session.dentro) return next();
+            res.redirect(303, '/entrar');
+          };
+      - titulo: 'La ruta del panel'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /panel`, protegida con `exigeSesion`. Dibuja la vista `panel` con un `titulo` y con `articulos`. Usa `datos.todos()`, que también trae los borradores.'
+      - titulo: 'Salir'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `POST /salir`. `req.session.destroy(funcion)` borra la sesión y llama a tu función cuando termina. Ahí, quita la cookie con `res.clearCookie("sid")` y redirige a la portada con un 303.'
     plantillas:
       - titulo: 'El formulario'
         archivo: views/entrar.ejs
@@ -255,6 +349,69 @@ pasos:
       - '`/panel/articulos/:id` lo edita, y se envía a esa misma dirección.'
       - 'Al guardar, redirige a `/panel/articulos/<id>`. Sin título o sin texto: 400, y el mensaje «Escribe un título» o «Escribe algo».'
       - 'En el panel, un botón por artículo que envía a `/panel/articulos/<id>/publicar` o a `…/retirar`.'
+    servidor:
+      - titulo: 'Qué es un artículo válido'
+        archivo: src/app.js
+        texto: 'Zod describe lo que aceptas. `trim()` quita los espacios de los lados, así que un título con solo espacios también cuenta como vacío. Cada regla lleva el mensaje que verá la persona.'
+        codigo: |
+          import { z } from 'zod';
+
+          const Articulo = z.object({
+            titulo: z.string('Escribe un título').trim()
+              .min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
+            cuerpo: z.string('Escribe algo').trim().min(1, 'Escribe algo'),
+          });
+      - titulo: 'Una función que dibuja el editor'
+        archivo: src/app.js
+        texto: 'Se usa en cuatro sitios: al crear, al editar y cuando cualquiera de los dos falla. `errores = {}` es lo que vale si no lo envías.'
+        codigo: |
+          const editor = (res, valores, errores = {}) => {
+            const titulo = valores.id ? 'Editar' : 'Nuevo artículo';
+            res.render('editor', { titulo, valores, errores });
+          };
+
+          app.get('/panel/articulos/nuevo', exigeSesion, (req, res) => editor(res, {}));
+      - titulo: 'Buscar el artículo una sola vez'
+        archivo: src/app.js
+        texto: '`app.param` se ejecuta en todas las rutas que llevan `:id`, antes que ellas. Deja el artículo en `req.a`. Si no existe, `next("route")` salta la ruta y acaba en el 404.'
+        codigo: |
+          app.param('id', (req, res, next, id) => {
+            req.a = /^\d+$/.test(id) ? datos.porId(Number(id)) : undefined;
+            next(req.a ? undefined : 'route');
+          });
+      - titulo: 'Guardar'
+        archivo: src/app.js
+        texto: '`safeParse` no lanza errores: dice si vale. Si no vale, el mismo formulario con lo que ya había escrito. Si vale, guarda y redirige. Una función sirve para crear y para editar, porque al crear no hay `id`.'
+        codigo: |
+          const escribe = [exigeSesion, formulario];
+
+          const guarda = (req, res) => {
+            const r = Articulo.safeParse(req.body ?? {}), id = req.a?.id;
+            if (!r.success) {
+              const errores = z.flattenError(r.error).fieldErrors;
+              return editor(res.status(400), { ...req.a, ...req.body, id }, errores);
+            }
+            const { id: hecho } = datos.guardar({ id, ...r.data });
+            res.redirect(303, `/panel/articulos/${hecho}`);
+          };
+          app.post('/panel/articulos', escribe, guarda);
+          app.post('/panel/articulos/:id', escribe, guarda);
+      - titulo: 'Publicar'
+        archivo: src/app.js
+        texto: 'Cambia algo, así que es un `POST`, y termina con un 303 de vuelta al panel.'
+        codigo: |
+          app.post('/panel/articulos/:id/publicar', escribe, (req, res) => {
+            datos.publicar(req.a.id);
+            res.redirect(303, '/panel');
+          });
+      - titulo: 'Retirar'
+        archivo: src/app.js
+        reto: true
+        texto: 'Igual que publicar, en `/panel/articulos/:id/retirar`, con `datos.retirar`.'
+      - titulo: 'Abrir uno para editarlo'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /panel/articulos/:id`, protegida. El artículo ya está en `req.a` y la función `editor` ya existe.'
     plantillas:
       - titulo: 'Un formulario para dos cosas'
         archivo: views/editor.ejs
@@ -305,6 +462,39 @@ pasos:
       - 'Con la sesión abierta, crea un código al azar y ponlo en cada formulario del panel, en un campo oculto `_csrf`. También en el de salir.'
       - 'Todo `POST` del panel sin ese código, o con otro, responde 403 y no cambia nada.'
       - 'Añade `POST /panel/articulos/:id/borrar`, con su botón.'
+    servidor:
+      - titulo: 'Crear el código'
+        archivo: src/app.js
+        texto: 'Dos líneas en el middleware de `res.locals`, antes de `next()`. `??=` solo lo crea si aún no hay: el mismo código vale durante toda la sesión.'
+        codigo: |
+          import { randomBytes, timingSafeEqual } from 'node:crypto';
+
+          if (req.session.dentro) req.session.csrf ??= randomBytes(24).toString('hex');
+          res.locals.csrf = req.session.csrf;
+      - titulo: 'Comprobarlo'
+        archivo: src/app.js
+        texto: 'Compara lo que llega en el formulario con lo que guarda la sesión. `timingSafeEqual` tarda siempre lo mismo, pero lanza un error si las longitudes son distintas: por eso se miran antes.'
+        codigo: |
+          const csrf = (req, res, next) => {
+            const trae = Buffer.from(String(req.body?._csrf ?? ''));
+            const espera = Buffer.from(req.session.csrf ?? '');
+            const vale = espera.length && trae.length === espera.length && timingSafeEqual(trae, espera);
+            if (!vale) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
+            next();
+          };
+      - titulo: 'Ponerlo en todas las rutas que escriben'
+        archivo: src/app.js
+        texto: '`escribe` ya estaba en todas, así que basta cambiarlo aquí. El orden importa: primero la sesión, después leer el formulario y al final mirar el código.'
+        codigo: |
+          const escribe = [exigeSesion, formulario, csrf];
+      - titulo: 'Salir, también protegido'
+        archivo: src/app.js
+        reto: true
+        texto: '`POST /salir` todavía no usa `escribe`. Ponlo. Si la ruta está más arriba que la constante, muévela debajo.'
+      - titulo: 'Borrar'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `POST /panel/articulos/:id/borrar`, con `escribe` y `datos.borrar`. Es como publicar.'
     plantillas:
       - titulo: 'Una parte de una sola línea'
         archivo: views/partes/codigo.ejs
@@ -342,6 +532,66 @@ pasos:
       - 'En el artículo, un enlace a `/etiquetas/<etiqueta>`, que enseña solo los publicados con ella.'
       - '`POST /panel/articulos/:id/imagen` recibe `imagen`: PNG o JPEG, 1 MB como mucho. Si no es una imagen, 415. Si se pasa, 413.'
       - 'Guárdala en la carpeta `subidas` con un nombre tuyo, y publícala en `/subidas/…`.'
+    servidor:
+      - titulo: 'De un texto a una lista'
+        archivo: src/app.js
+        texto: 'Una línea más en `Articulo`. `transform` cambia el valor después de comprobarlo: separa por comas, limpia, quita las vacías y, con `Set`, las repetidas.'
+        codigo: |
+          etiquetas: z.string().default('').transform((t) => {
+            const partes = t.toLowerCase().split(',').map((x) => x.trim());
+            return [...new Set(partes.filter(Boolean))];
+          }),
+      - titulo: 'Y de la lista al texto'
+        archivo: src/app.js
+        texto: 'El editor necesita el camino contrario. Cambia la ruta que abre un artículo: copia todo y une las etiquetas con comas.'
+        codigo: |
+          app.get('/panel/articulos/:id', exigeSesion, (req, res) => {
+            editor(res, { ...req.a, etiquetas: req.a.etiquetas.join(', ') });
+          });
+      - titulo: 'La página de una etiqueta'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /etiquetas/:etiqueta`. Se parece a la portada y usa la misma vista. `datos.publicados({ etiqueta })` trae solo los suyos. Pon un título que diga cuál es.'
+      - titulo: 'Una carpeta para las fotos'
+        archivo: src/app.js
+        texto: 'La primera línea la crea si falta, al principio de `crearApp`. La segunda la publica en `/subidas`.'
+        codigo: |
+          import { mkdir, writeFile } from 'node:fs/promises';
+
+          await mkdir(subidas, { recursive: true });
+          app.use('/subidas', express.static(subidas));
+      - titulo: 'Saber qué archivo es de verdad'
+        archivo: src/app.js
+        texto: 'Mira los primeros bytes, escritos en hexadecimal, y devuelve `png`, `jpg` o `undefined`. No se fía del nombre ni del tipo que trae.'
+        codigo: |
+          const FIRMAS = { png: '89504e47', jpg: 'ffd8ff' };
+          const tipoDe = (bytes) => {
+            const inicio = bytes.toString('hex', 0, 4);
+            return Object.keys(FIRMAS).find((t) => inicio.startsWith(FIRMAS[t]));
+          };
+      - titulo: 'Recibir la foto'
+        archivo: src/app.js
+        texto: 'Aquí no vale `escribe`: este formulario lo lee `multer`, y hasta entonces no hay código que mirar. `randomUUID()` da un nombre que nadie eligió. Añade `randomUUID` a lo que importas de `node:crypto`.'
+        codigo: |
+          import multer from 'multer';
+
+          const subida = multer({
+            storage: multer.memoryStorage(), limits: { fileSize: 1024 ** 2, files: 1 },
+          });
+
+          const recibe = [exigeSesion, subida.single('imagen'), csrf];
+          app.post('/panel/articulos/:id/imagen', recibe, async (req, res) => {
+            const tipo = req.file && tipoDe(req.file.buffer);
+            if (!tipo) return res.status(415).send('Solo imágenes PNG o JPEG');
+            const nombre = `${randomUUID()}.${tipo}`;       // nunca el nombre que trae
+            await writeFile(path.join(subidas, nombre), req.file.buffer);
+            datos.ponerImagen(req.a.id, nombre);
+            res.redirect(303, `/panel/articulos/${req.a.id}`);
+          });
+      - titulo: 'Cuando pesa demasiado'
+        archivo: src/app.js
+        reto: true
+        texto: '`multer` avisa con un error. Escribe un manejador de errores, que se reconoce por sus **cuatro** datos: `(error, req, res, next)`. Va al final, después del 404. Si es un `multer.MulterError` con `code` igual a `LIMIT_FILE_SIZE`, responde 413. Los demás errores, a `next(error)`.'
     plantillas:
       - titulo: 'Las etiquetas'
         archivo: views/articulo.ejs
@@ -383,6 +633,51 @@ pasos:
       - 'Al enviar, redirige al artículo y da las gracias. Vacío: 400, sin perder lo escrito.'
       - 'En el panel, los que esperan, con dos botones: `/panel/comentarios/<id>/aprobar` y `…/borrar`.'
       - 'Cinco comentarios por minuto y persona. Al sexto, 429.'
+    servidor:
+      - titulo: 'Qué es un comentario válido'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `Comentario`, como hiciste con `Articulo`: `nombre`, hasta 60 letras, y `texto`, hasta 2000. Los dos obligatorios y con su mensaje.'
+      - titulo: 'Un artículo, desde dos rutas'
+        archivo: src/app.js
+        texto: 'Leer y comentar necesitan lo mismo: que el artículo exista y esté publicado. Se saca a un middleware. `enseña` dibuja la página, y `...mas` cambia solo lo que cada ruta necesite. Esta ruta sustituye a la del paso 2.'
+        codigo: |
+          const publicado = (req, res, next) => {
+            req.a = datos.porSlug(req.params.slug);
+            next(req.a?.publicado ? undefined : 'route');   // un borrador no existe para los demás
+          };
+          const enseña = (res, a, mas = {}) => res.render('articulo', {
+            titulo: a.titulo, a, comentarios: datos.comentarios(a.id),
+            valores: {}, errores: {}, gracias: false, ...mas,
+          });
+
+          app.get('/articulos/:slug', publicado, (req, res) => {
+            enseña(res, req.a, { gracias: req.query.gracias === '1' });
+          });
+      - titulo: 'No más de cinco por minuto'
+        archivo: src/app.js
+        texto: 'Cuenta los envíos de cada persona por su dirección IP. Al sexto responde 429 y la ruta no llega a ejecutarse.'
+        codigo: |
+          import { rateLimit } from 'express-rate-limit';
+
+          const pocos = rateLimit({
+            windowMs: 60_000, limit: 5, legacyHeaders: false,
+            message: 'Demasiados comentarios seguidos. Espera un minuto.',
+          });
+      - titulo: 'Recibir el comentario'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `POST /articulos/:slug/comentarios`, con `pocos, publicado, formulario` delante. Por dentro es como `guarda`. Si falla, `enseña(res.status(400), req.a, { valores, errores })`. Si vale, `datos.comentar(req.a.id, r.data)` y un 303 al artículo con `?gracias=1`.'
+      - titulo: 'Los que esperan'
+        archivo: src/app.js
+        texto: 'El panel recibe un dato más.'
+        codigo: |
+          const articulos = datos.todos(), pendientes = datos.pendientes();
+          res.render('panel', { titulo: 'Panel', articulos, pendientes });
+      - titulo: 'Aprobar y borrar'
+        archivo: src/app.js
+        reto: true
+        texto: 'Dos rutas como la de publicar: `/panel/comentarios/:cual/aprobar` y `…/borrar`, con `datos.aprobar` y `datos.borrarComentario`. Se llama `:cual` y no `:id` porque `app.param("id")` buscaría un artículo. Lo que llega en la dirección es texto: conviértelo con `Number`.'
     plantillas:
       - titulo: 'Los comentarios aprobados'
         archivo: views/articulo.ejs

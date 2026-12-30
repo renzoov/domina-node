@@ -25,7 +25,8 @@ Un proyecto se descarga y se hace en la computadora de quien aprende. Cada paso 
 
 - Las plantillas se descargan **vacías**, con un comentario que dice en qué paso se escriben. También las que se reutilizan (`partes/`). El CSS se da hecho.
 - El primer paso enseña a escribir una página entera, a separar lo que se repite y a incluirlo.
-- En la guía, `plantillas` la construye trozo a trozo y `clases` explica las del CSS. Cada línea tiene que estar en la solución de ese paso, o la web no se construye. Lo provisional lleva `boceto: true`.
+- En la guía, `servidor` explica primero lo nuevo de Express. Lo que se parece a algo ya visto lleva `reto: true`, sin código, y su texto dice todo lo que hace falta para escribirlo.
+- Después, `plantillas` la construye trozo a trozo y `clases` explica las del CSS. Cada línea tiene que estar en la solución de ese paso, o la web no se construye. Lo provisional lleva `boceto: true`.
 - Modelo: `blog-con-administracion`.
 
 ## Bases de datos

@@ -24,7 +24,10 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   const formulario = express.urlencoded();
-  const exigeSesion = (req, res, next) => (req.session.dentro ? next() : res.redirect(303, '/entrar'));
+  const exigeSesion = (req, res, next) => {
+    if (req.session.dentro) return next();
+    res.redirect(303, '/entrar');
+  };
 
   app.get('/', (req, res) => {
     res.render('portada', { titulo: 'Mi blog', articulos: datos.publicados() });
@@ -37,13 +40,19 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   // --- Entrar y salir ---
-  app.get('/entrar', (req, res) => res.render('entrar', { titulo: 'Entrar', correo: '', error: null }));
+  app.get('/entrar', (req, res) => {
+    res.render('entrar', { titulo: 'Entrar', correo: '', error: null });
+  });
 
   app.post('/entrar', formulario, async (req, res, next) => {
-    const correo = String(req.body?.correo ?? '').trim().toLowerCase(), clave = String(req.body?.clave ?? '');
+    const correo = String(req.body?.correo ?? '').trim().toLowerCase();
+    const clave = String(req.body?.clave ?? '');
     const existe = correo === admin.correo;
-    const vale = await comprobar(clave, existe ? admin.huella : relleno);     // siempre tarda lo mismo
-    if (!existe || !vale) return res.status(401).render('entrar', { titulo: 'Entrar', correo, error: 'El correo o la contraseña no coinciden' });
+    const vale = await comprobar(clave, existe ? admin.huella : relleno);  // siempre tarda igual
+    if (!existe || !vale) {
+      const error = 'El correo o la contraseña no coinciden';
+      return res.status(401).render('entrar', { titulo: 'Entrar', correo, error });
+    }
     req.session.regenerate((error) => {
       if (error) return next(error);
       req.session.dentro = true;

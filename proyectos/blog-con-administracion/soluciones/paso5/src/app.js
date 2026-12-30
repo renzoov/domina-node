@@ -8,7 +8,8 @@ import { comprobar, guardar } from './claves.js';
 const raiz = path.join(import.meta.dirname, '..');
 
 const Articulo = z.object({
-  titulo: z.string('Escribe un título').trim().min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
+  titulo: z.string('Escribe un título').trim()
+    .min(1, 'Escribe un título').max(120, 'Máximo 120 letras'),
   cuerpo: z.string('Escribe algo').trim().min(1, 'Escribe algo'),
 });
 
@@ -33,10 +34,15 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   const formulario = express.urlencoded();
-  const exigeSesion = (req, res, next) => (req.session.dentro ? next() : res.redirect(303, '/entrar'));
+  const exigeSesion = (req, res, next) => {
+    if (req.session.dentro) return next();
+    res.redirect(303, '/entrar');
+  };
   const csrf = (req, res, next) => {
-    const trae = Buffer.from(String(req.body?._csrf ?? '')), espera = Buffer.from(req.session.csrf ?? '');
-    if (!espera.length || trae.length !== espera.length || !timingSafeEqual(trae, espera)) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
+    const trae = Buffer.from(String(req.body?._csrf ?? ''));
+    const espera = Buffer.from(req.session.csrf ?? '');
+    const vale = espera.length && trae.length === espera.length && timingSafeEqual(trae, espera);
+    if (!vale) return res.status(403).send('Vuelve a abrir el formulario y envíalo otra vez.');
     next();
   };
   const escribe = [exigeSesion, formulario, csrf];
@@ -52,13 +58,19 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
   });
 
   // --- Entrar y salir ---
-  app.get('/entrar', (req, res) => res.render('entrar', { titulo: 'Entrar', correo: '', error: null }));
+  app.get('/entrar', (req, res) => {
+    res.render('entrar', { titulo: 'Entrar', correo: '', error: null });
+  });
 
   app.post('/entrar', formulario, async (req, res, next) => {
-    const correo = String(req.body?.correo ?? '').trim().toLowerCase(), clave = String(req.body?.clave ?? '');
+    const correo = String(req.body?.correo ?? '').trim().toLowerCase();
+    const clave = String(req.body?.clave ?? '');
     const existe = correo === admin.correo;
-    const vale = await comprobar(clave, existe ? admin.huella : relleno);     // siempre tarda lo mismo
-    if (!existe || !vale) return res.status(401).render('entrar', { titulo: 'Entrar', correo, error: 'El correo o la contraseña no coinciden' });
+    const vale = await comprobar(clave, existe ? admin.huella : relleno);  // siempre tarda igual
+    if (!existe || !vale) {
+      const error = 'El correo o la contraseña no coinciden';
+      return res.status(401).render('entrar', { titulo: 'Entrar', correo, error });
+    }
     req.session.regenerate((error) => {
       if (error) return next(error);
       req.session.dentro = true;
@@ -75,7 +87,10 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
     res.render('panel', { titulo: 'Panel', articulos: datos.todos() });
   });
 
-  const editor = (res, valores, errores = {}) => res.render('editor', { titulo: valores.id ? 'Editar' : 'Nuevo artículo', valores, errores });
+  const editor = (res, valores, errores = {}) => {
+    const titulo = valores.id ? 'Editar' : 'Nuevo artículo';
+    res.render('editor', { titulo, valores, errores });
+  };
   app.param('id', (req, res, next, id) => {
     req.a = /^\d+$/.test(id) ? datos.porId(Number(id)) : undefined;
     next(req.a ? undefined : 'route');
@@ -86,15 +101,27 @@ export async function crearApp({ datos, admin, secreto, subidas }) {
 
   const guarda = (req, res) => {
     const r = Articulo.safeParse(req.body ?? {}), id = req.a?.id;
-    if (!r.success) return editor(res.status(400), { ...req.a, ...req.body, id }, z.flattenError(r.error).fieldErrors);
+    if (!r.success) {
+      const errores = z.flattenError(r.error).fieldErrors;
+      return editor(res.status(400), { ...req.a, ...req.body, id }, errores);
+    }
     const { id: hecho } = datos.guardar({ id, ...r.data });
     res.redirect(303, `/panel/articulos/${hecho}`);
   };
   app.post('/panel/articulos', escribe, guarda);
   app.post('/panel/articulos/:id', escribe, guarda);
-  app.post('/panel/articulos/:id/publicar', escribe, (req, res) => { datos.publicar(req.a.id); res.redirect(303, '/panel'); });
-  app.post('/panel/articulos/:id/retirar', escribe, (req, res) => { datos.retirar(req.a.id); res.redirect(303, '/panel'); });
-  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => { datos.borrar(req.a.id); res.redirect(303, '/panel'); });
+  app.post('/panel/articulos/:id/publicar', escribe, (req, res) => {
+    datos.publicar(req.a.id);
+    res.redirect(303, '/panel');
+  });
+  app.post('/panel/articulos/:id/retirar', escribe, (req, res) => {
+    datos.retirar(req.a.id);
+    res.redirect(303, '/panel');
+  });
+  app.post('/panel/articulos/:id/borrar', escribe, (req, res) => {
+    datos.borrar(req.a.id);
+    res.redirect(303, '/panel');
+  });
 
   app.use((req, res) => res.status(404).render('404', { titulo: 'No está aquí' }));
   return app;
