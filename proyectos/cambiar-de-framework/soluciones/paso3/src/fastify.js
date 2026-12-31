@@ -21,7 +21,9 @@ export function crearFastify({ servicio, viejo }) {
   app.addHook('onRequest', async (req) => exigeClave(req.method, req.headers['x-clave']));
   app.removeContentTypeParser('text/plain');            // sin esto, aceptaría texto
   app.addHook('preValidation', async (req) => {          // un POST sin cuerpo no trae tipo, y nadie se queja
-    if (['POST', 'PATCH'].includes(req.method) && !req.headers['content-type']) throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    if (['POST', 'PATCH'].includes(req.method) && !req.headers['content-type']) {
+      throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    }
   });
 
   app.setErrorHandler((error, req, reply) => {

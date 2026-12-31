@@ -11,9 +11,10 @@ export function aMs(texto) {
   for (const [, n, u] of texto.matchAll(new RegExp(parte, 'gi'))) suma += Number(n) * VALE[u.toLowerCase()];
   return Math.round(suma);
 }
-export function aTexto(ms, { largo = false } = {}) {
+export function aTexto(ms, { largo = false, idioma = 'es' } = {}) {
+  if (idioma !== 'es' && idioma !== 'en') throw new RangeError(`No conozco el idioma «${idioma}»`);
   if (ms < 0 || !Number.isFinite(ms)) throw new RangeError(`No es una duración: ${ms}`);
-  const nombres = { d: ['día', 'días'], h: ['hora', 'horas'], m: ['minuto', 'minutos'], s: ['segundo', 'segundos'], ms: ['milisegundo', 'milisegundos'] };
+  const nombres = idioma === 'en' ? { d: ['day', 'days'], h: ['hour', 'hours'], m: ['minute', 'minutes'], s: ['second', 'seconds'], ms: ['millisecond', 'milliseconds'] } : { d: ['día', 'días'], h: ['hora', 'horas'], m: ['minuto', 'minutos'], s: ['segundo', 'segundos'], ms: ['milisegundo', 'milisegundos'] };
   let queda = Math.round(ms);
   const partes = [];
   for (const [u, vale] of Object.entries(VALE)) {
@@ -21,5 +22,5 @@ export function aTexto(ms, { largo = false } = {}) {
     queda -= n * vale;
     if (n) partes.push(largo ? `${n} ${nombres[u][n === 1 ? 0 : 1]}` : `${n}${u}`);
   }
-  return partes.join(' ') || (largo ? '0 milisegundos' : '0ms');
+  return partes.join(' ') || (largo ? (idioma === 'en' ? '0 milliseconds' : '0 milisegundos') : '0ms');
 }

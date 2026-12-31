@@ -4,7 +4,10 @@ import { Server } from 'socket.io';
 const vale = (t, max) => typeof t === 'string' && t.trim().length > 0 && t.length <= max;
 
 export async function ponerSalas(servidor, { historial, redis }) {
-  const io = new Server(servidor, { serveClient: true, maxHttpBufferSize: 10_000, destroyUpgrade: false });    // las otras conexiones, para ws
+  const io = new Server(servidor, {
+    serveClient: true, maxHttpBufferSize: 10_000,
+    destroyUpgrade: false,                    // las otras conexiones, para ws
+  });
 
   io.use((socket, sigue) => {
     const { nombre } = socket.handshake.auth;
@@ -19,15 +22,24 @@ export async function ponerSalas(servidor, { historial, redis }) {
   await escucha.connect();
   await escucha.subscribe('chat', async (crudo) => {
     const { sala, evento, datos, menos } = JSON.parse(crudo);
-    if (evento === 'gente') return io.local.to(sala).emit('gente', await gente(sala));     // la lista se lee aquí: así nunca llega una vieja
+    // La lista se lee aquí: así nunca llega una vieja
+    if (evento === 'gente') return io.local.to(sala).emit('gente', await gente(sala));
     io.local.to(sala).except(menos ?? []).emit(evento, datos);
   });
-  const reparte = (sala, evento, datos, menos) => redis.publish('chat', JSON.stringify({ sala, evento, datos, menos }));
+  const reparte = (sala, evento, datos, menos) => {
+    return redis.publish('chat', JSON.stringify({ sala, evento, datos, menos }));
+  };
 
   // Quién está en cada sala, en un hash que ven todas las copias
-  const gente = async (sala) => [...new Set(Object.values(await redis.hGetAll(`gente:${sala}`)))].sort();
+  const gente = async (sala) => {
+    const todos = await redis.hGetAll(`gente:${sala}`);
+    return [...new Set(Object.values(todos))].sort();
+  };
   const avisaGente = (sala) => reparte(sala, 'gente');
-  const sale = async (socket, sala) => { await redis.hDel(`gente:${sala}`, socket.id); await avisaGente(sala); };
+  const sale = async (socket, sala) => {
+    await redis.hDel(`gente:${sala}`, socket.id);
+    await avisaGente(sala);
+  };
   servidor.on('close', () => escucha.destroy());
 
   io.on('connection', (socket) => {
@@ -42,7 +54,9 @@ export async function ponerSalas(servidor, { historial, redis }) {
       socket.data.sala = sala;
       await socket.join(sala);
       await redis.hSet(`gente:${sala}`, socket.id, nombre);
-      listo({ gente: await gente(sala), mensajes: Number.isInteger(desde) ? historial.despuesDe(sala, desde) : historial.ultimos(sala) });
+      const vuelve = Number.isInteger(desde);
+      const mensajes = vuelve ? historial.despuesDe(sala, desde) : historial.ultimos(sala);
+      listo({ gente: await gente(sala), mensajes });
       avisaGente(sala);
     });
 
@@ -51,7 +65,8 @@ export async function ponerSalas(servidor, { historial, redis }) {
       if (!enSala()) return listo({ error: 'Entra primero en una sala' });
       if (!vale(texto, 1000)) return listo({ error: 'Escribe entre 1 y 1000 letras' });
       if (!vale(clave, 64)) return listo({ error: 'Falta la clave' });
-      const { mensaje, nuevo } = historial.guarda({ sala: enSala(), de: nombre, texto: texto.trim(), clave });
+      const datos = { sala: enSala(), de: nombre, texto: texto.trim(), clave };
+      const { mensaje, nuevo } = historial.guarda(datos);
       if (nuevo) reparte(enSala(), 'mensaje', mensaje);
       listo({ ok: true, id: mensaje.id });
     });

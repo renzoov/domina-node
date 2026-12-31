@@ -13,7 +13,8 @@ export function leerLinea(texto) {
 
 /** De trozos de bytes, cortados por donde sea, a líneas enteras */
 export async function* lineas(trozos) {
-  const texto = new TextDecoder();              // con stream: true guarda los bytes de una letra a medias
+  // Con stream: true guarda los bytes de una letra a medias
+  const texto = new TextDecoder();
   let resto = '';
   for await (const trozo of trozos) {
     const partes = (resto + texto.decode(trozo, { stream: true })).split('\n');

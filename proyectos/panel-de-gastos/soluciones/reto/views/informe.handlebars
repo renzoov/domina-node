@@ -1,0 +1,61 @@
+<h1>{{titulo}}</h1>
+{{> meses}}
+<section>
+  {{#if tipos.length}}
+    <p class="total">Total: {{euros total}}</p>
+    <table>
+      {{#each tipos}}
+        <tr>
+          <td>{{tipo}}</td>
+          <td class="ancho"><div class="barra" style="width: {{porciento}}%"></div></td>
+          <td>{{porciento}} %</td>
+          <td class="importe">{{euros total}}</td>
+        </tr>
+      {{/each}}
+    </table>
+  {{else}}
+    <p class="vacio">No hay ningún gasto.</p>
+  {{/if}}
+</section>
+<section>
+  <h2>Presupuestos</h2>
+  <table>
+    {{#each presupuestos}}
+      <tr>
+        <td>{{tipo}}</td>
+        <td>{{euros importe}}</td>
+        <td class="importe">{{#if pasa}}Te pasas {{euros (positivo queda)}}{{else}}Te quedan {{euros queda}}{{/if}}</td>
+      </tr>
+    {{/each}}
+  </table>
+  <form method="post" action="/presupuestos?mes={{mes}}">
+    <label>Tipo
+      <select name="tipo">
+        {{#each todos}}<option {{#si this @root.valores.tipo}}selected{{/si}}>{{this}}</option>{{/each}}
+      </select>
+    </label>
+    {{> fallo de=errores.tipo}}
+    <label>Al mes, como mucho
+      <input name="importe" inputmode="decimal" placeholder="150,00" value="{{valores.importe}}">
+    </label>
+    {{> fallo de=errores.importe}}
+    <button>Guardar</button>
+  </form>
+</section>
+<section>
+  <h2>Los últimos seis meses</h2>
+  {{#if cambia}}
+    <p>{{euros (positivo cambia)}} {{#if sube}}más{{else}}menos{{/if}} que el mes anterior.</p>
+  {{else}}
+    <p>Igual que el mes anterior.</p>
+  {{/if}}
+  <ol class="columnas">
+    {{#each meses}}
+      <li>
+        <span>{{euros total}}</span>
+        <div class="barra" style="height: {{alto}}%"></div>
+        <small>{{nombreMes mes}}</small>
+      </li>
+    {{/each}}
+  </ol>
+</section>

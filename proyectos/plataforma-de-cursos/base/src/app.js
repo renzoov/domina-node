@@ -4,6 +4,7 @@ import * as cursos from './cursos.js';
 
 export function crearApp({ db }) {
   const app = express();
+  app.use(express.static('public'));                  // la página, ya hecha
   app.use(express.json());
   const usa = (nombre, args, listo) => async (req, res) => {
     if (!cursos[nombre]) return res.status(501).json({ error: `Falta escribir ${nombre}()` });
@@ -12,6 +13,7 @@ export function crearApp({ db }) {
   };
   const n = (v) => (/^\d{1,9}$/.test(v) ? Number(v) : 0);
 
+  app.get('/personas', async (req, res) => res.json(await db.orm.public.Persona.select('id', 'nombre').orderBy((p) => p.id.asc()).all()));
   app.get('/cursos', usa('catalogo', (req) => [{ texto: String(req.query.texto ?? '') }]));
   app.post('/cursos', usa('crearCurso', (req) => [req.body], (res, c) => res.status(201).json(c)));
   app.get('/cursos/:id', usa('verCurso', (req) => [n(req.params.id)]));

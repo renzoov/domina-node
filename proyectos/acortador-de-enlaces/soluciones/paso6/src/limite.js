@@ -8,7 +8,10 @@ export function crearLimite({ fichas = 10, cadaSegundo = 0.5, ahora = Date.now }
     c.visto = t;
     cubos.delete(req.ip);
     cubos.set(req.ip, c);                     // los últimos en venir quedan al final
-    for (const [ip, x] of cubos) { if (t - x.visto < llenaEn) break; cubos.delete(ip); }   // ya están llenos: no hay nada que recordar
+    for (const [ip, x] of cubos) {            // los que ya estarían llenos se olvidan
+      if (t - x.visto < llenaEn) break;
+      cubos.delete(ip);
+    }
     if (c.quedan < 1) {
       res.set('Retry-After', String(Math.ceil((1 - c.quedan) / cadaSegundo)));
       return res.status(429).json({ error: 'Vas muy rápido. Espera un poco.' });

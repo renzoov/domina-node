@@ -1,0 +1,42 @@
+@import "letra/lexend.css";
+:root { --oliva: #39471f; --fondo: #dfe6cd; --claro: #f1f5e6; --lima: #c3e04a; --tinta: #20270f; --gris: #59633f; }
+* { box-sizing: border-box; }
+body { display: flex; flex-direction: column; margin: 0; min-height: 100vh; background: var(--fondo); color: var(--tinta); font: 16px/1.5 system-ui, sans-serif; }
+h1, h2 { font-family: "Lexend", sans-serif; font-weight: 700; line-height: 1.15; }
+header { display: flex; flex-wrap: wrap; gap: 14px 30px; justify-content: space-between; align-items: center; padding: 20px clamp(16px, 3vw, 40px); background: var(--oliva); color: #fff; }
+h1 { margin: 0; font-size: clamp(25px, 4vw, 34px); }
+header p { margin: 0; color: #d9e3bd; }
+#carga { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+#carga li { padding: 6px 13px; border: 1px solid #ffffff4d; border-radius: 7px; }
+#carga b { color: var(--lima); }
+main { display: flex; flex: 1; gap: 16px; align-items: flex-start; padding: 24px clamp(16px, 3vw, 40px) 60px; overflow-x: auto; }
+.columna { flex: 1 0 270px; max-width: 420px; padding: 14px; border-radius: 13px; background: var(--claro); }
+.columna.encima { box-shadow: 0 0 0 3px var(--oliva); }
+.columna h2 { display: flex; justify-content: space-between; margin: 2px 4px 12px; font-size: 18px; }
+.columna h2 span { color: var(--gris); }
+.columna ol { min-height: 40px; margin: 0; padding: 0; list-style: none; }
+.tarea { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 9px; padding: 13px 13px 13px 15px; border-radius: 9px; background: #fff; box-shadow: 0 1px 2px #20270f33; cursor: grab; }
+.tarea.vuela { opacity: .35; }
+.tarea.aqui { box-shadow: 0 -4px 0 var(--oliva); }
+.tarea > button { flex: 1; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 500; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.tarea i { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--lima); font: 700 14px/32px "Lexend", sans-serif; text-align: center; }
+.anade { display: flex; gap: 6px; margin-top: 12px; }
+.anade input { flex: 1; min-width: 0; }
+input, select { padding: 9px 11px; border: 1px solid #b9c49c; border-radius: 7px; background: #fff; color: inherit; font: inherit; }
+.boton, dialog button { padding: 9px 14px; border: 1px solid var(--oliva); border-radius: 7px; background: none; color: var(--oliva); font: 600 15px system-ui, sans-serif; cursor: pointer; }
+.boton:hover, dialog button:hover { background: var(--claro); }
+dialog .si { background: var(--oliva); color: #fff; }
+dialog .si:hover { background: #4d5f2c; }
+:focus-visible { outline: 3px solid #7a9a00; outline-offset: 2px; }
+dialog { width: min(460px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 14px; color: inherit; }
+dialog::backdrop { background: #20270f99; }
+dialog h2 { margin: 0 0 16px; font-size: 22px; }
+dialog form { display: grid; gap: 13px; }
+dialog label { font-weight: 600; }
+dialog label > * { display: block; width: 100%; margin-top: 4px; }
+.botones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.historial { margin: 20px 0 0; padding: 14px 0 0 18px; border-top: 1px solid #ccd5b3; color: var(--gris); }
+.falta { max-width: 60ch; padding: 15px 19px; border: 2px dashed #90a068; border-radius: 11px; color: var(--gris); }
+#aviso { position: fixed; z-index: 2; right: 16px; bottom: 16px; left: 16px; display: grid; justify-items: center; pointer-events: none; }
+#aviso p { margin: 0; padding: 13px 20px; border-radius: 9px; background: var(--tinta); color: #fff; }
+#aviso .mal { background: #a02c14; }

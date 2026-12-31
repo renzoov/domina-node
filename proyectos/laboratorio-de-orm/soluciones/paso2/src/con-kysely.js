@@ -8,14 +8,17 @@ export function abrir(url, mirar = () => {}) {
     dialect: new PostgresDialect({ pool: new pg.Pool({ connectionString: url }) }),
     log: (e) => mirar(e.query.sql),
   });
-  const lineasDe = (eb) => eb.selectFrom('lineas as l').innerJoin('productos as x', 'x.id', 'l.producto_id').whereRef('l.pedido_id', '=', 'p.id');
+  const lineasDe = (eb) => eb.selectFrom('lineas as l')
+    .innerJoin('productos as x', 'x.id', 'l.producto_id')
+    .whereRef('l.pedido_id', '=', 'p.id');
   return {
     async pedidos({ clienteId, cuantos = 20 } = {}) {
       const filas = await db.selectFrom('pedidos as p').innerJoin('clientes as c', 'c.id', 'p.cliente_id')
         .select((eb) => [
           'p.id', 'c.nombre as cliente', 'p.creado',
           lineasDe(eb).select(sql`coalesce(sum(l.cantidad * l.precio), 0)::int`.as('t')).as('total'),
-          jsonArrayFrom(lineasDe(eb).select(['x.nombre as producto', 'l.cantidad']).orderBy('x.nombre')).as('lineas'),
+          jsonArrayFrom(lineasDe(eb).select(['x.nombre as producto', 'l.cantidad'])
+            .orderBy('x.nombre')).as('lineas'),
         ])
         .$if(clienteId !== undefined, (q) => q.where('p.cliente_id', '=', clienteId))
         .orderBy('p.id', 'desc').limit(cuantos).execute();

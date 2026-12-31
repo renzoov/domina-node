@@ -1,2 +1,9 @@
-body { font: 20px/1.6 system-ui, sans-serif; max-width: 32em; margin: 15vh auto; padding: 0 1em; background: #040917; color: #f2f6ff }
-h1 { color: #17e88f }
+* { box-sizing: border-box }
+body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: #040917; color: #f2f6ff; font: 1.25rem/1.6 system-ui, sans-serif }
+main { width: min(100% - 2.5rem, 62rem) }
+h1 { margin: 0; color: #17e88f; font-size: clamp(3.5rem, 13vw, 9rem); font-weight: 800; line-height: 1; letter-spacing: -.03em }
+p { max-width: 32em; margin: 1.2rem 0 3rem; font-size: 1.4rem }
+.charla { display: grid; grid-template-columns: 1fr 1.25fr; gap: 1rem }
+pre { margin: 0; padding: 1.4rem; overflow: auto; border-radius: 10px; background: #0f1a36; font: 1.05rem/1.7 ui-monospace, Consolas, monospace }
+pre b { display: block; margin-bottom: .6rem; color: #17e88f; font: 600 1rem system-ui, sans-serif }
+@media (max-width: 720px) { .charla { grid-template-columns: minmax(0, 1fr) } }

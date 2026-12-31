@@ -13,14 +13,19 @@ export const Libro = new EntitySchema({
   name: 'Libro', tableName: 'libros',
   columns: { id: id(), titulo: { type: 'text' }, autor: { type: 'text' }, isbn: { type: 'text', unique: true } },
   relations: {
-    ejemplares: { type: 'one-to-many', target: 'Ejemplar', inverseSide: 'libro', cascade: ['insert'] },
+    ejemplares: {
+      type: 'one-to-many', target: 'Ejemplar', inverseSide: 'libro', cascade: ['insert'],
+    },
   },
 });
 export const Ejemplar = new EntitySchema({
   name: 'Ejemplar', tableName: 'ejemplares',
   columns: { id: id(), codigo: { type: 'text', unique: true } },
   relations: {
-    libro: { type: 'many-to-one', target: 'Libro', inverseSide: 'ejemplares', joinColumn: { name: 'libro_id' }, nullable: false, onDelete: 'CASCADE' },
+    libro: {
+      type: 'many-to-one', target: 'Libro', inverseSide: 'ejemplares',
+      joinColumn: { name: 'libro_id' }, nullable: false, onDelete: 'CASCADE',
+    },
   },
 });
 

@@ -21,6 +21,30 @@ Un proyecto se descarga y se hace en la computadora de quien aprende. Cada paso 
 - Puertos libres (`0`) y carpetas temporales (`enCarpeta`): nunca tocan nada de quien aprende.
 - Valen con Node 24 y con el más nuevo.
 
+## El código, trozo a trozo
+
+- Cada paso enseña lo que aparece **por primera vez** y deja lo demás como reto (`reto: true`), con todo lo necesario para escribirlo. No se repite lo que explicó un proyecto anterior.
+- Los primeros de cada línea explican casi todo; los últimos, solo lo difícil.
+- Líneas de menos de unos 95 caracteres: en la guía no caben más.
+
+## «Ahora tú solo»
+
+Cada proyecto termina con un encargo: una mejora que se pide como la pediría un cliente.
+
+- En la guía, `reto`: `titulo`, `cuenta` (por qué hace falta) y `pide` (qué se quiere). Sin código, pistas ni solución.
+- `pide` fija todo lo que miran las comprobaciones: rutas, códigos, nombres, textos exactos. Si algo se comprueba y no está escrito ahí, sobra o falta una línea.
+- `base/pruebas/reto.mjs` tiene la forma de un paso. Se lanza con `npm run paso reto`; `npm run paso` no lo incluye. Tiene que poder cargarse sin resolver.
+- `soluciones/reto/` es la nuestra. No se enseña en la web: sirve para saber que se puede hacer.
+- `npm run proyectos` comprueba que falla con los pasos hechos, que pasa con nuestra solución y que los pasos siguen bien. Por eso un paso no puede exigir que no haya nada más, como una lista exacta de rutas.
+- Lo que pide el reto no se repite en `ideas`.
+
+## Proyectos que son una API
+
+- Llevan una página ya hecha en `public/` (`index.html`, `estilo.css`, `pagina.js`), con su propio diseño. No la escribe quien aprende: habla con su API y se va llenando.
+- Tiene que abrirse desde el primer día. Lo que falta responde 501, y la página enseña ese mensaje.
+- Lo que solo necesita la página (listas, mandos) va en `src/servidor.js`, ya hecho, y no en la API que se escribe.
+- Los datos de ejemplo de `src/servidor.js` aparecen cuando ya está escrito lo que necesitan, no solo la primera vez.
+
 ## Proyectos con plantillas
 
 - Las plantillas se descargan **vacías**, con un comentario que dice en qué paso se escriben. También las que se reutilizan (`partes/`). El CSS se da hecho.
@@ -41,7 +65,7 @@ Un proyecto se descarga y se hace en la computadora de quien aprende. Cada paso 
 
 - `plataforma-de-cursos`: el contrato y las migraciones los escribe Prisma. `laboratorio-de-orm`: `src/prisma/contract.json` y `.d.ts`.
 - `inventario-de-una-tienda`: `migraciones/` las escribe `drizzle-kit`, que no está en este repositorio.
-- Si cambias un modelo, vuelve a generarlos con su herramienta para la base y para cada paso. La web no los enseña en las soluciones.
+- Si cambias un modelo, vuelve a generarlos con su herramienta para la base, para cada paso y para el reto. La web no los enseña en las soluciones.
 
 ## Comprobar
 
@@ -51,11 +75,11 @@ CON="$(node -p process.execPath)" npm run proyectos     # con el Node del sistem
 npm run build && npm run enlaces && npm run apoyo
 ```
 
-Nunca dos `npm run proyectos` a la vez: escriben el mismo archivo. Los 25 tardan unos 9 minutos.
+Nunca dos `npm run proyectos` a la vez: escriben el mismo archivo. Los 25 tardan más de 10 minutos; los que usan una base de datos son los más lentos.
 
 La web no se construye si un proyecto cambió y no se volvió a probar.
 
-Si el proyecto tiene páginas y cambian, `npm run capturas -- <slug>` repite sus fotos para la guía («Así queda»). Usa el puerto 3000.
+Si el proyecto tiene páginas y cambian, `npm run capturas -- <slug>` repite sus fotos para la guía («Así queda»). Usa el puerto 3000. Con `--movil` no guarda nada en la web: avisa si algo se sale en un teléfono.
 
 ## Trampas conocidas
 

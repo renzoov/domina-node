@@ -11,6 +11,28 @@ pasos:
       - '`leerCabecera(bytes)` recibe la cabecera sin la línea en blanco del final, y devuelve `{ metodo, ruta, version, cabeceras }`. `cabeceras` es un `Map`.'
       - 'Vale `HTTP/1.1` y `HTTP/1.0`. En la 1.1, `Host` es obligatoria.'
       - 'Si algo está mal escrito, lanza `new ErrorHttp(400, "…")`.'
+    servidor:
+      - titulo: 'La primera línea'
+        archivo: src/mensajes.js
+        texto: 'Dentro de `leerCabecera`. Los corchetes separan la primera línea del resto. La expresión empieza por `^` y acaba en `$`: tiene que encajar entera, sin espacios de más.'
+        codigo: |
+          const [primera, ...resto] = bytes.toString('latin1').split('\r\n');
+          const m = /^([A-Z]+) (\S+) (HTTP\/1\.[01])$/.exec(primera);
+          if (!m) throw new ErrorHttp(400, 'Primera línea mal escrita');
+      - titulo: 'Las cabeceras'
+        archivo: src/mensajes.js
+        texto: 'Cada línea es un nombre, dos puntos y un valor. La expresión captura los dos y deja fuera los espacios de alrededor. En minúsculas, `HOST` y `Host` son la misma.'
+        codigo: |
+          const cabeceras = new Map();
+          for (const linea of resto) {
+            const c = /^([!#$%&'*+.^_`|~\w-]+):[ \t]*(.*?)[ \t]*$/.exec(linea);
+            if (!c) throw new ErrorHttp(400, 'Cabecera mal escrita');
+            cabeceras.set(c[1].toLowerCase(), c[2]);
+          }
+      - titulo: 'Lo que falta'
+        archivo: src/mensajes.js
+        reto: true
+        texto: 'Saca `metodo`, `ruta` y `version` de `m`. Si es `HTTP/1.1` y no hay `host`, lanza un `ErrorHttp` 400. Devuelve los cuatro datos en un objeto.'
     repasa: ['8-1', '8-3', '6-2']
     pistas:
       - 'Pasa los bytes a texto con `latin1`: un byte, una letra. Después, `split("\r\n")`.'
@@ -24,6 +46,40 @@ pasos:
     haz:
       - '`leerPeticiones(trozos)` es un generador asíncrono. Recibe trozos y entrega peticiones enteras, con su `cuerpo` como `Buffer`.'
       - 'Entrega cada una en cuanto esté completa. Lo que sobre es el principio de la siguiente.'
+    servidor:
+      - titulo: 'Un generador que acumula'
+        archivo: src/mensajes.js
+        boceto: true
+        texto: 'La forma general. `hay` guarda los bytes que aún no has usado. `peticion` es `null` mientras esperas una cabecera. El `for (;;)` de dentro repite porque en un trozo pueden caber varias peticiones.'
+        codigo: |
+          export async function* leerPeticiones(trozos) {
+            let hay = Buffer.alloc(0), peticion = null;
+            for await (const trozo of trozos) {
+              hay = Buffer.concat([hay, trozo]);
+              for (;;) {
+                // 1. si no hay petición, busca una cabecera
+                // 2. si falta cuerpo, sal del bucle y espera otro trozo
+                // 3. si está entera, entrégala con yield
+              }
+            }
+          }
+      - titulo: 'Buscar la cabecera'
+        archivo: src/mensajes.js
+        texto: 'La parte 1. Si no está el final, `break`: hay que esperar. `subarray` no copia los bytes, solo señala un pedazo. Lo que queda detrás es el cuerpo, o la petición siguiente.'
+        codigo: |
+          const FIN = Buffer.from('\r\n\r\n');
+
+          if (!peticion) {
+            const fin = hay.indexOf(FIN);
+            if (fin < 0) break;                                   // falta cabecera
+            peticion = leerCabecera(hay.subarray(0, fin));
+            peticion.largo = Number(peticion.cabeceras.get('content-length') ?? 0);
+            hay = hay.subarray(fin + FIN.length);
+          }
+      - titulo: 'Esperar el cuerpo y entregarla'
+        archivo: src/mensajes.js
+        reto: true
+        texto: 'Las partes 2 y 3. Si `hay` mide menos que `peticion.largo`, `break`. Si no, separa el cuerpo con `subarray`, quítalo de `hay`, pon `peticion` a `null` y entrega con `yield` los datos de la petición más `cuerpo`, sin `largo`.'
     repasa: ['6-1', '6-9', '8-6']
     pistas:
       - 'Acumula: `hay = Buffer.concat([hay, trozo])`. Busca el final con `hay.indexOf("\r\n\r\n")`.'
@@ -39,6 +95,59 @@ pasos:
       - '`escribirRespuesta({ estado = 200, cabeceras, cuerpo })` devuelve un `Buffer`. `Content-Length` lo pone ella, al final.'
       - 'En `src/servidor.js`, `crearServidor(atiende)` devuelve un `net.Server`. De momento, una petición por conexión, y cierra.'
       - 'Si `atiende` falla, 500 sin detalles. Un `ErrorHttp` responde su estado y cierra.'
+    servidor:
+      - titulo: 'Escribir la respuesta'
+        archivo: src/mensajes.js
+        texto: 'Lo contrario del paso 1. `Content-Length` va el último para que nadie lo cambie, y mide **bytes**: una «ñ» son dos. Si una cabecera lleva un salto de línea, se rechaza.'
+        codigo: |
+          export function escribirRespuesta({ estado = 200, cabeceras = {}, cuerpo = '' }) {
+            const bytes = Buffer.from(cuerpo);
+            let cabeza = `HTTP/1.1 ${estado} ${NOMBRES[estado] ?? ''}\r\n`;
+            for (const [nombre, valor] of Object.entries({ ...cabeceras, 'Content-Length': bytes.length })) {
+              if (/[\r\n]/.test(`${nombre}${valor}`)) throw new TypeError(`La cabecera ${nombre} lleva un salto de línea`);
+              cabeza += `${nombre}: ${valor}\r\n`;
+            }
+            return Buffer.concat([Buffer.from(`${cabeza}\r\n`, 'latin1'), bytes]);
+          }
+      - titulo: 'Los nombres de los estados'
+        archivo: src/mensajes.js
+        reto: true
+        texto: 'Haz la lista `NOMBRES`: al menos 200, 201, 204, 400, 404 y 500, cada uno con su texto en inglés, como `OK` o `Not Found`.'
+      - titulo: 'Llamar a tu función'
+        archivo: src/servidor.js
+        texto: 'Si falla, nadie de fuera tiene que saber por qué: 500 y el detalle, a la terminal.'
+        codigo: |
+          async function responder(atiende, peticion) {
+            try {
+              return escribirRespuesta(await atiende(peticion));
+            } catch (error) {
+              console.error(error);
+              return escribirRespuesta({ estado: 500, cuerpo: 'Algo falló' });
+            }
+          }
+      - titulo: 'Unirlo todo'
+        archivo: src/servidor.js
+        texto: 'Un socket es una lista de trozos que se recorre con `for await`, justo lo que espera `leerPeticiones`. Con `destroyOnReturn: false` no se cierra al salir del bucle, y todavía puedes responder.'
+        codigo: |
+          export function crearServidor(atiende) {
+            return net.createServer(async (conexion) => {
+              conexion.on('error', () => {});                 // se fue: no pasa nada
+              try {
+                const trozos = conexion.iterator({ destroyOnReturn: false });
+                for await (const peticion of leerPeticiones(trozos)) {
+                  conexion.write(await responder(atiende, peticion));
+                  break;                                      // de momento, una por conexión
+                }
+                conexion.end();
+              } catch (error) {
+                if (error instanceof ErrorHttp) {
+                  conexion.end(escribirRespuesta({ estado: error.estado, cuerpo: error.message }));
+                } else {
+                  conexion.destroy();
+                }
+              }
+            });
+          }
     repasa: ['8-1', '8-3', '8-7']
     pistas:
       - 'Haz una pequeña lista con los nombres: `{ 200: "OK", 201: "Created", 404: "Not Found", … }`.'
@@ -53,6 +162,29 @@ pasos:
       - 'Atiende todas las peticiones de la conexión, de una en una.'
       - 'Con `Connection: close`, o en HTTP/1.0 sin `keep-alive`, responde y cierra. Di lo que vas a hacer en tu propia cabecera `Connection`.'
       - '`HEAD` lleva las mismas cabeceras que `GET`, también `Content-Length`, y ningún cuerpo.'
+    servidor:
+      - titulo: '¿Cierro o sigo?'
+        archivo: src/servidor.js
+        texto: 'Cada versión tiene su costumbre, y la cabecera `Connection` la cambia.'
+        codigo: |
+          function quiereCerrar({ version, cabeceras }) {
+            const dice = (cabeceras.get('connection') ?? '').toLowerCase();
+            return version === 'HTTP/1.0' ? dice !== 'keep-alive' : dice === 'close';
+          }
+      - titulo: 'Decirlo, y no enviar cuerpo a un HEAD'
+        archivo: src/servidor.js
+        texto: 'Dentro de `responder`, que ahora recibe también `cerrar`. Para `HEAD` se crea la respuesta entera, para que `Content-Length` sea el de verdad, y se corta tras la línea en blanco.'
+        codigo: |
+          const manda = (r) => {
+            const cabeceras = { ...r.cabeceras, Connection: cerrar ? 'close' : 'keep-alive' };
+            const bytes = escribirRespuesta({ ...r, cabeceras });
+            // A un HEAD, todo menos el cuerpo
+            return peticion.metodo === 'HEAD' ? bytes.subarray(0, bytes.indexOf('\r\n\r\n') + 4) : bytes;
+          };
+      - titulo: 'Seguir en la misma conexión'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'En el bucle de `crearServidor`, calcula `cerrar` con cada petición y pásaselo a `responder`. Cambia el `break` de antes por uno que solo se cumpla si toca cerrar. No guardes nada en una lista: el `for await` ya va de una en una.'
     repasa: ['8-10', '8-3']
     pistas:
       - 'Quita el `break` del paso anterior, y ponlo solo cuando toque cerrar.'
@@ -68,6 +200,60 @@ pasos:
       - 'Cabecera demasiado larga, 431. Cuerpo demasiado grande, 413, **antes** de leerlo.'
       - '`Content-Length` que no sean solo cifras, o dos distintos, 400. `Transfer-Encoding`, 501.'
       - 'Quien empieza una petición y tarda más de `espera` milisegundos recibe un 408. Quien no ha empezado ninguna, se cierra sin más.'
+    servidor:
+      - titulo: 'El largo, bien leído'
+        archivo: src/mensajes.js
+        texto: '`Number` acepta `1e3` o un texto vacío; la expresión solo admite cifras. Se comprueba **antes** de leer el cuerpo: así, 10 TB se rechazan sin recibirlos.'
+        codigo: |
+          function largoDe(cabeceras, maximo) {
+            if (cabeceras.has('transfer-encoding')) throw new ErrorHttp(501, 'No sé leer Transfer-Encoding');
+            const dice = cabeceras.get('content-length') ?? '0';
+            if (!/^\d+$/.test(dice)) throw new ErrorHttp(400, 'Content-Length mal escrito');
+            if (Number(dice) > maximo) throw new ErrorHttp(413, 'El cuerpo es demasiado grande');
+            return Number(dice);
+          }
+      - titulo: 'Dos largos distintos'
+        archivo: src/mensajes.js
+        texto: 'Dentro del bucle de las cabeceras. Si dicen lo mismo, no pasa nada. Si no, es el ataque del que habla este paso.'
+        codigo: |
+          const nombre = c[1].toLowerCase();
+          const otro = nombre === 'content-length' && cabeceras.has(nombre) && cabeceras.get(nombre) !== c[2];
+          if (otro) throw new ErrorHttp(400, 'Dos Content-Length');
+          cabeceras.set(nombre, c[2]);
+      - titulo: 'Una cabecera sin fin'
+        archivo: src/mensajes.js
+        reto: true
+        texto: 'Haz que `leerPeticiones` reciba `{ maxCabecera = 16_000, maxCuerpo = 1_000_000 }`. Después de buscar el final, mira cuánto mide lo que hay, o la cabecera si ya acabó. Si se pasa, 431. Y calcula `peticion.largo` con `largoDe`.'
+      - titulo: 'Con prisa'
+        archivo: src/servidor.js
+        texto: 'Un generador entre el socket y `leerPeticiones`. Cada trozo compite con un reloj: gana el primero. `algo` distingue a quien se quedó a medias (408) de quien no pidió nada (se cierra sin más).'
+        codigo: |
+          async function* conPrisa(conexion, espera) {
+            const trozos = conexion.iterator({ destroyOnReturn: false });
+            let algo = false;                                 // ¿ha llegado algo desde la última respuesta?
+            conexion.on('respondida', () => { algo = false; });
+            try {
+              for (;;) {
+                let reloj;
+                const tarde = new Promise((_, no) => {
+                  reloj = setTimeout(() => {
+                    no(algo ? new ErrorHttp(408, 'Tardas demasiado') : new Error('Nadie habla'));
+                  }, espera);
+                });
+                const { value, done } = await Promise.race([trozos.next(), tarde])
+                  .finally(() => clearTimeout(reloj));
+                if (done) return;
+                algo = true;
+                yield value;
+              }
+            } finally {
+              conexion.pause();
+            }
+          }
+      - titulo: 'Ponerlo en medio'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'En `crearServidor`, recibe `{ espera = 10_000, ...limites }`. Envuelve la conexión con `conPrisa(conexion, espera)` y pasa `limites` a `leerPeticiones`. Tras cada respuesta, `conexion.emit("respondida")`.'
     repasa: ['8-10', '4-5', '4-2']
     pistas:
       - 'No uses `Number()` para validar: acepta `1e3`, `0x10` y hasta el texto vacío. Primero, `/^\d+$/`.'
@@ -82,13 +268,46 @@ pasos:
       - 'En `src/archivos.js`, `servirArchivos(carpeta)` devuelve una función para `crearServidor`.'
       - '`/` es `index.html`. Lo que no existe, o es una carpeta, 404.'
       - 'Solo `GET` y `HEAD`. Lo demás, 405 con `Allow: GET, HEAD`.'
+    servidor:
+      - titulo: 'De la dirección al archivo'
+        archivo: src/archivos.js
+        texto: 'Quita lo que va tras `?` y descifra los `%20`. `decodeURIComponent` lanza un error si está mal escrito, y eso es un 400. Una carpeta se convierte en su `index.html`.'
+        codigo: |
+          let camino;
+          try {
+            camino = decodeURIComponent(ruta.split('?')[0]);
+          } catch {
+          if (camino.endsWith('/')) camino += 'index.html';
+      - titulo: 'Que no salga de la carpeta'
+        archivo: src/archivos.js
+        texto: 'La comprobación importante. `realpath` da el sitio de verdad, después de resolver `..` y los enlaces. Se compara con la carpeta **más el separador**: sin él, `publico-viejo` empezaría igual que `publico`.'
+        codigo: |
+          const raiz = await realpath(carpeta);
+          const archivo = await realpath(resolve(raiz, `.${sep}${camino}`));
+          if (!archivo.startsWith(raiz + sep)) return NO_ESTA;
+      - titulo: 'Responder con él'
+        archivo: src/archivos.js
+        reto: true
+        texto: 'Haz la lista `TIPOS`, con la extensión y su `Content-Type`. Devuelve el archivo con `readFile` y su tipo, o `application/octet-stream` si no lo conoces. Los errores `ENOENT`, `EISDIR` y `ENOTDIR` son un 404.'
+      - titulo: 'Solo para mirar'
+        archivo: src/archivos.js
+        reto: true
+        texto: 'Si el método no es `GET` ni `HEAD`, responde 405 con la cabecera `Allow: GET, HEAD`. Después, en `principal.js`, usa `servirArchivos` con la carpeta `publico`.'
     repasa: ['8-8', '5-2']
     pistas:
       - 'Primero quita lo que va detrás de `?`, después `decodeURIComponent`, y al final `resolve`. En ese orden.'
       - '`realpath` da el sitio real, siguiendo los enlaces. Comprueba que empieza por la carpeta **más el separador**: si no, `publico-viejo` pasaría por `publico`.'
       - 'Convierte los errores `ENOENT` y `EISDIR` en un 404.'
     bien: 'Pon `servirArchivos("publico")` en `src/principal.js` y abre el navegador. Una página con estilos, servida por ti desde el primer byte.'
+reto:
+  titulo: 'No enviar lo que ya tienen'
+  cuenta: 'Cada vez que alguien recarga la página, tu servidor le manda otra vez los mismos bytes. HTTP tiene una forma de preguntar «¿sigue siendo este?» y contestar solo «sí».'
+  pide:
+    - 'Cada archivo se responde con una cabecera `ETag`: un texto entre comillas que cambia si cambia el contenido, y solo entonces.'
+    - 'Si la petición trae ese mismo valor en `If-None-Match`, la respuesta es un 304 con el `ETag` y sin cuerpo.'
+    - '`If-None-Match` puede traer varios valores separados por comas, y alguno con `W/` delante, que no se tiene en cuenta.'
+    - 'La conexión sigue abierta después de un 304, como con cualquier otra respuesta.'
 ideas:
   - 'Leer cuerpos con `Transfer-Encoding: chunked`: cada trozo lleva delante su tamaño en hexadecimal.'
-  - 'Caché: responde `ETag` y contesta 304 si el navegador ya tiene esa versión.'
+  - 'Comprime los textos con `node:zlib` cuando el navegador diga que sabe leerlo.'
   - 'Une este proyecto con tu enrutador: que `atiende` sea una app con rutas.'

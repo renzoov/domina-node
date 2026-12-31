@@ -10,7 +10,8 @@ export function crearCola(redis, { ahora = Date.now, intentos = 5, base = 1000 }
     /** Añade tareas al final. Todas en un solo viaje. */
     async pon(tareas) {
       if (!tareas.length) return;
-      await redis.rPush(ESPERA, tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t })));
+      const textos = tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t }));
+      await redis.rPush(ESPERA, textos);
     },
     cuantas: () => redis.lLen(ESPERA),
 
@@ -29,15 +30,18 @@ export function crearCola(redis, { ahora = Date.now, intentos = 5, base = 1000 }
       const m = redis.multi();
       if (agotada) m.rPush(FALLIDAS, JSON.stringify({ ...limpia, error: error.message }));
       else {
-        const pausa = base * 2 ** (t.intento - 1) * (1 + Math.random() / 2);    // algo de azar, para que no vuelvan todas a la vez
-        m.zAdd(LUEGO, { value: JSON.stringify({ ...limpia, intento: t.intento + 1 }), score: ahora() + pausa });
+        // Algo de azar, para que no vuelvan todas a la vez
+        const pausa = base * 2 ** (t.intento - 1) * (1 + Math.random() / 2);
+        const value = JSON.stringify({ ...limpia, intento: t.intento + 1 });
+        m.zAdd(LUEGO, { value, score: ahora() + pausa });
       }
       await m.lRem(MANOS, 1, texto).exec();
     },
     /** Devuelve a la fila las que ya han esperado bastante. */
     async despierta() {
       for (const texto of await redis.zRangeByScore(LUEGO, '-inf', ahora())) {
-        if (await redis.zRem(LUEGO, texto)) await redis.rPush(ESPERA, texto);     // si otro obrero llegó antes, zRem da 0
+        // Si otro obrero llegó antes, zRem da 0
+        if (await redis.zRem(LUEGO, texto)) await redis.rPush(ESPERA, texto);
       }
     },
     pendientes: async () => (await redis.lLen(ESPERA)) + (await redis.lLen(MANOS)) + (await redis.zCard(LUEGO)),

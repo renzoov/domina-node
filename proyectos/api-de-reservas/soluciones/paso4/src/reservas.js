@@ -16,7 +16,8 @@ export async function libres(db, { inicio, personas }) {
   return rows;
 }
 
-const CAMPOS = "r.id, r.mesa, r.personas, r.estado, to_char(r.inicio, 'YYYY-MM-DD') AS dia, to_char(r.inicio, 'HH24:MI') AS hora, to_char(r.fin, 'HH24:MI') AS hasta";
+const CAMPOS = `r.id, r.mesa, r.personas, r.estado, to_char(r.inicio, 'YYYY-MM-DD') AS dia,
+  to_char(r.inicio, 'HH24:MI') AS hora, to_char(r.fin, 'HH24:MI') AS hasta`;
 
 /** Una reserva. Un cliente solo ve las suyas: las demás, para él, no existen. */
 export async function verUna(db, id, quien) {
@@ -28,7 +29,8 @@ export async function verUna(db, id, quien) {
 
 export async function listar(db, quien, dia) {
   return (await db.query(`SELECT ${CAMPOS}, p.nombre AS de FROM reservas r JOIN personas p ON p.id = r.persona
-    WHERE ($1 OR r.persona = $2) AND ($3::date IS NULL OR r.inicio::date = $3) ORDER BY r.inicio, r.id`, [quien.rol === 'sala', quien.id, dia ?? null])).rows;
+    WHERE ($1 OR r.persona = $2) AND ($3::date IS NULL OR r.inicio::date = $3)
+    ORDER BY r.inicio, r.id`, [quien.rol === 'sala', quien.id, dia ?? null])).rows;
 }
 
 const CHOCA = '23P01';                       // el código de PostgreSQL para una exclusión
@@ -52,5 +54,7 @@ export async function cancelar(db, id, quien, ahora) {
   await verUna(db, id, quien);
   const { rowCount } = await db.query(`UPDATE reservas SET estado = 'cancelada'
     WHERE id = $1 AND estado = 'activa' AND ($2 OR inicio >= $3::timestamp + interval '2 hours')`, [id, quien.rol === 'sala', ahora]);
-  if (!rowCount && (await verUna(db, id, quien)).estado === 'activa') throw new ErrorApi(409, 'tarde', 'Faltan menos de dos horas: llama al restaurante');
+  if (!rowCount && (await verUna(db, id, quien)).estado === 'activa') {
+    throw new ErrorApi(409, 'tarde', 'Faltan menos de dos horas: llama al restaurante');
+  }
 }

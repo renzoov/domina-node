@@ -10,6 +10,28 @@ pasos:
     haz:
       - 'Un mensaje válido es `{ "tipo": "mensaje", "texto": "…" }`, de 1 a 1000 letras. Envíaselo a todos los conectados, también a quien lo escribió, sin los espacios de los lados.'
       - 'Lo que no se entienda no se reparte. Responde solo a quien lo envió `{ tipo: "error", mensaje: "…" }`.'
+    servidor:
+      - titulo: 'Repartir a todos'
+        archivo: src/chat-ws.js
+        texto: '`wss.clients` son todas las conexiones, también las que se están cerrando: por eso se mira `readyState`. El objeto se convierte en texto una sola vez, fuera del bucle.'
+        codigo: |
+          const reparte = (datos) => {
+            const texto = JSON.stringify(datos);
+            for (const c of wss.clients) if (c.readyState === WebSocket.OPEN) c.send(texto);
+          };
+      - titulo: 'Escuchar, sin fiarse'
+        archivo: src/chat-ws.js
+        texto: 'Va dentro de `wss.on("connection", …)`. Un texto que no es JSON lanza un error: el `try` lo evita. Después se comprueba todo antes de repartir. Lo que no vale se contesta solo a quien lo envió.'
+        codigo: |
+          ws.on('message', (crudo, binario) => {
+            let m;
+            try { m = binario ? null : JSON.parse(crudo); } catch { /* no es JSON */ }
+            const texto = typeof m?.texto === 'string' ? m.texto.trim() : '';
+            if (m?.tipo !== 'mensaje' || !texto || texto.length > 1000) {
+              return ws.send(JSON.stringify({ tipo: 'error', mensaje: 'No entiendo ese mensaje' }));
+            }
+            reparte({ tipo: 'mensaje', texto });
+          });
     repasa: ['21-3', '21-4', '21-6']
     pistas:
       - '`ws.on("message", (crudo) => …)` recibe un `Buffer`. `JSON.parse` lo convierte, y lanza si está mal escrito.'
@@ -24,6 +46,42 @@ pasos:
       - 'Un nombre de 1 a 30 letras y una sala de 1 a 30 letras, números o guiones. Si no, rechaza la conexión con un 400.'
       - 'Los mensajes llegan solo a su sala, como `{ tipo: "mensaje", de, texto }`.'
       - 'Al entrar y al salir alguien, la sala recibe `{ tipo: "gente", nombres: […] }`, en orden y sin repetir.'
+    servidor:
+      - titulo: 'Decidir antes de aceptar'
+        archivo: src/chat-ws.js
+        texto: 'El nombre y la sala llegan en la dirección. Si no valen, se responde un 400 a mano y la conexión nunca llega a ser un WebSocket. Si valen, se guardan en la propia conexión.'
+        codigo: |
+          const nombre = url.searchParams.get('nombre')?.trim() ?? '';
+          const sala = url.searchParams.get('sala') ?? '';
+          if (!nombre || nombre.length > 30 || !/^[\w-]{1,30}$/.test(sala)) {
+            const cabeceras = 'Connection: close\r\nContent-Length: 0';
+            return socket.end(`HTTP/1.1 400 Bad Request\r\n${cabeceras}\r\n\r\n`);
+          }
+          wss.handleUpgrade(req, socket, cabeza, (ws) => {
+            wss.emit('connection', Object.assign(ws, { nombre, sala }), req);
+          });
+      - titulo: 'Solo a una sala'
+        archivo: src/chat-ws.js
+        texto: 'Las salas no existen en `ws`: son un filtro sobre todas las conexiones.'
+        codigo: |
+          const abierta = (c) => c.readyState === WebSocket.OPEN;
+          const deSala = (sala) => [...wss.clients].filter((c) => c.sala === sala && abierta(c));
+      - titulo: 'Repartir por sala'
+        archivo: src/chat-ws.js
+        reto: true
+        texto: 'Cambia `reparte` para que reciba primero la sala y recorra `deSala(sala)`. En cada mensaje, añade `de: ws.nombre`: el nombre lo pone el servidor, no quien escribe.'
+      - titulo: 'Quién está'
+        archivo: src/chat-ws.js
+        texto: 'Una persona con dos pestañas son dos conexiones: `Set` deja un solo nombre.'
+        codigo: |
+          const gente = (sala) => {
+            const nombres = [...new Set(deSala(sala).map((c) => c.nombre))].sort();
+            reparte(sala, { tipo: 'gente', nombres });
+          };
+      - titulo: 'Avisar al entrar y al salir'
+        archivo: src/chat-ws.js
+        reto: true
+        texto: 'Dentro de `connection`, llama a `gente(ws.sala)` al empezar, y otra vez cuando llegue el evento `close`.'
     repasa: ['21-6', '21-9']
     pistas:
       - 'El rechazo se escribe a mano, antes de `handleUpgrade`: `socket.end("HTTP/1.1 400 Bad Request\r\n…\r\n\r\n")`.'
@@ -39,6 +97,35 @@ pasos:
       - 'Mensajes de 4 KB como mucho. La opción `maxPayload` cierra con el código 1009.'
       - 'Diez mensajes cada 5 segundos. Al siguiente, cierra con el código 1008.'
       - 'Cuando el servidor se cierre, para el reloj.'
+    servidor:
+      - titulo: '¿Sigues ahí?'
+        archivo: src/chat-ws.js
+        texto: 'En cada vuelta: quien no contestó a la pregunta anterior, fuera; a los demás se les baja la marca y se les pregunta. El navegador responde al `ping` sin que hagas nada.'
+        codigo: |
+          const reloj = setInterval(() => {
+            for (const c of wss.clients) {
+              if (!c.vive) { c.terminate(); continue; }
+              c.vive = false;
+              c.ping();
+            }
+          }, cada);
+          servidor.on('close', () => clearInterval(reloj));
+      - titulo: 'Contestar'
+        archivo: src/chat-ws.js
+        reto: true
+        texto: 'En `connection`, pon `ws.vive = true`, y otra vez a `true` cuando llegue el evento `pong`. Sin eso, el reloj echaría a todo el mundo.'
+      - titulo: 'Quien no lee'
+        archivo: src/chat-ws.js
+        texto: 'Dentro del bucle de `reparte`, antes de enviar. Si alguien no recibe, sus mensajes se amontonan en la memoria de tu servidor. `bufferedAmount` dice cuántos bytes esperan.'
+        codigo: |
+          if (c.bufferedAmount > 1_000_000) {   // no lee: no guardes por esa persona
+            c.terminate();
+            continue;
+          }
+      - titulo: 'Ni muy grande ni muy rápido'
+        archivo: src/chat-ws.js
+        reto: true
+        texto: 'Pon `maxPayload: 4096` al crear `WebSocketServer`. Y cuenta los mensajes de cada conexión: si han pasado 5 segundos, vuelve a cero; si pasan de 10, `ws.close(1008, "Vas muy rápido")`.'
     repasa: ['21-5', '21-11']
     pistas:
       - 'Una marca en cada conexión: `vive`. El `pong` la pone a `true` y el reloj a `false` antes de preguntar.'
@@ -54,6 +141,58 @@ pasos:
       - '`entra` (sala) confirma `{ gente }`. Solo se está en una sala a la vez. Al entrar o salir alguien, la sala recibe `gente`.'
       - '`mensaje` (texto) llega a la sala como `{ de, texto }` y confirma `{ ok: true }`, o `{ error }`.'
       - '`escribe` les llega a los **demás**, con el nombre.'
+    servidor:
+      - titulo: 'Compartir el puerto'
+        archivo: src/salas.js
+        texto: '`maxHttpBufferSize` limita el tamaño, como `maxPayload`. Con `destroyUpgrade: false`, Socket.IO no corta las conexiones de `/ws`.'
+        codigo: |
+          const io = new Server(servidor, {
+            serveClient: true, maxHttpBufferSize: 10_000,
+            destroyUpgrade: false,                    // las otras conexiones, para ws
+          });
+      - titulo: 'Quién puede entrar'
+        archivo: src/salas.js
+        texto: 'Un middleware, como en Express, pero para conexiones. `socket.data` guarda lo que sepas de cada una.'
+        codigo: |
+          const vale = (t, max) => typeof t === 'string' && t.trim().length > 0 && t.length <= max;
+
+          io.use((socket, sigue) => {
+            const { nombre } = socket.handshake.auth;
+            if (!vale(nombre, 30)) return sigue(new Error('Di cómo te llamas'));
+            socket.data.nombre = nombre.trim();
+            sigue();
+          });
+      - titulo: 'Entrar en una sala'
+        archivo: src/salas.js
+        texto: 'Aquí las salas sí existen: `join`, `leave` y `io.to(sala)`. `listo` es la confirmación: lo que le pases llega a quien envió el evento.'
+        codigo: |
+          const gente = async (sala) => {
+            const dentro = await io.in(sala).fetchSockets();
+            return [...new Set(dentro.map((s) => s.data.nombre))].sort();
+          };
+          const avisaGente = async (sala) => io.to(sala).emit('gente', await gente(sala));
+
+          socket.on('entra', async (sala, listo) => {
+            if (typeof listo !== 'function') return;
+            if (typeof sala !== 'string' || !/^[\w-]{1,30}$/.test(sala)) return listo({ error: 'Esa sala no vale' });
+            const antes = enSala();
+            if (antes && antes !== sala) { await socket.leave(antes); avisaGente(antes); }
+            socket.data.sala = sala;
+            await socket.join(sala);
+            listo({ gente: await gente(sala) });
+            avisaGente(sala);
+          });
+      - titulo: 'Un mensaje confirmado'
+        archivo: src/salas.js
+        reto: true
+        texto: 'Escribe el evento `mensaje`, que recibe `(texto, listo)`. Si no está en ninguna sala o el texto no vale, `listo({ error: "…" })`. Si vale, repártelo con `io.to(enSala()).emit("mensaje", { de: nombre, texto })` y confirma `{ ok: true }`.'
+      - titulo: '«Está escribiendo»'
+        archivo: src/salas.js
+        texto: '`socket.to` es «a los demás». `volatile` significa que, si alguien no puede recibirlo ahora, no se guarda: ese aviso caduca enseguida.'
+        codigo: |
+          socket.on('escribe', () => {
+            if (enSala()) socket.to(enSala()).volatile.emit('escribe', nombre);
+          });
     repasa: ['21-7', '21-8', '21-9']
     pistas:
       - 'Pon `destroyUpgrade: false` en las opciones. Si no, Socket.IO corta al segundo las conexiones de `/ws`.'
@@ -69,6 +208,51 @@ pasos:
       - '`crearHistorial(archivo)`, en `src/historial.js`, con SQLite: `guarda({ sala, de, texto, clave })` devuelve `{ nuevo, mensaje }`; `ultimos(sala)`, los 30 más recientes, del más viejo al más nuevo; `cierra()`, cierra la base.'
       - '`ponerSalas(servidor, { historial })`. Ahora `entra` recibe `{ sala, desde }` y confirma también `mensajes`: los 30 últimos, o los posteriores a `desde`.'
       - '`mensaje` recibe `{ texto, clave }`. Llega a la sala con su `id`, y repetir la clave no lo repite. `anteriores` (id) confirma `{ mensajes }`.'
+    servidor:
+      - titulo: 'La tabla'
+        archivo: src/historial.js
+        texto: 'El número que crece dice el orden, mejor que la hora: dos mensajes pueden llegar en el mismo milisegundo. `UNIQUE` impide guardar dos veces el mismo.'
+        codigo: |
+          db.exec(`CREATE TABLE IF NOT EXISTS mensajes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, sala TEXT NOT NULL, de TEXT NOT NULL, texto TEXT NOT NULL,
+            clave TEXT NOT NULL, creado TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE (sala, de, clave)
+          );
+          CREATE INDEX IF NOT EXISTS por_sala ON mensajes (sala, id);`);
+      - titulo: 'Guardar una sola vez'
+        archivo: src/historial.js
+        texto: 'Si esa clave ya estaba, no se inserta nada y se devuelve el mensaje que había. `nuevo` dice si hay que repartirlo.'
+        codigo: |
+          guarda({ sala, de, texto, clave }) {
+            const r = db.prepare(`INSERT INTO mensajes (sala, de, texto, clave) VALUES (?, ?, ?, ?)
+              ON CONFLICT DO NOTHING`).run(sala, de, texto, clave);
+            const mensaje = db.prepare(`SELECT ${CAMPOS} FROM mensajes
+              WHERE sala = ? AND de = ? AND clave = ?`).get(sala, de, clave);
+            return { nuevo: r.changes === 1, mensaje: { ...mensaje } };
+          },
+      - titulo: 'Los últimos, en orden'
+        archivo: src/historial.js
+        texto: 'Los 30 más nuevos se piden de atrás hacia delante, y se les da la vuelta para leerlos.'
+        codigo: |
+          ultimos(sala, antes = Number.MAX_SAFE_INTEGER, cuantos = 30) {
+            const filas = db.prepare(`SELECT ${CAMPOS} FROM mensajes
+              WHERE sala = ? AND id < ? ORDER BY id DESC LIMIT ?`).all(sala, antes, cuantos);
+            return filas.map((m) => ({ ...m })).reverse();
+          },
+      - titulo: 'Lo que te perdiste'
+        archivo: src/historial.js
+        reto: true
+        texto: 'Escribe `despuesDe(sala, id, cuantos = 200)`: los de esa sala con un `id` mayor, del más viejo al más nuevo. Y `cierra()`, con `db.close()`.'
+      - titulo: 'Usarlo al entrar'
+        archivo: src/salas.js
+        texto: 'Quien trae `desde` ya estaba y se cortó: recibe solo lo que falta. Quien no, los últimos.'
+        codigo: |
+          const vuelve = Number.isInteger(desde);
+          const mensajes = vuelve ? historial.despuesDe(sala, desde) : historial.ultimos(sala);
+          listo({ gente: await gente(sala), mensajes });
+      - titulo: 'Usarlo al enviar'
+        archivo: src/salas.js
+        reto: true
+        texto: '`mensaje` recibe ahora `{ texto, clave }`. Comprueba la clave con `vale(clave, 64)`, guarda, y reparte solo si `nuevo`. Confirma `{ ok: true, id }` en los dos casos. Añade `anteriores`, que confirma `historial.ultimos(enSala(), antes)`.'
     repasa: ['9-1', '21-5', '12-7']
     pistas:
       - '`UNIQUE (sala, de, clave)` e `INSERT … ON CONFLICT DO NOTHING`. `changes` dice si era nuevo.'
@@ -82,13 +266,64 @@ pasos:
     haz:
       - '`await ponerSalas(servidor, { historial, redis })`. Los mensajes, `gente` y `escribe` cruzan de una copia a otra, y llegan **una** vez.'
       - 'La lista de quién está también es de todos: guárdala en Redis.'
+    servidor:
+      - titulo: 'Escuchar el canal'
+        archivo: src/salas.js
+        texto: 'Una conexión suscrita solo puede escuchar, así que se hace una segunda. Cada copia recibe todo lo publicado y lo entrega a los suyos: `io.local` significa «solo los de esta copia».'
+        codigo: |
+          const escucha = redis.duplicate();
+          escucha.on('error', (e) => console.error('redis:', e.message));
+          await escucha.connect();
+          await escucha.subscribe('chat', async (crudo) => {
+            const { sala, evento, datos, menos } = JSON.parse(crudo);
+            // La lista se lee aquí: así nunca llega una vieja
+            if (evento === 'gente') return io.local.to(sala).emit('gente', await gente(sala));
+            io.local.to(sala).except(menos ?? []).emit(evento, datos);
+          });
+      - titulo: 'Publicar, y nada más'
+        archivo: src/salas.js
+        texto: 'Desde ahora nadie usa `io.to(…).emit` para repartir. Quien publica también recibe lo suyo, y lo entrega como los demás: por eso cada mensaje llega una vez.'
+        codigo: |
+          const reparte = (sala, evento, datos, menos) => {
+            return redis.publish('chat', JSON.stringify({ sala, evento, datos, menos }));
+          };
+      - titulo: 'La lista de gente, de todos'
+        archivo: src/salas.js
+        texto: 'Un *hash* por sala: el id de la conexión y el nombre. Dos pestañas son dos entradas, así que cerrar una no borra a la persona.'
+        codigo: |
+          const gente = async (sala) => {
+            const todos = await redis.hGetAll(`gente:${sala}`);
+            return [...new Set(Object.values(todos))].sort();
+          };
+          const avisaGente = (sala) => reparte(sala, 'gente');
+          const sale = async (socket, sala) => {
+            await redis.hDel(`gente:${sala}`, socket.id);
+            await avisaGente(sala);
+          };
+      - titulo: 'Cambiar los eventos'
+        archivo: src/salas.js
+        reto: true
+        texto: 'Repasa los cuatro. `entra` apunta con `redis.hSet` y, si venía de otra sala, llama a `sale`. `mensaje` y `escribe` usan `reparte`; en `escribe`, el último dato es `[socket.id]`, para no enviárselo a sí mismo. `disconnect` llama a `sale`.'
+      - titulo: 'Conectar Redis'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'En `servidor.js`, crea el cliente con `createClient({ url: process.env.REDIS_URL })`, conéctalo y pásalo a `await ponerSalas(…)`. Pruébalo con dos copias: la segunda, con `PUERTO=3001`.'
     repasa: ['21-10', '23-14', '37-6']
     pistas:
       - 'Una conexión suscrita no puede hacer otra cosa: `const escucha = redis.duplicate()`.'
       - 'Quien publica también recibe lo suyo. Así que nunca repartas directamente: solo publica. Al recibir, `io.local.to(sala).emit(…)`.'
       - 'Quién está: un *hash* por sala, con el id de la conexión y el nombre. Dos pestañas son dos entradas. Publica solo «ha cambiado», y que cada copia lea la lista: si mandas la lista, puede llegar una vieja.'
     bien: 'Socket.IO tiene un adaptador que hace esto por ti. Ya sabes qué hay debajo.'
+reto:
+  titulo: 'Hasta dónde ha leído cada persona'
+  cuenta: 'Escribes «¿vienes?» y nadie contesta. ¿No lo han visto, o se lo están pensando? Añade los mensajes leídos al chat de Socket.IO.'
+  pide:
+    - 'Quien lee emite `leido` con el `id` del último mensaje que ha visto. A las demás personas de su sala les llega `leido` con `{ nombre, hasta }`. A esa pestaña, no.'
+    - 'Lo que responde `entra` lleva también `leidos`: `{ "Ana": 12, "Luis": 9 }`. Quien no ha leído nada no sale.'
+    - 'Nunca va hacia atrás. Si llega un número menor o igual, no se guarda ni se reparte.'
+    - 'Un `id` que no es de un mensaje de esa sala se ignora, y no tumba nada.'
+    - 'Funciona igual entre dos copias del servidor, y sigue ahí cuando todo el mundo se ha ido.'
 ideas:
   - 'Si una copia muere de golpe, su gente se queda en la lista. Dale a cada entrada una caducidad, y renuévala.'
   - 'Pide entrar con una cuenta, y saca el nombre de la sesión (21.9).'
-  - 'Mensajes leídos: cada persona dice cuál es el último que vio.'
+  - 'Borrar un mensaje tuyo, y que desaparezca al momento en todas las pantallas.'

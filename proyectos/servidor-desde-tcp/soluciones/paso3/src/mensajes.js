@@ -1,5 +1,10 @@
 // El idioma HTTP/1.1: de bytes a petición, y de respuesta a bytes.
-const NOMBRES = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 304: 'Not Modified', 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 408: 'Request Timeout', 413: 'Content Too Large', 431: 'Request Header Fields Too Large', 500: 'Internal Server Error', 501: 'Not Implemented' };
+const NOMBRES = {
+  200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 304: 'Not Modified',
+  400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed',
+  408: 'Request Timeout', 413: 'Content Too Large', 431: 'Request Header Fields Too Large',
+  500: 'Internal Server Error', 501: 'Not Implemented',
+};
 
 export class ErrorHttp extends Error {
   constructor(estado, mensaje) { super(mensaje); this.estado = estado; }
@@ -22,7 +27,9 @@ export function leerCabecera(bytes) {
     cabeceras.set(c[1].toLowerCase(), c[2]);
   }
   const [, metodo, ruta, version] = m;
-  if (version === 'HTTP/1.1' && !cabeceras.has('host')) throw new ErrorHttp(400, 'Falta Host');
+  if (version === 'HTTP/1.1' && !cabeceras.has('host')) {
+    throw new ErrorHttp(400, 'Falta Host');
+  }
   return { metodo, ruta, version, cabeceras };
 }
 

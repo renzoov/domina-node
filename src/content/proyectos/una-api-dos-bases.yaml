@@ -13,6 +13,37 @@ pasos:
       - '`pedir({ cliente, lineas: [{ producto, cantidad }] })` resta y devuelve `{ id, cliente, cuando, total, estado: "hecho", lineas }`. Cada línea lleva también el `nombre` y el `precio` de ese momento.'
       - '`pedido(id)`: el pedido, o `null`.'
       - 'Si no quedan, `SinExistencias`; si el producto no existe, `NoExiste` (en `src/errores.js`). Todo o nada, aunque compren treinta a la vez.'
+    servidor:
+      - titulo: 'Un pedido entero, en una consulta'
+        archivo: src/postgres.js
+        texto: 'Las líneas viven en otra tabla. Esta subconsulta las junta en una lista JSON, dentro de la misma fila: `pg` te la entrega ya como un array.'
+        codigo: |
+          const LINEA = `json_build_object('producto', l.producto, 'nombre', l.nombre,
+            'precio', l.precio, 'cantidad', l.cantidad)`;
+          const PEDIDO = `SELECT p.*, (SELECT json_agg(${LINEA} ORDER BY l.orden)
+            FROM lineas l WHERE l.pedido = p.id) AS lineas FROM pedidos p`;
+      - titulo: 'Vender sin pasarse'
+        archivo: src/postgres.js
+        texto: 'El bucle de `pedir`, dentro de una transacción. El `UPDATE` mira y resta a la vez. Si no devuelve nada, una segunda consulta averigua por qué. Ordenar por producto evita que dos pedidos se esperen el uno al otro.'
+        codigo: |
+          for (const l of [...lineas].sort((a, b) => (a.producto < b.producto ? -1 : 1))) {
+            const { rows: [p] } = await c.query(`UPDATE productos SET hay = hay - $2
+              WHERE id = $1 AND hay >= $2 RETURNING nombre, precio`, [l.producto, l.cantidad]);
+            if (!p) {
+              const esta = await c.query('SELECT 1 FROM productos WHERE id = $1', [l.producto]);
+              if (esta.rowCount) throw new SinExistencias(l.producto);
+              throw new NoExiste(`No existe el producto ${l.producto}`);
+            }
+            suyas.set(l, { producto: l.producto, nombre: p.nombre, precio: p.precio, cantidad: l.cantidad });
+          }
+      - titulo: 'Guardar el pedido'
+        archivo: src/postgres.js
+        reto: true
+        texto: 'Con las líneas ya vendidas, calcula el total, crea el pedido con `randomUUID()` y `ahora()`, e insértalo con sus líneas en la **misma** transacción. `orden` es el puesto de cada línea, para devolverlas como llegaron.'
+      - titulo: 'Lo demás del almacén'
+        archivo: src/postgres.js
+        reto: true
+        texto: '`prepara` crea las tres tablas con `IF NOT EXISTS`. `ponProducto` usa `ON CONFLICT (id) DO UPDATE`. `pedido(id)` reutiliza la consulta de arriba. La función `transaccion` es como la del foro.'
     repasa: ['23-7', '23-8', '24-4']
     pistas:
       - '`UPDATE productos SET hay = hay - $2 WHERE id = $1 AND hay >= $2 RETURNING …` mira y resta en la misma orden. Si no devuelve nada, no quedaban.'
@@ -27,6 +58,15 @@ pasos:
       - '`GET /productos`, `POST /pedidos` (201 y `Location`) y `GET /pedidos/:id`.'
       - 'No quedan: 409 `sin_existencias`. No existe: 404 `no_existe`. Datos malos, o un producto repetido: 400. Otro fallo: 500 sin detalles.'
       - 'Los errores son `{ error: { codigo, mensaje } }`.'
+    servidor:
+      - titulo: 'De tus errores a HTTP'
+        archivo: src/app.js
+        reto: true
+        texto: 'En el manejador final, mira la clase con `instanceof`: `SinExistencias` es 409 y `NoExiste`, 404. Lo que no reconozcas, 500 y a la consola. En este archivo no puede aparecer la palabra `pg`.'
+      - titulo: 'Las tres rutas'
+        archivo: src/app.js
+        reto: true
+        texto: 'Valida con `z.strictObject` y rechaza los productos repetidos con `refine`: compara el tamaño de un `Set` con el de la lista. Después, cada ruta llama a una función de `almacen` y responde.'
     repasa: ['14-1', '14-3', '12-7']
     pistas:
       - 'Un solo manejador de errores al final, con `instanceof`.'
@@ -39,7 +79,32 @@ pasos:
     haz:
       - '`abrirMongo(url, { ahora })`, en `src/mongo.js`, con las mismas funciones. Lo que devuelven tiene que ser **idéntico**: `id` y no `_id`, y `cuando` como texto.'
       - 'No toques `src/app.js`.'
-    repasa: ['25-3', '25-9', '31-8']
+    servidor:
+      - titulo: 'De documento a pedido'
+        archivo: src/mongo.js
+        texto: 'MongoDB llama `_id` a lo que tu contrato llama `id`, y guarda fechas de verdad. Dos funciones traducen, una en cada sentido, y nadie más se entera.'
+        codigo: |
+          const fuera = ({ _id, ...resto }) => ({ id: _id, ...resto });
+          const aDocumento = ({ id, cuando, ...resto }) => ({ _id: id, ...resto, cuando: new Date(cuando) });
+      - titulo: 'La transacción'
+        archivo: src/mongo.js
+        texto: 'Si dos chocan, MongoDB corta una, y `withTransaction` la repite entera. Por eso la función no debe hacer nada que no se pueda repetir.'
+        codigo: |
+          const transaccion = (hacer) => cliente.withSession((session) => (
+            session.withTransaction(() => hacer(session))));
+      - titulo: 'Restar con condición'
+        archivo: src/mongo.js
+        texto: 'La misma idea que el `UPDATE … WHERE hay >= $2`: el filtro mira y `$inc` resta, en una sola orden. Fíjate en `{ session }`: sin él, esta resta quedaría fuera de la transacción.'
+        codigo: |
+          const p = await productos.findOneAndUpdate(
+            { _id: l.producto, hay: { $gte: l.cantidad } },
+            { $inc: { hay: -l.cantidad } }, { session },
+          );
+      - titulo: 'El resto'
+        archivo: src/mongo.js
+        reto: true
+        texto: 'Completa `abrirMongo` con las mismas funciones que la de PostgreSQL. Aquí el pedido se guarda entero con un `insertOne`. Ejecuta las comprobaciones del paso 1 contra este archivo: son las mismas.'
+    repasa: ['23-9', '23-10', '31-12']
     pistas:
       - 'El gemelo de `WHERE hay >= $2`: `findOneAndUpdate({ _id, hay: { $gte: n } }, { $inc: { hay: -n } }, { session })`.'
       - '`cliente.withSession((session) => session.withTransaction(async () => …))`. Pasa `{ session }` a **cada** operación: la que lo olvide queda fuera.'
@@ -52,7 +117,28 @@ pasos:
       - '`pedidosDe(cliente, { cuantos, despues })`: primero el más nuevo. `despues` es el `id` del último que viste.'
       - '`cancelar(id)`: devuelve el pedido con `estado: "cancelado"` y repone las unidades, una sola vez aunque llegue cuatro veces.'
       - '`GET /pedidos?cliente=ana&cuantos=10&despues=…` (de 1 a 50) y `DELETE /pedidos/:id`.'
-    repasa: ['23-12', '25-5', '25-6']
+    servidor:
+      - titulo: 'La página siguiente, en SQL'
+        archivo: src/postgres.js
+        texto: 'Una pareja comparada con otra. La subconsulta busca dónde estaba el último que viste.'
+        codigo: |
+          // Dentro de la consulta de pedidosDe
+          AND ($2::text IS NULL OR (p.cuando, p.id) < (
+            SELECT cuando, id FROM pedidos WHERE id = $2 AND cliente = $1))
+      - titulo: 'Y en MongoDB'
+        archivo: src/mongo.js
+        texto: 'No sabe comparar parejas, así que se dice con palabras: más viejo, o de la misma hora y con un `_id` menor.'
+        codigo: |
+          filtro.$or = [{ cuando: { $lt: p.cuando } }, { cuando: p.cuando, _id: { $lt: p._id } }];
+      - titulo: 'Cancelar una sola vez'
+        archivo: src/postgres.js
+        reto: true
+        texto: 'En los dos almacenes: cambia el estado **solo si** era `hecho`. Si no cambió nada, no repongas. Si cambió, suma las unidades de cada línea, en la misma transacción. Después, devuelve el pedido, o lanza `NoExiste`.'
+      - titulo: 'Las rutas nuevas'
+        archivo: src/app.js
+        reto: true
+        texto: '`GET /pedidos` con `cliente`, `cuantos` (de 1 a 50) y `despues`, y `DELETE /pedidos/:id`. Es la única vez que tocas este archivo en el paso, y sirve para las dos bases.'
+    repasa: ['23-12', '23-11', '23-7']
     pistas:
       - 'Cancela con condición: solo si `estado` es `hecho`. Si no cambió nada, no repongas.'
       - 'Dos pedidos pueden ser del mismo milisegundo. Por eso el `id` va en el orden.'
@@ -65,7 +151,26 @@ pasos:
     haz:
       - '`ventas({ desde, hasta })`: `[{ producto, unidades, total }]`, de más dinero a menos. `hasta` no se incluye, y los cancelados no cuentan.'
       - '`GET /ventas?desde=2026-03-01&hasta=2026-04-01`.'
-    repasa: ['23-9', '25-8', '31-11']
+    servidor:
+      - titulo: 'Una cadena de etapas'
+        archivo: src/mongo.js
+        texto: 'Cada etapa recibe lo que deja la anterior: filtra pedidos, saca cada línea a su propio documento, agrupa por producto, ordena y da forma. El filtro, primero: así lo demás trabaja con menos.'
+        codigo: |
+          ventas: ({ desde, hasta }) => pedidos.aggregate([
+            { $match: { estado: 'hecho', cuando: { $gte: new Date(desde), $lt: new Date(hasta) } } },
+            { $unwind: '$lineas' },
+            { $group: {
+              _id: '$lineas.producto', unidades: { $sum: '$lineas.cantidad' },
+              total: { $sum: { $multiply: ['$lineas.cantidad', '$lineas.precio'] } },
+            } },
+            { $sort: { total: -1, _id: 1 } },
+            { $project: { _id: 0, producto: '$_id', unidades: 1, total: 1 } },
+          ]).toArray(),
+      - titulo: 'Lo mismo, en SQL'
+        archivo: src/postgres.js
+        reto: true
+        texto: 'Une `lineas` con `pedidos`, filtra por estado y fechas, agrupa por producto y suma. Convierte las sumas con `::int`. El orden: `total DESC` y, si empatan, por producto.'
+    repasa: ['39-2', '23-9', '31-11']
     pistas:
       - 'En PostgreSQL, `sum` devuelve un número grande que `pg` da como texto. `::int` lo arregla.'
       - 'En MongoDB: `$match`, `$unwind: "$lineas"`, `$group`, `$sort`, `$project`. El `$match`, primero.'
@@ -77,13 +182,41 @@ pasos:
     haz:
       - 'En los dos almacenes: `todos()`, un generador asíncrono que da los pedidos sin tenerlos todos en memoria, y `guarda(pedido)`, que lo guarda tal cual o pone al día el que ya está.'
       - '`mudar(de, a)`, en `src/mudar.js`: copia pedidos y productos, y devuelve `{ pedidos }`. Vale en los dos sentidos.'
-    repasa: ['7-8', '25-4', '24-6']
+    servidor:
+      - titulo: 'Recorrerlos sin cargarlos'
+        archivo: src/postgres.js
+        texto: 'Un generador que pide de cien en cien, siguiendo por el último `id`. `yield*` entrega las cien una a una.'
+        codigo: |
+          for (let ultimo = ''; ;) {
+            const { rows } = await pool.query(`${PEDIDO} WHERE p.id > $1 ORDER BY p.id LIMIT 100`, [ultimo]);
+            yield* rows.map(aPedido);
+            if (rows.length < 100) return;
+            ultimo = rows.at(-1).id;
+          }
+      - titulo: 'Guardar, o poner al día'
+        archivo: src/postgres.js
+        reto: true
+        texto: 'Escribe `guarda(pedido)` en los dos. En PostgreSQL: intenta el `UPDATE` del estado y, si no cambió nada, insértalo. En MongoDB, `updateOne` con `$set`, `$setOnInsert` y `upsert: true`.'
+      - titulo: 'La mudanza'
+        archivo: src/mudar.js
+        reto: true
+        texto: 'Con esas dos funciones cabe en seis líneas: prepara el destino, recorre `de.todos()` con `for await` y guarda cada uno. Al final, los productos. No nombres ninguna base: tiene que valer en los dos sentidos.'
+    repasa: ['6-9', '38-8', '24-6']
     pistas:
       - 'En PostgreSQL, de cien en cien: `WHERE id > $1 ORDER BY id LIMIT 100`. En MongoDB, el cursor ya se recorre con `for await`.'
       - 'En MongoDB, `updateOne({ _id }, { $set: { estado }, $setOnInsert: resto }, { upsert: true })`.'
       - 'Los productos, al final: son lo que más cambia mientras copias.'
     bien: 'Los `id` viajan con sus pedidos porque no los puso ninguna base. Los enlaces de tus clientes siguen valiendo.'
+reto:
+  titulo: 'Un tercer almacén, con SQLite'
+  cuenta: 'Alguien quiere tu tienda en un solo equipo, sin instalar ninguna base de datos. Si el contrato está bien hecho, no hay que tocar ni una línea de la API: solo escribir otro almacén.'
+  pide:
+    - '`abrirSqlite(ruta, { ahora })`, en `src/sqlite.js`, con lo que ya trae Node: `node:sqlite`. La ruta `:memory:` es una base que vive en la memoria.'
+    - 'Cumple el mismo contrato que los otros dos, entero: vender, listar, cancelar, sumar las ventas, `todos` y `guarda`.'
+    - 'Los errores son los de `src/errores.js`, y las fechas salen como en los otros.'
+    - '`mudar()` lleva los datos desde él y hacia él, sin cambiar `src/mudar.js`.'
+    - 'La API de siempre funciona encima.'
 ideas:
-  - 'Un tercer almacén con `node:sqlite`. Las comprobaciones ya las tienes.'
+  - 'Las ventas mes a mes, con las mismas cuentas en todas las bases.'
   - 'Escribe en las dos bases a la vez durante unos días y compara lo que responden: así se cambia de base sin parar.'
   - 'Mide lo que tarda cada una en `pedidosDe` y en `ventas` con cien mil pedidos.'

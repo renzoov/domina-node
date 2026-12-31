@@ -182,5 +182,373 @@
    "archivo": "/capturas/panel-de-gastos-paso-6-1.jpg",
    "texto": "Al terminar este paso: los seis últimos meses"
   }
+ ],
+ "acortador-de-enlaces/1": [
+  {
+   "archivo": "/capturas/acortador-de-enlaces-paso-1-1.jpg",
+   "texto": "Al terminar este paso: el primer enlace corto"
+  }
+ ],
+ "acortador-de-enlaces/2": [
+  {
+   "archivo": "/capturas/acortador-de-enlaces-paso-2-1.jpg",
+   "texto": "Al terminar este paso: con el nombre que tú elijas"
+  }
+ ],
+ "acortador-de-enlaces/6": [
+  {
+   "archivo": "/capturas/acortador-de-enlaces-paso-6-1.jpg",
+   "texto": "Al terminar este paso: quien va muy rápido, espera"
+  }
+ ],
+ "chat-en-tiempo-real/1": [
+  {
+   "archivo": "/capturas/chat-en-tiempo-real-paso-1-1.jpg",
+   "texto": "Al terminar este paso: los mensajes llegan, todavía sin nombre"
+  }
+ ],
+ "chat-en-tiempo-real/2": [
+  {
+   "archivo": "/capturas/chat-en-tiempo-real-paso-2-1.jpg",
+   "texto": "Al terminar este paso: cada mensaje con su nombre, y quién está en línea"
+  }
+ ],
+ "chat-en-tiempo-real/5": [
+  {
+   "archivo": "/capturas/chat-en-tiempo-real-paso-5-1.jpg",
+   "texto": "Al terminar este paso: al recargar, la conversación sigue ahí"
+  }
+ ],
+ "cola-de-correos/1": [
+  {
+   "archivo": "/capturas/cola-de-correos-paso-1-1.jpg",
+   "texto": "Al terminar este paso: cien correos apuntados al momento"
+  }
+ ],
+ "api-de-reservas": [
+  {
+   "archivo": "/capturas/api-de-reservas-1.jpg",
+   "texto": "Elegir hora y ver qué mesas quedan"
+  },
+  {
+   "archivo": "/capturas/api-de-reservas-2.jpg",
+   "texto": "La sala ve todas las reservas"
+  }
+ ],
+ "api-de-reservas/1": [
+  {
+   "archivo": "/capturas/api-de-reservas-paso-1-1.jpg",
+   "texto": "Al terminar este paso: las mesas libres, todavía sin poder reservar"
+  }
+ ],
+ "api-de-reservas/2": [
+  {
+   "archivo": "/capturas/api-de-reservas-paso-2-1.jpg",
+   "texto": "Al terminar este paso: la mesa 1 ya es de Ana"
+  }
+ ],
+ "api-de-reservas/4": [
+  {
+   "archivo": "/capturas/api-de-reservas-paso-4-1.jpg",
+   "texto": "Al terminar este paso: cada persona ve las suyas, y las cancela"
+  }
+ ],
+ "recetario-con-comentarios": [
+  {
+   "archivo": "/capturas/recetario-con-comentarios-1.jpg",
+   "texto": "La portada del recetario"
+  },
+  {
+   "archivo": "/capturas/recetario-con-comentarios-2.jpg",
+   "texto": "Una receta, para las raciones que tú digas"
+  }
+ ],
+ "recetario-con-comentarios/1": [
+  {
+   "archivo": "/capturas/recetario-con-comentarios-paso-1-1.jpg",
+   "texto": "Al terminar este paso: una receta"
+  }
+ ],
+ "recetario-con-comentarios/3": [
+  {
+   "archivo": "/capturas/recetario-con-comentarios-paso-3-1.jpg",
+   "texto": "Al terminar este paso: los comentarios, con sus estrellas"
+  }
+ ],
+ "recetario-con-comentarios/4": [
+  {
+   "archivo": "/capturas/recetario-con-comentarios-paso-4-1.jpg",
+   "texto": "Al terminar este paso: qué puedes cocinar con lo que tienes"
+  }
+ ],
+ "recetario-con-comentarios/5": [
+  {
+   "archivo": "/capturas/recetario-con-comentarios-paso-5-1.jpg",
+   "texto": "Al terminar este paso: la portada, con los últimos comentarios"
+  }
+ ],
+ "plataforma-de-cursos": [
+  {
+   "archivo": "/capturas/plataforma-de-cursos-1.jpg",
+   "texto": "Un curso, con lo que lleva Ana y una lección abierta"
+  }
+ ],
+ "plataforma-de-cursos/1": [
+  {
+   "archivo": "/capturas/plataforma-de-cursos-paso-1-1.jpg",
+   "texto": "Al terminar este paso: el primer curso y sus lecciones"
+  }
+ ],
+ "plataforma-de-cursos/3": [
+  {
+   "archivo": "/capturas/plataforma-de-cursos-paso-3-1.jpg",
+   "texto": "Al terminar este paso: apuntada, y con una lección vista"
+  }
+ ],
+ "plataforma-de-cursos/4": [
+  {
+   "archivo": "/capturas/plataforma-de-cursos-paso-4-1.jpg",
+   "texto": "Al terminar este paso: el catálogo, y quién no ha empezado"
+  }
+ ],
+ "citas-de-una-clinica": [
+  {
+   "archivo": "/capturas/citas-de-una-clinica-1.jpg",
+   "texto": "La agenda de un día"
+  },
+  {
+   "archivo": "/capturas/citas-de-una-clinica-2.jpg",
+   "texto": "Los números del mes, y quién falta"
+  }
+ ],
+ "citas-de-una-clinica/1": [
+  {
+   "archivo": "/capturas/citas-de-una-clinica-paso-1-1.jpg",
+   "texto": "Al terminar este paso: la agenda ya se abre"
+  }
+ ],
+ "citas-de-una-clinica/3": [
+  {
+   "archivo": "/capturas/citas-de-una-clinica-paso-3-1.jpg",
+   "texto": "Al terminar este paso: dar una cita en un hueco libre"
+  }
+ ],
+ "citas-de-una-clinica/4": [
+  {
+   "archivo": "/capturas/citas-de-una-clinica-paso-4-1.jpg",
+   "texto": "Al terminar este paso: cada cita cuenta lo que le pasó"
+  }
+ ],
+ "citas-de-una-clinica/5": [
+  {
+   "archivo": "/capturas/citas-de-una-clinica-paso-5-1.jpg",
+   "texto": "Al terminar este paso: los números, contados por la base"
+  }
+ ],
+ "gestor-de-proyectos-y-tareas": [
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-1.jpg",
+   "texto": "El tablero del equipo"
+  },
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-2.jpg",
+   "texto": "Una tarea, con todo lo que le pasó"
+  }
+ ],
+ "gestor-de-proyectos-y-tareas/2": [
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-paso-2-1.jpg",
+   "texto": "Al terminar este paso: el tablero, con sus tareas"
+  }
+ ],
+ "gestor-de-proyectos-y-tareas/3": [
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-paso-3-1.jpg",
+   "texto": "Al terminar este paso: «Elegir los colores», arrastrada a «En curso»"
+  }
+ ],
+ "gestor-de-proyectos-y-tareas/4": [
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-paso-4-1.jpg",
+   "texto": "Al terminar este paso: título, persona y columna se guardan juntos"
+  }
+ ],
+ "gestor-de-proyectos-y-tareas/5": [
+  {
+   "archivo": "/capturas/gestor-de-proyectos-y-tareas-paso-5-1.jpg",
+   "texto": "Al terminar este paso: la carga de cada persona, y el historial"
+  }
+ ],
+ "reportes-de-ventas": [
+  {
+   "archivo": "/capturas/reportes-de-ventas-1.jpg",
+   "texto": "El reporte de un mes, con su frase y sus gráficos"
+  }
+ ],
+ "reportes-de-ventas/2": [
+  {
+   "archivo": "/capturas/reportes-de-ventas-paso-2-1.jpg",
+   "texto": "Al terminar este paso: la frase y las tablas, todavía sin gráficos"
+  }
+ ],
+ "reportes-de-ventas/3": [
+  {
+   "archivo": "/capturas/reportes-de-ventas-paso-3-1.jpg",
+   "texto": "Al terminar este paso: tus dos gráficos"
+  }
+ ],
+ "foro-de-preguntas": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-1.jpg",
+   "texto": "Las preguntas, con sus votos y sus etiquetas"
+  },
+  {
+   "archivo": "/capturas/foro-de-preguntas-2.jpg",
+   "texto": "Una pregunta, y la respuesta que sirvió"
+  }
+ ],
+ "foro-de-preguntas/1": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-paso-1-1.jpg",
+   "texto": "Al terminar este paso: las preguntas y sus votos, nada más"
+  }
+ ],
+ "foro-de-preguntas/2": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-paso-2-1.jpg",
+   "texto": "Al terminar este paso: de quién es cada una, sus etiquetas y sus respuestas"
+  }
+ ],
+ "foro-de-preguntas/3": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-paso-3-1.jpg",
+   "texto": "Al terminar este paso: Luis ya puede responder"
+  }
+ ],
+ "foro-de-preguntas/4": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-paso-4-1.jpg",
+   "texto": "Al terminar este paso: votar, y aceptar una respuesta"
+  }
+ ],
+ "foro-de-preguntas/5": [
+  {
+   "archivo": "/capturas/foro-de-preguntas-paso-5-1.jpg",
+   "texto": "Al terminar este paso: por etiqueta, y las más votadas primero"
+  }
+ ],
+ "tienda-y-almacen": [
+  {
+   "archivo": "/capturas/tienda-y-almacen-1.jpg",
+   "texto": "La tienda y el almacén, encendidos"
+  },
+  {
+   "archivo": "/capturas/tienda-y-almacen-2.jpg",
+   "texto": "El almacén, apagado: la tienda sigue en pie"
+  }
+ ],
+ "tienda-y-almacen/1": [
+  {
+   "archivo": "/capturas/tienda-y-almacen-paso-1-1.jpg",
+   "texto": "Al terminar este paso: el almacén contesta, todavía sin tienda"
+  }
+ ],
+ "tienda-y-almacen/3": [
+  {
+   "archivo": "/capturas/tienda-y-almacen-paso-3-1.jpg",
+   "texto": "Al terminar este paso: la tienda pregunta al almacén"
+  }
+ ],
+ "tienda-y-almacen/4": [
+  {
+   "archivo": "/capturas/tienda-y-almacen-paso-4-1.jpg",
+   "texto": "Al terminar este paso: comprar, y qué pasa si falla el cobro"
+  }
+ ],
+ "tienda-y-almacen/5": [
+  {
+   "archivo": "/capturas/tienda-y-almacen-paso-5-1.jpg",
+   "texto": "Al terminar este paso: sin almacén, la tienda enseña su copia"
+  }
+ ],
+ "inventario-de-una-tienda": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-1.jpg",
+   "texto": "La caja, con una venta hecha"
+  },
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-2.jpg",
+   "texto": "Qué hay que reponer, y lo más vendido"
+  }
+ ],
+ "inventario-de-una-tienda/1": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-paso-1-1.jpg",
+   "texto": "Al terminar este paso: los productos y su precio, sin existencias"
+  }
+ ],
+ "inventario-de-una-tienda/2": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-paso-2-1.jpg",
+   "texto": "Al terminar este paso: llega mercancía y se suma"
+  }
+ ],
+ "inventario-de-una-tienda/3": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-paso-3-1.jpg",
+   "texto": "Al terminar este paso: una venta, toda o nada"
+  }
+ ],
+ "inventario-de-una-tienda/4": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-paso-4-1.jpg",
+   "texto": "Al terminar este paso: devolver parte de una venta"
+  }
+ ],
+ "inventario-de-una-tienda/5": [
+  {
+   "archivo": "/capturas/inventario-de-una-tienda-paso-5-1.jpg",
+   "texto": "Al terminar este paso: la historia de cada producto"
+  }
+ ],
+ "biblioteca-con-prestamos": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-1.jpg",
+   "texto": "La estantería, y los libros de Ana"
+  },
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-2.jpg",
+   "texto": "Un libro que va tarde, y Ana en la cola"
+  }
+ ],
+ "biblioteca-con-prestamos/1": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-paso-1-1.jpg",
+   "texto": "Al terminar este paso: los libros y sus ejemplares"
+  }
+ ],
+ "biblioteca-con-prestamos/2": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-paso-2-1.jpg",
+   "texto": "Al terminar este paso: prestar y devolver"
+  }
+ ],
+ "biblioteca-con-prestamos/3": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-paso-3-1.jpg",
+   "texto": "Al terminar este paso: buscar, y los dos informes"
+  }
+ ],
+ "biblioteca-con-prestamos/4": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-paso-4-1.jpg",
+   "texto": "Al terminar este paso: renovar, y el historial de cada persona"
+  }
+ ],
+ "biblioteca-con-prestamos/5": [
+  {
+   "archivo": "/capturas/biblioteca-con-prestamos-paso-5-1.jpg",
+   "texto": "Al terminar este paso: Ana espera el que tiene Luis"
+  }
  ]
 }

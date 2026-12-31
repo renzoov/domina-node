@@ -7,7 +7,10 @@ const USO = 'Uso: node src/cli.js <carpeta> [--por tipo|fecha] [--hazlo]';
 function leerOrden() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { por: { type: 'string', default: 'tipo' }, hazlo: { type: 'boolean', default: false } },
+    options: {
+      por: { type: 'string', default: 'tipo' },
+      hazlo: { type: 'boolean', default: false },
+    },
   });
   if (positionals.length !== 1) throw new Error('Dime una carpeta');
   if (!['tipo', 'fecha'].includes(values.por)) throw new Error(`No sé ordenar por «${values.por}»`);

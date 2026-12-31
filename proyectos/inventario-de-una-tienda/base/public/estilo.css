@@ -1,0 +1,46 @@
+@import "letra/barlow-condensed.css";
+:root { --azul: #1d3fc4; --tinta: #141a33; --rojo: #d2122e; --gris: #525a78; --linea: #d3d9ea; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #e8ecf7; color: var(--tinta); font: 17px/1.5 system-ui, sans-serif; }
+h1, h2, .marca, .precio, .total { font-family: "Barlow Condensed", sans-serif; font-weight: 800; line-height: 1; }
+header { display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; justify-content: space-between; padding: 14px clamp(16px, 4vw, 48px); background: var(--azul); color: #fff; }
+.marca { font-size: 38px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 30px; align-items: start; padding: 28px clamp(16px, 4vw, 48px); }
+h1 { margin: 0 0 18px; font-size: 42px; }
+h2 { margin: 0 0 12px; font-size: 29px; }
+#estante { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 14px; }
+.producto { display: grid; background: #fff; border-radius: 5px; overflow: hidden; }
+.producto > button { display: grid; gap: 3px; padding: 14px 14px 10px; border: 0; border-radius: 0; background: none; color: inherit; text-align: left; }
+.producto > button:hover { background: #f3f6ff; }
+.producto > button:disabled { background: none; opacity: .45; }
+.producto b { font-size: 17px; line-height: 1.25; }
+.precio { color: var(--rojo); font-size: 45px; }
+.pie { display: flex; justify-content: space-between; align-items: center; padding: 6px 6px 6px 14px; border-top: 1px solid var(--linea); font-size: 15px; }
+.poco { color: var(--rojo); font-weight: 700; }
+button { padding: 10px 16px; border: 0; border-radius: 5px; background: var(--azul); color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #15309b; }
+button:disabled { opacity: .5; cursor: default; }
+.suave { padding: 5px 10px; background: #e8ecf7; color: var(--azul); font-size: 15px; }
+.suave:hover { background: #d5ddf5; }
+:focus-visible { outline: 3px solid #ff9d00; outline-offset: 2px; }
+#ticket { position: sticky; top: 18px; padding: 24px 20px 30px; background: #fff; font: 15px/1.5 ui-monospace, Consolas, monospace; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), 95% 100%, 90% calc(100% - 9px), 85% 100%, 80% calc(100% - 9px), 75% 100%, 70% calc(100% - 9px), 65% 100%, 60% calc(100% - 9px), 55% 100%, 50% calc(100% - 9px), 45% 100%, 40% calc(100% - 9px), 35% 100%, 30% calc(100% - 9px), 25% 100%, 20% calc(100% - 9px), 15% 100%, 10% calc(100% - 9px), 5% 100%, 0 calc(100% - 9px)); }
+#ticket h2 { padding-bottom: 12px; border-bottom: 2px dashed var(--linea); }
+#ticket > button { width: 100%; margin-top: 14px; }
+.linea { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 7px 0; }
+.linea .suave { justify-self: end; grid-column: 2; }
+.total { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 14px; border-top: 2px dashed var(--linea); font-size: 34px; }
+.informes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; padding: 34px clamp(16px, 4vw, 48px) 60px; background: #fff; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: right; font-variant-numeric: tabular-nums; }
+th { color: var(--gris); font-size: 15px; }
+th:first-child, td:first-child { text-align: left; }
+dialog { width: min(440px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 8px; color: inherit; }
+dialog::backdrop { background: #141a33a8; }
+dialog form { display: flex; gap: 10px; align-items: end; margin: 14px 0; }
+dialog label { flex: 1; font-weight: 600; }
+input { width: 100%; padding: 9px 11px; border: 2px solid var(--linea); border-radius: 5px; font: inherit; }
+.falta { padding: 12px 16px; border: 2px dashed #8f9cc7; border-radius: 5px; color: var(--gris); }
+#aviso { position: fixed; right: 16px; bottom: 16px; left: 16px; display: grid; justify-items: center; pointer-events: none; }
+#aviso p { margin: 0; padding: 13px 20px; border-radius: 5px; background: var(--tinta); color: #fff; }
+#aviso .mal { background: #ab0d24; }
+@media (max-width: 860px) { main, .informes { grid-template-columns: minmax(0, 1fr); } #ticket { position: static; } }

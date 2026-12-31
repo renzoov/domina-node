@@ -11,6 +11,31 @@ pasos:
       - '`pedidos({ clienteId, cuantos })`: `[{ id, cliente, creado, total, lineas: [{ producto, cantidad }] }]`, primero el último. `cliente` es el nombre, `creado` un texto ISO, y las líneas van por nombre. Veinte pedidos si no se dice.'
       - '`crear({ clienteId, lineas: [{ productoId, cantidad }] })`: guarda el pedido con el precio que tiene hoy cada producto, y devuelve el `id`. Todo o nada.'
       - '`mirar(sql)` recibe el texto de cada consulta. Dos como mucho para la lista.'
+    servidor:
+      - titulo: 'Las líneas de cada pedido'
+        archivo: src/con-sql.js
+        texto: '`LATERAL` deja que esta subconsulta use el pedido de la fila de fuera. Por cada pedido devuelve una sola fila, con el total y la lista. Así, un pedido con diez líneas no sale diez veces.'
+        codigo: |
+          // Dentro de la consulta de pedidos
+          CROSS JOIN LATERAL (
+            SELECT coalesce(sum(l.cantidad * l.precio), 0)::int AS total,
+                   coalesce(json_agg(json_build_object('producto', x.nombre, 'cantidad', l.cantidad)
+                     ORDER BY x.nombre), '[]') AS lineas
+            FROM lineas l JOIN productos x ON x.id = l.producto_id WHERE l.pedido_id = p.id) l
+      - titulo: 'Guardar todas de una vez'
+        archivo: src/con-sql.js
+        texto: '`unnest` convierte dos listas en filas, y el `JOIN` pone el precio de hoy. Si un producto no existe, falta su fila: por eso después se cuentan.'
+        codigo: |
+          const { rowCount } = await pide(c, `INSERT INTO lineas (pedido_id, producto_id, cantidad, precio)
+            SELECT $1, x.id, l.cantidad, x.precio
+            FROM unnest($2::int[], $3::int[]) AS l (producto, cantidad)
+            JOIN productos x ON x.id = l.producto`,
+          [id, lineas.map((l) => l.productoId), lineas.map((l) => l.cantidad)]);
+          if (rowCount !== lineas.length) throw new Error('Un producto no existe');
+      - titulo: 'El resto'
+        archivo: src/con-sql.js
+        reto: true
+        texto: 'El filtro por cliente puede faltar: `$1::int IS NULL OR …`. Haz una función `pide` que llame a `mirar` antes de cada consulta. `crear` va en una transacción.'
     repasa: ['23-4', '24-4', '23-7']
     pistas:
       - 'Las líneas, en la misma consulta: `json_agg(json_build_object(…) ORDER BY …)` dentro de un `LATERAL`.'
@@ -23,7 +48,24 @@ pasos:
     haz:
       - '`src/con-kysely.js`, con el mismo contrato.'
       - 'El filtro por cliente se añade solo si hace falta.'
-    repasa: ['24-7', '32-1']
+    servidor:
+      - titulo: 'Una consulta que se reutiliza'
+        archivo: src/con-kysely.js
+        texto: 'Un trozo de consulta es un valor: se guarda en una función y se usa dos veces, para el total y para la lista. Es lo que ganas frente al texto.'
+        codigo: |
+          const lineasDe = (eb) => eb.selectFrom('lineas as l')
+            .innerJoin('productos as x', 'x.id', 'l.producto_id')
+            .whereRef('l.pedido_id', '=', 'p.id');
+
+          // Dentro del select
+          lineasDe(eb).select(sql`coalesce(sum(l.cantidad * l.precio), 0)::int`.as('t')).as('total'),
+          jsonArrayFrom(lineasDe(eb).select(['x.nombre as producto', 'l.cantidad'])
+            .orderBy('x.nombre')).as('lineas'),
+      - titulo: 'Montar el resto'
+        archivo: src/con-kysely.js
+        reto: true
+        texto: 'Une pedidos y clientes, añade el filtro con `$if`, ordena y limita. En `crear`, con `db.transaction().execute(async (tx) => …)`: el pedido, los precios de los productos y las líneas.'
+    repasa: ['25-6', '25-7', '25-8', '32-1']
     pistas:
       - 'Trae un ayudante para las listas: `import { jsonArrayFrom } from "kysely/helpers/postgres"`.'
       - '`.$if(condición, (q) => q.where(…))`.'
@@ -36,6 +78,34 @@ pasos:
     haz:
       - '`src/con-drizzle.js`, con sus tablas y sus relaciones.'
       - '`aPedido(p)`, en `src/forma.js`: del árbol a la forma del contrato.'
+    servidor:
+      - titulo: 'Enseñarle el camino'
+        archivo: src/con-drizzle.js
+        texto: '`one` es «tiene uno» y `many`, «tiene varios». No cambian la base: solo le dicen a Drizzle qué columna une cada tabla.'
+        codigo: |
+          dePedidos: relations(pedidos, ({ one, many }) => ({
+            cliente: one(clientes, { fields: [pedidos.clienteId], references: [clientes.id] }),
+            lineas: many(lineas),
+          })),
+      - titulo: 'Pedir un árbol'
+        archivo: src/con-drizzle.js
+        texto: 'Dices la forma que quieres, y Drizzle escribe las uniones. Mira con `mirar` el SQL que sale: se parece mucho al tuyo del paso 1.'
+        codigo: |
+          with: {
+            cliente: { columns: { nombre: true } },
+            lineas: {
+              columns: { cantidad: true, precio: true },
+              with: { producto: { columns: { nombre: true } } },
+            },
+          },
+      - titulo: 'Del árbol al contrato'
+        archivo: src/forma.js
+        reto: true
+        texto: 'Escribe `aPedido(p)`: el nombre del cliente sube un nivel, la fecha pasa a texto, el total se suma y las líneas se ordenan por producto. La usarán tres herramientas.'
+      - titulo: 'Las tablas y `crear`'
+        archivo: src/con-drizzle.js
+        reto: true
+        texto: 'Declara las cuatro tablas como en el inventario, y termina `con-drizzle.js`. `crear` hace lo mismo que con Kysely.'
     repasa: ['27-3', '27-7', '27-9']
     pistas:
       - 'Importa `aPedido` desde `./forma.js`, y úsala con `filas.map(aPedido)`.'
@@ -47,6 +117,21 @@ pasos:
       - 'El contrato con los modelos ya está hecho y generado, en `src/prisma`. Aquí solo lo usas.'
     haz:
       - '`src/con-prisma.js`, con el mismo contrato y la misma `aPedido`.'
+    servidor:
+      - titulo: 'Las relaciones, por su nombre'
+        archivo: src/con-prisma.js
+        texto: 'El contrato ya las conoce. Cada `include` puede llevar otro dentro, y `select` evita traer lo que no usas.'
+        codigo: |
+          const filas = await db.orm.public.Pedido.select('id', 'creado')
+            .include('cliente', (c) => c.select('nombre'))
+            .include('lineas', (l) => l.select('cantidad', 'precio')
+              .include('producto', (x) => x.select('nombre')))
+            .with((q) => clienteId !== undefined && q.where({ clienteId }))
+            .orderBy((p) => p.id.desc()).limit(cuantos).all();
+      - titulo: 'Abrir y guardar'
+        archivo: src/con-prisma.js
+        reto: true
+        texto: 'Crea la conexión con el contrato, y un `middleware` que llame a `mirar(plan.sql)`. `crear` usa `db.transaction` y, dentro, `tx.orm.public`. Si usas `db` ahí, esa consulta queda fuera de la transacción.'
     repasa: ['26-7', '26-9', '26-5']
     pistas:
       - '`.include("lineas", (l) => l.select("cantidad", "precio").include("producto", …))`.'
@@ -59,6 +144,29 @@ pasos:
       - 'Un aviso: en la versión 1, un `undefined` dentro de `where` **lanza**. Es a propósito.'
     haz:
       - '`src/con-typeorm.js`, con el mismo contrato.'
+    servidor:
+      - titulo: 'Una entidad con dos claves'
+        archivo: src/con-typeorm.js
+        texto: '`Linea` no tiene `id`: la forman el pedido y el producto. Esas dos columnas aparecen dos veces, como datos y como relaciones.'
+        codigo: |
+          const Linea = new EntitySchema({
+            name: 'Linea', tableName: 'lineas',
+            columns: {
+              pedidoId: { type: 'integer', primary: true, name: 'pedido_id' },
+              productoId: { type: 'integer', primary: true, name: 'producto_id' },
+              cantidad: { type: 'integer' }, precio: { type: 'integer' },
+            },
+            relations: {
+              pedido: {
+                type: 'many-to-one', target: 'Pedido', joinColumn: { name: 'pedido_id' }, inverseSide: 'lineas',
+              },
+              producto: { type: 'many-to-one', target: 'Producto', joinColumn: { name: 'producto_id' } },
+            },
+          });
+      - titulo: 'Las otras tres y las funciones'
+        archivo: src/con-typeorm.js
+        reto: true
+        texto: 'Escribe `Cliente`, `Producto` y `Pedido`. En `pedidos`, `find` con `relations`, `select` y `take`. Añade `where` solo si hay `clienteId`, con `...(clienteId !== undefined && { where: … })`.'
     repasa: ['29-3', '29-7', '29-10']
     pistas:
       - '`new EntitySchema({ name: "Pedido", tableName: "pedidos", columns: {…}, relations: { cliente: { type: "many-to-one", target: "Cliente", joinColumn: { name: "cliente_id" } } } })`.'
@@ -74,13 +182,46 @@ pasos:
       - 'En `src/medir.js`, `mide(hacer, { calienta, vueltas, reloj })`: `{ mediana, p95 }` en milisegundos. `reloj()` es `performance.now()` si no se dice.'
       - '`compara(url, { nombre: abrir }, opciones)`: una fila por herramienta, `{ nombre, consultas, igual, sospechoso, mediana, p95 }`, de la más rápida a la más lenta. La primera es la referencia.'
       - 'Si no responde igual, `igual: false` y no se mide. Si hace más consultas que pedidos devuelve, `sospechoso: true`.'
+    servidor:
+      - titulo: 'Medir'
+        archivo: src/medir.js
+        texto: 'Las primeras vueltas no se apuntan. Con los tiempos en orden, la mediana es el del medio. El reloj llega desde fuera, y así se puede comprobar con uno de mentira.'
+        codigo: |
+          export async function mide(hacer, { calienta = 20, vueltas = 200, reloj = () => performance.now() } = {}) {
+            for (let i = 0; i < calienta; i++) await hacer();
+            const tiempos = [];
+            for (let i = 0; i < vueltas; i++) {
+              const t = reloj();
+              await hacer();
+              tiempos.push(reloj() - t);
+            }
+            tiempos.sort((a, b) => a - b);
+            const en = (parte) => tiempos[Math.min(tiempos.length - 1, Math.ceil(tiempos.length * parte) - 1)];
+            return { mediana: en(0.5), p95: en(0.95) };
+          }
+      - titulo: 'Comparar con justicia'
+        archivo: src/medir.js
+        reto: true
+        texto: 'Por cada herramienta: abre contando las consultas, haz una petición que no cuente y otra que sí. Compárala con la primera herramienta. Solo si responde igual, mídela. Cierra siempre, en un `finally`, y ordena por la mediana.'
+      - titulo: '¿Sospechoso?'
+        archivo: src/medir.js
+        reto: true
+        texto: 'Si hizo más consultas que pedidos devolvió, es que hay una por cada fila: el problema N+1 que viste en el foro. Márcalo con `sospechoso: true`.'
     repasa: ['32-2', '38-8']
     pistas:
       - 'Ordena los tiempos. La mediana es el que queda en la mitad; el p95, el de la posición `Math.ceil(n * 0.95) - 1`.'
       - '`isDeepStrictEqual`, de `node:util`, compara dos respuestas enteras.'
       - 'Haz una petición antes de contar: la primera vez, algunas preguntan cosas a la base.'
     bien: 'Ejecuta `npm start` y mira tu tabla. Después escribe un N+1 a propósito y vuelve a mirarla: ahí está la diferencia de verdad.'
+reto:
+  titulo: 'Otra consulta, en las cinco'
+  cuenta: 'Una herramienta no se conoce con una sola consulta. Añade al contrato la más normal de todas, ver un pedido, y fíjate en cuál te cuesta menos.'
+  pide:
+    - 'Las cinco tienen una función más, `pedido(id)`: devuelve ese pedido con la misma forma que en `pedidos()`, o `null` si no existe.'
+    - 'Con dos consultas como mucho, y `mirar` las ve.'
+    - 'Un `id` que no es un número entero, o que falta, también da `null`. Nunca un pedido que nadie pidió.'
+    - 'Lo de antes sigue igual, y `npm start` las compara como siempre.'
 ideas:
-  - 'Añade otra consulta: un pedido por su `id`. ¿Cambia el orden de la tabla?'
+  - 'Una consulta que sume: lo que ha gastado cada cliente, calculado por la base.'
   - 'Mide con diez peticiones a la vez, y no de una en una.'
   - 'Mete MikroORM y Sequelize: el contrato ya lo tienes.'

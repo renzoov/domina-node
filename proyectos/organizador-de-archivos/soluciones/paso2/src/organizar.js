@@ -26,9 +26,15 @@ const FORMAS = {
 
 /** Qué se movería: [{ de: 'playa.JPG', a: 'imagenes/playa.JPG' }]. No toca nada. */
 export async function planear(carpeta, { por = 'tipo' } = {}) {
-  if (!Object.hasOwn(FORMAS, por)) throw new RangeError(`No sé ordenar por «${por}». Vale: ${Object.keys(FORMAS).join(', ')}`);
+  if (!Object.hasOwn(FORMAS, por)) {
+    const valen = Object.keys(FORMAS).join(', ');
+    throw new RangeError(`No sé ordenar por «${por}». Vale: ${valen}`);
+  }
   const entradas = await readdir(carpeta, { withFileTypes: true });
-  const nombres = entradas.filter((e) => e.isFile() && !e.name.startsWith('.')).map((e) => e.name).sort();
+  const nombres = entradas
+    .filter((e) => e.isFile() && !e.name.startsWith('.'))
+    .map((e) => e.name)
+    .sort();
   const plan = [];
   for (const nombre of nombres) {
     plan.push({ de: nombre, a: join(await FORMAS[por](nombre, carpeta), nombre) });

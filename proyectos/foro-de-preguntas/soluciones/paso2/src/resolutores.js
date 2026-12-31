@@ -3,14 +3,18 @@ import { falla } from './errores.js';
 
 // Un id que no es un número no existe: ni se pregunta
 const aId = (t) => (/^\d{1,9}$/.test(t) ? Number(t) : 0);
-const verPregunta = async (db, id) => (await db.query('SELECT * FROM preguntas WHERE id = $1', [aId(id)])).rows[0] ?? null;
+const verPregunta = async (db, id) => {
+  const { rows } = await db.query('SELECT * FROM preguntas WHERE id = $1', [aId(id)]);
+  return rows[0] ?? null;
+};
 
 export const resolvers = {
   Query: {
     pregunta: (_, { id }, { db }) => verPregunta(db, id),
     async preguntas(_, { primeras }, { db }) {
       if (primeras < 1 || primeras > 50) throw falla('DATOS_INCORRECTOS', 'Pide entre 1 y 50');
-      return { nodos: (await db.query('SELECT * FROM preguntas ORDER BY id DESC LIMIT $1', [primeras])).rows };
+      const sql = 'SELECT * FROM preguntas ORDER BY id DESC LIMIT $1';
+      return { nodos: (await db.query(sql, [primeras])).rows };
     },
   },
   Pregunta: {

@@ -6,12 +6,16 @@ import { aPedido } from './forma.js';
 
 export function abrir(url, mirar = () => {}) {
   const espia = { name: 'espia', familyId: 'sql', beforeEncode(plan) { mirar(plan.sql); } };
-  const db = postgres({ contract: contractFromJson(contrato), url, middleware: [espia], verifyContractSignature: false });       // estas tablas no las creó Prisma
+  const db = postgres({
+    contract: contractFromJson(contrato), url, middleware: [espia],
+    verifyContractSignature: false,          // estas tablas no las creó Prisma
+  });
   return {
     async pedidos({ clienteId, cuantos = 20 } = {}) {
       const filas = await db.orm.public.Pedido.select('id', 'creado')
         .include('cliente', (c) => c.select('nombre'))
-        .include('lineas', (l) => l.select('cantidad', 'precio').include('producto', (x) => x.select('nombre')))
+        .include('lineas', (l) => l.select('cantidad', 'precio')
+          .include('producto', (x) => x.select('nombre')))
         .with((q) => clienteId !== undefined && q.where({ clienteId }))
         .orderBy((p) => p.id.desc()).limit(cuantos).all();
       return filas.map(aPedido);

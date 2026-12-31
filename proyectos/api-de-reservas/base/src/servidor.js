@@ -1,4 +1,5 @@
 // Enciende la API en http://localhost:3000. «npm start» pone la dirección de PostgreSQL en DATABASE_URL.
+import express from 'express';
 import pg from 'pg';
 import { crearApp } from './app.js';
 import { migrar } from './migrar.js';
@@ -10,4 +11,5 @@ await estrenar(db).catch((error) => {
   if (error.code !== '42P01') throw error;                 // esa tabla no existe
   console.log('Todavía no hay tablas: se crean en el paso 1.');
 });
-crearApp({ db }).listen(3000, () => console.log('Abre http://localhost:3000/disponibilidad?dia=2030-03-09&hora=21:00&personas=2'));
+// La página de public/ va delante. Tu API no sabe que existe
+express().use(express.static('public')).use(crearApp({ db })).listen(3000, () => console.log('Abre http://localhost:3000'));

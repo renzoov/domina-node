@@ -1,0 +1,11 @@
+import { igual } from './ayuda.mjs';
+import { cuadra, falla, tienda } from './tienda.mjs';
+const T = (cantidad) => [{ sku: 'TAZA', cantidad }], siempre = { desde: '2000-01-01', hasta: '2100-01-01' };
+export default [
+  ['De cada tres, se cobran dos', () => tienda(async (t) => { await t.comprar('TAZA', 20); await t.ponerOferta('TAZA', true); const r = []; for (const n of [1, 2, 3, 5, 7]) r.push((await t.vender(T(n))).total / 890); igual(r, [1, 2, 2, 4, 5], 'Tazas que se cobran al llevar 1, 2, 3, 5 y 7'); })],
+  ['Solo en ese producto, y juntando las líneas repetidas', () => tienda(async (t) => { await t.ponerOferta('TAZA', true); const v = await t.vender([{ sku: 'TAZA', cantidad: 2 }, { sku: 'LIBR', cantidad: 3 }, { sku: 'TAZA', cantidad: 1 }]); igual(v.total, 2 * 890 + 3 * 450); igual(v.lineas.find((l) => l.sku === 'TAZA'), { sku: 'TAZA', cantidad: 3, precio: 890 }); })],
+  ['Se puede quitar, y un producto que no existe es `NoExiste`', () => tienda(async (t) => { await t.ponerOferta('TAZA', true); await t.ponerOferta('TAZA', false); igual((await t.vender(T(3))).total, 2670); await falla(() => t.ponerOferta('NADA', true), 'NoExiste'); })],
+  ['Al devolver, solo la diferencia', () => tienda(async (t, { sql }) => { await t.ponerOferta('TAZA', true); const v = await t.vender(T(3)), da = []; for (let i = 0; i < 3; i++) da.push((await t.devolver(v.id, T(1))).dinero); igual(da, [0, 890, 890], 'Lo que se da por cada una'); const w = await t.vender(T(7)); igual((await t.devolver(w.id, T(3))).dinero, 1780, 'Por tres de siete'); await cuadra(sql); })],
+  ['Cuenta la oferta de aquel día', () => tienda(async (t) => { const sin = await t.vender(T(3)); await t.ponerOferta('TAZA', true); const con = await t.vender(T(3)); await t.ponerOferta('TAZA', false); igual([(await t.devolver(sin.id, T(1))).dinero, (await t.devolver(con.id, T(1))).dinero], [890, 0]); })],
+  ['`masVendidos` suma lo cobrado', () => tienda(async (t) => { await t.ponerOferta('TAZA', true); const v = await t.vender(T(5)); igual(await t.masVendidos(siempre), [{ sku: 'TAZA', unidades: 5, dinero: 3560 }]); await t.devolver(v.id, T(2)); igual(await t.masVendidos(siempre), [{ sku: 'TAZA', unidades: 3, dinero: 1780 }], 'Tras devolver dos'); })],
+];

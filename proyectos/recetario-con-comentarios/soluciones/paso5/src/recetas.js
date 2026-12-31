@@ -30,7 +30,9 @@ export async function para(m, id, raciones) {
   const r = await ver(m, id);
   if (!r) return null;
   const veces = raciones / r.raciones;
-  return { ...r, raciones, ingredientes: r.ingredientes.map((i) => ({ ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 })) };
+  const ingredientes = r.ingredientes.map((i) => (
+    { ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 }));
+  return { ...r, raciones, ingredientes };
 }
 
 /** Cambia una receta, si nadie la cambió desde que leíste la versión que dices. */
@@ -38,7 +40,9 @@ export async function cambiar(m, id, version, cambios) {
   const r = esId(id) ? await m.Receta.findById(id) : null;
   if (!r) throw new NoExiste('Esa receta no existe');
   if (r.__v !== version) throw new Anticuada('Alguien la cambió antes: vuelve a leerla');
-  for (const campo of ['titulo', 'raciones', 'ingredientes', 'pasos']) if (cambios[campo] !== undefined) r[campo] = cambios[campo];
+  for (const campo of ['titulo', 'raciones', 'ingredientes', 'pasos']) {
+    if (cambios[campo] !== undefined) r[campo] = cambios[campo];
+  }
   try {
     await r.save();                                   // comprueba la versión otra vez, en la base
   } catch (error) {
@@ -55,10 +59,11 @@ export async function comentar(m, id, { autor, texto: t, estrellas }) {
     return await m.conexion.transaction(async (session) => {
       const [c] = await m.Comentario.create([{ receta: id, autor, texto: t, estrellas }], { session });
       const quien = await m.Persona.findById(autor).session(session).lean();
+      const nuevo = { nombre: quien?.nombre ?? 'anónimo', texto: c.texto, creado: c.creado };
       // Los tres últimos van también dentro de la receta: es lo que enseña la portada
       const { matchedCount } = await m.Receta.updateOne({ _id: id }, {
         $inc: { cuantos: 1, estrellas },
-        $push: { ultimos: { $each: [{ nombre: quien?.nombre ?? 'anónimo', texto: c.texto, creado: c.creado }], $position: 0, $slice: 3 } },
+        $push: { ultimos: { $each: [nuevo], $position: 0, $slice: 3 } },
       }, { session, timestamps: false });
       if (!matchedCount) throw new NoExiste('Esa receta no existe');
       return { id: texto(c._id), texto: c.texto, estrellas };
@@ -72,7 +77,8 @@ export async function comentar(m, id, { autor, texto: t, estrellas }) {
 /** Los comentarios, primero el último. `despues` es el id del último que viste. */
 export async function comentarios(m, id, { cuantos = 20, despues } = {}) {
   if (!esId(id) || (despues && !esId(despues))) return [];
-  const lista = await m.Comentario.find({ receta: id, ...(despues && { _id: { $lt: despues } }) }).sort({ _id: -1 }).limit(cuantos).populate('autor', 'nombre').lean();
+  const lista = await m.Comentario.find({ receta: id, ...(despues && { _id: { $lt: despues } }) })
+    .sort({ _id: -1 }).limit(cuantos).populate('autor', 'nombre').lean();
   return lista.map((c) => ({ id: texto(c._id), autor: c.autor?.nombre ?? 'anónimo', texto: c.texto, estrellas: c.estrellas }));
 }
 
@@ -80,7 +86,8 @@ export async function comentarios(m, id, { cuantos = 20, despues } = {}) {
 export async function buscar(m, palabras) {
   if (typeof palabras !== 'string' || !palabras.trim()) return [];
   const parecido = { $meta: 'textScore' };
-  const lista = await m.Receta.find({ $text: { $search: palabras } }, { titulo: 1, parecido }).sort({ parecido, _id: 1 }).limit(20).lean();
+  const lista = await m.Receta.find({ $text: { $search: palabras } }, { titulo: 1, parecido })
+    .sort({ parecido, _id: 1 }).limit(20).lean();
   return lista.map((r) => ({ id: texto(r._id), titulo: r.titulo }));
 }
 
@@ -93,7 +100,8 @@ export async function conLoQueTengo(m, tengo, { faltan = 2 } = {}) {
     { $match: { $expr: { $lte: [{ $size: '$falta' }, faltan] } } },
     { $sort: { titulo: 1 } },
   ]);
-  return lista.map((r) => ({ id: texto(r._id), titulo: r.titulo, falta: r.falta.sort() })).sort((a, b) => a.falta.length - b.falta.length);
+  return lista.map((r) => ({ id: texto(r._id), titulo: r.titulo, falta: r.falta.sort() }))
+    .sort((a, b) => a.falta.length - b.falta.length);
 }
 
 /** Las mejores, con sus tres últimos comentarios. Una sola consulta. */

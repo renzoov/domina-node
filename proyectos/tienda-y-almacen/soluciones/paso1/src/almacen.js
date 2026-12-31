@@ -34,5 +34,6 @@ export function crearAlmacen({ existencias }) {
 
 /** Empieza a escuchar. Devuelve el puerto. */
 export const escucha = (servidor, direccion) => new Promise((listo, no) => {
-  servidor.bindAsync(direccion, grpc.ServerCredentials.createInsecure(), (error, puerto) => (error ? no(error) : listo(puerto)));
+  const permisos = grpc.ServerCredentials.createInsecure();
+  servidor.bindAsync(direccion, permisos, (error, puerto) => (error ? no(error) : listo(puerto)));
 });

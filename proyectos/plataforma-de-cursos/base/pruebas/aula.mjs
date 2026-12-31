@@ -10,6 +10,8 @@ const cuando = (d) => JSON.parse(readFileSync(`migrations/app/${d}/migration.jso
 export const migraciones = () => (existsSync('migrations/app') ? readdirSync('migrations/app').sort((a, b) => (cuando(a) < cuando(b) ? -1 : 1)) : []);
 export const migra = async (url, ...a) => { await prisma('db', 'migrate', '--db', url, '--no-advance-ref', ...a); };
 const todas = (url) => migra(url);
+// Aplicar las migraciones es lo más lento: se hace aquí, sin reloj. Si falla, lo dirá cada comprobación
+await conBase(() => {}, todas).catch(() => {});
 /** Una base con tus migraciones aplicadas, dos personas, y tus funciones */
 export const aula = (usa) => conBase(async ({ url, sql }) => {
   const c = await import('../src/cursos.js').catch((e) => { throw new Error(`src/cursos.js: ${e.message}`); }), { abrir } = await import('../src/prisma/db.js'), db = abrir(url);

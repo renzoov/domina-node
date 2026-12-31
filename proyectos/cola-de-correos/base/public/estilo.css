@@ -1,0 +1,28 @@
+/* A la izquierda, la carta. A la derecha, cómo va el envío. */
+@import "letra/young-serif.css";
+:root { color-scheme: light; --tinta: #1d2440; --azul: #2c4bd8; --cielo: #cfe0ff; --verde: #1c7c4a; --rojo: #b3261e; --linea: #b9c6e6; --gris: #505a7a; }
+* { box-sizing: border-box; }
+body { min-height: 100vh; margin: 0; background: var(--cielo); color: var(--tinta); font: 1.05rem/1.5 system-ui, sans-serif; }
+main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; width: min(100% - 2.5rem, 68rem); min-height: 100vh; margin: 0 auto; padding: 2.5rem 0; }
+h1 { margin: 0 0 .4rem; font: 400 clamp(2rem, 4.5vw, 3rem)/1.1 "Young Serif", Georgia, serif; }
+form { display: grid; gap: 1.1rem; padding: clamp(1.5rem, 4vw, 2.6rem); border-radius: 6px; background: #fff; box-shadow: 0 0 0 12px #fff, 0 0 0 12px #fff; outline: 12px solid; outline-color: #fff; border: 10px solid; border-image: repeating-linear-gradient(135deg, var(--rojo) 0 16px, #fff 16px 32px, var(--azul) 32px 48px, #fff 48px 64px) 10; }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input, textarea { width: 100%; padding: .7rem .85rem; border: 1px solid #7583ab; border-radius: 6px; background: #fff; color: inherit; font: 400 1.05rem/1.5 system-ui, sans-serif; resize: vertical; }
+button { min-height: 3rem; padding: 0 1.6rem; border: 0; border-radius: 6px; background: var(--azul); color: #fff; font: 600 1.05rem system-ui, sans-serif; cursor: pointer; }
+button:hover { background: var(--tinta); }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+#dice { min-height: 3em; margin: 0; font-size: 1.2rem; }
+.grande { margin: .5rem 0 1.2rem; color: var(--gris); font-size: 1.6rem; }
+.grande b { color: var(--tinta); font: 400 clamp(4.5rem, 12vw, 8rem)/1 "Young Serif", Georgia, serif; font-variant-numeric: tabular-nums; }
+.barra { display: flex; gap: 2px; height: 1.1rem; overflow: hidden; border-radius: 1rem; background: #fff; }
+.barra i { width: 0; transition: width .4s; }
+#b-enviados { background: var(--verde); }
+#b-fallidos { background: var(--rojo); }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.4rem 0; }
+dl div { padding-top: .7rem; border-top: 4px solid #fff; }
+.enviados { border-color: var(--verde); }
+.fallidos { border-color: var(--rojo); }
+dt { color: var(--gris); }
+dd { margin: 0; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .barra i { transition: none; } }

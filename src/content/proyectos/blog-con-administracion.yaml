@@ -729,7 +729,16 @@ pasos:
       - '`rateLimit({ windowMs: 60_000, limit: 5 })`, delante de esa ruta y de ninguna otra.'
       - 'Un artículo en borrador tampoco acepta comentarios: usa la misma comprobación en las dos rutas.'
     bien: 'Es un blog completo, y aguanta lo que le echen. Prueba a comentar `<script>alert(1)</script>`.'
+reto:
+  titulo: 'Un canal RSS'
+  cuenta: 'Hay gente que no visita veinte blogs: abre un lector y mira qué hay de nuevo en todos. Para estar ahí, el tuyo tiene que publicar una lista en XML, en un formato llamado RSS 2.0.'
+  pide:
+    - '`/rss.xml` responde con un canal RSS 2.0, con el tipo `application/rss+xml`.'
+    - 'Un `<item>` por cada artículo publicado, primero el más nuevo, con `<title>`, `<link>`, `<guid>`, `<description>` y `<pubDate>`. Los borradores no salen.'
+    - 'Los enlaces van enteros, con `http://` y el nombre del servidor. La fecha se escribe como en `Mon, 09 Mar 2026 12:00:00 GMT`.'
+    - 'Un título con `<`, `&` o comillas no rompe el XML.'
+    - 'Todas las páginas lo anuncian en su cabecera con `<link rel="alternate" type="application/rss+xml" href="/rss.xml">`: así lo encuentran los lectores.'
 ideas:
   - 'Escribe en Markdown, con el paquete `marked`. Ojo: su salida es HTML, así que tendrás que limpiarla antes de usar `<%- %>`.'
-  - 'Un canal RSS en `/rss.xml`, para quien te lee desde un lector.'
+  - 'Un buscador de artículos, con el índice de texto que ya trae SQLite: FTS5.'
   - 'Guarda las sesiones en SQLite: ahora se pierden cada vez que reinicias.'

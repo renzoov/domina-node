@@ -13,6 +13,37 @@ pasos:
       - 'En `src/recetas.js`: `crear(m, datos)` y `ver(m, id)`, que devuelven `{ id, titulo, autor, raciones, ingredientes, pasos }`. `autor` es el nombre, o `anónimo`.'
       - '`para(m, id, raciones)`: la misma receta con las cantidades calculadas, a dos decimales como mucho. No se guarda.'
       - 'Lo que no existe es `null`, aunque el id sea absurdo.'
+    servidor:
+      - titulo: 'Un ingrediente'
+        archivo: src/modelos.js
+        texto: 'Es otro esquema, porque tiene sus propias reglas. `lowercase` guarda «Arroz» y «arroz» igual. `_id: false`: vive dentro de la receta, y no necesita identidad.'
+        codigo: |
+          const ingrediente = new Schema({
+            nombre: { type: String, required: [true, 'falta el ingrediente'], trim: true, lowercase: true },
+            cantidad: {
+              type: Number, required: [true, 'falta la cantidad'], min: [0.01, 'la cantidad no vale'],
+            },
+            unidad: {
+              type: String, default: 'unidad',
+              enum: { values: ['g', 'ml', 'unidad', 'cucharada'], message: '{VALUE} no es una unidad' },
+            },
+          }, { _id: false });
+      - titulo: 'La receta'
+        archivo: src/modelos.js
+        reto: true
+        texto: 'Siguiendo ese modelo: el autor es `{ type: Schema.Types.ObjectId, ref: "Persona" }`, y `ingredientes` es `[ingrediente]`. Las dos listas validan que no estén vacías. Añade el modelo en `abrir`.'
+      - titulo: 'Lo que enseñas'
+        archivo: src/recetas.js
+        texto: 'Un documento tiene más cosas de las que quieres contar. Esta función decide la forma de la respuesta, y todas pasan por ella. El `?.` es por si la persona ya no existe.'
+        codigo: |
+          const publica = (r) => ({
+            id: texto(r._id), titulo: r.titulo, autor: r.autor?.nombre ?? 'anónimo', raciones: r.raciones,
+            ingredientes: r.ingredientes.map(({ nombre, cantidad, unidad }) => ({ nombre, cantidad, unidad })), pasos: [...r.pasos],
+          });
+      - titulo: 'Guardar, ver y calcular'
+        archivo: src/recetas.js
+        reto: true
+        texto: '`ver`: comprueba el id, busca, trae el nombre con `populate("autor", "nombre")` y pide `lean()`. `crear` guarda y devuelve `ver`. `para` multiplica por `raciones / r.raciones`, y redondea a dos decimales.'
     repasa: ['31-3', '31-4', '31-7', '31-8']
     pistas:
       - 'El ingrediente es otro `Schema`, con `{ _id: false }`: no necesita uno propio.'
@@ -27,6 +58,20 @@ pasos:
       - '`ver` y `crear` devuelven también `version`.'
       - '`cambiar(m, id, version, cambios)`: cambia `titulo`, `raciones`, `ingredientes` y `pasos`, solo los que lleguen, y valida. Devuelve la receta.'
       - 'Exporta dos clases: `Anticuada`, si la versión ya no es esa, y `NoExiste`.'
+    servidor:
+      - titulo: 'Dos miradas a la versión'
+        archivo: src/recetas.js
+        texto: 'La primera avisa pronto. La segunda la hace la base al guardar, por si alguien entró justo en medio.'
+        codigo: |
+          if (r.__v !== version) throw new Anticuada('Alguien la cambió antes: vuelve a leerla');
+          // …copia los cambios, y después
+          try {
+            await r.save();                                   // comprueba la versión otra vez, en la base
+          } catch (error) {
+      - titulo: 'Copiar solo lo permitido'
+        archivo: src/recetas.js
+        reto: true
+        texto: 'Recorre los nombres de los cuatro campos y copia los que lleguen distintos de `undefined`. Así, ni el autor ni la versión se pueden cambiar desde fuera.'
     repasa: ['31-7', '31-4', '31-5']
     pistas:
       - 'En las opciones del esquema, `optimisticConcurrency: true`: así `save()` comprueba la versión siempre, y no solo al tocar listas.'
@@ -43,7 +88,32 @@ pasos:
       - '`comentar(m, id, { autor, texto, estrellas })`. Si repite, lanza `YaComentaste`.'
       - '`comentarios(m, id, { cuantos, despues })`: `[{ id, autor, texto, estrellas }]`, primero el último.'
       - '`ver` devuelve también `comentarios`, cuántos hay, y `media`, con un decimal, o `null` si no hay.'
-    repasa: ['31-8', '31-10', '25-9']
+    servidor:
+      - titulo: 'El comentario'
+        archivo: src/modelos.js
+        reto: true
+        texto: 'Una colección aparte, con la referencia a la receta y a la persona. Las estrellas, con `enum: { values: [1, 2, 3, 4, 5] }`. Y dos índices: el único de la pista, y `{ receta: 1, _id: -1 }` para leerlos en orden.'
+      - titulo: 'Los dos documentos, a la vez'
+        archivo: src/recetas.js
+        texto: 'El interior de la transacción. `$inc` suma en la base, sin leer antes. Si la receta no existe, lanzar deshace también el comentario.'
+        codigo: |
+          const [c] = await m.Comentario.create([{ receta: id, autor, texto: t, estrellas }], { session });
+          // $inc, y no leer y sumar: pueden comentar muchas a la vez
+          const suma = { $inc: { cuantos: 1, estrellas } }, sin = { session, timestamps: false };
+          const { matchedCount } = await m.Receta.updateOne({ _id: id }, suma, sin);
+          if (!matchedCount) throw new NoExiste('Esa receta no existe');
+          return { id: texto(c._id), texto: c.texto, estrellas };
+      - titulo: 'El final de `comentar`'
+        archivo: src/recetas.js
+        reto: true
+        texto: 'Envuelve la transacción en un `try`. Si el error trae `code === 11000`, es que ya comentó: `YaComentaste`. Los demás, lánzalos otra vez.'
+      - titulo: 'Leer por partes'
+        archivo: src/recetas.js
+        texto: 'Los `_id` de MongoDB crecen con el tiempo. «Más viejos que el último que viste» es, sencillamente, un `_id` menor.'
+        codigo: |
+          const lista = await m.Comentario.find({ receta: id, ...(despues && { _id: { $lt: despues } }) })
+            .sort({ _id: -1 }).limit(cuantos).populate('autor', 'nombre').lean();
+    repasa: ['31-8', '31-10', '23-10']
     pistas:
       - 'Uno por persona lo asegura un índice: `comentario.index({ receta: 1, autor: 1 }, { unique: true })`. El error trae `code: 11000`.'
       - '`m.conexion.transaction(async (session) => …)`, y `{ session }` en cada llamada. Con sesión, `create` recibe una **lista**.'
@@ -57,6 +127,21 @@ pasos:
       - '`buscar(m, palabras)`: `[{ id, titulo }]`. Mira en el título y en los ingredientes, y el título pesa más.'
       - '`conLoQueTengo(m, lista, { faltan })`: `[{ id, titulo, falta }]` de las recetas a las que les faltan, como mucho, `faltan` cosas (2 si no se dice). Primero a las que menos les falta; a igualdad, por título.'
       - 'Un índice para los ingredientes.'
+    servidor:
+      - titulo: 'Lo que falta'
+        archivo: src/recetas.js
+        texto: 'La primera etapa usa el índice y descarta casi todo. La segunda resta tu lista a la de la receta. La tercera mira cuántas cosas quedan.'
+        codigo: |
+          const lista = await m.Receta.aggregate([
+            { $match: { 'ingredientes.nombre': { $in: casa } } },                       // usa el índice, y descarta casi todo
+            { $project: { titulo: 1, falta: { $setDifference: ['$ingredientes.nombre', casa] } } },
+            { $match: { $expr: { $lte: [{ $size: '$falta' }, faltan] } } },
+            { $sort: { titulo: 1 } },
+          ]);
+      - titulo: 'Buscar por palabras'
+        archivo: src/recetas.js
+        reto: true
+        texto: 'Crea el índice de texto de la pista. En `buscar`, usa `$text: { $search: palabras }` y ordena por `{ $meta: "textScore" }`. Si no llega un texto con algo dentro, devuelve una lista vacía.'
     repasa: ['31-11', '31-10', '31-6']
     pistas:
       - 'Un índice de texto: `receta.index({ titulo: "text", "ingredientes.nombre": "text" }, { default_language: "spanish", weights: { titulo: 5 } })`. Se consulta con `$text`.'
@@ -72,13 +157,41 @@ pasos:
       - 'En la receta, `ultimos`: los tres últimos, `{ nombre, texto, creado }`. `ver` los devuelve.'
       - '`portada(m, { minimo, cuantas })`: `[{ id, titulo, comentarios, media, ultimos }]` de las recetas con al menos `minimo` comentarios. Por media, después por número de comentarios y después por título. `ultimos` son textos: `Ana: Rico`.'
       - '`borrar(m, id)`: la receta y sus comentarios. `true`, o `false` si no estaba.'
-    repasa: ['31-11', '23-10', '25-6']
+    servidor:
+      - titulo: 'La copia de los tres últimos'
+        archivo: src/recetas.js
+        texto: 'En la misma orden que suma. Cada comentario nuevo entra por delante, y `$slice` tira el cuarto.'
+        codigo: |
+          const nuevo = { nombre: quien?.nombre ?? 'anónimo', texto: c.texto, creado: c.creado };
+          const { matchedCount } = await m.Receta.updateOne({ _id: id }, {
+            $inc: { cuantos: 1, estrellas },
+            $push: { ultimos: { $each: [nuevo], $position: 0, $slice: 3 } },
+          }, { session, timestamps: false });
+      - titulo: 'La portada'
+        archivo: src/recetas.js
+        reto: true
+        texto: 'Un `aggregate` con cinco etapas: `$match` por el mínimo, `$set` para calcular la nota, `$sort` por nota, cuántos y título, `$limit` y `$project`. Redondea la media al final, con tu función `media`.'
+      - titulo: 'Borrar'
+        archivo: src/recetas.js
+        reto: true
+        texto: 'En una transacción: la receta y todos sus comentarios. Devuelve si había receta. No olvides pasar `{ session }` a las dos.'
+    repasa: ['31-11', '31-10', '31-6']
     pistas:
       - '`$push: { ultimos: { $each: [nuevo], $position: 0, $slice: 3 } }`: lo pone el primero y corta la lista en tres.'
       - 'Ordena por la división exacta, y redondea solo al enseñar.'
       - 'La media no está guardada: calcúlala con `$set` y `$divide` antes de `$sort`.'
     bien: 'Es una copia a propósito: escribir cuesta un poco más, y leer, muchísimo menos. Aquí se lee mil veces por cada comentario.'
+reto:
+  titulo: 'La lista de la compra'
+  cuenta: 'El sábado cocinas tres recetas, cada una para un número distinto de personas. En la tienda no quieres leer tres listas: quieres una, con todo sumado.'
+  pide:
+    - '`compra(m, [{ receta, raciones }])`, en `src/recetas.js`, devuelve `[{ nombre, cantidad, unidad }]` en orden alfabético.'
+    - 'Las cantidades van ajustadas a las raciones que pides, y sumadas si el mismo ingrediente está en varias recetas. Sin `raciones`, las de la receta.'
+    - '200 g y 200 ml no se suman: si cambia la unidad, son dos líneas.'
+    - 'Se redondea a dos decimales al final, y no antes de sumar. La misma receta puede estar dos veces.'
+    - 'Si una receta no existe, lanza `NoExiste`. Y pregunta a la base una sola vez, sean tres recetas o treinta.'
+    - 'La ruta es `POST /compra`, y recibe `{ "recetas": [{ "receta": "…", "raciones": 4 }] }`.'
 ideas:
   - 'Si Ana cambia de nombre, los `ultimos` dicen el viejo. ¿Lo arreglas, o lo aceptas?'
   - 'Fotos de cada paso, guardadas fuera de la base.'
-  - 'La lista de la compra de varias recetas, con las cantidades sumadas.'
+  - 'Las recetas favoritas de cada persona, y cuántas veces se ha guardado cada una.'

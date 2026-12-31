@@ -9,6 +9,31 @@ pasos:
     haz:
       - '`aMs(texto)` suma las unidades `d`, `h`, `m`, `s` y `ms`. Admite decimales, mayúsculas, y que haya espacios o no.'
       - 'Lo que no se entienda **entero** lanza un `RangeError` que lo muestre entre comillas: `«1h y pico»`. Lo que no es texto, un `TypeError`.'
+    servidor:
+      - titulo: 'Cuánto vale cada unidad'
+        archivo: src/index.js
+        texto: 'Todo se convierte a milisegundos. El guion bajo de `86_400_000` solo ayuda a leer el número.'
+        codigo: |
+          const UNIDADES = { d: 86_400_000, h: 3_600_000, m: 60_000, s: 1000, ms: 1 };
+      - titulo: 'Dos expresiones'
+        archivo: src/index.js
+        texto: '`PARTE` encuentra cada número con su unidad. `ENTERO` comprueba el texto completo. Hacen falta las dos: `PARTE` sola encontraría el `1h` de `1h y pico` y callaría el resto.'
+        codigo: |
+          const PARTE = /(\d+(?:\.\d+)?)(ms|[dhms])/gi;
+          const ENTERO = /^\s*(?:\d+(?:\.\d+)?(?:ms|[dhms])\s*)+$/i;
+      - titulo: 'Comprobar y sumar'
+        archivo: src/index.js
+        texto: 'El interior de `aMs`. Primero, los dos errores. Después, `matchAll` recorre las partes, y cada una suma lo suyo.'
+        codigo: |
+          if (typeof texto !== 'string') throw new TypeError('La duración debe ser un texto, como 1h 30m');
+          if (!ENTERO.test(texto)) {
+            throw new RangeError(`No entiendo la duración «${texto}». Un ejemplo que vale: 1h 30m`);
+          }
+          let ms = 0;
+          for (const [, numero, unidad] of texto.matchAll(PARTE)) {
+            ms += Number(numero) * UNIDADES[unidad.toLowerCase()];
+          }
+          return Math.round(ms);
     repasa: ['4-8', '3-1']
     pistas:
       - 'Dos expresiones: una comprueba el texto completo, de `^` a `$`; la otra saca cada parte, con `matchAll`.'
@@ -20,6 +45,20 @@ pasos:
     haz:
       - '`aTexto(ms)` va de la unidad mayor a la menor, sin las que valen cero. `0` es `0ms`.'
       - 'Los decimales se redondean. Un número negativo, `NaN` o infinito lanza un `RangeError`.'
+    servidor:
+      - titulo: 'Repartir de mayor a menor'
+        archivo: src/index.js
+        texto: 'Como dar el cambio con las monedas más grandes: cuántos días caben, qué queda, cuántas horas caben… `UNIDADES` ya está en ese orden.'
+        codigo: |
+          for (const [unidad, vale] of Object.entries(UNIDADES)) {
+            const cuantas = Math.floor(queda / vale);
+            queda %= vale;
+            if (cuantas) partes.push(`${cuantas}${unidad}`);
+          }
+      - titulo: 'Completar `aTexto`'
+        archivo: src/index.js
+        reto: true
+        texto: 'Antes del bucle: rechaza con un `RangeError` lo que no sea finito o sea negativo, y guarda en `queda` el número **ya redondeado**. Después: une las partes con un espacio. Si no hay ninguna, es `0ms`.'
     repasa: ['4-8']
     pistas:
       - 'Recorre las unidades de mayor a menor: `Math.floor(queda / vale)` son las que caben, y `queda %= vale`, lo que falta.'
@@ -35,6 +74,17 @@ pasos:
       - 'Añade `description`, `license`, `repository` y `engines.node`.'
       - '`exports` con una sola entrada, y `files` con lo justo.'
       - 'Los paquetes con `@` son privados por defecto: `"publishConfig": { "access": "public" }`.'
+    servidor:
+      - titulo: 'La puerta y la maleta'
+        archivo: package.json
+        texto: 'Dos líneas deciden casi todo. `exports` es la única puerta de entrada. `files` es lo que viaja: `README.md` y `package.json` van siempre, sin decirlo.'
+        codigo: |
+          "exports": "./src/index.js",
+          "files": ["src/index.js"],
+      - titulo: 'El resto de la ficha'
+        archivo: package.json
+        reto: true
+        texto: 'Quita `private`. Pon el `name` con tu usuario, `version` en `1.0.0`, `description`, `license`, `repository` y `engines.node`. Añade `publishConfig` con `access: "public"`. Después, `npm pack --dry-run` enseña lo que se enviaría.'
     repasa: ['3-4', '3-9', '3-3']
     pistas:
       - '`"exports": "./src/index.js"` y `"files": ["src/index.js"]`. `README.md` y `package.json` van siempre.'
@@ -48,6 +98,25 @@ pasos:
       - 'Crea `src/index.d.ts`, con `aMs`, `aTexto` y un comentario en cada una.'
       - 'En `exports`, un objeto con `types` y `default`. `types` va **primero**.'
       - 'Añádelo a `files`.'
+    servidor:
+      - titulo: 'Contar qué recibe y qué devuelve'
+        archivo: src/index.d.ts
+        texto: 'La misma cabecera de la función, con los tipos y sin cuerpo. El editor enseña el comentario al pasar por encima, con su ejemplo.'
+        codigo: |
+          /**
+           * Convierte una duración escrita en milisegundos.
+           * @example aMs('1h 30m') // 5400000
+           * @throws {RangeError} si no se entiende
+           */
+          export function aMs(texto: string): number;
+      - titulo: 'La otra función'
+        archivo: src/index.d.ts
+        reto: true
+        texto: 'Declara `aTexto` igual: recibe un `number` y devuelve un `string`. Con su comentario, un `@example` y cuándo lanza un error.'
+      - titulo: 'Decir dónde están los tipos'
+        archivo: package.json
+        reto: true
+        texto: '`exports` pasa a ser un objeto con dos claves: `types`, que apunta al `.d.ts`, y `default`, al `.js`. En ese orden. Añade el archivo nuevo a `files`: si no viaja, no sirve.'
     repasa: ['3-4', '1-8']
     pistas:
       - 'Se declara sin cuerpo: `export function aMs(texto: string): number;`.'
@@ -60,6 +129,30 @@ pasos:
     haz:
       - 'Completa `test/duracion.test.js`. Debe pasar con tu paquete y con el correcto, y fallar con los cinco defectuosos.'
       - 'No mires el texto exacto de los errores: el README no lo promete. El tipo, `RangeError`, sí.'
+    servidor:
+      - titulo: 'Una lista de casos'
+        archivo: test/duracion.test.js
+        texto: 'Una prueba por cada pareja, y en las dos direcciones. Si una falla, su nombre dice cuál. `5ms` y `5m` van juntas a propósito: es la confusión más fácil.'
+        codigo: |
+          const PARES = [[5, '5ms'], [300_000, '5m'], [5_400_000, '1h 30m'], [93_600_000, '1d 2h']];
+
+          for (const [ms, texto] of PARES) {
+            test(`${texto} son ${ms} ms, y al revés`, () => {
+              assert.equal(aMs(texto), ms);
+              assert.equal(aTexto(ms), texto);
+            });
+          }
+      - titulo: 'Lo que debe fallar'
+        archivo: test/duracion.test.js
+        texto: '`assert.throws` recibe una función, no el resultado: si llamaras a `aMs` directamente, el error saltaría antes de que nadie pudiera comprobarlo.'
+        codigo: |
+          for (const texto of ['', 'hola', '5', '1h y pico']) {
+            test(`rechaza «${texto}»`, () => assert.throws(() => aMs(texto), RangeError));
+          }
+      - titulo: 'Los bordes'
+        archivo: test/duracion.test.js
+        reto: true
+        texto: 'Faltan tres grupos: los decimales, como `1.5h`; el cero de `aTexto`; y los números que `aTexto` debe rechazar: `-1`, `NaN` e `Infinity`. Ejecuta las comprobaciones: dicen qué defecto se te escapa.'
     repasa: ['10-8']
     pistas:
       - 'El nombre de cada comprobación dice qué defecto tiene. Escribe al menos una prueba para cada uno.'
@@ -74,13 +167,54 @@ pasos:
       - '`aTexto(ms, { largo: true })` escribe las palabras, en singular o en plural. También en los tipos y en el README.'
       - 'Versión 1.1.0, y un `CHANGELOG.md` que la explique, con `## 1.1.0` encima de `## 1.0.0`. Añádelo a `files`.'
       - 'Crea `.github/workflows/publicar.yml`: arranca con las etiquetas `v*`, ejecuta `npm test` y, después, `npm publish`. Necesita el permiso `id-token: write`.'
+    servidor:
+      - titulo: 'En palabras'
+        archivo: src/index.js
+        texto: 'Dentro de `aTexto`. Una función decide cómo se escribe cada parte, y el bucle no se entera de cuál de las dos formas toca.'
+        codigo: |
+          const escribe = (n, unidad) => {
+            if (!largo) return `${n}${unidad}`;
+            const [uno, varios] = NOMBRES[unidad];
+            return `${n} ${n === 1 ? uno : varios}`;
+          };
+      - titulo: 'Los nombres y el parámetro'
+        archivo: src/index.js
+        reto: true
+        texto: 'Haz `NOMBRES`, con el singular y el plural de cada unidad. `aTexto` recibe ahora `(ms, { largo = false } = {})`: quien la llamaba con un solo dato no nota nada. Usa `escribe` en el bucle y en el caso del cero.'
+      - titulo: 'Publicar sin claves'
+        archivo: .github/workflows/publicar.yml
+        texto: 'Arranca cuando subes una etiqueta como `v1.1.0`. El permiso `id-token` deja que GitHub demuestre a npm quién es: no hay ninguna clave que robar.'
+        codigo: |
+          on:
+            push:
+              tags: ['v*']
+
+          permissions:
+            contents: read
+            id-token: write        # con esto npm sabe que eres tú, sin guardar ninguna clave
+      - titulo: 'Los pasos del flujo'
+        archivo: .github/workflows/publicar.yml
+        reto: true
+        texto: 'Un trabajo en `ubuntu-latest` con cuatro pasos: `actions/checkout`, `actions/setup-node` con la versión de Node y `registry-url` de npm, `npm test` y `npm publish`. Las pruebas van antes: si fallan, no se publica.'
+      - titulo: 'Contar el cambio'
+        archivo: CHANGELOG.md
+        reto: true
+        texto: 'Sube `version` a `1.1.0`. Escribe el `CHANGELOG.md`, con lo más nuevo arriba, y añádelo a `files`. Actualiza también los tipos y el ejemplo del README.'
     repasa: ['3-5', '3-9']
     pistas:
       - 'El segundo parámetro, con valores por defecto para que nadie tenga que cambiar nada: `aTexto(ms, { largo = false } = {})`.'
       - 'Los nombres, por parejas: `h: ["hora", "horas"]`.'
       - 'En el flujo: `on: push: tags: ["v*"]`, y `permissions` con `contents: read` e `id-token: write`.'
     bien: 'Lo que queda es tuyo. Cambia `tu-usuario` por el de verdad, sube el código a GitHub y crea una cuenta en npm. La primera vez, publica a mano con `npm publish`. Después, en los ajustes del paquete en npmjs.com, añade tu repositorio y `publicar.yml` como *trusted publisher*. Desde entonces, basta con enviar una etiqueta.'
+reto:
+  titulo: 'Tu paquete, también en inglés'
+  cuenta: 'Alguien abre un aviso en tu repositorio: quiere usar `{ largo: true }`, pero su programa está en inglés. Es una versión nueva de verdad, con todo lo que lleva.'
+  pide:
+    - '`aTexto(ms, { largo: true, idioma: ''en'' })` escribe `1 hour 30 minutes`. Los nombres son `day`, `hour`, `minute`, `second` y `millisecond`, y con una `s` si no es uno.'
+    - 'Sin `idioma`, todo sale como antes. Con un idioma que no conoces, un `RangeError` que lo nombra, aunque no se pida `largo`.'
+    - 'Los tipos también lo saben, y solo aceptan `''es''` y `''en''`.'
+    - 'Es algo nuevo que no rompe nada: la versión pasa a 1.2.0, y `CHANGELOG.md` lo cuenta arriba.'
 ideas:
-  - 'Otros idiomas: `{ idioma: "en" }`. Mira antes `Intl.DurationFormat`.'
+  - 'Duraciones con signo: `-5m`, para contar hacia atrás.'
   - 'Una orden de consola con el campo `bin`: `npx @tu-usuario/duracion 90m`.'
-  - 'Úsalo en otro proyecto tuyo durante una semana. Lo que te moleste será la versión 1.2.0.'
+  - 'Úsalo en otro proyecto tuyo durante una semana. Lo que te moleste será la versión 1.3.0.'

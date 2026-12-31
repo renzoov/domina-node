@@ -9,7 +9,10 @@ export async function crearCurso(db, { titulo, lecciones }) {
   const { id } = await db.orm.public.Curso.select('id').create({
     titulo,
     // Prisma no acepta una lista vacía: sin lecciones, no se nombra
-    ...(lecciones.length && { lecciones: (l) => l.create(lecciones.map((x, i) => ({ titulo: x.titulo, texto: x.texto, orden: i + 1 }))) }),
+    ...(lecciones.length && {
+      lecciones: (l) => l.create(lecciones.map((x, i) => (
+        { titulo: x.titulo, texto: x.texto, orden: i + 1 }))),
+    }),
   });
   return verCurso(db, id);
 }

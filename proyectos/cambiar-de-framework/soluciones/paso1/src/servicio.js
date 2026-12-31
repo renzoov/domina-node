@@ -7,8 +7,12 @@ export class ErrorApi extends Error {
 
 const titulo = z.string().trim().min(1).max(100);
 const Nueva = z.strictObject({ titulo, hecha: z.boolean().default(false) });
-const Cambios = z.strictObject({ titulo, hecha: z.boolean() }).partial().refine((c) => Object.keys(c).length > 0, 'Di qué cambia');
-const Lista = z.object({ hecha: z.enum(['true', 'false']).optional(), pagina: z.coerce.number().int().min(1).default(1) });
+const Cambios = z.strictObject({ titulo, hecha: z.boolean() }).partial()
+  .refine((c) => Object.keys(c).length > 0, 'Di qué cambia');
+const Lista = z.object({
+  hecha: z.enum(['true', 'false']).optional(),
+  pagina: z.coerce.number().int().min(1).default(1),
+});
 const POR_PAGINA = 10;
 
 const lee = (esquema, datos) => {
@@ -29,11 +33,13 @@ export function crearServicio() {
     ver,
     listar(consulta) {
       const { hecha, pagina } = lee(Lista, consulta);
-      const todas = [...tareas.values()].filter((t) => hecha === undefined || String(t.hecha) === hecha);
-      return { tareas: todas.slice((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA), total: todas.length, pagina };
+      const vale = (t) => hecha === undefined || String(t.hecha) === hecha;
+      const todas = [...tareas.values()].filter(vale), desde = (pagina - 1) * POR_PAGINA;
+      return { tareas: todas.slice(desde, desde + POR_PAGINA), total: todas.length, pagina };
     },
     crear(datos) {
-      const bien = lee(Nueva, datos), t = { id: ++ultimo, ...bien };     // primero validar: si no, se salta números
+      const bien = lee(Nueva, datos);           // primero validar: si no, se salta números
+      const t = { id: ++ultimo, ...bien };
       tareas.set(String(t.id), t);
       return t;
     },
@@ -45,12 +51,15 @@ export function crearServicio() {
 export const CLAVE = process.env.CLAVE ?? 'secreta';
 /** Leer es libre. Para escribir hace falta la clave */
 export function exigeClave(metodo, clave) {
-  if (!['GET', 'HEAD'].includes(metodo) && clave !== CLAVE) throw new ErrorApi(401, 'sin_clave', 'Falta la clave, o no es esa');
+  if (['GET', 'HEAD'].includes(metodo) || clave === CLAVE) return;
+  throw new ErrorApi(401, 'sin_clave', 'Falta la clave, o no es esa');
 }
 
 /** Cualquier error, convertido en lo que la API promete. */
 export function aRespuesta(error) {
-  if (error instanceof ErrorApi) return [error.estado, { error: { codigo: error.codigo, mensaje: error.message } }];
+  if (error instanceof ErrorApi) {
+    return [error.estado, { error: { codigo: error.codigo, mensaje: error.message } }];
+  }
   console.error(error);
   return [500, { error: { codigo: 'interno', mensaje: 'Algo falló' } }];
 }

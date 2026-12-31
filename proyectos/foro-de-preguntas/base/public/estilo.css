@@ -1,0 +1,47 @@
+@import "letra/unbounded.css";
+:root { --menta: #c8f3dc; --tinta: #0d2b20; --gris: #48665a; --linea: #cfe3d9; --rosa: #d81b72; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: #fff; color: var(--tinta); font: 17px/1.55 system-ui, sans-serif; }
+h1, h2, h3, .marca, .votos b { font-family: "Unbounded", sans-serif; font-weight: 700; line-height: 1.2; }
+header { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; padding: 16px clamp(16px, 5vw, 64px); background: var(--menta); }
+.marca { margin-right: auto; color: inherit; font-size: 27px; text-decoration: none; }
+.marca span { color: var(--rosa); }
+label { font-weight: 600; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 2px solid var(--linea); border-radius: 4px; background: #fff; color: inherit; font: inherit; }
+select { width: auto; margin-left: 5px; }
+button, .boton { padding: 10px 17px; border: 0; border-radius: 4px; background: var(--tinta); color: #fff; font: 600 16px system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+button:hover, .boton:hover { background: #1c4a39; }
+:focus-visible { outline: 3px solid var(--rosa); outline-offset: 2px; }
+main { max-width: 900px; margin: 0 auto; padding: 34px clamp(16px, 4vw, 32px) 70px; }
+h1 { margin: 0 0 22px; font-size: clamp(25px, 4.4vw, 38px); }
+h2 { margin: 38px 0 6px; font-size: 20px; }
+.orden { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.orden button, .etiqueta { padding: 5px 13px; background: #eef7f2; color: var(--tinta); font-size: 15px; }
+.orden button:not([aria-pressed=true]):hover, .etiqueta:hover { background: var(--menta); }
+.orden button[aria-pressed=true] { background: var(--tinta); color: #fff; }
+.fila { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 20px; padding: 22px 0; border-top: 2px solid var(--linea); }
+.votos { display: grid; gap: 3px; justify-items: center; align-content: start; }
+.votos b { font-size: 23px; }
+.votos small { color: var(--gris); }
+.votos button { width: 44px; height: 34px; padding: 0; background: #eef7f2; color: var(--tinta); font-size: 17px; }
+.votos button:not([aria-pressed=true]):hover { background: var(--menta); }
+.votos button[aria-pressed=true] { background: var(--rosa); color: #fff; }
+.fila h3 { margin: 0 0 5px; font-size: 18px; }
+.fila h3 a { color: inherit; text-decoration: none; }
+.fila h3 a:hover { text-decoration: underline; text-decoration-color: var(--rosa); text-underline-offset: 4px; }
+.datos { margin: 6px 0 0; color: var(--gris); font-size: 15px; }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cuerpo { font-size: 19px; white-space: pre-line; }
+.respuesta { padding: 18px 22px; border-left: 4px solid var(--linea); }
+.respuesta + .respuesta { margin-top: 12px; }
+.respuesta p { margin: 0; white-space: pre-line; }
+.respuesta button { margin-top: 10px; padding: 5px 12px; background: #eef7f2; color: var(--tinta); font-size: 15px; }
+.buena { border-color: #14965d; background: #ecfaf3; }
+.buena::before { content: "✓ La que sirvió"; display: block; margin-bottom: 5px; color: #0c6b41; font-weight: 700; }
+form { display: grid; gap: 14px; justify-items: start; margin-top: 18px; }
+form label { width: 100%; }
+.falta { padding: 14px 18px; border: 2px dashed #9dbfae; border-radius: 4px; color: var(--gris); }
+#aviso { position: fixed; right: 16px; bottom: 16px; left: 16px; display: grid; justify-items: center; pointer-events: none; }
+#aviso p { margin: 0; padding: 13px 20px; border-radius: 4px; background: var(--tinta); color: #fff; }
+#aviso .mal { background: #ad1258; }
+@media (max-width: 560px) { .fila { grid-template-columns: 50px minmax(0, 1fr); gap: 14px; } }

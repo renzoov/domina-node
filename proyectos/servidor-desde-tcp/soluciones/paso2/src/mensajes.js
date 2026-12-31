@@ -21,7 +21,9 @@ export function leerCabecera(bytes) {
     cabeceras.set(c[1].toLowerCase(), c[2]);
   }
   const [, metodo, ruta, version] = m;
-  if (version === 'HTTP/1.1' && !cabeceras.has('host')) throw new ErrorHttp(400, 'Falta Host');
+  if (version === 'HTTP/1.1' && !cabeceras.has('host')) {
+    throw new ErrorHttp(400, 'Falta Host');
+  }
   return { metodo, ruta, version, cabeceras };
 }
 

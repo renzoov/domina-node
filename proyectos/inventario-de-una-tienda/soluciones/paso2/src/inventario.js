@@ -3,7 +3,9 @@ import { and, eq, gte, sql } from 'drizzle-orm';
 import { NoExiste, NoVale, SinExistencias } from './errores.js';
 import { movimientos, productos } from './esquema.js';
 
-const { id: _, ...publico } = { id: productos.id, sku: productos.sku, nombre: productos.nombre, precio: productos.precio, minimo: productos.minimo, hay: productos.hay };
+// Lo que se enseña de un producto: todo menos su id
+const { sku, nombre, precio, minimo, hay } = productos;
+const publico = { sku, nombre, precio, minimo, hay };
 
 /** Da de alta un producto. Si el código ya existe, le cambia el nombre, el precio y el mínimo, nunca lo que hay. */
 export async function alta(db, { sku, nombre, precio, minimo = 0 }) {
@@ -28,7 +30,10 @@ async function mueve(tx, { sku, cantidad, motivo, ventaId }) {
   await tx.insert(movimientos).values({ productoId: p.id, cantidad, motivo });
   return p;
 }
-const entero = (n, min = 1) => { if (!Number.isSafeInteger(n) || n < min || n > 1_000_000) throw new NoVale(`La cantidad no vale: ${n}`); };
+const entero = (n, min = 1) => {
+  const vale = Number.isSafeInteger(n) && n >= min && n <= 1_000_000;
+  if (!vale) throw new NoVale(`La cantidad no vale: ${n}`);
+};
 
 /** Llega mercancía. */
 export async function comprar(db, sku, cantidad) {

@@ -6,6 +6,7 @@ const ESTADOS = { SequelizeValidationError: 400, NoExiste: 404, Ocupada: 409, No
 
 export function crearApp({ modelos }) {
   const app = express();
+  app.use(express.static('public'));                  // la página, ya hecha
   app.use(express.json());
   const usa = (nombre, args, listo = (x) => x ?? { listo: true }) => async (req, res) => {
     if (!modelos.Cita) return res.status(501).json({ error: 'Faltan los modelos: son el paso 1' });
@@ -14,6 +15,14 @@ export function crearApp({ modelos }) {
   };
   const n = (v) => (/^\d{1,9}$/.test(v) ? Number(v) : 0), dia = (req) => (/^\d{4}-\d\d-\d\d$/.test(req.query.dia) ? req.query.dia : new Date().toISOString().slice(0, 10));
 
+  app.get('/nombres', async (req, res) => {
+    if (!modelos.Paciente) return res.status(501).json({ error: 'Faltan los modelos: son el paso 1' });
+    const [medicos, pacientes] = await Promise.all([
+      modelos.Medico.findAll({ attributes: ['id', 'nombre', 'especialidad'], where: { activo: true }, order: ['id'] }),
+      modelos.Paciente.findAll({ attributes: ['id', 'nombre'], order: ['nombre'] }),
+    ]);
+    res.json({ medicos, pacientes });
+  });
   app.get('/agenda', usa('agenda', (req) => [dia(req)]));
   app.get('/medicos', usa('porMedico', (req) => [dia(req)]));
   app.get('/medicos/:id/libres', usa('libres', (req) => [n(req.params.id), dia(req)]));

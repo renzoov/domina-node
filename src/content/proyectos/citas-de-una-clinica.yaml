@@ -12,6 +12,33 @@ pasos:
       - 'Sus relaciones, con los nombres `medico`, `paciente` y `citas`.'
       - 'En JavaScript, `medicoId` y `notaPrivada`; en la base, `medico_id` y `nota_privada`.'
       - 'La nota privada no sale si no se pide. Un correo que no lo es no llega a la base.'
+    servidor:
+      - titulo: 'Las costumbres, fuera'
+        archivo: src/modelos.js
+        texto: '`define` vale para todos los modelos. `underscored` traduce `medicoId` a `medico_id`: tú solo escribes el nombre de JavaScript.'
+        codigo: |
+          const db = new Sequelize(url, {
+            logging: false,
+            pool: { max: 10 },
+            define: { timestamps: false, underscored: true },          // estas tablas no tienen createdAt, y usan medico_id
+          });
+      - titulo: 'Un modelo, y un campo escondido'
+        archivo: src/modelos.js
+        texto: '`texto()` es una función porque Sequelize escribe dentro del objeto que recibe. El `defaultScope` hace que la nota privada no salga nunca por descuido: hay que pedirla con `scope("completo")`.'
+        codigo: |
+          const texto = () => ({ type: DataTypes.TEXT, allowNull: false });
+          const Paciente = db.define('Paciente', {
+            nombre: texto(), notaPrivada: DataTypes.TEXT,
+            correo: { ...texto(), unique: true, validate: { isEmail: { msg: 'el correo no vale' } } },
+          }, {
+            tableName: 'pacientes',
+            defaultScope: { attributes: { exclude: ['notaPrivada'] } },  // quien la quiera, que la pida
+            scopes: { completo: {} },
+          });
+      - titulo: 'Los otros dos, y las relaciones'
+        archivo: src/modelos.js
+        reto: true
+        texto: 'Escribe `Medico` y `Cita` mirando `tablas.sql`. Después, las cuatro líneas de `hasMany` y `belongsTo`, y devuelve los tres modelos en `abrir`.'
     repasa: ['28-2', '28-3', '28-6', '28-8']
     pistas:
       - '`define: { timestamps: false, underscored: true }` al crear la conexión, y `tableName` en cada modelo.'
@@ -26,6 +53,23 @@ pasos:
     haz:
       - 'Reescribe `agenda(m, dia)` para que responda lo mismo con dos consultas como mucho, y sin traer columnas que nadie usa.'
       - '`porMedico(m, dia)`: `[{ medico, citas: ["09:00 Ana"] }]`, los médicos en activo por nombre. También los que no tienen citas ese día.'
+    servidor:
+      - titulo: 'Todo de una vez'
+        archivo: src/clinica.js
+        texto: '`include` se convierte en un `JOIN`. Con `attributes` pides solo las columnas que vas a enseñar.'
+        codigo: |
+          const citas = await m.Cita.findAll({
+            attributes: ['id', 'inicio', 'estado'],
+            where: { inicio: elDia(dia), estado: { [Op.ne]: 'cancelada' } }, order: ['inicio', 'id'],
+            include: [
+              { association: 'medico', attributes: ['nombre'] },
+              { association: 'paciente', attributes: ['nombre'] },
+            ],
+          });
+      - titulo: 'Los médicos, con o sin citas'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Ahora al revés: buscas médicos en activo e incluyes sus citas del día y, dentro, el paciente. No olvides `required: false`. Para ordenar por la hora: `[{ model: m.Cita, as: "citas" }, "inicio"]`.'
     repasa: ['28-7', '24-5']
     pistas:
       - 'Pon `logging: console.log` un momento y mira pasar las consultas. Es la mejor forma de entenderlo.'
@@ -41,6 +85,30 @@ pasos:
       - '`libres(m, medicoId, dia)`: las horas libres, de `09:00` a `13:30` cada media hora.'
       - '`pedir(m, { medicoId, pacienteId, dia, hora, motivo })` devuelve el `id`. Si no hay sitio, `Ocupada`; si el médico no atiende o el paciente no existe, `NoExiste`. Exporta las dos clases.'
       - 'Una hora fuera de horario la rechaza el modelo, con su validación.'
+    servidor:
+      - titulo: 'Que lo decida la base'
+        archivo: tablas.sql
+        texto: 'Único por médico y hora, y solo entre las que no están canceladas. Esa condición del final es la que permite volver a dar la hora de una cancelada.'
+        codigo: |
+          CREATE UNIQUE INDEX IF NOT EXISTS citas_sin_choque ON citas (medico_id, inicio) WHERE estado <> 'cancelada';
+      - titulo: 'Una regla tuya'
+        archivo: src/modelos.js
+        texto: 'Dentro del campo `inicio`. Sequelize la llama antes de guardar, y lo que lanzas se convierte en un `SequelizeValidationError`.'
+        codigo: |
+          validate: {
+            enHorario(v) {
+              const hora = new Date(v).toISOString().slice(11, 19);
+              if (!HORAS.includes(hora)) throw new Error('a esa hora no se atiende');
+            },
+          },
+      - titulo: 'Pedir la cita'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Mira que el médico exista y esté activo. Crea la cita sin mirar antes si hay sitio. En el `catch`, traduce los dos errores de la base a tus clases, y lanza los demás.'
+      - titulo: 'Las horas libres'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Exporta `HORAS` desde `src/modelos.js`. Pide solo la columna `inicio` de las citas del día, haz un `Set` con sus horas y quita esas de la lista.'
     repasa: ['28-8', '28-5', '23-11']
     pistas:
       - '`CREATE UNIQUE INDEX IF NOT EXISTS … ON citas (medico_id, inicio) WHERE estado <> ''cancelada''`.'
@@ -56,6 +124,30 @@ pasos:
       - '`cambiar(m, id, estado)`: de `pedida` a `hecha`, `cancelada` o `falta`; de `falta` a `hecha`, por si llegó tarde. Lo demás, `NoSePuede`.'
       - '`cancelarDia(m, medicoId, dia)`: cancela lo pedido de ese día y devuelve los correos a los que avisar, por hora.'
       - '`historia(m, citaId)`: `["pedida", "pedida → hecha"]`.'
+    servidor:
+      - titulo: 'El gancho'
+        archivo: src/modelos.js
+        texto: 'Recibe las opciones con las que se guardó la cita, y de ahí saca la transacción. Si el cambio se deshace, el apunte también.'
+        codigo: |
+          const apunta = (cita, { transaction }, de) => Historial.create(
+            { citaId: cita.id, de, a: cita.estado, cuando: new Date() }, { transaction });
+          Cita.addHook('afterCreate', (cita, opciones) => apunta(cita, opciones, null));
+          Cita.addHook('afterUpdate', (cita, opciones) => {
+            if (cita.changed('estado')) return apunta(cita, opciones, cita.previous('estado'));
+          });
+      - titulo: 'Qué paso tiene sentido'
+        archivo: src/clinica.js
+        texto: 'Una tabla: desde cada estado, a cuáles se puede ir. Se lee de un vistazo, y añadir otro no cambia el código.'
+        codigo: |
+          const PASOS = { pedida: ['hecha', 'cancelada', 'falta'], hecha: [], cancelada: [], falta: ['hecha'] };
+      - titulo: 'Cambiar de estado'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'En una transacción: bloquea la cita, comprueba que existe, mira la tabla y cámbiala con `cita.update`. Pasa `{ transaction }` a todo, o el gancho apuntará fuera.'
+      - titulo: 'Cancelar un día'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Busca las pedidas de ese día con su paciente, y cámbialas **una a una**, para que se llame al gancho. Bloquea solo las citas: `lock: { level: transaction.LOCK.UPDATE, of: m.Cita }`. Y haz que `pedir` guarde en una transacción.'
     repasa: ['28-8', '28-10']
     pistas:
       - 'El gancho recibe la fila y las opciones. Saca de ahí la `transaction` y pásala a `Historial.create`.'
@@ -70,12 +162,38 @@ pasos:
       - '`resumen(m, { desde, hasta })`: `[{ medico, mes: "2030-03", total, hechas, faltaron: "33 %" }]`, sin las canceladas. Por médico y mes. `hasta` no entra.'
       - '`faltones(m, veces)`: `[{ nombre, faltas }]` de quien ha faltado al menos `veces` (2 si no se dice). Primero, quien más.'
       - 'Una consulta para cada uno.'
-    repasa: ['28-5', '28-7', '23-9']
+    servidor:
+      - titulo: 'Contar solo algunas'
+        archivo: src/clinica.js
+        texto: 'Un uno por cada fila que cumple y un cero por las demás: la suma es la cuenta. Así, una consulta da tres números.'
+        codigo: |
+          const cuenta = (estado) => fn('SUM', literal(`CASE WHEN "Cita"."estado" = '${estado}' THEN 1 ELSE 0 END`));
+          // En attributes
+          [fn('to_char', col('inicio'), 'YYYY-MM'), 'mes'], [fn('COUNT', col('Cita.id')), 'total'],
+          [cuenta('hecha'), 'hechas'], [cuenta('falta'), 'faltas'],
+      - titulo: 'El resumen'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Añade el `where` de las fechas, `include` del médico, `group: ["medico.id", "mes"]`, el orden, y `raw: true, nest: true`. Convierte los totales con `Number`.'
+      - titulo: 'Quien falta'
+        archivo: src/clinica.js
+        reto: true
+        texto: 'Desde `Paciente`, con sus citas en estado `falta`, agrupadas. `having` filtra después de contar. Pasa `veces` por `Number()` antes de meterlo en un `literal`.'
+    repasa: ['28-5', '28-7', '39-2']
     pistas:
       - '`fn("COUNT", col("Cita.id"))` en `attributes`, con un nombre, y `group`. Con `raw: true` llegan objetos sueltos.'
       - 'Contar solo algunas: `SUM(CASE WHEN estado = ''hecha'' THEN 1 ELSE 0 END)`, con `literal`. Nunca metas ahí algo que escriba una persona.'
       - '`m.db.query(sql, { type: "SELECT", replacements: { … } })` también vale.'
     bien: 'Los totales llegan como texto: `"3" / "10"` funciona por casualidad, y `"3" + "10"` no. Conviértelos siempre.'
+reto:
+  titulo: 'Cambiar una cita de hora'
+  cuenta: 'Hoy, para pasar una cita del lunes al martes hay que cancelarla y pedir otra. Si entre las dos cosas alguien coge la hora del martes, Ana se queda sin ninguna.'
+  pide:
+    - '`mover(m, citaId, { dia, hora })`, en `src/clinica.js`, lleva la cita a otro momento, con el mismo médico.'
+    - 'Si esa hora está ocupada, lanza `Ocupada` y la cita se queda donde estaba. A esa hora hay que atender: si no, el error de siempre de los modelos.'
+    - 'Solo se mueven las citas pedidas: con las demás, `NoSePuede`. Si no existe, `NoExiste`.'
+    - 'Queda en el historial, con las dos fechas: `2030-03-11 09:00 → 2030-03-12 10:30`. Moverla al mismo sitio no deja nada.'
+    - 'La ruta es `PUT /citas/:id/hora`, y recibe `{ "dia": "2030-03-12", "hora": "10:30" }`.'
 ideas:
   - 'Horarios distintos para cada médico, y vacaciones.'
   - 'Un recordatorio la víspera, con tu cola de correos.'

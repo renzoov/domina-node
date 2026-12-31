@@ -1,27 +1,48 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Chat a mano</title>
-<link rel="stylesheet" href="estilo.css">
-<h1>Chat, con WebSockets a mano</h1>
-<p>Sala <b id="sala"></b>. En línea: <span id="gente">…</span></p>
-<div id="hilo"></div>
-<p id="nota"></p>
-<form><input name="texto" autocomplete="off" aria-label="Mensaje"><button>Enviar</button></form>
-<script>
-  const $ = (q) => document.querySelector(q), q = new URLSearchParams(location.search);
-  const nombre = q.get('nombre') ?? `Persona ${Math.ceil(Math.random() * 99)}`, sala = q.get('sala') ?? 'casa';
-  $('#sala').textContent = sala;
-  const linea = (t) => { const p = document.createElement('p'); p.textContent = t; $('#hilo').append(p); $('#hilo').scrollTop = 1e9; };
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Chat a mano</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<aside>
+  <p class="marca">Chat a mano</p>
+  <nav id="salas" aria-label="Salas"></nav>
+  <h2>En línea</h2>
+  <ul id="gente"></ul>
+</aside>
+<main>
+  <header><h1 id="sala"></h1><p id="nota" role="status"></p></header>
+  <div id="hilo" role="log" aria-label="Mensajes"></div>
+  <form id="envia"><input name="texto" autocomplete="off" aria-label="Mensaje" placeholder="Escribe un mensaje"><button>Enviar</button></form>
+</main>
+<dialog id="entrar">
+  <form>
+    <h2>¿Cómo te llamas?</h2>
+    <input name="nombre" maxlength="30" aria-label="Tu nombre" required>
+    <input name="sala" type="hidden" value="casa">
+    <button>Entrar</button>
+  </form>
+</dialog>
+<script type="module">
+  // Un WebSocket corriente: el navegador ya sabe hablarlo
+  import { $, gente, mensaje, nombre, nota, sala } from './pinta.js';
   let ws, espera = 500;
   function conecta() {
     ws = new WebSocket(`ws://${location.host}/ws?${new URLSearchParams({ nombre, sala })}`);
-    ws.onopen = () => { espera = 500; $('#nota').textContent = 'Conectado'; };
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.tipo === 'gente') $('#gente').textContent = m.nombres.join(', '); else linea(m.tipo === 'error' ? `⚠ ${m.mensaje}` : `${m.de ?? ''}: ${m.texto}`); };
-    ws.onclose = (e) => { $('#nota').textContent = `Sin conexión ${e.reason}. Reintentando…`; setTimeout(conecta, espera); espera = Math.min(espera * 2, 10_000); };
+    ws.onopen = () => { espera = 500; nota('Conectado'); };
+    ws.onmessage = (e) => {
+      const m = JSON.parse(e.data);
+      if (m.tipo === 'gente') gente(m.nombres);
+      else if (m.tipo === 'error') nota(m.mensaje);
+      else mensaje(m);
+    };
+    ws.onclose = (e) => { nota(`Sin conexión. ${e.reason || 'Reintentando…'}`); setTimeout(conecta, espera); espera = Math.min(espera * 2, 10_000); };
   }
-  conecta();
-  $('form').onsubmit = (e) => { e.preventDefault(); ws.send(JSON.stringify({ tipo: 'mensaje', texto: e.target.texto.value })); e.target.reset(); };
+  if (nombre) conecta();
+  $('#envia').onsubmit = (e) => { e.preventDefault(); ws.send(JSON.stringify({ tipo: 'mensaje', texto: e.target.texto.value })); e.target.reset(); };
 </script>
+</body>
 </html>

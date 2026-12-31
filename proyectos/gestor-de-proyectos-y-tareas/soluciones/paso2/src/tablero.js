@@ -22,7 +22,8 @@ const trae = async (em, Que, id, opciones) => {
 async function delEquipo(em, columna, personaId) {
   if (personaId == null) return null;
   const { proyecto } = await em.populate(columna, ['proyecto']);
-  if (!(await em.count(Equipo, { id: proyecto.equipo.id, miembros: personaId }))) throw new NoSePuede('Esa persona no está en el equipo');
+  const esta = await em.count(Equipo, { id: proyecto.equipo.id, miembros: personaId });
+  if (!esta) throw new NoSePuede('Esa persona no está en el equipo');
   return trae(em, Persona, personaId);
 }
 
@@ -43,7 +44,8 @@ export async function tablero(em, id) {
     nombre: p.nombre, equipo: p.equipo.nombre,
     columnas: p.columnas.getItems().sort(porPuesto).map((c) => ({
       id: c.id, nombre: c.nombre,
-      tareas: c.tareas.getItems().sort(porPuesto).map((t) => ({ id: t.id, titulo: t.titulo, asignada: t.asignada?.nombre ?? null })),
+      tareas: c.tareas.getItems().sort(porPuesto).map((t) => (
+        { id: t.id, titulo: t.titulo, asignada: t.asignada?.nombre ?? null })),
     })),
   };
 }

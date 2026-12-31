@@ -308,7 +308,7 @@ pasos:
           <form method="post" action="/gastos?mes={{mes}}">
     clases:
       - ['meses', 'el nombre del mes y sus dos enlaces']
-    repasa: ['12-3', '15-4', '13-5']
+    repasa: ['12-3', '15-8', '13-5']
     pistas:
       - '`new Date(Date.UTC(año, mes - 1 + cuantos, 1))` ya sabe cruzar los años.'
       - 'Un middleware `leeMes` comprueba el mes y lo deja en `req.mes`. Te servirá en las tres páginas que vienen.'
@@ -475,7 +475,15 @@ pasos:
       - 'La altura es el tanto por ciento del mes más caro.'
       - '`res.attachment(nombre)` pone la cabecera de descarga.'
     bien: 'Tienes tus gastos en una página y en una hoja. El mes que viene, sabrás.'
+reto:
+  titulo: 'Un presupuesto para cada tipo'
+  cuenta: 'Ya sabes en qué se va el dinero. Ahora quieres decidirlo antes: ponerle un tope a la comida o al ocio, y ver de un vistazo cuánto queda.'
+  pide:
+    - 'En `/informe` hay un formulario con `tipo` e `importe` que se envía a `/presupuestos`. Al guardar, vuelve al informe del mes que estabas mirando, con un 303.'
+    - 'El presupuesto vale para todos los meses, y es uno por tipo: si guardas otro, sustituye al anterior.'
+    - 'El informe dice de cada presupuesto «Te quedan 15,50 €» o «Te pasas 6,00 €», también si ese mes no has gastado nada en ese tipo.'
+    - 'El importe se escribe igual que en los gastos. Si está mal, un 400 con el mismo aviso, y no se guarda nada. Vacío, quita el presupuesto de ese tipo.'
 ideas:
-  - 'Un presupuesto por tipo, y un aviso cuando te pases.'
+  - 'Un informe del año entero, mes a mes, para ver cuándo se gasta más.'
   - 'Gastos que se repiten: el alquiler se apunta solo el día 1.'
   - 'Lee el CSV de tu banco y apunta todos los movimientos de una vez, sin repetir los que ya estaban.'

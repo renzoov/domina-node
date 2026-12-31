@@ -11,6 +11,35 @@ pasos:
       - '`reducir(imagen, ancho)` devuelve otra `{ ancho, alto, pixeles }` con las mismas proporciones. El alto se redondea, y es 1 como mínimo.'
       - 'Cada valor es la media redondeada de los que sustituye.'
       - 'Si ya es más pequeña, no la agrandes. Y no cambies la original.'
+    servidor:
+      - titulo: 'El tamaño nuevo'
+        archivo: src/reducir.js
+        texto: 'Si ya es pequeña, se devuelve tal cual. El alto guarda la proporción: una regla de tres. `Math.max(1, …)` evita una imagen de cero filas.'
+        codigo: |
+          if (ancho >= imagen.ancho) return imagen;
+          const alto = Math.max(1, Math.round((imagen.alto * ancho) / imagen.ancho));
+          const pixeles = new Uint8Array(ancho * alto * 4);
+      - titulo: 'Qué cuadro sustituye cada punto'
+        archivo: src/reducir.js
+        texto: 'Para la columna `x`: dónde empieza su cuadro en la imagen vieja y dónde acaba. Con las filas, igual. `x1 + 1` como mínimo asegura que el cuadro tenga al menos un punto.'
+        codigo: |
+          const x1 = Math.floor((x * imagen.ancho) / ancho);
+          const x2 = Math.max(x1 + 1, Math.floor(((x + 1) * imagen.ancho) / ancho));
+      - titulo: 'Sumar el cuadro'
+        archivo: src/reducir.js
+        texto: 'Dos bucles recorren el cuadro viejo. `j` es la posición del primer número de cada punto, y avanza de cuatro en cuatro: rojo, verde, azul y opacidad.'
+        codigo: |
+          let r = 0, v = 0, a = 0, o = 0;
+          for (let fila = y1; fila < y2; fila++) {
+            for (let col = x1, j = (fila * imagen.ancho + x1) * 4; col < x2; col++, j += 4) {
+              r += imagen.pixeles[j]; v += imagen.pixeles[j + 1];
+              a += imagen.pixeles[j + 2]; o += imagen.pixeles[j + 3];
+            }
+          }
+      - titulo: 'La media, y los bucles de fuera'
+        archivo: src/reducir.js
+        reto: true
+        texto: 'Rodea lo anterior con dos bucles: uno por cada fila nueva y otro por cada columna nueva, con `i` avanzando de cuatro en cuatro. Al acabar cada cuadro, divide las cuatro sumas entre cuántos puntos tenía, redondea y guárdalas en `pixeles[i]` y las tres siguientes.'
     repasa: ['6-1', '2-6']
     pistas:
       - 'El punto `(x, y)` empieza en `(y * ancho + x) * 4`.'
@@ -25,6 +54,28 @@ pasos:
       - 'En `src/miniatura.js`, `hacerMiniatura(de, a, ancho)` lee un PNG, lo reduce y lo guarda.'
       - '`src/obrero.js` espera mensajes `{ de, a, ancho }`, hace el trabajo y contesta `{ bien: true }`.'
       - 'Si algo falla, contesta `{ bien: false, motivo }`, con el mensaje del error, y sigue vivo para el siguiente.'
+    servidor:
+      - titulo: 'Una foto, de principio a fin'
+        archivo: src/miniatura.js
+        texto: 'Si no es un PNG, `leerPng` falla antes de escribir nada: no queda un archivo a medias.'
+        codigo: |
+          export async function hacerMiniatura(de, a, ancho) {
+            // Si no es un PNG, falla aquí, antes de escribir
+            const foto = leerPng(await readFile(de));
+            await writeFile(a, escribirPng(reducir(foto, ancho)));
+          }
+      - titulo: 'El hilo que espera encargos'
+        archivo: src/obrero.js
+        texto: 'Este archivo se ejecuta dentro del hilo. `parentPort` es su teléfono con el programa principal. Contesta siempre, también cuando falla: quien pidió algo está esperando.'
+        codigo: |
+          parentPort.on('message', async ({ de, a, ancho }) => {
+            try {
+              await hacerMiniatura(de, a, ancho);
+              parentPort.postMessage({ bien: true });
+            } catch (error) {
+              parentPort.postMessage({ bien: false, motivo: error.message });
+            }
+          });
     repasa: ['7-4', '5-1']
     pistas:
       - 'Dentro del hilo, `parentPort.on("message", async (encargo) => { … })`, de `node:worker_threads`.'
@@ -39,6 +90,44 @@ pasos:
       - '`pedir(tarea)` devuelve una promesa con lo que conteste el hilo.'
       - '`cerrar()` los termina. Si no, el programa no acabaría nunca.'
       - 'Las comprobaciones usan un hilo de mentira, `src/obrero-de-prueba.js`: tu grupo no debe saber nada de fotos.'
+    servidor:
+      - titulo: 'Repartir'
+        archivo: src/grupo.js
+        texto: 'El corazón del grupo. Mientras haya trabajo y manos, junta uno con otro. El hilo recuerda su `tarea` para saber después a quién contestar.'
+        codigo: |
+          #reparte() {
+            while (this.#cola.length && this.#libres.length) {
+              const hilo = this.#libres.pop();
+              hilo.tarea = this.#cola.shift();
+              hilo.worker.postMessage(hilo.tarea.encargo);
+            }
+          }
+      - titulo: 'Pedir'
+        archivo: src/grupo.js
+        texto: 'Una promesa cuyas dos funciones se guardan en la cola, junto al encargo. Se cumplirá más tarde, cuando el hilo responda.'
+        codigo: |
+          pedir(encargo) {
+            return new Promise((listo, falla) => {
+              this.#cola.push({ encargo, listo, falla });
+              this.#reparte();
+            });
+          }
+      - titulo: 'Cuando un hilo contesta'
+        archivo: src/grupo.js
+        texto: 'Va dentro del bucle del constructor, que crea los hilos. El orden importa: primero queda libre y se reparte otra vez, y después se entrega la respuesta.'
+        codigo: |
+          const hilo = { worker: new Worker(archivo), tarea: null };
+          hilo.worker.on('message', (respuesta) => {
+            const { listo } = hilo.tarea;
+            hilo.tarea = null;
+            this.#libres.push(hilo);
+            this.#reparte();
+            listo(respuesta);
+          });
+      - titulo: 'Completar la clase'
+        archivo: src/grupo.js
+        reto: true
+        texto: 'Declara las tres listas privadas, `#libres`, `#todos` y `#cola`. En el constructor, repite lo anterior tantas veces como `hilos` y añade cada uno a `#todos` y a `#libres`. `cerrar()` espera al `worker.terminate()` de todos.'
     repasa: ['7-6', '4-6']
     pistas:
       - 'En la cola guarda `{ encargo, listo, falla }`, con las dos funciones de `new Promise((listo, falla) => …)`.'
@@ -52,6 +141,26 @@ pasos:
       - 'Si un hilo termina con una tarea entre manos, su promesa se rechaza.'
       - 'Otro hilo ocupa su sitio, y la cola sigue.'
       - 'Al cerrar, todo lo pendiente se rechaza, y no se crean hilos nuevos.'
+    servidor:
+      - titulo: 'Contratar, en su propio método'
+        archivo: src/grupo.js
+        reto: true
+        texto: 'Pasa a `#contrata()` todo lo que hacía el bucle del constructor para crear un hilo. El constructor guarda `archivo` y la llama `hilos` veces. Cambia `#todos` por un `Set`: ahora habrá que quitar hilos.'
+      - titulo: 'Cuando uno muere'
+        archivo: src/grupo.js
+        texto: 'Dentro de `#contrata`. `error` solo trae la causa; `exit` llega siempre, y ahí se actúa. Se le borra de las listas, se rechaza lo que tenía entre manos y entra otro en su lugar.'
+        codigo: |
+          hilo.worker.on('error', (error) => { causa = error; });      // después siempre llega «exit»
+          hilo.worker.on('exit', (codigo) => {
+            this.#todos.delete(hilo);
+            this.#libres = this.#libres.filter((h) => h !== hilo);
+            hilo.tarea?.falla(causa ?? new Error(`El hilo terminó con código ${codigo}`));
+            if (!this.#cerrado) { this.#contrata(); this.#reparte(); }
+          });
+      - titulo: 'Cerrar bien'
+        archivo: src/grupo.js
+        reto: true
+        texto: 'Pon `#cerrado` a `true` **antes** de terminar los hilos, o cada uno que muera contratará a otro. Rechaza lo que quede en la cola, y haz que `pedir` rechace directamente si ya está cerrado.'
     repasa: ['7-6', '4-8']
     pistas:
       - 'Escucha dos avisos: `error`, que trae la causa, y `exit`, que siempre llega después. Actúa en `exit`.'
@@ -67,13 +176,55 @@ pasos:
       - 'La orden: `node src/cli.js fotos miniaturas --ancho 200 --hilos 4`. Al acabar, dice cuántas miniaturas hizo y en cuánto tiempo.'
       - '`--compara` repite el trabajo con 1, 2 y 4 hilos, y enseña los milisegundos de cada uno.'
       - 'Con una orden mal escrita, `Uso:` en `stderr` y código 2, sin crear nada.'
+    servidor:
+      - titulo: 'Pedirlas todas a la vez'
+        archivo: src/todas.js
+        texto: '`Promise.all` pide mil, y el grupo las va haciendo de pocas en pocas. El `catch` de cada una convierte la muerte de un hilo en un fallo más de la lista. `finally` cierra los hilos aunque algo se rompa.'
+        codigo: |
+          try {
+            const respuestas = await Promise.all(archivos.map((archivo) => grupo
+              .pedir({ de: join(carpeta, archivo), a: join(destino, archivo), ancho })
+              .catch((error) => ({ bien: false, motivo: error.message }))));
+            const fallos = respuestas
+              .map((r, i) => ({ ...r, archivo: archivos[i] }))
+              .filter((r) => !r.bien)
+              .map(({ archivo, motivo }) => ({ archivo, motivo }));
+            return { hechas: archivos.length - fallos.length, fallos };
+          } finally {
+          // …y en el finally
+          await grupo.cerrar();
+      - titulo: 'Preparar el trabajo'
+        archivo: src/todas.js
+        reto: true
+        texto: 'Antes de ese `try`: lee la carpeta, quédate con los `.png`, crea el destino con `mkdir` y abre un `Grupo` con `obrero.js`. No crees más hilos que fotos.'
+      - titulo: 'Leer la orden'
+        archivo: src/cli.js
+        reto: true
+        texto: 'Como en el organizador de archivos, con `parseArgs`: `--ancho`, `--hilos` y `--compara`. Faltar una carpeta, o un número que no sea entero desde 1, es un error con código 2.'
+      - titulo: 'Medir'
+        archivo: src/cli.js
+        texto: 'Una función que hace el trabajo y añade cuánto tardó. Para comparar, la llamas con 1, 2 y 4 hilos, después de una vuelta que no cuenta.'
+        codigo: |
+          const mide = async (hilos) => {
+            const inicio = performance.now();
+            const r = await hacerTodas(carpeta, destino, { ancho, hilos });
+            return { ...r, ms: Math.round(performance.now() - inicio) };
+          };
     repasa: ['7-6', '7-8', '9-4']
     pistas:
       - 'Pide todas a la vez, con `Promise.all`: la cola del grupo ya se encarga de que no trabajen todas juntas.'
       - '`cerrar()` va en un `finally`.'
       - 'Al comparar, haz antes una vuelta que no cuente: la primera lee del disco, y las demás, de la memoria.'
     bien: 'Pruébalo: `npm run miniaturas -- fotos miniaturas --compara`. En nuestro equipo, de 4 núcleos: 6 049, 3 186 y 2 033 ms.'
+reto:
+  titulo: 'No hacer dos veces lo mismo'
+  cuenta: 'Añades una foto a una carpeta de mil, y tu programa hace otra vez las mil miniaturas. Que haga solo la que falta.'
+  pide:
+    - '`hacerTodas()` se salta una foto si su miniatura ya está y es más nueva que ella. Devuelve cuántas en `saltadas`; `hechas` cuenta solo las que ha hecho.'
+    - 'Si pides otro ancho, las hace otra vez. Una foto más pequeña que el ancho no cambia de tamaño, y también se puede saltar.'
+    - 'La orden lo dice: `1 miniaturas en 40 ms` y `3 ya estaban`.'
+    - '`--compara` sigue midiendo trabajo de verdad: hace todas las miniaturas cada vez.'
 ideas:
   - 'Enseñar el avance en una sola línea: `12 de 24`.'
-  - 'No repetir trabajo: si la miniatura es más nueva que la foto, sáltala.'
+  - 'Que recorra también las carpetas de dentro, y las repita en el destino.'
   - 'Cambia `src/miniatura.js` para usar `sharp` y compara. Está hecho en C, y ya reparte el trabajo solo.'

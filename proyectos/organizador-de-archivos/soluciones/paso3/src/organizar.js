@@ -27,7 +27,8 @@ const FORMAS = {
 /** Un nombre que nadie usa: a.png, a (2).png, a (3).png… */
 async function libre(carpeta, destino, nombre, ocupados) {
   if (!ocupados.has(destino)) {
-    const hay = await readdir(join(carpeta, destino)).catch(() => []);      // aún no existe: no hay nada
+    // Si aún no existe la carpeta, no hay nada dentro
+    const hay = await readdir(join(carpeta, destino)).catch(() => []);
     ocupados.set(destino, new Set(hay.map((n) => n.toLowerCase())));
   }
   const usados = ocupados.get(destino), { name, ext } = parse(nombre);
@@ -39,12 +40,19 @@ async function libre(carpeta, destino, nombre, ocupados) {
 
 /** Qué se movería: [{ de: 'playa.JPG', a: 'imagenes/playa.JPG' }]. No toca nada. */
 export async function planear(carpeta, { por = 'tipo' } = {}) {
-  if (!Object.hasOwn(FORMAS, por)) throw new RangeError(`No sé ordenar por «${por}». Vale: ${Object.keys(FORMAS).join(', ')}`);
+  if (!Object.hasOwn(FORMAS, por)) {
+    const valen = Object.keys(FORMAS).join(', ');
+    throw new RangeError(`No sé ordenar por «${por}». Vale: ${valen}`);
+  }
   const entradas = await readdir(carpeta, { withFileTypes: true });
-  const nombres = entradas.filter((e) => e.isFile() && !e.name.startsWith('.')).map((e) => e.name).sort();
+  const nombres = entradas
+    .filter((e) => e.isFile() && !e.name.startsWith('.'))
+    .map((e) => e.name)
+    .sort();
   const plan = [], ocupados = new Map();
   for (const nombre of nombres) {
-    plan.push({ de: nombre, a: await libre(carpeta, await FORMAS[por](nombre, carpeta), nombre, ocupados) });
+    const destino = await FORMAS[por](nombre, carpeta);
+    plan.push({ de: nombre, a: await libre(carpeta, destino, nombre, ocupados) });
   }
   return plan;
 }

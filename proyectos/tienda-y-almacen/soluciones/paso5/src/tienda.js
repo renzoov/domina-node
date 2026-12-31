@@ -5,9 +5,15 @@ import grpc from '@grpc/grpc-js';
 import { z } from 'zod';
 
 const { status } = grpc;
-const ESTADOS = { [status.INVALID_ARGUMENT]: 400, [status.NOT_FOUND]: 404, [status.FAILED_PRECONDITION]: 409, [status.UNAVAILABLE]: 503, [status.DEADLINE_EXCEEDED]: 504 };
+const ESTADOS = {
+  [status.INVALID_ARGUMENT]: 400, [status.NOT_FOUND]: 404, [status.FAILED_PRECONDITION]: 409,
+  [status.UNAVAILABLE]: 503, [status.DEADLINE_EXCEEDED]: 504,
+};
 
-const Pedido = z.strictObject({ lineas: z.array(z.strictObject({ producto: z.string().min(1).max(50), cantidad: z.int().min(1).max(99) })).min(1).max(20) });
+const Linea = z.strictObject({
+  producto: z.string().min(1).max(50), cantidad: z.int().min(1).max(99),
+});
+const Pedido = z.strictObject({ lineas: z.array(Linea).min(1).max(20) });
 const SIN_RESPUESTA = new Set([status.UNAVAILABLE, status.DEADLINE_EXCEEDED]);
 const espera = (ms) => new Promise((listo) => setTimeout(listo, ms));
 
@@ -33,11 +39,15 @@ export function crearTienda({ cliente, cobrar, vigia }) {
   });
 
   const pedidos = new Map();
-  const suelta = (id) => insiste(() => cliente.cancelar(id), 5, 200).catch(() => {});     // y si no, caducará sola
+  // Si tampoco se puede cancelar, caducará sola
+  const suelta = (id) => insiste(() => cliente.cancelar(id), 5, 200).catch(() => {});
 
   app.post('/pedidos', async (req, res) => {
     const r = Pedido.safeParse(req.body);
-    if (!r.success) return res.status(400).json({ error: { codigo: 'datos_incorrectos', mensaje: z.prettifyError(r.error) } });
+    if (!r.success) {
+      const mensaje = z.prettifyError(r.error);
+      return res.status(400).json({ error: { codigo: 'datos_incorrectos', mensaje } });
+    }
     const id = randomUUID();
     try {
       await insiste(() => cliente.reservar(id, r.data.lineas));
@@ -49,7 +59,8 @@ export function crearTienda({ cliente, cobrar, vigia }) {
       await cobrar({ pedido: id, lineas: r.data.lineas });
     } catch {
       suelta(id);
-      return res.status(402).json({ error: { codigo: 'sin_cobrar', mensaje: 'No se ha podido cobrar' } });
+      const error = { codigo: 'sin_cobrar', mensaje: 'No se ha podido cobrar' };
+      return res.status(402).json({ error });
     }
     // Ya está cobrado: el pedido vale, aunque el almacén tarde en enterarse
     let estado = 'confirmado';
@@ -65,8 +76,10 @@ export function crearTienda({ cliente, cobrar, vigia }) {
   app.use((error, req, res, next) => {
     const estado = ESTADOS[error.code] ?? error.status ?? 500;
     if (estado >= 500) console.error(`almacén: ${status[error.code] ?? error.message}`);
-    const mensaje = estado < 500 ? error.details ?? 'La petición no vale' : 'Ahora mismo no podemos mirarlo. Prueba en un momento';
-    res.status(estado).json({ error: { codigo: (status[error.code] ?? (estado < 500 ? 'peticion' : 'interno')).toLowerCase(), mensaje } });
+    const mensaje = estado < 500 ? error.details ?? 'La petición no vale'
+      : 'Ahora mismo no podemos mirarlo. Prueba en un momento';
+    const codigo = status[error.code] ?? (estado < 500 ? 'peticion' : 'interno');
+    res.status(estado).json({ error: { codigo: codigo.toLowerCase(), mensaje } });
   });
   return app;
 }

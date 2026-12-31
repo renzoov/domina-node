@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title><%= titulo %></title>
+  <link rel="stylesheet" href="/estilo.css">
+  <link rel="alternate" type="application/rss+xml" title="Mi blog" href="/rss.xml">
+</head>
+<body>
+<header class="cima">
+  <a class="marca" href="/">Mi blog</a>
+  <nav>
+    <a href="/">Artículos</a>
+    <% if (locals.dentro) { %>
+      <a href="/panel">Panel</a>
+      <form method="post" action="/salir">
+        <%- include('codigo') %>
+        <button class="suave">Salir</button>
+      </form>
+    <% } else { %>
+      <a href="/entrar">Entrar</a>
+    <% } %>
+  </nav>
+</header>
+<main>

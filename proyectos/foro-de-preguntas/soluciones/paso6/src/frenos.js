@@ -12,7 +12,13 @@ export const maxHondura = (maximo) => (contexto) => {
       leave() { hondura--; },
     },
     // Un fragmento esconde niveles. Se cuentan los suyos al revisarlo, y aquí se limita dónde se puede usar
-    FragmentDefinition: { enter(f) { if (f.typeCondition.name.value.startsWith('__')) return false; hondura = Math.floor(maximo / 2); }, leave() { hondura = 0; } },
+    FragmentDefinition: {
+      enter(f) {
+        if (f.typeCondition.name.value.startsWith('__')) return false;
+        hondura = Math.floor(maximo / 2);
+      },
+      leave() { hondura = 0; },
+    },
   };
 };
 
@@ -29,17 +35,26 @@ export const maxCoste = (maximo) => (contexto) => {
         const definido = contexto.getFieldDef()?.args.find((a) => a.name === 'primeras');
         if (!definido) {
           // «nodos» ya lo contó quien pidió la página
-          if (String(contexto.getType()).startsWith('[') && campo.selectionSet && campo.name.value !== 'nodos') factor *= 5;
+          const lista = String(contexto.getType()).startsWith('[') && campo.selectionSet;
+          if (lista && campo.name.value !== 'nodos') factor *= 5;
           return;
         }
         const pide = campo.arguments?.find((a) => a.name.value === 'primeras')?.value;
         // Si viene en una variable no se sabe cuántas: se cuenta el máximo
-        factor *= !pide ? 10 : pide.kind === 'IntValue' ? Math.max(1, Number(pide.value)) : 50;
+        if (!pide) factor *= 10;
+        else factor *= pide.kind === 'IntValue' ? Math.max(1, Number(pide.value)) : 50;
       },
       leave() { factor = pila.pop(); },
     },
-    FragmentDefinition: { enter(f) { if (f.typeCondition.name.value.startsWith('__')) return false; } },
+    FragmentDefinition: {
+      enter(f) { if (f.typeCondition.name.value.startsWith('__')) return false; },
+    },
     FragmentSpread: { enter() { coste += factor * 20; } },
-    Document: { leave() { if (coste > maximo) contexto.reportError(falla('MUY_CARA', `Cuesta ${coste}, y el máximo es ${maximo}`)); } },
+    Document: {
+      leave() {
+        if (coste <= maximo) return;
+        contexto.reportError(falla('MUY_CARA', `Cuesta ${coste}, y el máximo es ${maximo}`));
+      },
+    },
   };
 };

@@ -45,7 +45,10 @@ export function crearApp() {
   }
 
   // Cada capa recibe una función que llama a la siguiente. La última es el buscador de rutas.
-  const pasa = async (i, req, res) => (i < capas.length ? capas[i](req, res, () => pasa(i + 1, req, res)) : busca(req, res));
+  const pasa = async (i, req, res) => {
+    if (i === capas.length) return busca(req, res);
+    return capas[i](req, res, () => pasa(i + 1, req, res));
+  };
 
   const app = {
     usa(funcion) { capas.push(funcion); },
@@ -65,7 +68,9 @@ export function crearApp() {
   };
 
   for (const metodo of METODOS) {
-    app[metodo.toLowerCase()] = (camino, funcion) => { rutas.push({ metodo, patron: camino.split('/'), funcion }); };
+    app[metodo.toLowerCase()] = (camino, funcion) => {
+      rutas.push({ metodo, patron: camino.split('/'), funcion });
+    };
   }
   return app;
 }

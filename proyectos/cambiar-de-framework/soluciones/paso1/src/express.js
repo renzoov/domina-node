@@ -8,7 +8,9 @@ export function crearExpress({ servicio }) {
 
   app.use((req, res, next) => {
     exigeClave(req.method, req.get('X-Clave'));
-    if (['POST', 'PATCH'].includes(req.method) && !req.is('application/json')) throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    if (['POST', 'PATCH'].includes(req.method) && !req.is('application/json')) {
+      throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    }
     next();
   });
   app.use(express.json({ limit: '100kb', strict: false }));

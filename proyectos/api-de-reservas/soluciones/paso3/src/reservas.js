@@ -16,7 +16,8 @@ export async function libres(db, { inicio, personas }) {
   return rows;
 }
 
-const CAMPOS = "r.id, r.mesa, r.personas, r.estado, to_char(r.inicio, 'YYYY-MM-DD') AS dia, to_char(r.inicio, 'HH24:MI') AS hora, to_char(r.fin, 'HH24:MI') AS hasta";
+const CAMPOS = `r.id, r.mesa, r.personas, r.estado, to_char(r.inicio, 'YYYY-MM-DD') AS dia,
+  to_char(r.inicio, 'HH24:MI') AS hora, to_char(r.fin, 'HH24:MI') AS hasta`;
 
 export async function verUna(db, id) {
   return (await db.query(`SELECT ${CAMPOS} FROM reservas r WHERE r.id = $1`, [id])).rows[0];

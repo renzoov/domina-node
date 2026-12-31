@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Biblioteca del Barrio</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <strong class="marca">Biblioteca del Barrio</strong>
+  <form id="busca" role="search"><input type="search" name="q" aria-label="Título o autor" placeholder="Título o autor"><button>Buscar</button></form>
+  <label>Atiendes a <select id="quien"></select></label>
+</header>
+<div id="estante"></div>
+<main>
+  <section id="libro"></section>
+  <aside>
+    <h2 id="de"></h2><div id="historial"></div>
+    <h2>Los más prestados</h2><div id="mas"></div>
+    <h2>Más de 30 días con el mismo</h2><div id="mismo"></div>
+  </aside>
+</main>
+<div id="aviso" role="status"></div>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

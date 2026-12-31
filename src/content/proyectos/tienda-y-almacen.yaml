@@ -12,6 +12,53 @@ pasos:
       - '`src/contrato.js` lo carga y exporta `Almacen`.'
       - '`src/almacen.js`: `crearAlmacen({ existencias })` devuelve el servidor, con `{ taza: 8 }` como datos. `escucha(servidor, direccion)` lo enciende y devuelve el puerto. Lo que no existe, `NOT_FOUND`.'
       - '`src/cliente.js`: `crearCliente(direccion, { ms })`, con `ver(producto)`, que devuelve una promesa, y `cerrar()`.'
+    servidor:
+      - titulo: 'El contrato'
+        archivo: proto/almacen.proto
+        texto: 'Lo que se puede pedir y qué forma tiene. Los números no son valores: son el puesto de cada campo cuando viaja, y no se cambian nunca. Así un programa viejo y uno nuevo se siguen entendiendo.'
+        codigo: |
+          // Dentro de service Almacen
+          rpc Ver (VerRequest) returns (Existencias);
+
+          // Y al final del archivo
+          message VerRequest { string producto = 1; }
+          message Existencias {
+            string producto = 1;
+            int32 hay = 2;
+          }
+      - titulo: 'Cargarlo'
+        archivo: src/contrato.js
+        texto: 'Lee el `.proto` al arrancar y crea la clase `Almacen`, que sirve para los dos lados. `defaults: true` hace que un 0 aparezca, en lugar de faltar.'
+        codigo: |
+          const archivo = path.join(import.meta.dirname, '../proto/almacen.proto');
+          const opciones = { keepCase: true, enums: String, defaults: true };
+          const definicion = protoLoader.loadSync(archivo, opciones);
+
+          export const { Almacen } = grpc.loadPackageDefinition(definicion).almacen.v1;
+      - titulo: 'De función a manejador'
+        archivo: src/almacen.js
+        texto: 'gRPC responde con un `callback`. Esta función deja escribir cada operación como una función normal, que devuelve o lanza. Lo inesperado no cuenta detalles.'
+        codigo: |
+          const atiende = (funcion) => (call, callback) => {
+            try {
+              callback(null, funcion(call.request));
+            } catch (error) {
+              if (error instanceof ErrorRpc) return callback({ code: error.code, details: error.message });
+              console.error(error);
+              callback({ code: status.INTERNAL, details: 'Algo falló en el almacén' });
+            }
+          };
+      - titulo: 'El almacén'
+        archivo: src/almacen.js
+        reto: true
+        texto: 'Escribe `crearAlmacen({ existencias })`: guarda las existencias en un `Map`, crea `new grpc.Server()` y añade el servicio con `servidor.addService(Almacen.service, { Ver: atiende(…) })`. Lo que no existe lanza `NOT_FOUND`. `escucha` envuelve `bindAsync` en una promesa.'
+      - titulo: 'Llamar, siempre con límite'
+        archivo: src/cliente.js
+        texto: 'Convierte el `callback` en una promesa y pone la hora límite en **todas** las llamadas: así nadie puede olvidarla.'
+        codigo: |
+          const llama = (nombre, datos) => new Promise((listo, no) => {
+            c[nombre](datos, { deadline: Date.now() + ms }, (error, dato) => (error ? no(error) : listo(dato)));
+          });
     repasa: ['22-2', '22-4', '22-5']
     pistas:
       - '`protoLoader.loadSync(archivo, { keepCase: true, enums: String, defaults: true })`. Sin `defaults`, un 0 no aparece.'
@@ -28,6 +75,47 @@ pasos:
       - '`Confirmar(pedido)` y `Cancelar(pedido)`. Las tres devuelven `{ pedido, estado }`: `APARTADA`, `CONFIRMADA` o `CANCELADA`.'
       - 'Lo que no se confirma en `vive` milisegundos vuelve a la estantería. La hora sale de `ahora()`.'
       - 'Cancelar un pedido que no conoces vale: si su reserva llega después, ya no aparta nada.'
+    servidor:
+      - titulo: 'Las tres operaciones'
+        archivo: proto/almacen.proto
+        reto: true
+        texto: 'Añade al contrato `Reservar`, `Confirmar` y `Cancelar`, con sus mensajes. Una lista es `repeated Linea lineas = 2;`. El `enum` de estados empieza por `ESTADO_SIN_DECIR = 0`.'
+      - titulo: 'Caducar sin reloj'
+        archivo: src/almacen.js
+        texto: 'Se llama al principio de cada operación. Nadie nota la diferencia: si nadie pregunta, da igual que siga apartado.'
+        codigo: |
+          const mueve = (lineas, signo) => {
+            for (const l of lineas) hay.set(l.producto, hay.get(l.producto) + signo * l.cantidad);
+          };
+          const caducan = () => {
+            for (const r of reservas.values()) {
+              if (r.estado !== 'APARTADA' || r.hasta > ahora()) continue;
+              r.estado = 'CANCELADA';
+              mueve(r.lineas, 1);
+            }
+          };
+      - titulo: 'Apartar, todo o nada'
+        archivo: src/almacen.js
+        texto: 'El final de `reservar`. Primero junta las líneas repetidas, después mira si falta algo y solo entonces descuenta. Si descontara mientras mira, un fallo a mitad dejaría el almacén mal.'
+        codigo: |
+          const juntas = new Map();
+          for (const l of lineas) juntas.set(l.producto, (juntas.get(l.producto) ?? 0) + l.cantidad);
+          const suyas = [...juntas].map(([producto, cantidad]) => ({ producto, cantidad }));
+          const falta = suyas.find((l) => ver(l.producto).hay < l.cantidad);
+          if (falta) {
+            throw new ErrorRpc(status.FAILED_PRECONDITION, `No quedan suficientes: ${falta.producto}`);
+          }
+          mueve(suyas, -1);
+          reservas.set(pedido, { estado: 'APARTADA', lineas: suyas, hasta: ahora() + vive });
+          return { pedido, estado: 'APARTADA' };
+      - titulo: 'La misma llamada, dos veces'
+        archivo: src/almacen.js
+        reto: true
+        texto: 'El principio de `reservar`: rechaza los datos sin sentido y mira si ese pedido ya está. Si está cancelado, `FAILED_PRECONDITION`. Si está de otra forma, devuelve su estado **sin apartar nada más**.'
+      - titulo: 'Confirmar y cancelar'
+        archivo: src/almacen.js
+        reto: true
+        texto: 'Un pedido cancelado no se confirma, ni al revés. Al cancelar, lo apartado vuelve. Y si el pedido no existe, apúntalo igual como `CANCELADA`: su reserva puede llegar tarde.'
     repasa: ['22-7', '12-7', '22-12']
     pistas:
       - 'Un `Map` de pedido a `{ estado, lineas, hasta }`. Al reservar, mira primero si ya está.'
@@ -42,6 +130,19 @@ pasos:
       - '`crearTienda({ cliente })`, en `src/tienda.js`: una app de Express con `GET /productos/:producto`.'
       - '`INVALID_ARGUMENT` 400, `NOT_FOUND` 404, `FAILED_PRECONDITION` 409, `UNAVAILABLE` 503, `DEADLINE_EXCEEDED` 504. Lo demás, 500.'
       - 'Los errores son `{ error: { codigo, mensaje } }`, con el código en minúsculas. De 500 en adelante, un mensaje general.'
+    servidor:
+      - titulo: 'De un idioma al otro'
+        archivo: src/tienda.js
+        texto: 'gRPC habla con números; HTTP, con otros. Una tabla los une, y lo que no esté en ella es un 500.'
+        codigo: |
+          const ESTADOS = {
+            [status.INVALID_ARGUMENT]: 400, [status.NOT_FOUND]: 404, [status.FAILED_PRECONDITION]: 409,
+            [status.UNAVAILABLE]: 503, [status.DEADLINE_EXCEEDED]: 504,
+          };
+      - titulo: 'Un solo manejador'
+        archivo: src/tienda.js
+        reto: true
+        texto: 'Calcula el estado con la tabla. Por debajo de 500, enseña `error.details`. De 500 en adelante, un mensaje general para la persona y el detalle a tu consola. La ruta `GET /productos/:producto` solo llama a `cliente.ver`.'
     repasa: ['22-9', '14-1', '22-7']
     pistas:
       - 'Los errores del cliente traen `code`, un número, y `details`, el texto. `grpc.status[5]` es `"NOT_FOUND"`.'
@@ -57,6 +158,43 @@ pasos:
       - 'Sin respuesta (`UNAVAILABLE` o `DEADLINE_EXCEEDED`), hasta tres intentos con **el mismo** pedido. Los demás errores no se repiten.'
       - 'Si no contesta nunca: el error, sin cobrar, y cancela lo que quizá apartó. Si no se puede cobrar: 402, y cancela.'
       - 'Cobrado y sin confirmar: 202 y `estado: "pendiente"`. `GET /pedidos/:id` lo enseña.'
+    servidor:
+      - titulo: 'Insistir, solo si sirve'
+        archivo: src/tienda.js
+        texto: 'Repite cuando no hubo respuesta. Un «no quedan» no cambia por preguntar otra vez. La pausa se dobla, como en la cola de correos.'
+        codigo: |
+          const SIN_RESPUESTA = new Set([status.UNAVAILABLE, status.DEADLINE_EXCEEDED]);
+          const espera = (ms) => new Promise((listo) => setTimeout(listo, ms));
+
+          async function insiste(hacer, veces = 3, pausa = 50) {
+            for (let i = 1; ; i++) {
+              try { return await hacer(); } catch (error) {
+                if (i === veces || !SIN_RESPUESTA.has(error.code)) throw error;
+                await espera(pausa * 2 ** (i - 1));
+              }
+            }
+          }
+      - titulo: 'Apartar'
+        archivo: src/tienda.js
+        texto: 'El número del pedido nace antes de la primera llamada: es lo que hace que repetir no aparte dos veces. Si al final no se sabe qué pasó, se cancela por si acaso.'
+        codigo: |
+          const id = randomUUID();
+          try { return await hacer(); } catch (error) {
+            if (i === veces || !SIN_RESPUESTA.has(error.code)) throw error;
+            await espera(pausa * 2 ** (i - 1));
+          }
+      - titulo: 'Cobrar'
+        archivo: src/tienda.js
+        reto: true
+        texto: 'Después, `await cobrar({ pedido, lineas })` en su propio `try`. Si falla: suelta lo apartado, en segundo plano, y responde 402.'
+      - titulo: 'Confirmar, y no volver atrás'
+        archivo: src/tienda.js
+        texto: 'El dinero ya está cobrado. Si el almacén no contesta, el pedido vale igual: 202, «lo tengo, pero queda algo por hacer».'
+        codigo: |
+          let estado = 'confirmado';
+          try { await insiste(() => cliente.confirmar(id)); } catch { estado = 'pendiente'; }
+          pedidos.set(id, { id, estado, lineas: r.data.lineas });
+          res.status(estado === 'confirmado' ? 201 : 202).location(`/pedidos/${id}`).json(pedidos.get(id));
     repasa: ['22-7', '37-7', '12-7']
     pistas:
       - 'El número del pedido se crea **antes** de la primera llamada, y es el mismo en todos los intentos.'
@@ -71,13 +209,56 @@ pasos:
       - '`rpc Vigilar (VigilarRequest) returns (stream Existencias)`: primero todos los productos, después cada cambio. En el cliente, `vigilar()` devuelve el stream.'
       - '`crearVigia(cliente)`, en `src/vigia.js`: mantiene la copia y se reconecta solo. Con `lista()` y `cierra()`.'
       - '`GET /productos` responde con `lista()`: `{ alDia, productos: [{ producto, hay, visto }] }`. Funciona también con el almacén apagado: entonces `alDia` es `false`.'
+    servidor:
+      - titulo: 'Una respuesta que no acaba'
+        archivo: src/almacen.js
+        texto: 'Con `stream` en el contrato, el manejador recibe solo `call`, y escribe cuando quiere: primero todo, después los cambios. Al irse alguien, se borra del `Set`, o seguirías escribiendo a nadie.'
+        codigo: |
+          Vigilar(call) {
+            caducan();
+            for (const producto of hay.keys()) call.write(ver(producto));
+            vigilan.add(call);
+            for (const fin of ['cancelled', 'close', 'error']) call.on(fin, () => vigilan.delete(call));
+          },
+      - titulo: 'Avisar de cada cambio'
+        archivo: src/almacen.js
+        reto: true
+        texto: 'Crea el `Set` `vigilan`. Todo lo que cambia las existencias pasa por `mueve`: haz que ahí se escriba el producto a cada `call`. Añade `Vigilar` al `.proto` y `vigilar()` al cliente, esta vez sin tiempo límite.'
+      - titulo: 'Volver a conectar'
+        archivo: src/vigia.js
+        texto: 'Un corte puede avisar con `error`, con `end` o con los dos: `ya` hace que cuente una vez. Y espera cada vez más, para no agobiar a un almacén que está arrancando.'
+        codigo: |
+          let ya = false;
+          const cae = () => {
+            if (ya) return;
+            ya = true;
+            conectado = false;
+            if (cerrado) return;
+            reloj = setTimeout(conecta, espera);
+            espera = Math.min(espera * 2, 5000);
+          };
+          llamada.on('error', cae);
+          llamada.on('end', cae);
+      - titulo: 'Guardar la copia'
+        archivo: src/vigia.js
+        reto: true
+        texto: 'Con cada dato que llegue, guarda el producto en un `Map`, con la hora, y marca que estás conectado. `lista()` devuelve `{ alDia, productos }`, y `cierra()` cancela la llamada y el reloj. La ruta `GET /productos` responde con `vigia.lista()`.'
     repasa: ['22-6', '21-5', '37-7']
     pistas:
       - 'En el servidor, `call.write(dato)` tantas veces como quieras. Guarda las llamadas abiertas en un `Set` y quítalas al cancelarse.'
       - 'El stream del cliente avisa con `error` o con `end`, y a veces con los dos. Reconecta una sola vez, y cada vez con más calma.'
       - 'La copia es para enseñar. Al vender decide siempre el almacén.'
-    bien: 'Con `npm start`, escribe `a` y Enter para apagar el almacén, y recarga la página. La tienda sigue en pie.'
+    bien: 'Con `npm start`, apaga el almacén desde la página y mira la tienda: sigue en pie, y dice que no está al día.'
+reto:
+  titulo: 'Dejar de llamar a quien no contesta'
+  cuenta: 'El almacén lleva un minuto caído. Cada visita a la tienda espera su turno, reintenta tres veces y falla. La tienda se vuelve lenta por culpa de otro, y al almacén, que intenta levantarse, no le dejas respirar.'
+  pide:
+    - '`crearTienda` acepta dos opciones más: `fallos` (5) y `descanso` (10 000 ms).'
+    - 'Tras `fallos` llamadas seguidas sin respuesta, la tienda deja de llamar al almacén durante `descanso` ms, y responde 503 al momento.'
+    - 'Pasado ese tiempo deja pasar una sola llamada, aunque lleguen muchas peticiones a la vez. Si va bien, todo vuelve a la normalidad. Si no, otro descanso.'
+    - 'Un «no existe» o un «no quedan» son respuestas: el almacén funciona, y no cuentan como fallos.'
+    - 'Se aplica a mirar un producto y a reservar. Confirmar y cancelar se intentan siempre: arreglan algo que ya empezó.'
 ideas:
   - 'Pon cada servicio en su propio programa, y en su propio contenedor.'
   - 'Un pedido «pendiente» se tiene que confirmar algún día: hazlo con tu cola del proyecto 13.'
-  - 'Un cortacircuitos: tras cinco fallos seguidos, deja de llamar al almacén unos segundos (37.7).'
+  - 'Un aviso cuando quede poco de un producto, con lo que ya cuenta `Vigilar`.'

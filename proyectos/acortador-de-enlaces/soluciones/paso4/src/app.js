@@ -9,7 +9,9 @@ const RESERVADOS = new Set(['api', 'admin', 'enlaces']);
 /** Solo direcciones web, y bien escritas */
 function leeUrl(texto) {
   const url = typeof texto === 'string' && texto.length <= 2000 ? URL.parse(texto.trim()) : null;
-  if (!url || !['http:', 'https:'].includes(url.protocol)) throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  if (!url || !['http:', 'https:'].includes(url.protocol)) {
+    throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  }
   if (url.username || url.password) throw falla(400, 'La dirección no puede llevar usuario ni contraseña');
   return url.href;
 }
@@ -19,14 +21,17 @@ export function crearApp({ db, publica, ahora = Date.now }) {
   app.use(express.static(path.join(import.meta.dirname, '../public')));
   app.use(express.json());
   const uno = db.prepare('SELECT * FROM enlaces WHERE codigo = ?');
-  const mete = db.prepare('INSERT INTO enlaces (codigo, url, caduca) VALUES (?, ?, ?) ON CONFLICT DO NOTHING');
+  const mete = db.prepare(`INSERT INTO enlaces (codigo, url, caduca) VALUES (?, ?, ?)
+    ON CONFLICT DO NOTHING`);
   const visitas = crearContador({ db, ahora });
   app.locals.cierra = visitas.cierra;
 
   /** Lo guarda con un código libre. Si ese ya existe, prueba con otro */
   function guarda(url, alias, caduca) {
     if (alias !== undefined) {
-      if (typeof alias !== 'string' || !/^[\w-]{3,40}$/.test(alias)) throw falla(400, 'El nombre lleva de 3 a 40 letras, números o guiones');
+      if (typeof alias !== 'string' || !/^[\w-]{3,40}$/.test(alias)) {
+        throw falla(400, 'El nombre lleva de 3 a 40 letras, números o guiones');
+      }
       if (RESERVADOS.has(alias.toLowerCase())) throw falla(409, 'Ese nombre no se puede usar');
       if (!mete.run(alias, url, caduca).changes) throw falla(409, 'Ese nombre ya está en uso');
       return alias;
@@ -40,13 +45,19 @@ export function crearApp({ db, publica, ahora = Date.now }) {
 
   app.post('/enlaces', (req, res) => {
     const url = leeUrl(req.body?.url), { alias, dias } = req.body;
-    if (dias !== undefined && !(Number.isInteger(dias) && dias >= 1 && dias <= 365)) throw falla(400, 'Los días van de 1 a 365');
-    const caduca = dias ? ahora() + dias * 24 * 3600_000 : null, codigo = guarda(url, alias, caduca);
-    res.status(201).json({ codigo, corto: `${publica}/${codigo}`, url, caduca: caduca && new Date(caduca).toISOString() });
+    const vale = dias === undefined || (Number.isInteger(dias) && dias >= 1 && dias <= 365);
+    if (!vale) throw falla(400, 'Los días van de 1 a 365');
+    const caduca = dias ? ahora() + dias * 24 * 3600_000 : null;
+    const codigo = guarda(url, alias, caduca);
+    res.status(201).json({
+      codigo, corto: `${publica}/${codigo}`, url,
+      caduca: caduca && new Date(caduca).toISOString(),
+    });
   });
 
   app.delete('/enlaces/:codigo', (req, res) => {
-    if (!db.prepare('DELETE FROM enlaces WHERE codigo = ?').run(req.params.codigo).changes) throw falla(404, 'No existe ese enlace');
+    const r = db.prepare('DELETE FROM enlaces WHERE codigo = ?').run(req.params.codigo);
+    if (!r.changes) throw falla(404, 'No existe ese enlace');
     db.prepare('DELETE FROM visitas WHERE codigo = ?').run(req.params.codigo);
     res.status(204).end();
   });
@@ -55,8 +66,10 @@ export function crearApp({ db, publica, ahora = Date.now }) {
     const e = uno.get(req.params.codigo);
     if (!e) throw falla(404, 'No existe ese enlace');
     visitas.vuelca();
-    const dias = db.prepare('SELECT dia, cuantas FROM visitas WHERE codigo = ? ORDER BY dia').all(e.codigo);
-    res.json({ codigo: e.codigo, url: e.url, visitas: dias.reduce((s, d) => s + d.cuantas, 0), dias });
+    const dias = db.prepare('SELECT dia, cuantas FROM visitas WHERE codigo = ? ORDER BY dia')
+      .all(e.codigo);
+    const total = dias.reduce((s, d) => s + d.cuantas, 0);
+    res.json({ codigo: e.codigo, url: e.url, visitas: total, dias });
   });
 
   app.get('/:codigo', (req, res) => {

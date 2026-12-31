@@ -1,5 +1,10 @@
 // El idioma HTTP/1.1: de bytes a petición, y de respuesta a bytes.
-const NOMBRES = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 304: 'Not Modified', 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 408: 'Request Timeout', 413: 'Content Too Large', 431: 'Request Header Fields Too Large', 500: 'Internal Server Error', 501: 'Not Implemented' };
+const NOMBRES = {
+  200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 304: 'Not Modified',
+  400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed',
+  408: 'Request Timeout', 413: 'Content Too Large', 431: 'Request Header Fields Too Large',
+  500: 'Internal Server Error', 501: 'Not Implemented',
+};
 
 export class ErrorHttp extends Error {
   constructor(estado, mensaje) { super(mensaje); this.estado = estado; }
@@ -21,11 +26,14 @@ export function leerCabecera(bytes) {
     if (!c) throw new ErrorHttp(400, 'Cabecera mal escrita');
     const nombre = c[1].toLowerCase();
     // Dos largos distintos: dos programas leerían dos peticiones distintas. Es un ataque conocido
-    if (nombre === 'content-length' && cabeceras.has(nombre) && cabeceras.get(nombre) !== c[2]) throw new ErrorHttp(400, 'Dos Content-Length');
+    const otro = nombre === 'content-length' && cabeceras.has(nombre) && cabeceras.get(nombre) !== c[2];
+    if (otro) throw new ErrorHttp(400, 'Dos Content-Length');
     cabeceras.set(nombre, c[2]);
   }
   const [, metodo, ruta, version] = m;
-  if (version === 'HTTP/1.1' && !cabeceras.has('host')) throw new ErrorHttp(400, 'Falta Host');
+  if (version === 'HTTP/1.1' && !cabeceras.has('host')) {
+    throw new ErrorHttp(400, 'Falta Host');
+  }
   return { metodo, ruta, version, cabeceras };
 }
 
@@ -47,7 +55,8 @@ export async function* leerPeticiones(trozos, { maxCabecera = 16_000, maxCuerpo 
     for (;;) {
       if (!peticion) {
         const fin = hay.indexOf(FIN);
-        if ((fin < 0 ? hay.length : fin) > maxCabecera) throw new ErrorHttp(431, 'La cabecera es demasiado grande');
+        const mide = fin < 0 ? hay.length : fin;
+        if (mide > maxCabecera) throw new ErrorHttp(431, 'La cabecera es demasiado grande');
         if (fin < 0) break;                                   // falta cabecera
         peticion = leerCabecera(hay.subarray(0, fin));
         peticion.largo = largoDe(peticion.cabeceras, maxCuerpo);

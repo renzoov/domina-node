@@ -11,10 +11,12 @@ export function abrir(url) {
   const texto = () => ({ type: DataTypes.TEXT, allowNull: false });
 
   const Medico = db.define('Medico', {
-    nombre: texto(), especialidad: texto(), activo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
+    nombre: texto(), especialidad: texto(),
+    activo: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: true },
   }, { tableName: 'medicos' });
   const Paciente = db.define('Paciente', {
-    nombre: texto(), correo: { ...texto(), unique: true, validate: { isEmail: { msg: 'el correo no vale' } } }, notaPrivada: DataTypes.TEXT,
+    nombre: texto(), notaPrivada: DataTypes.TEXT,
+    correo: { ...texto(), unique: true, validate: { isEmail: { msg: 'el correo no vale' } } },
   }, {
     tableName: 'pacientes',
     defaultScope: { attributes: { exclude: ['notaPrivada'] } },  // quien la quiera, que la pida

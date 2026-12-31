@@ -14,7 +14,8 @@ export function leerLinea(texto) {
 
 /** De trozos de bytes, cortados por donde sea, a líneas enteras */
 export async function* lineas(trozos) {
-  const texto = new TextDecoder();              // con stream: true guarda los bytes de una letra a medias
+  // Con stream: true guarda los bytes de una letra a medias
+  const texto = new TextDecoder();
   let resto = '';
   for await (const trozo of trozos) {
     const partes = (resto + texto.decode(trozo, { stream: true })).split('\n');
@@ -27,7 +28,8 @@ export async function* lineas(trozos) {
 
 /** Recorre las líneas una sola vez. Solo guarda cuentas: da igual que sean mil o mil millones. */
 export async function resumir(lineas, { top = 10 } = {}) {
-  const estados = { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, rutas = new Map(), tiempos = new Tiempos();
+  const estados = { '2xx': 0, '3xx': 0, '4xx': 0, '5xx': 0 }, rutas = new Map();
+  const tiempos = new Tiempos();
   let peticiones = 0, ilegibles = 0;
   for await (const linea of lineas) {
     const p = leerLinea(linea);
@@ -42,5 +44,8 @@ export async function resumir(lineas, { top = 10 } = {}) {
     if (p.estado >= 500) cuenta.fallos++;
   }
   const orden = [...rutas.values()].sort((a, b) => b.veces - a.veces || (a.ruta < b.ruta ? -1 : 1));
-  return { peticiones, ilegibles, estados, rutas: orden.slice(0, top), tiempos: { p50: tiempos.percentil(50), p95: tiempos.percentil(95), p99: tiempos.percentil(99) } };
+  const [p50, p95, p99] = [50, 95, 99].map((p) => tiempos.percentil(p));
+  return {
+    peticiones, ilegibles, estados, rutas: orden.slice(0, top), tiempos: { p50, p95, p99 },
+  };
 }

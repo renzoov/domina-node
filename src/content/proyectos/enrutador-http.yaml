@@ -11,6 +11,41 @@ pasos:
       - '`res.json(datos, estado = 200)` pone el estado, la cabecera `Content-Type: application/json` y el cuerpo.'
       - 'Lo que va detrás de `?` no cuenta para buscar.'
       - 'Si nadie coincide, responde 404 con `{ "error": "…" }`.'
+    servidor:
+      - titulo: 'La lista de rutas'
+        archivo: src/app.js
+        texto: 'Dentro de `crearApp`. Al crear la app no hay ninguna ruta: la lista empieza vacía y se llenará cuando alguien escriba `app.get(…)`.'
+        codigo: |
+          const rutas = [];
+      - titulo: 'Los cinco métodos, con un bucle'
+        archivo: src/app.js
+        texto: 'Después de crear `app`. `app["get"]` es lo mismo que `app.get`: así, una sola vuelta escribe un método de la app. Cada uno solo **guarda**; todavía no llama a nadie.'
+        codigo: |
+          const METODOS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+
+          for (const metodo of METODOS) {
+            app[metodo.toLowerCase()] = (camino, funcion) => {
+              rutas.push({ metodo, camino, funcion });
+            };
+          }
+      - titulo: 'Responder con JSON'
+        archivo: src/app.js
+        texto: '`this` es la respuesta, porque la función se llamará como `res.json(…)`. Por eso se escribe con `function` y no con una flecha: las flechas no tienen `this` propio.'
+        codigo: |
+          function responderJson(datos, estado = 200) {
+            this.statusCode = estado;
+            this.setHeader('Content-Type', 'application/json; charset=utf-8');
+            this.end(JSON.stringify(datos));
+          }
+      - titulo: 'Buscar y llamar'
+        archivo: src/app.js
+        texto: 'El interior de `atiende`. Corta la dirección en `?`, busca en la lista y llama a la función que encuentre. El `return` del 404 evita seguir cuando no hay ruta.'
+        codigo: |
+          res.json = responderJson;
+          const camino = req.url.split('?')[0];
+          const ruta = rutas.find((r) => r.metodo === req.method && r.camino === camino);
+          if (!ruta) return res.json({ error: 'No existe esa dirección' }, 404);
+          await ruta.funcion(req, res);
     repasa: ['8-4', '8-5', '8-7', '10-2']
     pistas:
       - 'La lista: `const rutas = [];`. Y `app.get = (camino, funcion) => { rutas.push({ metodo: "GET", camino, funcion }); };`. Los cinco métodos se crean igual, con un bucle.'
@@ -27,6 +62,40 @@ pasos:
       - '`req.consulta` es un `URLSearchParams` con lo que va detrás de `?`.'
       - 'Si varias rutas coinciden, gana la primera que se declaró.'
       - 'Un parámetro mal codificado responde 400.'
+    servidor:
+      - titulo: 'Comparar trozo a trozo'
+        archivo: src/app.js
+        texto: '`"/notas/:id".split("/")` da `["", "notas", ":id"]`. `entries()` entrega cada trozo con su posición. Un trozo que empieza por `:` acepta cualquier cosa, menos nada; los demás deben ser iguales.'
+        codigo: |
+          function encaja(patron, trozos) {
+            if (patron.length !== trozos.length) return null;
+            const params = {};
+            for (const [i, p] of patron.entries()) {
+              if (p.startsWith(':')) {
+                if (!trozos[i]) return null;
+                params[p.slice(1)] = decodeURIComponent(trozos[i]);
+              } else if (p !== trozos[i]) return null;
+            }
+            return params;
+          }
+      - titulo: 'Guardar la ruta ya partida'
+        archivo: src/app.js
+        reto: true
+        texto: 'En el bucle de los métodos, cambia `camino` por `patron`, con el camino partido por `/`. Así se parte una vez, y no en cada petición.'
+      - titulo: 'Probar una por una'
+        archivo: src/app.js
+        texto: 'Sustituye al `find`. La primera que encaje gana, y sus parámetros van a `req.params`. Con `return await`, un error de la ruta cae en el `catch` de más abajo; con `return` solo, se escaparía.'
+        codigo: |
+          for (const ruta of rutas) {
+            const params = ruta.metodo === req.method && encaja(ruta.patron, trozos);
+            if (!params) continue;
+            req.params = params;
+            return await ruta.funcion(req, res);
+          }
+      - titulo: 'La consulta y los errores'
+        archivo: src/app.js
+        reto: true
+        texto: 'Dos cosas en `atiende`. `req.consulta` es un `new URLSearchParams(…)` con lo que va detrás de `?`. Y rodea el bucle con `try`: si el error es un `URIError`, responde 400; si es otro, `throw error`.'
     repasa: ['8-5', '10-2']
     pistas:
       - 'Guarda la ruta ya partida: `camino.split("/")`. Si las dos listas no miden lo mismo, no coincide.'
@@ -41,6 +110,29 @@ pasos:
       - 'Si la dirección coincide y el método no, responde 405. En `Allow`, los métodos en orden alfabético: `DELETE, GET, HEAD`.'
       - 'Quien tiene `GET` tiene `HEAD`, sin declararlo.'
       - '`res.json` también pone `Content-Length`, en bytes.'
+    servidor:
+      - titulo: 'Buscar en su propia función'
+        archivo: src/app.js
+        texto: 'La búsqueda crece, así que sale de `atiende`. La novedad está en `valen`: recuerda los métodos de las rutas cuya dirección encaja aunque el método no.'
+        codigo: |
+          // Dentro de async function busca(req, res), en crearApp
+          const metodo = req.method === 'HEAD' ? 'GET' : req.method;
+          const valen = new Set();
+          for (const ruta of rutas) {
+            const params = encaja(ruta.patron, trozos);
+            if (!params) continue;
+            if (ruta.metodo !== metodo) { valen.add(ruta.metodo); continue; }
+            req.params = params;
+            return ruta.funcion(req, res);
+          }
+      - titulo: '¿404 o 405?'
+        archivo: src/app.js
+        reto: true
+        texto: 'Después del bucle. Si `valen` está vacío, 404. Si no, añade `HEAD` cuando tenga `GET`, pon la cabecera `Allow` con los métodos ordenados y unidos por `, `, y responde 405.'
+      - titulo: 'Cuánto ocupa'
+        archivo: src/app.js
+        reto: true
+        texto: 'En `responderJson`, guarda el texto en una variable y pon `Content-Length` con `Buffer.byteLength(cuerpo)`. No uses `cuerpo.length`: cuenta letras, y una `é` son dos bytes.'
     repasa: ['8-3', '8-7']
     pistas:
       - 'Mientras recorres las rutas, apunta en un `Set` los métodos de las que coinciden en dirección pero no en método.'
@@ -55,6 +147,29 @@ pasos:
     haz:
       - '`app.usa(funcion)` la añade a la cadena. Se ejecutan en orden, y al final se busca la ruta.'
       - 'También pasan por ellas las peticiones que acaban en 404.'
+    servidor:
+      - titulo: 'La cadena'
+        archivo: src/app.js
+        texto: 'Todo el paso está aquí. `pasa(i)` llama a la capa `i` y le entrega una función para continuar, que es `pasa(i + 1)`. Cuando no quedan capas, busca la ruta. Si una capa no llama a `sigue`, ahí se acaba.'
+        codigo: |
+          const pasa = async (i, req, res) => {
+            if (i === capas.length) return busca(req, res);
+            return capas[i](req, res, () => pasa(i + 1, req, res));
+          };
+      - titulo: 'Añadir una capa'
+        archivo: src/app.js
+        reto: true
+        texto: 'Crea la lista `capas` y el método `usa(funcion)`, que la añade. Después, en `atiende`, cambia `busca(req, res)` por `pasa(0, req, res)`.'
+      - titulo: 'Para probarlo'
+        archivo: src/notas.js
+        boceto: true
+        texto: 'Una capa que mide el tiempo. Lo que va antes de `await sigue()` ocurre a la ida, y lo de después, a la vuelta.'
+        codigo: |
+          app.usa(async (req, res, sigue) => {
+            const inicio = performance.now();
+            await sigue();
+            console.log(req.method, req.url, performance.now() - inicio);
+          });
     repasa: ['4-1', '10-6']
     pistas:
       - 'Guarda las funciones en otra lista, `capas`.'
@@ -71,6 +186,42 @@ pasos:
       - 'Exporta `cuerpoJson({ limite })`: una función para `app.usa` que lee el cuerpo y lo deja en `req.cuerpo`.'
       - 'Si no es `application/json`, 415. Si pasa del límite, 413. Si está mal escrito, 400. `GET`, `HEAD` y `DELETE` pasan sin mirar.'
       - 'Si el error llega con la respuesta ya empezada, corta la conexión con `res.destroy()`.'
+    servidor:
+      - titulo: 'Errores previstos'
+        archivo: src/app.js
+        texto: 'Un error normal con un número pegado. Ese número es la señal de que su mensaje se puede enseñar.'
+        codigo: |
+          const fallo = (estado, mensaje) => Object.assign(new Error(mensaje), { estado });
+      - titulo: 'Responder a un error'
+        archivo: src/app.js
+        texto: 'El orden importa. Si la respuesta ya empezó, no se puede cambiar el estado: se corta, para que el cliente note que está incompleta. Con un 413 se cierra la conexión, porque no vas a leer el resto.'
+        codigo: |
+          function responderError(error, res) {
+            const estado = error instanceof URIError ? 400 : error.estado ?? 500;
+            if (estado >= 500) console.error(error);                    // el detalle, para ti
+            if (res.headersSent) return res.destroy();                  // ya no se puede cambiar: que se note
+            if (estado === 413) res.setHeader('Connection', 'close');   // no vamos a leer el resto
+            res.json({ error: estado >= 500 ? 'Algo falló' : error.message }, estado);
+          }
+      - titulo: 'Leer el cuerpo con un límite'
+        archivo: src/app.js
+        texto: 'Se suma lo que llega y se protesta en cuanto se pasa, sin esperar al final. `destroyOnReturn: false` deja la conexión abierta al salir del bucle: sin eso no podrías ni contestar el error.'
+        codigo: |
+          const trozos = [];
+          let tamano = 0;
+          for await (const trozo of req.iterator({ destroyOnReturn: false })) {
+            tamano += trozo.length;
+            if (tamano > limite) throw fallo(413, 'El cuerpo es demasiado grande');
+            trozos.push(trozo);
+          }
+      - titulo: 'El resto de `cuerpoJson`'
+        archivo: src/app.js
+        reto: true
+        texto: 'Es una función que recibe `{ limite = 100_000 }` y **devuelve** una capa. Antes de leer: `GET`, `HEAD` y `DELETE` llaman a `sigue()` sin más, y lo que no sea `application/json` es un 415. Después: une con `Buffer.concat`, convierte con `JSON.parse` dentro de un `try` (400) y llama a `sigue()`.'
+      - titulo: 'Atraparlo todo'
+        archivo: src/app.js
+        reto: true
+        texto: 'En `atiende`, el `catch` ahora solo llama a `responderError(error, res)`. El caso del `URIError` ya está dentro.'
     repasa: ['8-6', '10-4', '10-6']
     pistas:
       - 'Un ayudante para los errores previstos: `Object.assign(new Error(mensaje), { estado })`.'
@@ -85,13 +236,36 @@ pasos:
       - '`app.usa("/api/notas", otra)`: lo que empiece por ahí pasa a la otra app, con `req.url` recortada.'
       - '`/api/notas-viejas` no empieza por `/api/notas`: es otra dirección.'
       - 'Las capas de la app de dentro solo se aplican dentro.'
+    servidor:
+      - titulo: 'Colgar una app de otra'
+        archivo: src/app.js
+        texto: 'Es otra capa. Si la dirección no empieza por el prefijo, sigue como si nada. La expresión comprueba lo que viene justo después: `/api/notas-viejas` no pasa. `finally` devuelve la dirección a su sitio aunque algo falle.'
+        codigo: |
+          capas.push(async (req, res, sigue) => {
+            const original = req.url, resto = original.slice(prefijo.length);
+            if (!original.startsWith(prefijo) || !/^([/?]|$)/.test(resto)) return sigue();
+            req.url = resto.startsWith('/') ? resto : `/${resto}`;
+            try { await otra.pasa(req, res); } finally { req.url = original; }
+          });
+      - titulo: 'Las dos formas de `usa`'
+        archivo: src/app.js
+        reto: true
+        texto: '`usa` recibe ahora `(prefijo, otra)`. Si `prefijo` es una función, es una capa como las de antes: guárdala y termina. Y añade a la app un método `pasa(req, res)` que llame a `pasa(0, req, res)`: es lo que usa la app de fuera.'
     repasa: ['8-5', '10-10']
     pistas:
       - 'Es una capa más: si la dirección no empieza por el prefijo, `return sigue();`.'
       - 'Después del prefijo solo puede venir `/`, `?` o nada. Compruébalo antes de recortar.'
       - 'Lo recortado siempre empieza por `/`: si no queda nada, es `/`. Al terminar, devuelve a `req.url` su valor.'
     bien: 'Has escrito el corazón de un framework. La próxima vez que uses Express sabrás qué hace, y qué no.'
+reto:
+  titulo: 'Rutas que aceptan lo que quede'
+  cuenta: 'Quieres servir archivos con tu enrutador, y no sabes cuántas carpetas habrá: `/archivos/fotos/2026/playa.png`. Hoy tendrías que escribir una ruta para cada profundidad.'
+  pide:
+    - 'Un último trozo que empieza por `*` recoge todo lo que queda: `app.get(''/archivos/*ruta'', …)`.'
+    - 'Lo recogido llega entero en `req.params.ruta`, sin la barra del principio: `fotos/2026/playa.png`.'
+    - 'Tiene que quedar algo: ni `/archivos` ni `/archivos/` son de esa ruta.'
+    - 'Se puede juntar con lo que ya había: `/casas/:id/*resto`.'
 ideas:
-  - 'Un final comodín: `/archivos/*ruta` que acepte varios trozos de una vez.'
+  - 'Parámetros con forma: que `/notas/:id` solo acepte números, y lo demás sea un 404.'
   - 'Con mil rutas, recorrer la lista es lento. Prueba con un árbol, trozo a trozo, y mide la diferencia.'
   - 'Una capa que comprima las respuestas largas con `node:zlib`.'

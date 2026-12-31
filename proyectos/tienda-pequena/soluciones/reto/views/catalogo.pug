@@ -1,0 +1,19 @@
+extends base
+include piezas
+
+block contenido
+  section.bienvenida
+    h1 Cosas pequeñas, bien hechas
+    p Seis objetos para todos los días. Cuando se acaban, se acaban.
+  form.cantidad(action="/")
+    label Buscar
+      input(name="busca" value=busca)
+    label Hasta (€)
+      input(name="hasta" inputmode="decimal" value=hasta)
+    button Buscar
+  if !productos.length
+    p.vacio No hay nada así. 
+      a(href="/") Ver todo
+  .rejilla
+    each p in productos
+      +tarjeta(p)

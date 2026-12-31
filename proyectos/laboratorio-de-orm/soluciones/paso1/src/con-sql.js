@@ -11,7 +11,8 @@ export function abrir(url, mirar = () => {}) {
         FROM pedidos p JOIN clientes c ON c.id = p.cliente_id
         CROSS JOIN LATERAL (
           SELECT coalesce(sum(l.cantidad * l.precio), 0)::int AS total,
-                 coalesce(json_agg(json_build_object('producto', x.nombre, 'cantidad', l.cantidad) ORDER BY x.nombre), '[]') AS lineas
+                 coalesce(json_agg(json_build_object('producto', x.nombre, 'cantidad', l.cantidad)
+                   ORDER BY x.nombre), '[]') AS lineas
           FROM lineas l JOIN productos x ON x.id = l.producto_id WHERE l.pedido_id = p.id) l
         WHERE $1::int IS NULL OR p.cliente_id = $1
         ORDER BY p.id DESC LIMIT $2`, [clienteId ?? null, cuantos]);
@@ -23,7 +24,9 @@ export function abrir(url, mirar = () => {}) {
         await c.query('BEGIN');
         const { rows: [{ id }] } = await pide(c, 'INSERT INTO pedidos (cliente_id) VALUES ($1) RETURNING id', [clienteId]);
         const { rowCount } = await pide(c, `INSERT INTO lineas (pedido_id, producto_id, cantidad, precio)
-          SELECT $1, x.id, l.cantidad, x.precio FROM unnest($2::int[], $3::int[]) AS l (producto, cantidad) JOIN productos x ON x.id = l.producto`,
+          SELECT $1, x.id, l.cantidad, x.precio
+          FROM unnest($2::int[], $3::int[]) AS l (producto, cantidad)
+          JOIN productos x ON x.id = l.producto`,
         [id, lineas.map((l) => l.productoId), lineas.map((l) => l.cantidad)]);
         if (rowCount !== lineas.length) throw new Error('Un producto no existe');
         await c.query('COMMIT');

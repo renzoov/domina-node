@@ -8,7 +8,11 @@ const USO = 'Uso: node src/cli.js <carpeta> <destino> [--ancho 200] [--hilos 4] 
 function leerOrden() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { ancho: { type: 'string', default: '200' }, hilos: { type: 'string', default: String(availableParallelism()) }, compara: { type: 'boolean' } },
+    options: {
+      ancho: { type: 'string', default: '200' },
+      hilos: { type: 'string', default: String(availableParallelism()) },
+      compara: { type: 'boolean' },
+    },
   });
   if (positionals.length !== 2) throw new Error('Faltan la carpeta o el destino');
   const [ancho, hilos] = ['ancho', 'hilos'].map((n) => {

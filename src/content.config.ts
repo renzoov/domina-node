@@ -39,6 +39,7 @@ const proyectos = defineCollection({
     /** La orden que enseña el programa funcionando */ probar: z.string(),
     /** Si hace falta `npm install` */ instala: z.boolean().default(false),
     pasos: z.array(z.object({ titulo: z.string(), explica: z.array(z.string()).min(1), haz: z.array(z.string()).min(1), /** Lo que se envía y lo que se dibuja, trozo a trozo */ servidor: trozos, plantillas: trozos, /** Clases que ya tienen diseño, y qué son */ clases: z.array(z.tuple([z.string(), z.string()])).default([]), /** Lecciones que ayudan, como 8-3 */ repasa: z.array(z.string()).default([]), pistas: z.array(z.string()).min(2), bien: z.string() })).min(3),
+    /** «Ahora tú solo»: qué se quiere conseguir, sin código ni pistas. Lo que comprueba está en pruebas/reto.mjs */ reto: z.object({ titulo: z.string(), cuenta: z.string(), pide: z.array(z.string()).min(2) }),
     ideas: z.array(z.string()).min(2),
   }),
 });

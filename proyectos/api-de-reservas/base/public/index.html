@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>La Encina: reservar mesa</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <p class="marca">La Encina</p>
+  <label>Eres <select id="quien">
+    <option value="ana">Ana</option>
+    <option value="luis">Luis</option>
+    <option value="sala">La sala</option>
+  </select></label>
+</header>
+<main>
+  <form id="pide">
+    <h1>¿Cuándo vienen?</h1>
+    <label>Día <input type="date" name="dia" required></label>
+    <fieldset><legend>Comer</legend><div id="comer"></div></fieldset>
+    <fieldset><legend>Cenar</legend><div id="cenar"></div></fieldset>
+    <fieldset><legend>Personas</legend><div id="personas"></div></fieldset>
+    <button class="gordo">Reservar</button>
+  </form>
+  <section id="plano" aria-label="El plano de la sala"></section>
+  <section id="mias">
+    <h2>Reservas</h2>
+    <div id="lista"></div>
+  </section>
+</main>
+<div id="aviso" role="status"></div>
+<script src="pagina.js"></script>
+</body>
+</html>

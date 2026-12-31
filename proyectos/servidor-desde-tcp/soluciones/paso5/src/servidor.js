@@ -10,7 +10,9 @@ function quiereCerrar({ version, cabeceras }) {
 
 async function responder(atiende, peticion, cerrar) {
   const manda = (r) => {
-    const bytes = escribirRespuesta({ ...r, cabeceras: { ...r.cabeceras, Connection: cerrar ? 'close' : 'keep-alive' } });
+    const cabeceras = { ...r.cabeceras, Connection: cerrar ? 'close' : 'keep-alive' };
+    const bytes = escribirRespuesta({ ...r, cabeceras });
+    // A un HEAD, todo menos el cuerpo
     return peticion.metodo === 'HEAD' ? bytes.subarray(0, bytes.indexOf('\r\n\r\n') + 4) : bytes;
   };
   try {
@@ -29,8 +31,13 @@ async function* conPrisa(conexion, espera) {
   try {
     for (;;) {
       let reloj;
-      const tarde = new Promise((_, no) => { reloj = setTimeout(() => no(algo ? new ErrorHttp(408, 'Tardas demasiado') : new Error('Nadie habla')), espera); });
-      const { value, done } = await Promise.race([trozos.next(), tarde]).finally(() => clearTimeout(reloj));
+      const tarde = new Promise((_, no) => {
+        reloj = setTimeout(() => {
+          no(algo ? new ErrorHttp(408, 'Tardas demasiado') : new Error('Nadie habla'));
+        }, espera);
+      });
+      const { value, done } = await Promise.race([trozos.next(), tarde])
+        .finally(() => clearTimeout(reloj));
       if (done) return;
       algo = true;
       yield value;
@@ -53,8 +60,12 @@ export function crearServidor(atiende, { espera = 10_000, ...limites } = {}) {
       }
       conexion.end();
     } catch (error) {
-      if (error instanceof ErrorHttp) conexion.end(escribirRespuesta({ estado: error.estado, cabeceras: { Connection: 'close' }, cuerpo: error.message }));
-      else conexion.destroy();
+      if (error instanceof ErrorHttp) {
+        const { estado, message: cuerpo } = error;
+        conexion.end(escribirRespuesta({ estado, cabeceras: { Connection: 'close' }, cuerpo }));
+      } else {
+        conexion.destroy();
+      }
     }
   });
 }

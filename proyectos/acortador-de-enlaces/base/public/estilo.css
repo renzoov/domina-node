@@ -1,0 +1,20 @@
+/* Una sola pantalla: escribir, pulsar y copiar. */
+@import "letra/archivo-narrow.css";
+:root { color-scheme: light; --fondo: #ff7043; --tinta: #2a0c04; --papel: #fff; }
+* { box-sizing: border-box; }
+body { display: grid; min-height: 100vh; margin: 0; padding: 1.25rem; place-items: center; background: var(--fondo); color: var(--tinta); font: 1.1rem/1.5 system-ui, sans-serif; }
+main { width: min(100%, 62rem); }
+h1 { margin: 0 0 2.5rem; font: 700 clamp(3.2rem, 11vw, 8rem)/.92 "Archivo Narrow", "Arial Narrow", sans-serif; letter-spacing: -.02em; }
+h1 span { padding: 0 .18em; border-radius: .12em; background: var(--tinta); color: var(--fondo); }
+form { display: grid; grid-template-columns: 2.2fr 1fr auto; align-items: end; gap: 1rem; padding: 1.4rem; border-radius: 18px; background: var(--papel); }
+label { display: grid; gap: .35rem; font-weight: 600; }
+input { width: 100%; height: 3.3rem; padding: 0 1rem; border: 2px solid var(--tinta); border-radius: 10px; background: #fff; color: inherit; font: 400 1.1rem system-ui, sans-serif; }
+input::placeholder { color: #80675f; }
+button { height: 3.3rem; padding: 0 1.8rem; border: 0; border-radius: 10px; background: var(--tinta); color: #fff; font: 600 1.1rem system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #7a240c; }
+:focus-visible { outline: 3px solid #1a4fd6; outline-offset: 2px; }
+output { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; min-height: 8rem; padding-top: 1.8rem; }
+output a { color: inherit; font: 700 clamp(1.8rem, 5vw, 3.2rem)/1.1 "Archivo Narrow", "Arial Narrow", sans-serif; overflow-wrap: anywhere; }
+output small { flex-basis: 100%; font-size: 1rem; overflow-wrap: anywhere; }
+.error { margin: 0; padding: .8rem 1.2rem; border-radius: 10px; background: var(--tinta); color: #fff; }
+@media (max-width: 760px) { form { grid-template-columns: minmax(0, 1fr); } h1 { margin-bottom: 1.5rem; } }

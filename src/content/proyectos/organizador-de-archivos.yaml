@@ -9,6 +9,23 @@ pasos:
     haz:
       - '`tipoDe(nombre)` busca la extensión en `TIPOS`, sin distinguir mayúsculas. Lo que no conozca es `otros`.'
       - '`planear(carpeta)` devuelve un movimiento por archivo, en orden alfabético. Las carpetas y los archivos que empiezan por punto se quedan donde están.'
+    servidor:
+      - titulo: '¿De qué tipo es?'
+        archivo: src/organizar.js
+        texto: 'El interior de `tipoDe`. `Object.keys(TIPOS)` son los nombres de las carpetas. `find` da la primera cuya lista contiene la extensión, y `?? "otros"` cubre el caso de que ninguna.'
+        codigo: |
+          const extension = extname(nombre).toLowerCase();
+          return Object.keys(TIPOS).find((tipo) => TIPOS[tipo].includes(extension)) ?? 'otros';
+      - titulo: 'Leer la carpeta'
+        archivo: src/organizar.js
+        texto: 'Con `withFileTypes`, cada entrada sabe si es un archivo. La cadena se lee de arriba abajo: quédate con los archivos que no empiezan por punto, saca su nombre, ordénalos y convierte cada uno en un movimiento.'
+        codigo: |
+          const entradas = await readdir(carpeta, { withFileTypes: true });
+          return entradas
+            .filter((e) => e.isFile() && !e.name.startsWith('.'))
+            .map((e) => e.name)
+            .sort()
+            .map((nombre) => ({ de: nombre, a: join(tipoDe(nombre), nombre) }));
     repasa: ['5-2', '5-3']
     pistas:
       - '`extname("playa.JPG")` da `.JPG`. Pásala a minúsculas y busca con `Object.keys(TIPOS).find(…)`.'
@@ -21,6 +38,26 @@ pasos:
     haz:
       - '`planear(carpeta, { por: "fecha" })` propone `2026/07/a.png`.'
       - 'Con cualquier otra forma, lanza un error que la nombre.'
+    servidor:
+      - titulo: 'Una función por cada forma'
+        archivo: src/organizar.js
+        texto: 'Un objeto en lugar de una lista de `if`. Para añadir una forma nueva bastará con escribir otra función aquí. `mtime` es la fecha del último cambio, y los meses empiezan en 0.'
+        codigo: |
+          const FORMAS = {
+            tipo: (nombre) => tipoDe(nombre),
+            async fecha(nombre, carpeta) {
+              const { mtime } = await stat(join(carpeta, nombre));
+              return join(String(mtime.getFullYear()), String(mtime.getMonth() + 1).padStart(2, '0'));
+            },
+          };
+      - titulo: 'Rechazar lo que no conoces'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'Al empezar `planear`, si `por` no está en `FORMAS`, lanza un `RangeError` que lo nombre. Usa `Object.hasOwn(FORMAS, por)`: con `por in FORMAS`, un texto como `toString` también valdría.'
+      - titulo: 'Un bucle en lugar de `map`'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'Preguntar la fecha es asíncrono, y `map` no espera. Guarda los nombres en una lista, y con `for … of` llama a `await FORMAS[por](nombre, carpeta)` para cada uno y añade el movimiento a `plan`.'
     repasa: ['5-4', '5-2']
     pistas:
       - 'Un objeto con una función por cada forma, `tipo` y `fecha`, evita los `if`.'
@@ -33,6 +70,29 @@ pasos:
       - 'En Windows y en macOS, `A.png` y `a.png` son el mismo archivo. En Linux, no. Lo prudente es tratarlos siempre como iguales.'
     haz:
       - 'Si el nombre está ocupado, prueba con `(2)`, `(3)`… antes de la extensión.'
+    servidor:
+      - titulo: 'Qué nombres están ocupados'
+        archivo: src/organizar.js
+        texto: 'La primera parte de `libre`. Por cada carpeta de destino se guarda un `Set` de nombres en minúsculas. Se lee del disco una sola vez.'
+        codigo: |
+          if (!ocupados.has(destino)) {
+            // Si aún no existe la carpeta, no hay nada dentro
+            const hay = await readdir(join(carpeta, destino)).catch(() => []);
+            ocupados.set(destino, new Set(hay.map((n) => n.toLowerCase())));
+          }
+      - titulo: 'Probar hasta encontrar uno'
+        archivo: src/organizar.js
+        texto: 'La segunda. El `for` no tiene cuerpo entre llaves: mientras el nombre esté usado, prueba con el siguiente número. Al elegirlo se apunta también, porque el resto del plan debe saberlo.'
+        codigo: |
+          const usados = ocupados.get(destino), { name, ext } = parse(nombre);
+          let elegido = nombre;
+          for (let n = 2; usados.has(elegido.toLowerCase()); n++) elegido = `${name} (${n})${ext}`;
+          usados.add(elegido.toLowerCase());
+          return join(destino, elegido);
+      - titulo: 'Usarlo en el plan'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'En `planear`, crea `const ocupados = new Map()` antes del bucle, el mismo para todos los archivos. Pide a `libre` el destino de cada uno.'
     repasa: ['5-3', '5-7']
     pistas:
       - 'Un `Map` con un `Set` de nombres ocupados por cada carpeta de destino. La primera vez se llena con `readdir`; si la carpeta no existe, está vacía.'
@@ -47,6 +107,29 @@ pasos:
     haz:
       - '`aplicar(carpeta, plan)` crea las carpetas que hagan falta y mueve cada archivo.'
       - 'Devuelve `{ movidos, fallos }`. Cada fallo es `{ de, a, motivo }`, y `motivo` es el código del error, como `ENOENT`.'
+    servidor:
+      - titulo: 'Mover sin pisar'
+        archivo: src/organizar.js
+        texto: '`link` crea un segundo nombre y falla si está ocupado: comprobar y ocupar son un solo paso. Después, `unlink` quita el nombre viejo. Lo del medio es para los discos que no admiten enlaces.'
+        codigo: |
+          async function mover(de, a) {
+            await mkdir(dirname(a), { recursive: true });
+            try {
+              await link(de, a);
+            } catch (error) {
+              if (!['EPERM', 'ENOTSUP', 'EOPNOTSUPP', 'ENOSYS'].includes(error.code)) throw error;
+              // Hay discos sin enlaces, como muchas memorias USB:
+              // se comprueba antes, que es algo menos seguro
+              const ocupado = await stat(a).then(() => true, () => false);
+              if (ocupado) throw Object.assign(new Error('Ya existe'), { code: 'EEXIST' });
+              return rename(de, a);
+            }
+            await unlink(de);
+          }
+      - titulo: 'Aplicar el plan'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'Escribe `aplicar(carpeta, plan)`. Recorre el plan con un `try` **dentro** del bucle: si `mover` funciona, a `hechos`; si no, a `fallos`, con `motivo: error.code ?? error.message`. Devuelve `{ movidos: hechos.length, fallos }`.'
     repasa: ['5-6', '5-7']
     pistas:
       - '`await mkdir(dirname(destino), { recursive: true })` no se queja si ya existe.'
@@ -62,6 +145,42 @@ pasos:
       - 'Con `--hazlo`, mueve. Con `--por fecha`, ordena por fecha.'
       - 'Si la orden está mal, el error y una línea que empiece por `Uso:` van a `stderr`, con código 2.'
       - 'Si la carpeta no existe, di «No existe…», con código 1. Si no hay nada que hacer, «Nada que mover».'
+    servidor:
+      - titulo: 'Entender la orden'
+        archivo: src/cli.js
+        texto: '`parseArgs` separa las opciones (`values`) de lo demás (`positionals`), y ya protesta si alguien escribe una opción que no existe. Aquí solo se añade lo que él no sabe.'
+        codigo: |
+          function leerOrden() {
+            const { values, positionals } = parseArgs({
+              allowPositionals: true,
+              options: {
+                por: { type: 'string', default: 'tipo' },
+                hazlo: { type: 'boolean', default: false },
+              },
+            });
+            if (positionals.length !== 1) throw new Error('Dime una carpeta');
+            if (!['tipo', 'fecha'].includes(values.por)) throw new Error(`No sé ordenar por «${values.por}»`);
+            return { carpeta: positionals[0], ...values };
+          }
+      - titulo: 'Si está mal escrita'
+        archivo: src/cli.js
+        texto: 'El error va a `stderr` con `console.error`, y el código 2 dice «no te entiendo». Este `try` es solo para leer la orden.'
+        codigo: |
+          let orden;
+          try {
+            orden = leerOrden();
+          } catch (error) {
+          // y a continuación, su catch
+          console.error(`${error.message}\n${USO}`);
+          process.exit(2);
+      - titulo: 'Contar lo que pasó'
+        archivo: src/cli.js
+        reto: true
+        texto: 'Escribe `contar({ movidos, fallos })`. Dice cuántos se movieron, escribe un `console.error` por cada fallo y, si hubo alguno, pone `process.exitCode = 1`.'
+      - titulo: 'Ensayar o hacerlo'
+        archivo: src/cli.js
+        reto: true
+        texto: 'En otro `try`: calcula el plan. Si está vacío, «Nada que mover». Con `--hazlo`, `contar(await aplicar(…))`. Si no, enseña cada `de → a` y recuerda que falta `--hazlo`. En el `catch`, un `ENOENT` es «No existe…», con código 1.'
     repasa: ['9-4', '1-5', '7-3']
     pistas:
       - '`parseArgs({ allowPositionals: true, options: { por: { type: "string", default: "tipo" }, hazlo: { type: "boolean" } } })` ya lanza un error con las opciones que no existen.'
@@ -76,13 +195,54 @@ pasos:
       - '`deshacer(carpeta)` devuelve a su sitio lo de la última vez. Llamarla de nuevo deshace la anterior.'
       - 'Quita las carpetas que queden vacías, y solo esas.'
       - 'La orden acepta `--deshacer`.'
+    servidor:
+      - titulo: 'Escribir el diario'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'En `aplicar`, guarda `const vez = Date.now()` antes del bucle. Después de cada movimiento, añade una línea con `appendFile`: el JSON de `{ vez, de, a }` y un `\n`. Una línea por movimiento, no todas al final.'
+      - titulo: 'Leer el diario al revés'
+        archivo: src/organizar.js
+        texto: 'El principio de `deshacer`. Cada línea vuelve a ser un objeto. `at(-1)` es el último apunte, y su `vez` dice cuáles son del mismo día y hora.'
+        codigo: |
+          const diario = join(carpeta, DIARIO);
+          const texto = await readFile(diario, 'utf8').catch((error) => {
+            if (error.code === 'ENOENT') return '';       // no hay nada que deshacer
+            throw error;
+          });
+          const apuntes = texto.split('\n').filter(Boolean).map((linea) => JSON.parse(linea));
+          const ultima = apuntes.at(-1)?.vez, fallos = [];
+      - titulo: 'Devolver cada uno'
+        archivo: src/organizar.js
+        reto: true
+        texto: 'Recorre los apuntes con esa `vez`, en orden inverso (`reverse()`), y llama a `mover` de `a` hacia `de`. Un fallo no detiene a los demás. Al final, escribe en el diario los que quedan; si no queda ninguno, bórralo con `rm`.'
+      - titulo: 'Quitar las carpetas vacías'
+        archivo: src/organizar.js
+        texto: 'Sube de una en una mientras pueda. `rmdir` se niega a borrar una carpeta con algo dentro: ese «fallo» es justo la protección que buscas.'
+        codigo: |
+          async function quitarVacias(carpeta, dentro) {
+            for (let d = dentro; d !== '.'; d = dirname(d)) {
+              try { await rmdir(join(carpeta, d)); } catch { return; }
+            }
+          }
+      - titulo: 'La opción `--deshacer`'
+        archivo: src/cli.js
+        reto: true
+        texto: 'Añádela a `parseArgs`, rechaza que venga junto a `--hazlo` y, si está, llama a `contar(await deshacer(orden.carpeta))` antes de calcular ningún plan.'
     repasa: ['5-1', '5-6']
     pistas:
       - 'Una línea por movimiento: `appendFile(diario, JSON.stringify({ vez, de, a }) + "\n")`. `vez` es igual para todos los de una misma ejecución.'
       - '`rmdir` falla si la carpeta tiene algo dentro. Aquí es justo lo que quieres: nunca borrará nada tuyo.'
       - 'Un archivo que ya no esté va a `fallos`, y se sigue con los demás.'
     bien: 'Un programa que sabe deshacer es un programa que la gente se atreve a usar.'
+reto:
+  titulo: 'Encontrar los repetidos'
+  cuenta: 'La misma foto está tres veces, con tres nombres y en dos carpetas. Quieres saber cuáles sobran antes de borrar nada.'
+  pide:
+    - '`repetidos(carpeta)`, en `src/repetidos.js`, devuelve grupos de archivos con el mismo contenido: `[["a.png", "fotos/copia.png"]]`.'
+    - 'Busca también en las carpetas de dentro. Los nombres salen con `/` y en orden alfabético, y los grupos, por su primer nombre.'
+    - 'Los archivos vacíos y los que empiezan por un punto no cuentan.'
+    - 'La orden `node src/cli.js <carpeta> --repetidos` los escribe, uno por línea. Si no hay, dice «No hay repetidos». No mueve nada, y con `--hazlo` o `--deshacer` a la vez termina con código 2.'
 ideas:
-  - 'Encontrar repetidos: dos archivos con el mismo tamaño y el mismo resumen SHA-256.'
+  - 'Un `--por tamano`: pequeños, medianos y enormes, para saber qué ocupa el disco.'
   - 'Un `--vigila` que ordene cada archivo nuevo. Cuidado con los que aún se están descargando.'
   - 'Reglas propias en un archivo: `{ "facturas": "factura-*.pdf" }`.'

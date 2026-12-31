@@ -19,7 +19,10 @@ const lineas = pgTable('lineas', {
 
 const schema = {
   clientes, productos, pedidos, lineas,
-  dePedidos: relations(pedidos, ({ one, many }) => ({ cliente: one(clientes, { fields: [pedidos.clienteId], references: [clientes.id] }), lineas: many(lineas) })),
+  dePedidos: relations(pedidos, ({ one, many }) => ({
+    cliente: one(clientes, { fields: [pedidos.clienteId], references: [clientes.id] }),
+    lineas: many(lineas),
+  })),
   deLineas: relations(lineas, ({ one }) => ({
     pedido: one(pedidos, { fields: [lineas.pedidoId], references: [pedidos.id] }),
     producto: one(productos, { fields: [lineas.productoId], references: [productos.id] }),
@@ -32,7 +35,13 @@ export function abrir(url, mirar = () => {}) {
     async pedidos({ clienteId, cuantos = 20 } = {}) {
       const filas = await db.query.pedidos.findMany({
         columns: { id: true, creado: true },
-        with: { cliente: { columns: { nombre: true } }, lineas: { columns: { cantidad: true, precio: true }, with: { producto: { columns: { nombre: true } } } } },
+        with: {
+          cliente: { columns: { nombre: true } },
+          lineas: {
+            columns: { cantidad: true, precio: true },
+            with: { producto: { columns: { nombre: true } } },
+          },
+        },
         where: clienteId === undefined ? undefined : eq(pedidos.clienteId, clienteId),
         orderBy: desc(pedidos.id), limit: cuantos,
       });

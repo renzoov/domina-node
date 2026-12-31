@@ -10,6 +10,20 @@ pasos:
       - '`leerLinea(texto)` devuelve `{ hora, ip, metodo, ruta, estado, ms }`, con el estado y el tiempo como números.'
       - 'La ruta va sin lo que hay detrás de `?`. Si no, cada búsqueda sería una ruta distinta.'
       - 'Si no se entiende, devuelve `null`.'
+    servidor:
+      - titulo: 'La forma de una línea'
+        archivo: src/registro.js
+        texto: 'Cada paréntesis guarda un dato: hora, IP, método, ruta, estado y tiempo. `\S+` es «lo que sea menos espacios». En la ruta, `[^\s?]+` se detiene en `?`, y el `\S*` de fuera se traga el resto sin guardarlo.'
+        codigo: |
+          const FORMA = /^(\S+) (\S+) ([A-Z]+) ([^\s?]+)\S* (\d{3}) (\d+)ms$/;
+      - titulo: 'Convertirla en un objeto'
+        archivo: src/registro.js
+        texto: 'El interior de `leerLinea`. `exec` da `null` si no encaja. La primera posición es la línea entera, y por eso se salta con una coma. Todo llega como texto: el estado y el tiempo se convierten en números.'
+        codigo: |
+          const m = FORMA.exec(texto);
+          if (!m) return null;
+          const [, hora, ip, metodo, ruta, estado, ms] = m;
+          return { hora, ip, metodo, ruta, estado: Number(estado), ms: Number(ms) };
     repasa: ['8-3', '8-5']
     pistas:
       - 'Una expresión regular con un grupo por dato. Empieza así: `/^(\S+) (\S+) ([A-Z]+) …$/`.'
@@ -23,6 +37,22 @@ pasos:
       - '`lineas(trozos)` es un generador asíncrono. Recibe trozos de bytes y entrega líneas enteras, sin el salto.'
       - 'La última vale aunque no termine en salto. Los finales de Windows, `\r\n`, también.'
       - 'Entrega cada línea en cuanto la tiene, sin leerlo todo antes.'
+    servidor:
+      - titulo: 'El generador'
+        archivo: src/registro.js
+        texto: '`yield` entrega una línea y se queda esperando a que pidan la siguiente. `pop()` quita el último pedazo, que quizá esté a medias, y lo guarda para unirlo al trozo que viene.'
+        codigo: |
+          const texto = new TextDecoder();
+          let resto = '';
+          for await (const trozo of trozos) {
+            const partes = (resto + texto.decode(trozo, { stream: true })).split('\n');
+            resto = partes.pop();                       // la última puede estar sin acabar
+            for (const parte of partes) yield parte.endsWith('\r') ? parte.slice(0, -1) : parte;
+          }
+      - titulo: 'Lo que queda al final'
+        archivo: src/registro.js
+        reto: true
+        texto: 'Cuando se acaban los trozos, aún puede haber una línea sin salto. Llama a `texto.decode()` sin nada, para que suelte los bytes que guardaba, súmalo a `resto` y entrégalo si no está vacío.'
     repasa: ['6-2', '6-4', '6-9']
     pistas:
       - '`async function* lineas(trozos)`, con un `for await` dentro y un `yield` por línea.'
@@ -37,6 +67,27 @@ pasos:
       - '`resumir(lineas, { top = 10 })` recorre las líneas una sola vez.'
       - 'Devuelve `peticiones`, `ilegibles`, `estados` (`2xx`, `3xx`, `4xx` y `5xx`) y `rutas`.'
       - '`rutas` son las `top` más pedidas, como `{ ruta, veces, fallos }`. Un fallo es un estado de 500 en adelante. En caso de empate, orden alfabético.'
+    servidor:
+      - titulo: 'Contar sin guardar'
+        archivo: src/registro.js
+        texto: 'El interior del `for await`. Cada línea suma en sus contadores y se olvida. La primera vez que aparece una ruta se crea su cuenta; después solo se suma.'
+        codigo: |
+          const p = leerLinea(linea);
+          if (!p) { ilegibles++; continue; }
+          peticiones++;
+
+          let cuenta = rutas.get(p.ruta);
+          if (!cuenta) rutas.set(p.ruta, (cuenta = { ruta: p.ruta, veces: 0, fallos: 0 }));
+          cuenta.veces++;
+      - titulo: 'Las familias y los fallos'
+        archivo: src/registro.js
+        reto: true
+        texto: 'En el mismo bucle: calcula la familia del estado, como `4xx`, y súmala en `estados`. Si el estado es 500 o más, suma también en `cuenta.fallos`.'
+      - titulo: 'Las más pedidas'
+        archivo: src/registro.js
+        texto: 'Se ordena una vez, al final. Si dos tienen las mismas veces, `||` pasa a la segunda comparación: el orden alfabético.'
+        codigo: |
+          const orden = [...rutas.values()].sort((a, b) => b.veces - a.veces || (a.ruta < b.ruta ? -1 : 1));
     repasa: ['6-3', '6-9']
     pistas:
       - 'Las rutas, en un `Map`. Con un objeto normal, una ruta que se llame igual que una propiedad heredada daría sorpresas.'
@@ -52,6 +103,37 @@ pasos:
       - '`percentil(p)` es el menor tiempo que cubre a ese tanto por ciento. Sin datos, `null`.'
       - 'Por encima de 60 000 ms, todos van a la última casilla.'
       - '`resumir` añade `tiempos: { p50, p95, p99 }`.'
+    servidor:
+      - titulo: 'Una casilla por milisegundo'
+        archivo: src/tiempos.js
+        texto: 'Una lista fija de contadores a cero. La posición 34 cuenta cuántas veces algo tardó 34 ms. Da igual que sean mil o mil millones: ocupa lo mismo.'
+        codigo: |
+          const TOPE = 60_000;
+
+          // Dentro de export class Tiempos
+          #casillas = new Uint32Array(TOPE + 1);
+          cuantos = 0;
+          apunta(ms) {
+            this.#casillas[Math.min(ms, TOPE)]++;
+            this.cuantos++;
+          }
+      - titulo: 'Buscar el percentil'
+        archivo: src/tiempos.js
+        texto: 'Para el p95 de 200 peticiones, la meta es la número 190. Se suman casillas desde cero hasta llegar a ella, y esa posición es la respuesta.'
+        codigo: |
+          percentil(p) {
+            if (!this.cuantos) return null;
+            const meta = Math.ceil((p / 100) * this.cuantos);
+            let van = 0;
+            for (let ms = 0; ms <= TOPE; ms++) {
+              van += this.#casillas[ms];
+              if (van >= meta) return ms;
+            }
+          }
+      - titulo: 'Usarlo en el resumen'
+        archivo: src/registro.js
+        reto: true
+        texto: 'En `resumir`, crea un `new Tiempos()`, apunta `p.ms` en cada petición y añade al resultado `tiempos: { p50, p95, p99 }`.'
     repasa: ['6-1', '7-5']
     pistas:
       - '`new Uint32Array(60_001)` son 60 001 contadores a cero, y solo 240 KB.'
@@ -65,6 +147,20 @@ pasos:
     haz:
       - 'En `src/analizar.js`, exporta `analizar(ruta, opciones)`. Lee el archivo, lo descomprime si hace falta y devuelve el resumen.'
       - 'Si no existe, o está dañado, debe lanzar el error. Nunca un resumen a medias.'
+    servidor:
+      - titulo: '¿Está comprimido?'
+        archivo: src/analizar.js
+        texto: 'Lee solo dos bytes. `await using` cierra el archivo al salir de la función, pase lo que pase: es un `finally` que no hay que escribir.'
+        codigo: |
+          async function esGzip(ruta) {
+            await using archivo = await open(ruta);
+            const { buffer, bytesRead } = await archivo.read(Buffer.alloc(2), 0, 2, 0);
+            return bytesRead === 2 && buffer[0] === 0x1f && buffer[1] === 0x8b;
+          }
+      - titulo: 'Unir las piezas'
+        archivo: src/analizar.js
+        reto: true
+        texto: 'Escribe `analizar(ruta, opciones)`. Haz una lista `pasos` con `createReadStream(ruta)` y, si está comprimido, `createGunzip()`. Pásala a `pipeline` con `...pasos` y, al final, una función que reciba los trozos y devuelva `resumir(lineas(trozos), opciones)`.'
     repasa: ['6-6', '6-8', '9-3']
     pistas:
       - 'Lee los dos primeros bytes con `open` y `read`, y cierra el archivo.'
@@ -80,13 +176,49 @@ pasos:
       - 'Con `--json`, solo el JSON en una línea.'
       - 'Sin archivo, lee la entrada estándar: `cat acceso.log | node src/cli.js`.'
       - 'Si no existe, el error nombra el archivo, y el código de salida es 1.'
+    servidor:
+      - titulo: 'De dónde sale el texto'
+        archivo: src/cli.js
+        texto: 'Con un archivo, `analizar`. Sin él, la entrada estándar, que también entrega trozos: `lineas` no nota la diferencia.'
+        codigo: |
+          const { values, positionals } = parseArgs({
+            allowPositionals: true, options: { json: { type: 'boolean' } },
+          });
+          const [archivo] = positionals;
+          const resumen = await (archivo ? analizar(archivo) : resumir(lineas(process.stdin)));
+      - titulo: 'Columnas que cuadran'
+        archivo: src/cli.js
+        texto: '`padEnd` rellena con espacios por la derecha y `padStart` por la izquierda: los nombres quedan a un lado, y los números, al otro.'
+        codigo: |
+          const numero = new Intl.NumberFormat('es', { useGrouping: 'always' });
+
+          // Dentro de pintar
+          const fila = (nombre, valor, mas = '') => {
+            console.log(`  ${nombre.padEnd(24)}${String(valor).padStart(12)}  ${mas}`);
+          };
+      - titulo: 'Pintar el resumen'
+        archivo: src/cli.js
+        reto: true
+        texto: 'Escribe `pintar(resumen)`: el total de peticiones, los estados, los tiempos y las rutas, con un título para cada parte. Un tiempo `null` se pinta como `-`. Con `--json` no la llames: un solo `console.log(JSON.stringify(resumen))`.'
+      - titulo: 'Si algo falla'
+        archivo: src/cli.js
+        reto: true
+        texto: 'Rodea todo con `try`. En el `catch`, un `ENOENT` dice «No existe» y `error.path`; los demás, su mensaje. Siempre con `console.error`, y con `process.exitCode = 1`.'
     repasa: ['9-4', '7-3', '1-5']
     pistas:
       - '`process.stdin` también entrega trozos: `resumir(lineas(process.stdin))`.'
       - 'Para alinear columnas, `padEnd` en los nombres y `padStart` en los números. Para los miles, `Intl.NumberFormat("es")`.'
       - 'Usa `process.exitCode = 1` en lugar de `process.exit(1)`: deja que termine de escribir.'
     bien: 'Pruébalo con el millón de líneas: `npm run analiza -- acceso.log`. ¿Ves qué ruta falla? ¿Y por qué el p99 es tan alto?'
+reto:
+  titulo: 'Solo un rato, no todo el registro'
+  cuenta: 'A las diez y cinco la web fue mal. El resumen de todo el día no te lo dice: necesitas mirar solo esos minutos.'
+  pide:
+    - '`resumir()` y `analizar()` aceptan `{ desde, hasta }`, dos textos con una fecha: `2026-07-01T10:00Z`. Se puede dar uno solo.'
+    - '`desde` entra, y `hasta` no: así dos ratos seguidos no cuentan nada dos veces.'
+    - 'Las peticiones de fuera no cuentan en ningún sitio. Las líneas que no se entienden se siguen contando.'
+    - 'La orden acepta `--desde` y `--hasta`, también cuando lee de la entrada. Con una fecha que no se entiende, termina con código 2 y lo dice por `stderr`.'
 ideas:
   - 'Los tiempos por ruta: un `Tiempos` para cada una. Descubrirás cuál es la lenta.'
-  - 'Un `--desde` y un `--hasta` para mirar solo una hora.'
+  - 'Las direcciones IP que más piden: quizá alguien te visita demasiado.'
   - 'Una gráfica en la terminal: peticiones por minuto, con bloques `▁▃▇`.'

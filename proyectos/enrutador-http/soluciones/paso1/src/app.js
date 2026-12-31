@@ -26,7 +26,9 @@ export function crearApp() {
   };
 
   for (const metodo of METODOS) {
-    app[metodo.toLowerCase()] = (camino, funcion) => { rutas.push({ metodo, camino, funcion }); };
+    app[metodo.toLowerCase()] = (camino, funcion) => {
+      rutas.push({ metodo, camino, funcion });
+    };
   }
   return app;
 }

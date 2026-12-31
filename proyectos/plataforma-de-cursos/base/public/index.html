@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Pupitre: cursos cortos</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <p class="marca">Pupitre</p>
+  <form id="busca"><input name="texto" type="search" placeholder="Buscar un curso" aria-label="Buscar un curso"></form>
+  <label>Estudia <select id="quien"></select></label>
+</header>
+<main>
+  <nav aria-label="Cursos">
+    <h2>Cursos</h2>
+    <div id="cursos"></div>
+    <details>
+      <summary>Crear un curso</summary>
+      <form id="nuevo">
+        <label>Título <input name="titulo" required></label>
+        <label>Lecciones, una por línea <textarea name="lecciones" rows="4"></textarea></label>
+        <button>Crear</button>
+      </form>
+    </details>
+  </nav>
+  <section id="curso"></section>
+</main>
+<div id="aviso" role="status"></div>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

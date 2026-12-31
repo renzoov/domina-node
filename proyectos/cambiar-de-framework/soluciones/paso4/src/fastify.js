@@ -14,14 +14,18 @@ export function crearFastify({ servicio }) {
   app.addHook('onRequest', async (req) => exigeClave(req.method, req.headers['x-clave']));
   app.removeContentTypeParser('text/plain');            // sin esto, aceptaría texto
   app.addHook('preValidation', async (req) => {          // un POST sin cuerpo no trae tipo, y nadie se queja
-    if (['POST', 'PATCH'].includes(req.method) && !req.headers['content-type']) throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    if (['POST', 'PATCH'].includes(req.method) && !req.headers['content-type']) {
+      throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+    }
   });
 
   app.setErrorHandler((error, req, reply) => {
     const [estado, cuerpo] = aRespuesta(SUYOS[error.code]?.() ?? error);
     reply.code(estado).send(cuerpo);
   });
-  app.setNotFoundHandler((req) => { throw new ErrorApi(404, 'no_existe', `No existe ${req.method} ${req.url.split('?')[0]}`); });
+  app.setNotFoundHandler((req) => {
+    throw new ErrorApi(404, 'no_existe', `No existe ${req.method} ${req.url.split('?')[0]}`);
+  });
 
   app.get('/tareas', async (req) => servicio.listar(req.query));
   app.get('/tareas/:id', async (req) => servicio.ver(req.params.id));

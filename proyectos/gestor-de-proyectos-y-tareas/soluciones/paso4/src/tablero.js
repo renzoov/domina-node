@@ -23,7 +23,8 @@ const trae = async (em, Que, id, opciones) => {
 async function delEquipo(em, columna, personaId) {
   if (personaId == null) return null;
   const { proyecto } = await em.populate(columna, ['proyecto']);
-  if (!(await em.count(Equipo, { id: proyecto.equipo.id, miembros: personaId }))) throw new NoSePuede('Esa persona no está en el equipo');
+  const esta = await em.count(Equipo, { id: proyecto.equipo.id, miembros: personaId });
+  if (!esta) throw new NoSePuede('Esa persona no está en el equipo');
   return trae(em, Persona, personaId);
 }
 
@@ -34,7 +35,8 @@ export async function crearTarea(em, { columna: id, titulo, asignada }) {
   await bloquea(em, columna.proyecto.id);
   const persona = await delEquipo(em, columna, asignada);
   const [ultima] = await em.find(Tarea, { columna: id }, { orderBy: { puesto: 'desc' }, limit: 1 });
-  if (columna.limite && (await em.count(Tarea, { columna: id })) >= columna.limite) throw new NoSePuede(`«${columna.nombre}» está llena`);
+  const hay = await em.count(Tarea, { columna: id });
+  if (columna.limite && hay >= columna.limite) throw new NoSePuede(`«${columna.nombre}» está llena`);
   return em.create(Tarea, { titulo: titulo.trim(), columna, asignada: persona, puesto: (ultima?.puesto ?? -1) + 1 });
 }
 
@@ -46,7 +48,8 @@ export async function tablero(em, id) {
     nombre: p.nombre, equipo: p.equipo.nombre,
     columnas: p.columnas.getItems().sort(porPuesto).map((c) => ({
       id: c.id, nombre: c.nombre,
-      tareas: c.tareas.getItems().sort(porPuesto).map((t) => ({ id: t.id, titulo: t.titulo, asignada: t.asignada?.nombre ?? null })),
+      tareas: c.tareas.getItems().sort(porPuesto).map((t) => (
+        { id: t.id, titulo: t.titulo, asignada: t.asignada?.nombre ?? null })),
     })),
   };
 }
@@ -56,22 +59,28 @@ const bloquea = (em, proyectoId) => em.findOneOrFail(Proyecto, proyectoId, { loc
 
 /** Lleva una tarea a un puesto de una columna del mismo proyecto. Las demás se apartan. */
 export async function mover(em, id, { columna: destinoId, puesto = Infinity }) {
-  const vista = await trae(em, Tarea, id, { populate: ['columna'] }), proyectoId = vista.columna.proyecto.id;
+  const vista = await trae(em, Tarea, id, { populate: ['columna'] });
+  const proyectoId = vista.columna.proyecto.id;
   await bloquea(em, proyectoId);
   await em.flush();                                     // lo apuntado hasta ahora, a la base: se va a leer de nuevo
   // Mientras esperábamos, otra persona pudo mover algo: se vuelve a leer
-  const columnas = await em.find(Columna, { proyecto: proyectoId }, { populate: ['tareas'], refresh: true });
-  const destino = columnas.find((c) => c.id === destinoId), origen = columnas.find((c) => c.tareas.getItems().some((t) => t.id === id));
+  const fresco = { populate: ['tareas'], refresh: true };
+  const columnas = await em.find(Columna, { proyecto: proyectoId }, fresco);
+  const destino = columnas.find((c) => c.id === destinoId);
+  const origen = columnas.find((c) => c.tareas.getItems().some((t) => t.id === id));
   if (!destino) throw new NoExiste('Esa columna no es de este proyecto');
   if (!origen) throw new NoExiste('Esa tarea ya no está');
   const tarea = origen.tareas.getItems().find((t) => t.id === id);
-  if (origen !== destino && destino.limite && destino.tareas.length >= destino.limite) throw new NoSePuede(`«${destino.nombre}» está llena`);
+  if (origen !== destino && destino.limite && destino.tareas.length >= destino.limite) {
+    throw new NoSePuede(`«${destino.nombre}» está llena`);
+  }
 
   const quedan = (c) => c.tareas.getItems().filter((t) => t !== tarea).sort(porPuesto);
   const deja = quedan(origen), llega = origen === destino ? deja : quedan(destino);
   llega.splice(Math.max(0, puesto), 0, tarea);
   tarea.columna = destino;
-  for (const lista of new Set([deja, llega])) lista.forEach((t, i) => { t.puesto = i; });    // solo se escriben los que cambian
+  // Solo se escriben los que cambian
+  for (const lista of new Set([deja, llega])) lista.forEach((t, i) => { t.puesto = i; });
   return tarea;
 }
 
@@ -96,12 +105,17 @@ export async function aplicar(em, proyectoId, cambios) {
   for (const [i, cambio] of cambios.entries()) {
     try {
       if (!Object.hasOwn(HACER, cambio.hacer)) throw new NoSePuede(`no sé hacer «${cambio.hacer}»`);
-      if (cambio.columna !== undefined && !suyas.has(cambio.columna)) throw new NoExiste('esa columna no es de este proyecto');
-      if (cambio.tarea !== undefined && !suyas.has((await trae(em, Tarea, cambio.tarea)).columna.id)) throw new NoExiste('esa tarea no es de este proyecto');
+      if (cambio.columna !== undefined && !suyas.has(cambio.columna)) {
+        throw new NoExiste('esa columna no es de este proyecto');
+      }
+      if (cambio.tarea !== undefined && !suyas.has((await trae(em, Tarea, cambio.tarea)).columna.id)) {
+        throw new NoExiste('esa tarea no es de este proyecto');
+      }
       await HACER[cambio.hacer](em, cambio);
       await em.flush();                                 // el siguiente cambio ya cuenta con este. Nada se confirma aún
     } catch (error) {
-      if (error instanceof NoSePuede || error instanceof NoExiste) error.message = `Cambio ${i + 1}: ${error.message}`;
+      const mio = error instanceof NoSePuede || error instanceof NoExiste;
+      if (mio) error.message = `Cambio ${i + 1}: ${error.message}`;
       throw error;
     }
   }

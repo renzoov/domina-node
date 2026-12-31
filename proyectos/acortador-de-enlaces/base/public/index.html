@@ -1,28 +1,34 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Acortador</title>
-<style>
-  body { max-width: 36rem; margin: 4rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif; }
-  form { display: grid; gap: .7rem; } input, button { font: inherit; padding: .6rem; }
-  output { display: block; margin-top: 1.5rem; font-size: 1.3rem; overflow-wrap: anywhere; }
-</style>
-<h1>Acortador</h1>
-<form>
-  <label>Dirección larga <input name="url" type="url" required></label>
-  <label>Nombre, si quieres uno <input name="alias"></label>
-  <button>Acortar</button>
-</form>
-<output></output>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Corto: acorta enlaces</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <h1>Largo entra, <span>corto</span> sale.</h1>
+  <form>
+    <label class="larga">Dirección larga <input name="url" type="url" placeholder="https://…" required></label>
+    <label>Nombre, si quieres uno <input name="alias" placeholder="mi-enlace" autocomplete="off"></label>
+    <button>Acortar</button>
+  </form>
+  <output></output>
+</main>
 <script>
   const sale = document.querySelector('output');
+  const crea = (etiqueta, datos) => Object.assign(document.createElement(etiqueta), datos);
   document.querySelector('form').onsubmit = async (e) => {
     e.preventDefault();
     const { url, alias } = Object.fromEntries(new FormData(e.target));
     const r = await fetch('/enlaces', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, alias: alias || undefined }) });
     const datos = await r.json();
-    sale.replaceChildren(r.ok ? Object.assign(document.createElement('a'), { href: datos.corto, textContent: datos.corto }) : datos.error);
+    if (!r.ok) return sale.replaceChildren(crea('p', { className: 'error', textContent: datos.error }));
+    const copia = crea('button', { type: 'button', textContent: 'Copiar' });
+    copia.onclick = async () => { await navigator.clipboard.writeText(datos.corto); copia.textContent = 'Copiado'; };
+    sale.replaceChildren(crea('a', { href: datos.corto, textContent: datos.corto.replace(/^https?:\/\//, '') }), copia, crea('small', { textContent: datos.url }));
   };
 </script>
+</body>
 </html>

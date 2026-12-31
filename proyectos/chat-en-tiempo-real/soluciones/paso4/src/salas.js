@@ -4,7 +4,10 @@ import { Server } from 'socket.io';
 const vale = (t, max) => typeof t === 'string' && t.trim().length > 0 && t.length <= max;
 
 export function ponerSalas(servidor) {
-  const io = new Server(servidor, { serveClient: true, maxHttpBufferSize: 10_000, destroyUpgrade: false });    // las otras conexiones, para ws
+  const io = new Server(servidor, {
+    serveClient: true, maxHttpBufferSize: 10_000,
+    destroyUpgrade: false,                    // las otras conexiones, para ws
+  });
 
   io.use((socket, sigue) => {
     const { nombre } = socket.handshake.auth;
@@ -13,7 +16,10 @@ export function ponerSalas(servidor) {
     sigue();
   });
 
-  const gente = async (sala) => [...new Set((await io.in(sala).fetchSockets()).map((s) => s.data.nombre))].sort();
+  const gente = async (sala) => {
+    const dentro = await io.in(sala).fetchSockets();
+    return [...new Set(dentro.map((s) => s.data.nombre))].sort();
+  };
   const avisaGente = async (sala) => io.to(sala).emit('gente', await gente(sala));
 
   io.on('connection', (socket) => {
@@ -40,7 +46,9 @@ export function ponerSalas(servidor) {
     });
 
     // A los demás, no a mí. Si alguno se pierde, no pasa nada
-    socket.on('escribe', () => { if (enSala()) socket.to(enSala()).volatile.emit('escribe', nombre); });
+    socket.on('escribe', () => {
+      if (enSala()) socket.to(enSala()).volatile.emit('escribe', nombre);
+    });
 
     socket.on('disconnect', () => { if (enSala()) avisaGente(enSala()); });
   });

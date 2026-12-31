@@ -12,6 +12,33 @@ pasos:
       - '`crearEquipo(em, { nombre, miembros })`, con los `id` de las personas.'
       - '`crearProyecto(em, { nombre, equipo, columnas })`: `equipo` es un `id` o un equipo recién creado. Si no se dicen columnas, `Por hacer`, `En curso` y `Hecho`. Cada una con su `puesto`, desde 0.'
       - 'Las dos devuelven el objeto. Al borrar un proyecto, sus columnas van detrás.'
+    servidor:
+      - titulo: 'Las relaciones, en una función'
+        archivo: src/entidades.js
+        texto: '`Proyecto` nombra a `Columna`, y `Columna` a `Proyecto`: una de las dos aún no existe cuando se lee el archivo. La flecha deja esa parte para después.'
+        codigo: |
+          export const Proyecto = defineEntity({
+            name: 'Proyecto', tableName: 'proyectos',
+            properties: {
+              id: p.integer().primary(),
+              nombre: p.text(),
+              equipo: () => p.manyToOne(Equipo),
+              columnas: () => p.oneToMany(Columna).mappedBy('proyecto'),
+            },
+          });
+      - titulo: 'El equipo y la columna'
+        archivo: src/entidades.js
+        reto: true
+        texto: '`Equipo` lleva la relación de muchos a muchos de la pista. `Columna`, el `puesto` y su proyecto, con `deleteRule("cascade")`. Añade las tres a `entidades`.'
+      - titulo: 'Crear sin guardar'
+        archivo: src/tablero.js
+        texto: 'El proyecto aún no tiene `id`, y las columnas ya apuntan a él. Al hacer `flush`, MikroORM lo guarda primero y completa el resto.'
+        codigo: |
+          export function crearProyecto(em, { nombre, equipo, columnas = ['Por hacer', 'En curso', 'Hecho'] }) {
+            const proyecto = em.create(Proyecto, { nombre, equipo });
+            columnas.forEach((c, puesto) => em.create(Columna, { nombre: c, puesto, proyecto }));
+            return proyecto;
+          }
     repasa: ['30-3', '30-5', '30-7']
     pistas:
       - '`miembros: () => p.manyToMany(Persona).pivotTable("equipos_personas")`. Las relaciones van dentro de una función.'
@@ -27,6 +54,28 @@ pasos:
       - '`crearTarea(em, { columna, titulo, asignada })`: al final de su columna. Solo se asigna a miembros del equipo.'
       - '`tablero(em, id)`: `{ nombre, equipo, columnas: [{ id, nombre, tareas: [{ id, titulo, asignada }] }] }`, en orden. `asignada` es el nombre o `null`. Sin proyecto, `null`.'
       - 'Exporta `NoSePuede` y `NoExiste`.'
+    servidor:
+      - titulo: 'La tarea'
+        archivo: src/entidades.js
+        reto: true
+        texto: 'Como `Columna`, con `titulo`, `puesto` y su columna. `asignada` lleva `.nullable().deleteRule("set null")`. Añade `tareas` en `Columna`, con `mappedBy("columna")`.'
+      - titulo: 'Buscar, o decir que no está'
+        archivo: src/tablero.js
+        texto: 'Lo vas a necesitar en casi todas. Si el id no es un número, ni pregunta: un `undefined` se convertiría en `IS NULL`.'
+        codigo: |
+          const trae = async (em, Que, id, opciones) => {
+            const x = Number.isInteger(id) ? await em.findOne(Que, id, opciones) : null;
+            if (!x) throw new NoExiste(`No existe: ${Que.meta.className.toLowerCase()} ${id}`);
+            return x;
+          };
+      - titulo: 'Crear al final'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'Busca la última tarea de la columna, con `orderBy: { puesto: "desc" }` y `limit: 1`. La nueva lleva el siguiente puesto, o 0 si no hay ninguna. Antes, comprueba el título y que la persona esté en el equipo.'
+      - titulo: 'El tablero entero'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'Un `findOne` con el `populate` de la pista trae todo. Lo demás es dar forma: ordena columnas y tareas por su puesto y devuelve solo lo que pide el objetivo.'
     repasa: ['30-7', '30-4', '30-8']
     pistas:
       - '`populate: ["equipo", "columnas.tareas.asignada"]`.'
@@ -42,6 +91,28 @@ pasos:
       - 'Los puestos quedan siempre seguidos: 0, 1, 2…'
       - '`limite` en `Columna`, que puede faltar. Una columna llena no admite más, ni moviendo ni creando.'
       - 'A una columna de otro proyecto no se puede: `NoExiste`.'
+    servidor:
+      - titulo: 'Esperar, y volver a leer'
+        archivo: src/tablero.js
+        texto: 'El orden importa. Primero el turno. Después, enviar lo pendiente. Y solo entonces leer, con `refresh`, porque mientras esperabas otra persona pudo mover algo.'
+        codigo: |
+          await bloquea(em, proyectoId);
+          await em.flush();                                     // lo apuntado hasta ahora, a la base: se va a leer de nuevo
+          const fresco = { populate: ['tareas'], refresh: true };
+          const columnas = await em.find(Columna, { proyecto: proyectoId }, fresco);
+      - titulo: 'Recolocar'
+        archivo: src/tablero.js
+        texto: 'Dos listas, o una si no sale de su columna: por eso `llega` puede ser la misma que `deja`. Tú pones el puesto a todas; MikroORM solo escribe las que cambian.'
+        codigo: |
+          const quedan = (c) => c.tareas.getItems().filter((t) => t !== tarea).sort(porPuesto);
+          const deja = quedan(origen), llega = origen === destino ? deja : quedan(destino);
+          llega.splice(Math.max(0, puesto), 0, tarea);
+          tarea.columna = destino;
+          for (const lista of new Set([deja, llega])) lista.forEach((t, i) => { t.puesto = i; });
+      - titulo: 'Lo que hay que comprobar'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'Entre un trozo y otro: que la columna sea de este proyecto, que la tarea siga ahí y que quepa. Añade `limite` a la entidad y míralo también en `crearTarea`, que ahora debe bloquear.'
     repasa: ['30-10', '30-6', '23-8']
     pistas:
       - '`em.findOneOrFail(Proyecto, id, { lockMode: LockMode.PESSIMISTIC_WRITE })`. Las comprobaciones ya te dan un `em` dentro de una transacción.'
@@ -56,6 +127,22 @@ pasos:
       - '`aplicar(em, proyectoId, cambios)`. Cada cambio es `{ hacer: "crear", columna, titulo, asignada }`, `{ hacer: "mover", tarea, columna, puesto }`, `{ hacer: "titulo", tarea, titulo }`, `{ hacer: "asignar", tarea, persona }` o `{ hacer: "borrar", tarea }`. Devuelve cuántos eran.'
       - 'Si uno falla, el error conserva su clase y su mensaje empieza por `Cambio 3: …`.'
       - 'Todo tiene que ser de ese proyecto.'
+    servidor:
+      - titulo: 'Una función por palabra'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'El objeto `HACER`, con `crear`, `mover`, `titulo`, `asignar` y `borrar`. Las dos primeras solo llaman a lo que ya tienes. Las otras buscan la tarea con `trae` y la cambian, o la quitan con `em.remove`.'
+      - titulo: 'Decir cuál falló'
+        archivo: src/tablero.js
+        texto: 'El error conserva su clase, y por tanto su 404 o su 409. Solo se le añade el número. Volver a lanzarlo es lo que deshace la transacción.'
+        codigo: |
+          const mio = error instanceof NoSePuede || error instanceof NoExiste;
+          if (mio) error.message = `Cambio ${i + 1}: ${error.message}`;
+          throw error;
+      - titulo: 'El bucle'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'Recorre `cambios.entries()`. En cada vuelta, dentro del `try`: mira que la palabra exista y que la columna y la tarea sean de este proyecto, llama a su función y haz `await em.flush()`.'
     repasa: ['30-5', '30-10', '30-4']
     pistas:
       - 'Un objeto con una función por palabra. Mira si existe con `Object.hasOwn`: `constructor` también es una palabra.'
@@ -71,12 +158,50 @@ pasos:
       - 'La entidad `Apunte`, tabla `apuntes`, y en `src/historial.js` una clase `Historial` con `onFlush`. `src/orm.js` ya la usa si existe.'
       - '`historial(em, tarea)`: los textos en orden. `creada en Por hacer`, `pasa a En curso`, `título: a → A`, `la lleva Luis`, `sin nadie`. Un cambio de puesto no se apunta.'
       - '`carga(em, equipo)`: `[{ nombre, tareas }]`, las que lleva cada miembro en los proyectos de ese equipo sin estar en la última columna. Primero, quien más. Una consulta.'
+    servidor:
+      - titulo: 'Qué ha cambiado'
+        archivo: src/historial.js
+        texto: 'Antes de enviar, MikroORM tiene la lista de cambios. `payload` trae solo los campos que cambian: por eso `asignada` se busca con `in`, que puede llegar vacía a propósito.'
+        codigo: |
+          for (const cambio of [...uow.getChangeSets()]) {
+            const { type, meta, entity, payload, originalEntity } = cambio;
+            if (meta.className !== 'Tarea') continue;
+            if (type === 'create') apunta(entity, `creada en ${entity.columna.nombre}`);
+            if (type !== 'update') continue;
+            if (payload.titulo) apunta(entity, `título: ${originalEntity.titulo} → ${entity.titulo}`);
+            if (payload.columna) apunta(entity, `pasa a ${entity.columna.nombre}`);
+            if ('asignada' in payload) apunta(entity, entity.asignada ? `la lleva ${entity.asignada.nombre}` : 'sin nadie');
+          }
+      - titulo: 'Apuntarlo en el mismo envío'
+        archivo: src/historial.js
+        texto: 'El envío ya se está preparando, y un `create` normal llegaría tarde. `computeChangeSet` mete el apunte en este.'
+        codigo: |
+          const apunta = (tarea, texto) => uow.computeChangeSet(
+            em.create(Apunte, { tarea, texto }, { persist: false }));
+      - titulo: 'El filtro y el apunte'
+        archivo: src/entidades.js
+        reto: true
+        texto: 'Añade `filters` a `Proyecto`, como en la pista, y la entidad `Apunte`, con `cuando` rellenado por `onCreate`. Con el filtro, `misProyectos` y `puede` son una consulta cada una.'
+      - titulo: 'La carga'
+        archivo: src/tablero.js
+        reto: true
+        texto: 'En SQL. Parte de los miembros del equipo y une, con `LEFT JOIN`, sus tareas de ese equipo que no estén en la última columna. Así quien no lleva nada sale con 0.'
     repasa: ['30-8', '30-5', '30-7']
     pistas:
       - '`filters: { mios: { name: "mios", cond: ({ persona }) => ({ equipo: { miembros: persona } }), default: false } }`, y al buscar `{ filters: { mios: { persona } } }`.'
       - '`onFlush({ em, uow })`: `uow.getChangeSets()` da `{ type, meta, entity, payload, originalEntity }`. Para añadir algo a ese mismo envío: `uow.computeChangeSet(em.create(Apunte, {…}, { persist: false }))`.'
       - 'La carga se lee mejor en SQL, con `em.execute` y la plantilla `sql` que exporta `@mikro-orm/postgresql`. Quien no lleva nada tiene que salir, con 0.'
     bien: 'El historial va en el mismo `flush` que el cambio. O están los dos, o no está ninguno.'
+reto:
+  titulo: 'Hablar dentro de la tarea'
+  cuenta: '«¿Qué azul era?» La respuesta está en un correo de hace tres semanas. Si los comentarios viven dentro de la tarea, nadie los busca.'
+  pide:
+    - '`comentar(em, tarea, { persona, texto })`, en `src/tablero.js`, deja un comentario. Recibe los dos `id`. Como las demás funciones, no llama a `flush`.'
+    - 'Solo comenta quien está en el equipo del proyecto, y el texto lleva de 1 a 1000 letras: si no, `NoSePuede`. Si la tarea no existe, `NoExiste`.'
+    - '`comentarios(em, tarea)` devuelve `[{ id, de, texto, cuando }]`, primero el más viejo, con el nombre de la persona, y con una sola consulta.'
+    - '`borrarComentario(em, id, persona)`: cada persona, los suyos. El de otra es `NoSePuede`.'
+    - 'Al borrar una tarea se van sus comentarios.'
+    - 'Las rutas son `GET` y `POST /tareas/:id/comentarios`.'
 ideas:
   - 'Quién hizo cada cambio: pásale la persona al historial con `AsyncLocalStorage`.'
   - 'Los cambios en directo para todo el equipo, con WebSockets.'

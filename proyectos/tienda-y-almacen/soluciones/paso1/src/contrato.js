@@ -4,4 +4,7 @@ import grpc from '@grpc/grpc-js';
 import protoLoader from '@grpc/proto-loader';
 
 const archivo = path.join(import.meta.dirname, '../proto/almacen.proto');
-export const { Almacen } = grpc.loadPackageDefinition(protoLoader.loadSync(archivo, { keepCase: true, enums: String, defaults: true })).almacen.v1;
+const opciones = { keepCase: true, enums: String, defaults: true };
+const definicion = protoLoader.loadSync(archivo, opciones);
+
+export const { Almacen } = grpc.loadPackageDefinition(definicion).almacen.v1;

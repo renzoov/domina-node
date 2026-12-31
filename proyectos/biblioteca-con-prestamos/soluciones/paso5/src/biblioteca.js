@@ -9,7 +9,8 @@ export class NoExiste extends Error {}
 
 /** Da de alta un libro con sus ejemplares, de una vez. */
 export async function alta(datos, { titulo, autor, isbn, codigos }) {
-  const { id } = await datos.getRepository(Libro).save({ titulo, autor, isbn, ejemplares: codigos.map((codigo) => ({ codigo })) });
+  const ejemplares = codigos.map((codigo) => ({ codigo }));
+  const { id } = await datos.getRepository(Libro).save({ titulo, autor, isbn, ejemplares });
   return id;
 }
 export async function ficha(datos, id) {
@@ -22,7 +23,8 @@ export const sumarEjemplar = (datos, libroId, codigo) => datos.getRepository(Eje
 /** Presta un ejemplar por tres semanas. Devuelve el préstamo. */
 export const prestar = (datos, { codigo, lectorId }, ahora = new Date()) => datos.transaction(async (m) => {
   // Bloquear al lector: dos préstamos suyos a la vez se cuentan de uno en uno
-  const lector = await m.findOne(Lector, { where: { id: lectorId }, lock: { mode: 'pessimistic_write' } });
+  const lock = { mode: 'pessimistic_write' };
+  const lector = await m.findOne(Lector, { where: { id: lectorId }, lock });
   const ejemplar = await m.findOne(Ejemplar, { where: { codigo }, relations: { libro: true } });
   if (!lector || !ejemplar) throw new NoExiste(lector ? 'Ese ejemplar no existe' : 'Ese lector no existe');
   const suyos = await m.find(Prestamo, { where: { lector: { id: lectorId }, devuelto: IsNull() } });
@@ -30,24 +32,36 @@ export const prestar = (datos, { codigo, lectorId }, ahora = new Date()) => dato
   if (suyos.length >= MAXIMO) throw new NoSePuede(`Ya tiene ${MAXIMO} libros`);
   // Los ejemplares libres menos los apartados para quien reservó antes
   await m.findOne(Libro, { where: { id: ejemplar.libro.id }, lock: { mode: 'pessimistic_write' } });
-  const cola = await m.find(Reserva, { where: { libro: { id: ejemplar.libro.id } }, relations: { lector: true }, order: { id: 'ASC' } });
-  const puesto = cola.findIndex((r) => r.lector.id === lectorId), delante = puesto === -1 ? cola.length : puesto;
-  if (delante && delante >= await libresDe(m, ejemplar.libro.id)) throw new NoSePuede('Está reservado para otra persona');
+  const cola = await m.find(Reserva, {
+    where: { libro: { id: ejemplar.libro.id } }, relations: { lector: true }, order: { id: 'ASC' },
+  });
+  const puesto = cola.findIndex((r) => r.lector.id === lectorId);
+  const delante = puesto === -1 ? cola.length : puesto;
+  if (delante && delante >= await libresDe(m, ejemplar.libro.id)) {
+    throw new NoSePuede('Está reservado para otra persona');
+  }
   if (puesto !== -1) await m.delete(Reserva, { id: cola[puesto].id });
   try {
     const p = await m.save(Prestamo, { ejemplar, lector, desde: ahora, hasta: new Date(+ahora + DIAS * DIA) });
     return { id: p.id, titulo: ejemplar.libro.titulo, hasta: p.hasta.toISOString().slice(0, 10) };
   } catch (error) {
-    if (error instanceof QueryFailedError && error.driverError.constraint === 'un_prestamo_abierto') throw new NoSePuede('Ese ejemplar está prestado');
+    const repetido = error instanceof QueryFailedError
+      && error.driverError.constraint === 'un_prestamo_abierto';
+    if (repetido) throw new NoSePuede('Ese ejemplar está prestado');
     throw error;
   }
 });
 
 /** Devuelve un ejemplar. Dice cuántos días tarde llega, y a quién hay que avisar. */
 export async function devolver(datos, codigo, ahora = new Date()) {
-  const p = await datos.getRepository(Prestamo).findOne({ where: { ejemplar: { codigo }, devuelto: IsNull() }, relations: { ejemplar: { libro: true } } });
+  const prestamos = datos.getRepository(Prestamo);
+  const p = await prestamos.findOne({
+    where: { ejemplar: { codigo }, devuelto: IsNull() }, relations: { ejemplar: { libro: true } },
+  });
   // El filtro se repite al escribir: si dos lo devuelven a la vez, solo cuenta una
-  const { affected } = p ? await datos.getRepository(Prestamo).update({ id: p.id, devuelto: IsNull() }, { devuelto: ahora }) : { affected: 0 };
+  const { affected } = p
+    ? await prestamos.update({ id: p.id, devuelto: IsNull() }, { devuelto: ahora })
+    : { affected: 0 };
   if (!affected) throw new NoSePuede('Ese ejemplar no estaba prestado');
   const libroId = p.ejemplar.libro.id, libres = await libresDe(datos.manager, libroId);
   // Con dos libres, los dos primeros ya tienen el suyo: el aviso es para el último que alcanza
@@ -61,9 +75,15 @@ export async function buscar(datos, texto, { cuantos = 20 } = {}) {
   const filas = await datos.getRepository(Libro).createQueryBuilder('l')
     .leftJoin('l.ejemplares', 'e')
     .leftJoin('e.prestamos', 'p', 'p.devuelto IS NULL')
-    .select(['l.id AS id', 'l.titulo AS titulo', 'l.autor AS autor', 'COUNT(e.id)::int AS hay', 'COUNT(e.id) FILTER (WHERE p.id IS NULL)::int AS libres'])
-    .where(new Brackets((q) => q.where('l.titulo ILIKE :limpio', { limpio }).orWhere('l.autor ILIKE :limpio')))
-    .groupBy('l.id').orderBy('l.titulo').addOrderBy('l.id').limit(cuantos).getRawMany();
+    .select([
+      'l.id AS id', 'l.titulo AS titulo', 'l.autor AS autor', 'COUNT(e.id)::int AS hay',
+      'COUNT(e.id) FILTER (WHERE p.id IS NULL)::int AS libres',
+    ])
+    .where(new Brackets((q) => {
+      q.where('l.titulo ILIKE :limpio', { limpio }).orWhere('l.autor ILIKE :limpio');
+    }))
+    .groupBy('l.id').orderBy('l.titulo').addOrderBy('l.id')
+    .limit(cuantos).getRawMany();
   return filas;
 }
 
@@ -108,7 +128,8 @@ export async function historial(datos, lectorId, { cuantos = 20 } = {}) {
 }
 
 /** Cuántos ejemplares de un libro están en la estantería. Recibe el manager: sirve dentro y fuera de una transacción. */
-const libresDe = (m, libroId) => m.createQueryBuilder(Ejemplar, 'e').leftJoin('e.prestamos', 'p', 'p.devuelto IS NULL')
+const libresDe = (m, libroId) => m.createQueryBuilder(Ejemplar, 'e')
+  .leftJoin('e.prestamos', 'p', 'p.devuelto IS NULL')
   .where('e.libro = :libroId', { libroId }).andWhere('p.id IS NULL').getCount();
 
 /** Se pone a la cola de un libro. Devuelve su puesto. */

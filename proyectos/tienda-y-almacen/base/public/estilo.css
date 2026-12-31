@@ -1,0 +1,44 @@
+@import "letra/rubik.css";
+:root { --cielo: #bfeef5; --tinta: #10243a; --noche: #242a45; --sol: #ffb703; --bien: #12805c; --mal: #c81d3a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cielo); color: var(--tinta); font: 17px/1.5 system-ui, sans-serif; }
+h1, h2 { font-family: "Rubik", sans-serif; font-weight: 800; line-height: 1.1; }
+main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); min-height: 100vh; }
+section { padding: clamp(22px, 4vw, 48px); }
+h1 { margin: 0 0 8px; font-size: clamp(32px, 4.4vw, 52px); }
+h2 { margin: 34px 0 12px; font-size: 21px; }
+.almacen { background: var(--noche); color: #fff; transition: background .3s; }
+.apagado .almacen { background: #15161d; }
+.apagado #estantes { opacity: .35; }
+#aldia { min-height: 1.5em; margin: 0 0 20px; }
+#productos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.sin h2.compras, .sin #pedidos { display: none; }
+.producto { padding: 18px; border-radius: 18px; background: #fff; }
+.producto svg { display: block; height: 92px; margin: 0 auto 10px; }
+.producto strong { display: block; font: 800 21px "Rubik", sans-serif; }
+.producto button { width: 100%; margin-top: 12px; }
+button { padding: 11px 18px; border: 0; border-radius: 12px; background: var(--sol); color: #2d1f00; font: 700 16px system-ui, sans-serif; cursor: pointer; }
+button:hover { background: #ffc73a; }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid #0a7ea4; outline-offset: 3px; }
+.almacen :focus-visible { outline-color: var(--sol); }
+.luz { display: inline-block; width: 15px; height: 15px; margin-right: 5px; border-radius: 50%; background: #3fdd97; box-shadow: 0 0 14px #3fdd97; vertical-align: -1px; }
+.apagado .luz { background: #ff5470; box-shadow: none; }
+#estantes, #pedidos { margin: 0; padding: 0; list-style: none; }
+#estantes li { display: flex; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid #ffffff30; }
+#estantes b { font: 800 21px "Rubik", sans-serif; }
+#pedidos li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 11px 16px; background: #ffffffb0; }
+#pedidos li:first-child { border-radius: 12px 12px 0 0; }
+#pedidos li:last-child { border-radius: 0 0 12px 12px; }
+#pedidos li:only-child { border-radius: 12px; }
+#pedidos li + li { border-top: 1px solid #10243a1f; }
+#pedidos .nada { display: block; }
+#pedidos b { font: 800 20px "Rubik", sans-serif; }
+#pedidos .bien b { color: var(--bien); }
+#pedidos .mal b { color: var(--mal); }
+#pedidos small { color: #47607a; }
+.almacen label { cursor: pointer; }
+.almacen input { width: 18px; height: 18px; accent-color: var(--sol); vertical-align: -3px; }
+.falta { padding: 14px 18px; border: 2px dashed #55869c; border-radius: 14px; }
+@media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .almacen { transition: none; } }

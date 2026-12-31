@@ -17,7 +17,9 @@ const TABLAS = `
   CREATE INDEX IF NOT EXISTS por_cliente ON pedidos (cliente, cuando DESC, id DESC);`;
 
 // Un pedido con sus líneas dentro, en una sola consulta
-const PEDIDO = `SELECT p.*, (SELECT json_agg(json_build_object('producto', l.producto, 'nombre', l.nombre, 'precio', l.precio, 'cantidad', l.cantidad) ORDER BY l.orden)
+const LINEA = `json_build_object('producto', l.producto, 'nombre', l.nombre,
+  'precio', l.precio, 'cantidad', l.cantidad)`;
+const PEDIDO = `SELECT p.*, (SELECT json_agg(${LINEA} ORDER BY l.orden)
   FROM lineas l WHERE l.pedido = p.id) AS lineas FROM pedidos p`;
 const aPedido = ({ id, cliente, cuando, total, estado, lineas }) => ({ id, cliente, cuando: cuando.toISOString(), total, estado, lineas });
 
@@ -54,15 +56,20 @@ export function abrirPostgres(url, { ahora = () => new Date() } = {}) {
       const suyas = new Map();
       // Siempre en el mismo orden: así dos pedidos no se bloquean el uno al otro
       for (const l of [...lineas].sort((a, b) => (a.producto < b.producto ? -1 : 1))) {
-        const { rows: [p] } = await c.query('UPDATE productos SET hay = hay - $2 WHERE id = $1 AND hay >= $2 RETURNING nombre, precio', [l.producto, l.cantidad]);
+        const { rows: [p] } = await c.query(`UPDATE productos SET hay = hay - $2
+          WHERE id = $1 AND hay >= $2 RETURNING nombre, precio`, [l.producto, l.cantidad]);
         if (!p) {
-          if ((await c.query('SELECT 1 FROM productos WHERE id = $1', [l.producto])).rowCount) throw new SinExistencias(l.producto);
+          const esta = await c.query('SELECT 1 FROM productos WHERE id = $1', [l.producto]);
+          if (esta.rowCount) throw new SinExistencias(l.producto);
           throw new NoExiste(`No existe el producto ${l.producto}`);
         }
         suyas.set(l, { producto: l.producto, nombre: p.nombre, precio: p.precio, cantidad: l.cantidad });
       }
       const buenas = lineas.map((l) => suyas.get(l));
-      const pedido = { id: randomUUID(), cliente, cuando: ahora().toISOString(), total: buenas.reduce((n, l) => n + l.precio * l.cantidad, 0), estado: 'hecho', lineas: buenas };
+      const total = buenas.reduce((n, l) => n + l.precio * l.cantidad, 0);
+      const pedido = {
+        id: randomUUID(), cliente, cuando: ahora().toISOString(), total, estado: 'hecho', lineas: buenas,
+      };
       await mete(c, pedido);
       return pedido;
     }),
@@ -73,16 +80,20 @@ export function abrirPostgres(url, { ahora = () => new Date() } = {}) {
 
     async pedidosDe(cliente, { cuantos = 10, despues = null } = {}) {
       const { rows } = await pool.query(`${PEDIDO} WHERE p.cliente = $1
-        AND ($2::text IS NULL OR (p.cuando, p.id) < (SELECT cuando, id FROM pedidos WHERE id = $2 AND cliente = $1))
+        AND ($2::text IS NULL OR (p.cuando, p.id) < (
+          SELECT cuando, id FROM pedidos WHERE id = $2 AND cliente = $1))
         ORDER BY p.cuando DESC, p.id DESC LIMIT $3`, [cliente, despues, cuantos]);
       return rows.map(aPedido);
     },
     async cancelar(id) {
       await transaccion(async (c) => {
-        const { rowCount } = await c.query("UPDATE pedidos SET estado = 'cancelado' WHERE id = $1 AND estado = 'hecho'", [id]);
+        const { rowCount } = await c.query(`UPDATE pedidos SET estado = 'cancelado'
+          WHERE id = $1 AND estado = 'hecho'`, [id]);
         if (!rowCount) return;                               // ya estaba cancelado, o no existe
-        const { rows } = await c.query('SELECT producto, cantidad FROM lineas WHERE pedido = $1 ORDER BY producto', [id]);
-        for (const l of rows) await c.query('UPDATE productos SET hay = hay + $2 WHERE id = $1', [l.producto, l.cantidad]);
+        const { rows } = await c.query(`SELECT producto, cantidad FROM lineas
+          WHERE pedido = $1 ORDER BY producto`, [id]);
+        const repone = 'UPDATE productos SET hay = hay + $2 WHERE id = $1';
+        for (const l of rows) await c.query(repone, [l.producto, l.cantidad]);
       });
       const p = await this.pedido(id);
       if (!p) throw new NoExiste('Ese pedido no existe');

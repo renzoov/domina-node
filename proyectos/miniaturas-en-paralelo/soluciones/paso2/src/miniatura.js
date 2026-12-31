@@ -4,6 +4,7 @@ import { escribirPng, leerPng } from './png.js';
 import { reducir } from './reducir.js';
 
 export async function hacerMiniatura(de, a, ancho) {
-  const foto = leerPng(await readFile(de));                 // si no es un PNG, falla aquí, antes de escribir
+  // Si no es un PNG, falla aquí, antes de escribir
+  const foto = leerPng(await readFile(de));
   await writeFile(a, escribirPng(reducir(foto, ancho)));
 }

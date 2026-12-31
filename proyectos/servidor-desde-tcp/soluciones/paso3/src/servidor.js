@@ -15,14 +15,18 @@ export function crearServidor(atiende) {
   return net.createServer(async (conexion) => {
     conexion.on('error', () => {});                 // se fue: no pasa nada
     try {
-      for await (const peticion of leerPeticiones(conexion.iterator({ destroyOnReturn: false }))) {
+      const trozos = conexion.iterator({ destroyOnReturn: false });
+      for await (const peticion of leerPeticiones(trozos)) {
         conexion.write(await responder(atiende, peticion));
         break;                                      // de momento, una por conexión
       }
       conexion.end();
     } catch (error) {
-      if (error instanceof ErrorHttp) conexion.end(escribirRespuesta({ estado: error.estado, cuerpo: error.message }));
-      else conexion.destroy();
+      if (error instanceof ErrorHttp) {
+        conexion.end(escribirRespuesta({ estado: error.estado, cuerpo: error.message }));
+      } else {
+        conexion.destroy();
+      }
     }
   });
 }

@@ -3,11 +3,13 @@ import DataLoader from 'dataloader';
 
 export function crearCargadores(db, persona) {
   const uno = (sql) => new DataLoader(async (ids) => {
-    const { rows } = await db.query(sql, [ids]), porId = new Map(rows.map((f) => [f.id, f]));
+    const { rows } = await db.query(sql, [ids]);
+    const porId = new Map(rows.map((f) => [f.id, f]));
     return ids.map((id) => porId.get(id) ?? null);
   });
   const varios = (sql, valor = (f) => f) => new DataLoader(async (ids) => {
-    const grupos = Map.groupBy((await db.query(sql, [ids])).rows, (f) => f.pregunta_id);
+    const { rows } = await db.query(sql, [ids]);
+    const grupos = Map.groupBy(rows, (f) => f.pregunta_id);
     return ids.map((id) => (grupos.get(id) ?? []).map(valor));
   });
   return {
@@ -17,7 +19,8 @@ export function crearCargadores(db, persona) {
     respuesta: uno('SELECT * FROM respuestas WHERE id = ANY($1)'),
     miVoto: new DataLoader(async (ids) => {
       if (!persona) return ids.map(() => 0);
-      const { rows } = await db.query('SELECT pregunta_id, valor FROM votos WHERE persona_id = $2 AND pregunta_id = ANY($1)', [ids, persona.id]);
+      const { rows } = await db.query(`SELECT pregunta_id, valor FROM votos
+        WHERE persona_id = $2 AND pregunta_id = ANY($1)`, [ids, persona.id]);
       const mios = new Map(rows.map((f) => [f.pregunta_id, f.valor]));
       return ids.map((id) => mios.get(id) ?? 0);
     }),

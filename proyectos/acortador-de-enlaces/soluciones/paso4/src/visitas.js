@@ -1,7 +1,8 @@
 /** Cuenta en memoria y escribe de golpe cada cierto tiempo: mil visitas, una sola escritura. */
 export function crearContador({ db, ahora, cada = 2000 }) {
   let porEscribir = new Map();
-  const sube = db.prepare('INSERT INTO visitas VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET cuantas = cuantas + excluded.cuantas');
+  const sube = db.prepare(`INSERT INTO visitas VALUES (?, ?, ?)
+    ON CONFLICT DO UPDATE SET cuantas = cuantas + excluded.cuantas`);
 
   function vuelca() {
     if (!porEscribir.size) return;
@@ -9,11 +10,15 @@ export function crearContador({ db, ahora, cada = 2000 }) {
     porEscribir = new Map();
     db.exec('BEGIN');
     try {
-      for (const [clave, n] of lote) { const [codigo, dia] = clave.split(' '); sube.run(codigo, dia, n); }
+      for (const [clave, n] of lote) {
+        const [codigo, dia] = clave.split(' ');
+        sube.run(codigo, dia, n);
+      }
       db.exec('COMMIT');
     } catch (error) {
       db.exec('ROLLBACK');
-      for (const [clave, n] of lote) porEscribir.set(clave, (porEscribir.get(clave) ?? 0) + n);   // no se pierden
+      // No se pierden: vuelven a la cuenta
+      for (const [clave, n] of lote) porEscribir.set(clave, (porEscribir.get(clave) ?? 0) + n);
       throw error;
     }
   }

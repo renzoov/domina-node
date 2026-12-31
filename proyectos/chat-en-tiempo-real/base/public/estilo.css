@@ -1,5 +1,49 @@
-body { max-width: 40rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.5 system-ui, sans-serif; }
-#hilo { height: 50vh; overflow: auto; border: 1px solid #bbb; border-radius: 6px; padding: .8rem; }
-#hilo p { margin: .2rem 0; overflow-wrap: anywhere; }
-form { display: flex; gap: .5rem; margin-top: .7rem; } input { flex: 1; } input, button { font: inherit; padding: .5rem; }
-#nota { min-height: 1.5rem; color: #666; font-size: .9rem; }
+/* Las salas a un lado y la conversación al otro. */
+@import "letra/gabarito.css";
+:root { color-scheme: light; --tinta: #0f2a33; --mar: #0b7285; --hielo: #e6f4f6; --linea: #c3dde2; --gris: #4a666e; --titulos: Gabarito, "Trebuchet MS", sans-serif; }
+* { box-sizing: border-box; }
+body { display: grid; grid-template-columns: 17rem minmax(0, 1fr); height: 100dvh; margin: 0; color: var(--tinta); font: 1.05rem/1.5 system-ui, sans-serif; }
+:focus-visible { outline: 3px solid #f08c00; outline-offset: 2px; }
+
+aside { padding: 1.4rem 1rem; overflow: auto; background: var(--tinta); color: #fff; }
+.marca { margin: 0 0 1.4rem; padding: 0 .7rem; font: 800 1.4rem/1.2 var(--titulos); }
+nav a { display: block; padding: .6rem .8rem; border-radius: 10px; color: #fff; text-decoration: none; }
+nav a::before { content: "# "; opacity: .7; }
+nav a:hover { background: #ffffff1f; }
+nav [aria-current] { background: var(--mar); font-weight: 700; }
+aside h2 { margin: 1.8rem 0 .6rem; padding: 0 .7rem; color: #b9d6dc; font: 600 .95rem system-ui, sans-serif; }
+#gente { margin: 0; padding: 0 .7rem; list-style: none; }
+#gente li { display: flex; align-items: center; gap: .7rem; padding: .3rem 0; overflow-wrap: anywhere; }
+
+main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; background: var(--hielo); }
+main header { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--linea); background: #fff; }
+h1 { margin: 0; font: 800 1.7rem/1.2 var(--titulos); }
+h1::before { content: "# "; color: var(--mar); }
+#nota { margin: 0; color: var(--gris); font-size: .95rem; }
+#hilo { padding: 1.5rem; overflow: auto; }
+.mensaje { display: flex; align-items: flex-end; gap: .7rem; margin-bottom: 1rem; }
+.globo { max-width: min(34rem, 78%); padding: .6rem 1rem .7rem; border-radius: 16px 16px 16px 4px; background: #fff; }
+.globo b { font-size: .9rem; color: var(--mar); }
+.globo p { margin: 0; overflow-wrap: anywhere; }
+.mio { flex-direction: row-reverse; }
+.mio .globo { border-radius: 16px 16px 4px 16px; background: var(--mar); color: #fff; }
+.mio b { color: #d2eef3; }
+.cara { display: grid; flex: none; width: 2.2rem; height: 2.2rem; place-items: center; border-radius: 50%; color: #1b1b1b; font: 800 1rem var(--titulos); }
+.tono-0 { background: #ffc078; } .tono-1 { background: #8ce99a; } .tono-2 { background: #fcc2d7; } .tono-3 { background: #ffe066; } .tono-4 { background: #bac8ff; }
+
+#envia { display: flex; gap: .7rem; padding: 1rem 1.5rem; border-top: 1px solid var(--linea); background: #fff; }
+input { flex: 1; min-width: 0; min-height: 3rem; padding: 0 1.1rem; border: 1px solid #6e8f97; border-radius: 1.5rem; background: #fff; color: inherit; font: inherit; }
+button { min-height: 3rem; padding: 0 1.5rem; border: 0; border-radius: 1.5rem; background: var(--mar); color: #fff; font: 600 1.05rem system-ui, sans-serif; cursor: pointer; }
+button:hover { background: var(--tinta); }
+dialog { width: min(100% - 2rem, 24rem); padding: 2rem; border: 0; border-radius: 18px; color: inherit; }
+dialog::backdrop { background: #0f2a33d9; }
+dialog form { display: grid; gap: 1rem; }
+dialog h2 { margin: 0; font: 800 1.7rem/1.1 var(--titulos); }
+
+@media (max-width: 700px) {
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  aside { padding: .7rem; }
+  .marca, aside h2, #gente { display: none; }
+  nav { display: flex; gap: .4rem; }
+  #hilo, main header, #envia { padding-inline: 1rem; }
+}

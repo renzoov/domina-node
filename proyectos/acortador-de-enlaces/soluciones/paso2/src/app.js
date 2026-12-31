@@ -8,7 +8,9 @@ const RESERVADOS = new Set(['api', 'admin', 'enlaces']);
 /** Solo direcciones web, y bien escritas */
 function leeUrl(texto) {
   const url = typeof texto === 'string' && texto.length <= 2000 ? URL.parse(texto.trim()) : null;
-  if (!url || !['http:', 'https:'].includes(url.protocol)) throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  if (!url || !['http:', 'https:'].includes(url.protocol)) {
+    throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  }
   if (url.username || url.password) throw falla(400, 'La dirección no puede llevar usuario ni contraseña');
   return url.href;
 }
@@ -18,12 +20,15 @@ export function crearApp({ db, publica, ahora = Date.now }) {
   app.use(express.static(path.join(import.meta.dirname, '../public')));
   app.use(express.json());
   const uno = db.prepare('SELECT * FROM enlaces WHERE codigo = ?');
-  const mete = db.prepare('INSERT INTO enlaces (codigo, url, caduca) VALUES (?, ?, ?) ON CONFLICT DO NOTHING');
+  const mete = db.prepare(`INSERT INTO enlaces (codigo, url, caduca) VALUES (?, ?, ?)
+    ON CONFLICT DO NOTHING`);
 
   /** Lo guarda con un código libre. Si ese ya existe, prueba con otro */
   function guarda(url, alias, caduca) {
     if (alias !== undefined) {
-      if (typeof alias !== 'string' || !/^[\w-]{3,40}$/.test(alias)) throw falla(400, 'El nombre lleva de 3 a 40 letras, números o guiones');
+      if (typeof alias !== 'string' || !/^[\w-]{3,40}$/.test(alias)) {
+        throw falla(400, 'El nombre lleva de 3 a 40 letras, números o guiones');
+      }
       if (RESERVADOS.has(alias.toLowerCase())) throw falla(409, 'Ese nombre no se puede usar');
       if (!mete.run(alias, url, caduca).changes) throw falla(409, 'Ese nombre ya está en uso');
       return alias;

@@ -8,12 +8,19 @@ export function ponerChat(servidor) {
   servidor.on('upgrade', (req, socket, cabeza) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname !== '/ws') return;
-    const nombre = url.searchParams.get('nombre')?.trim() ?? '', sala = url.searchParams.get('sala') ?? '';
-    if (!nombre || nombre.length > 30 || !/^[\w-]{1,30}$/.test(sala)) return socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
-    wss.handleUpgrade(req, socket, cabeza, (ws) => wss.emit('connection', Object.assign(ws, { nombre, sala }), req));
+    const nombre = url.searchParams.get('nombre')?.trim() ?? '';
+    const sala = url.searchParams.get('sala') ?? '';
+    if (!nombre || nombre.length > 30 || !/^[\w-]{1,30}$/.test(sala)) {
+      const cabeceras = 'Connection: close\r\nContent-Length: 0';
+      return socket.end(`HTTP/1.1 400 Bad Request\r\n${cabeceras}\r\n\r\n`);
+    }
+    wss.handleUpgrade(req, socket, cabeza, (ws) => {
+      wss.emit('connection', Object.assign(ws, { nombre, sala }), req);
+    });
   });
 
-  const deSala = (sala) => [...wss.clients].filter((c) => c.sala === sala && c.readyState === WebSocket.OPEN);
+  const abierta = (c) => c.readyState === WebSocket.OPEN;
+  const deSala = (sala) => [...wss.clients].filter((c) => c.sala === sala && abierta(c));
   const reparte = (sala, datos) => {
     const texto = JSON.stringify(datos);
     for (const c of deSala(sala)) {
@@ -21,7 +28,10 @@ export function ponerChat(servidor) {
     }
   };
   // Quién está, sin repetir: una persona puede tener dos pestañas
-  const gente = (sala) => reparte(sala, { tipo: 'gente', nombres: [...new Set(deSala(sala).map((c) => c.nombre))].sort() });
+  const gente = (sala) => {
+    const nombres = [...new Set(deSala(sala).map((c) => c.nombre))].sort();
+    reparte(sala, { tipo: 'gente', nombres });
+  };
 
   wss.on('connection', (ws) => {
     ws.on('error', () => {});                // cerrar mal no puede tumbar el servidor

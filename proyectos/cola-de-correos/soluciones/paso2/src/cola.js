@@ -9,7 +9,8 @@ export function crearCola(redis) {
     /** Añade tareas al final. Todas en un solo viaje. */
     async pon(tareas) {
       if (!tareas.length) return;
-      await redis.rPush(ESPERA, tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t })));
+      const textos = tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t }));
+      await redis.rPush(ESPERA, textos);
     },
     cuantas: () => redis.lLen(ESPERA),
 

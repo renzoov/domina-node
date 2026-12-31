@@ -3,9 +3,14 @@ import { falla } from './errores.js';
 
 // Un id que no es un número no existe: ni se pregunta
 const aId = (t) => (/^\d{1,9}$/.test(t) ? Number(t) : 0);
-const verPregunta = async (db, id) => (await db.query('SELECT * FROM preguntas WHERE id = $1', [aId(id)])).rows[0] ?? null;
+const verPregunta = async (db, id) => {
+  const { rows } = await db.query('SELECT * FROM preguntas WHERE id = $1', [aId(id)]);
+  return rows[0] ?? null;
+};
 
-const exige = (persona) => { if (!persona) throw falla('SIN_SESION', 'Entra primero'); return persona; };
+const exige = (persona) => {
+  if (!persona) throw falla('SIN_SESION', 'Entra primero');
+};
 const texto = (t, max, que) => {
   const limpio = t.trim();
   if (!limpio || limpio.length > max) throw falla('DATOS_INCORRECTOS', `${que}: entre 1 y ${max} letras`);
@@ -31,7 +36,8 @@ export const resolvers = {
     pregunta: (_, { id }, { db }) => verPregunta(db, id),
     async preguntas(_, { primeras }, { db }) {
       if (primeras < 1 || primeras > 50) throw falla('DATOS_INCORRECTOS', 'Pide entre 1 y 50');
-      return { nodos: (await db.query('SELECT * FROM preguntas ORDER BY id DESC LIMIT $1', [primeras])).rows };
+      const sql = 'SELECT * FROM preguntas ORDER BY id DESC LIMIT $1';
+      return { nodos: (await db.query(sql, [primeras])).rows };
     },
   },
   Pregunta: {
@@ -49,7 +55,8 @@ export const resolvers = {
       const nombres = [...new Set(etiquetas.map((e) => texto(e, 30, 'Cada etiqueta').toLowerCase()))];
       if (nombres.length > 5) throw falla('DATOS_INCORRECTOS', 'Cinco etiquetas como mucho');
       return transaccion(db, async (x) => {
-        const { rows: [p] } = await x.query('INSERT INTO preguntas (persona_id, titulo, texto) VALUES ($1, $2, $3) RETURNING *', [persona.id, t, c]);
+        const { rows: [p] } = await x.query(`INSERT INTO preguntas (persona_id, titulo, texto)
+          VALUES ($1, $2, $3) RETURNING *`, [persona.id, t, c]);
         await x.query('INSERT INTO etiquetas SELECT $1, unnest($2::text[])', [p.id, nombres]);
         return p;
       });
@@ -58,7 +65,9 @@ export const resolvers = {
       exige(persona);
       const c = texto(cuerpo, 5000, 'El texto');
       if (!(await verPregunta(db, pregunta))) throw falla('NO_EXISTE', 'Esa pregunta no existe');
-      return (await db.query('INSERT INTO respuestas (pregunta_id, persona_id, texto) VALUES ($1, $2, $3) RETURNING *', [aId(pregunta), persona.id, c])).rows[0];
+      const { rows: [r] } = await db.query(`INSERT INTO respuestas (pregunta_id, persona_id, texto)
+        VALUES ($1, $2, $3) RETURNING *`, [aId(pregunta), persona.id, c]);
+      return r;
     },
   },
 };

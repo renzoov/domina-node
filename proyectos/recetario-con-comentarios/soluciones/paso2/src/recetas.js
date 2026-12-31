@@ -27,7 +27,9 @@ export async function para(m, id, raciones) {
   const r = await ver(m, id);
   if (!r) return null;
   const veces = raciones / r.raciones;
-  return { ...r, raciones, ingredientes: r.ingredientes.map((i) => ({ ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 })) };
+  const ingredientes = r.ingredientes.map((i) => (
+    { ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 }));
+  return { ...r, raciones, ingredientes };
 }
 
 /** Cambia una receta, si nadie la cambió desde que leíste la versión que dices. */
@@ -35,7 +37,9 @@ export async function cambiar(m, id, version, cambios) {
   const r = esId(id) ? await m.Receta.findById(id) : null;
   if (!r) throw new NoExiste('Esa receta no existe');
   if (r.__v !== version) throw new Anticuada('Alguien la cambió antes: vuelve a leerla');
-  for (const campo of ['titulo', 'raciones', 'ingredientes', 'pasos']) if (cambios[campo] !== undefined) r[campo] = cambios[campo];
+  for (const campo of ['titulo', 'raciones', 'ingredientes', 'pasos']) {
+    if (cambios[campo] !== undefined) r[campo] = cambios[campo];
+  }
   try {
     await r.save();                                   // comprueba la versión otra vez, en la base
   } catch (error) {

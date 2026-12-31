@@ -11,6 +11,36 @@ pasos:
       - 'En `src/cola.js`, `pon(tareas)` las añade a la lista `cola:espera`, como JSON. A cada una le pone un `id` al azar e `intento: 1`. `cuantas()` dice cuántas esperan.'
       - '`POST /boletines` recibe `{ asunto, texto, para: [correos] }` y pone una tarea por persona: `{ envio, para, asunto, texto }`. `envio` es un id para todo el boletín.'
       - 'Responde 202 con `{ envio, correos }`. Los repetidos cuentan una vez. Un dato malo, 400.'
+    servidor:
+      - titulo: 'Poner tareas en la fila'
+        archivo: src/cola.js
+        texto: 'Una lista de Redis guarda textos, así que cada tarea viaja como JSON. `rPush` acepta una lista entera: mil tareas, un solo viaje.'
+        codigo: |
+          const ESPERA = 'cola:espera';
+
+          async pon(tareas) {
+            if (!tareas.length) return;
+            const textos = tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t }));
+            await redis.rPush(ESPERA, textos);
+          },
+      - titulo: 'Contar las que esperan'
+        archivo: src/cola.js
+        reto: true
+        texto: 'Añade `cuantas()` al objeto que devuelve `crearCola`. En Redis, el largo de una lista es `redis.lLen(nombre)`.'
+      - titulo: 'Qué es un boletín'
+        archivo: src/app.js
+        texto: 'Cada correo se limpia **antes** de comprobarlo, y `transform` quita los repetidos al final. Así, `Ana@x.com` y `ana@x.com` cuentan una vez.'
+        codigo: |
+          const Boletin = z.object({
+            asunto: z.string().trim().min(1).max(150),
+            texto: z.string().trim().min(1),
+            para: z.array(z.string().trim().toLowerCase().pipe(z.email()))
+              .min(1).max(10_000).transform((lista) => [...new Set(lista)]),
+          });
+      - titulo: 'Apuntar y responder'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `POST /boletines`. Comprueba con `Boletin.safeParse`. Crea un `envio` con `randomUUID()`, pon una tarea por persona con `cola.pon(para.map(…))` y responde 202 con `{ envio, correos: para.length }`. No envíes nada todavía: de eso se trata.'
     repasa: ['18-4', '23-14', '14-5']
     pistas:
       - '`redis.rPush(lista, [a, b, c])` manda todas en un solo viaje. De una en una, diez mil tardan mucho más.'
@@ -25,6 +55,44 @@ pasos:
       - '`toma()` pasa la primera de `cola:espera` a `cola:manos` y la devuelve, o `null`. `termina(tarea)` la quita de ahí. `enCurso()` dice cuántas hay.'
       - '`crearObrero({ cola, trabaja, aLaVez, cada })`, en `src/obrero.js`, hace hasta `aLaVez` tareas a la vez. Si no hay, vuelve a mirar en `cada` milisegundos.'
       - '`para()` deja de tomar tareas y espera a las que ya empezó.'
+    servidor:
+      - titulo: 'Tomar sin perder'
+        archivo: src/cola.js
+        texto: '`lMove` saca de una lista y mete en otra en una sola orden: si el programa muere, la tarea siempre está en alguna. Se guarda también el `texto` original, porque hará falta para borrarla.'
+        codigo: |
+          async toma() {
+            const texto = await redis.lMove(ESPERA, MANOS, 'LEFT', 'RIGHT');
+            return texto && { ...JSON.parse(texto), texto };
+          },
+      - titulo: 'Darla por terminada'
+        archivo: src/cola.js
+        reto: true
+        texto: 'Escribe `termina(t)`, con `redis.lRem(MANOS, 1, t.texto)`, y `enCurso()`, que cuenta las de `cola:manos`.'
+      - titulo: 'Un bucle que trabaja'
+        archivo: src/obrero.js
+        texto: 'Toma una, hazla, termínala y vuelta a empezar. Si no hay nada, descansa un poco: sin esa espera, preguntaría miles de veces por segundo.'
+        codigo: |
+          async function uno() {
+            while (sigue) {
+              const t = await cola.toma();
+              if (!t) { await espera(cada); continue; }
+              try { await trabaja(t); } catch (error) { console.error(error); }
+              await cola.termina(t);
+            }
+          }
+      - titulo: 'Cinco a la vez, y parar bien'
+        archivo: src/obrero.js
+        texto: 'Cinco bucles iguales son cinco obreros. `para()` les pide que no tomen más y espera a que acaben lo que tienen.'
+        codigo: |
+          const todos = Array.from({ length: aLaVez }, uno);
+          return {
+            /** Deja de tomar tareas y espera a que acaben las que tiene. */
+            async para() { sigue = false; await Promise.all(todos); },
+          };
+      - titulo: 'Encenderlo'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'En `servidor.js`, crea un obrero después de la cola: su `trabaja` llama a `proveedor.envia(t)`, con cinco a la vez.'
     repasa: ['4-6', '18-4', '38-2']
     pistas:
       - '`redis.lMove(de, a, "LEFT", "RIGHT")`. Guarda también el texto original: lo necesitas para borrarla con `redis.lRem(lista, 1, texto)`.'
@@ -41,6 +109,52 @@ pasos:
       - 'Tras `intentos` intentos, o si `error.permanente`, va a las fallidas, con el mensaje en `error`. `fallidas()` las devuelve.'
       - '`despierta()` devuelve a la fila las que ya esperaron. El obrero la llama cada poco.'
       - '`pendientes()` cuenta todo lo que falta: en la fila, en las manos y apartadas.'
+    servidor:
+      - titulo: 'Otra vez, pero más tarde'
+        archivo: src/cola.js
+        texto: 'La espera se dobla en cada intento. `LUEGO` es un conjunto ordenado: la puntuación es la hora de vuelta. Con `multi`, apartarla y quitarla de las manos ocurren juntas.'
+        codigo: |
+          async falla(t, error) {
+            const { texto, ...limpia } = t;
+            const agotada = error.permanente || t.intento >= intentos;
+            const m = redis.multi();
+            if (agotada) m.rPush(FALLIDAS, JSON.stringify({ ...limpia, error: error.message }));
+            else {
+              // Algo de azar, para que no vuelvan todas a la vez
+              const pausa = base * 2 ** (t.intento - 1) * (1 + Math.random() / 2);
+              const value = JSON.stringify({ ...limpia, intento: t.intento + 1 });
+              m.zAdd(LUEGO, { value, score: ahora() + pausa });
+            }
+            await m.lRem(MANOS, 1, texto).exec();
+          },
+      - titulo: 'Despertarlas'
+        archivo: src/cola.js
+        texto: 'Pide las que ya cumplieron su hora. Si hay dos obreros, los dos la ven, pero solo a uno le da 1 el `zRem`: ese la devuelve a la fila.'
+        codigo: |
+          async despierta() {
+            for (const texto of await redis.zRangeByScore(LUEGO, '-inf', ahora())) {
+              // Si otro obrero llegó antes, zRem da 0
+              if (await redis.zRem(LUEGO, texto)) await redis.rPush(ESPERA, texto);
+            }
+          },
+      - titulo: 'Avisar del fallo'
+        archivo: src/obrero.js
+        reto: true
+        texto: 'En `uno`, si `trabaja` lanza un error, llama a `cola.falla(t, error)` y sigue con la siguiente, sin pasar por `termina`.'
+      - titulo: 'Quien ordena la fila'
+        archivo: src/obrero.js
+        texto: 'Un bucle más, que no envía nada: solo despierta. Añádelo a `todos`, para que `para()` también lo espere.'
+        codigo: |
+          async function ordena() {
+            while (sigue) {
+              await cola.despierta();
+              await espera(cada);
+            }
+          }
+      - titulo: 'Cuántas quedan'
+        archivo: src/cola.js
+        reto: true
+        texto: 'Escribe `pendientes()`: la suma de la fila, las manos y las apartadas (`zCard`). Y `fallidas()`, que lee toda la lista con `lRange(FALLIDAS, 0, -1)` y convierte cada texto.'
     repasa: ['37-7', '18-4', '23-14']
     pistas:
       - 'Un conjunto ordenado de Redis, con la hora de vuelta como puntuación: `zAdd(LUEGO, { value, score })` y `zRangeByScore(LUEGO, "-inf", ahora())`.'
@@ -55,6 +169,41 @@ pasos:
       - '`toma()` apunta hasta cuándo es suya. `termina` y `falla` borran ese apunte.'
       - '`rescata()` devuelve a la fila las que se pasaron del plazo. El obrero también la llama cada poco.'
       - 'Si alguien murió después de tomarla y antes de apuntar el plazo, empieza a contar cuando la encuentres.'
+    servidor:
+      - titulo: 'Tomar con plazo'
+        archivo: src/cola.js
+        texto: 'Quien toma una tarea apunta hasta cuándo es suya.'
+        codigo: |
+          async toma() {
+            const texto = await redis.lMove(ESPERA, MANOS, 'LEFT', 'RIGHT');
+            if (!texto) return null;
+            const t = { ...JSON.parse(texto), texto };
+            await redis.zAdd(PLAZOS, { value: t.id, score: ahora() + plazo });
+            return t;
+          },
+      - titulo: 'Rescatar'
+        archivo: src/cola.js
+        texto: 'Mira lo que hay en las manos. Si el plazo pasó, su obrero murió: vuelve a la fila. De nuevo, `zRem` decide quién la rescata si hay varios. Y si no hay plazo, alguien murió justo antes de apuntarlo: se le pone uno.'
+        codigo: |
+          async rescata() {
+            for (const texto of await redis.lRange(MANOS, 0, -1)) {
+              const { id } = JSON.parse(texto);
+              const hasta = await redis.zScore(PLAZOS, id);
+              if (hasta === null) {                       // murió antes de apuntar el plazo
+                await redis.zAdd(PLAZOS, { value: id, score: ahora() + plazo });
+              } else if (hasta <= ahora() && (await redis.zRem(PLAZOS, id))) {
+                await redis.multi().rPush(ESPERA, texto).lRem(MANOS, 1, texto).exec();
+              }
+            }
+          },
+      - titulo: 'Borrar el apunte'
+        archivo: src/cola.js
+        reto: true
+        texto: 'En `termina` y en `falla`, quita también el plazo: añade `.zRem(PLAZOS, t.id)` al mismo `multi`. Si no, `rescata` devolvería tareas ya hechas.'
+      - titulo: 'Y llamarlo'
+        archivo: src/obrero.js
+        reto: true
+        texto: 'En `ordena`, llama a `cola.rescata()` junto a `despierta()`.'
     repasa: ['7-3', '23-8', '4-8']
     pistas:
       - 'Otro conjunto ordenado, `cola:plazos`, con el `id` y la hora límite.'
@@ -70,6 +219,40 @@ pasos:
       - 'Un correo ya enviado (mismo `envio` y misma persona) no se envía otra vez.'
       - 'Si otro lo está enviando ahora, lanza un error: se volverá a mirar más tarde. Si el proveedor falla, se tiene que poder repetir.'
       - '`POST /boletines` acepta la cabecera `Idempotency-Key` y la usa como `envio`. Así, dos clics son el mismo boletín.'
+    servidor:
+      - titulo: 'Una marca por correo'
+        archivo: src/correos.js
+        texto: '`NX` significa «solo si no existe». De todos los obreros que lo intenten, uno pone la marca y envía. La marca caduca en un minuto por si ese obrero muere. Si el proveedor falla, se borra para poder repetir.'
+        codigo: |
+          export const enviador = ({ redis, proveedor }) => async ({ envio, para, asunto, texto }) => {
+            const clave = `enviado:${envio}:${para}`;
+            // Quien consigue poner la marca, envía. Caduca pronto por si muere a mitad
+            if (!(await redis.set(clave, 'enviando', { NX: true, EX: 60 }))) {
+              if ((await redis.get(clave)) === 'hecho') return;
+              throw new Error('Otro obrero lo está enviando');            // se volverá a mirar más tarde
+            }
+            try {
+              await proveedor.envia({ para, asunto, texto, clave });       // la clave también va al proveedor
+            } catch (error) {
+              await redis.del(clave);
+              throw error;
+            }
+            await redis.set(clave, 'hecho', { EX: 7 * 24 * 3600 });
+          };
+      - titulo: 'Usarlo'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'En `servidor.js`, cambia el `trabaja` del obrero por `enviador({ redis, proveedor })`.'
+      - titulo: 'Dos clics, un envío'
+        archivo: src/app.js
+        texto: 'Quien llama puede traer su propia clave en una cabecera. Si repite la petición con la misma, el `envio` es el mismo, y las marcas impiden que salga dos veces.'
+        codigo: |
+          const { asunto, texto, para } = r.data, trae = req.get('Idempotency-Key');
+          if (trae !== undefined && !/^[\w-]{8,64}$/.test(trae)) {
+            const error = 'La Idempotency-Key lleva de 8 a 64 letras, números o guiones';
+            return res.status(400).json({ error });
+          }
+          const envio = trae ?? randomUUID();
     repasa: ['12-7', '23-14', '18-3']
     pistas:
       - '`redis.set(clave, "enviando", { NX: true, EX: 60 })` solo funciona para el primero. Al acabar, `"hecho"`, y que dure una semana.'
@@ -84,12 +267,68 @@ pasos:
       - '`GET /boletines/:envio` responde `{ total, enviados, fallidos, pendientes }`. Si no existe, 404.'
       - 'Si llega otra vez la misma `Idempotency-Key`, no apuntes las tareas de nuevo.'
       - '`POST /boletines/:envio/reintentar` devuelve a la fila sus fallidos, desde el primer intento, y responde 202 con `{ correos }`.'
+    servidor:
+      - titulo: 'Llevar la cuenta'
+        archivo: src/cola.js
+        texto: 'Un *hash* por envío, con sus números. `Map.groupBy` junta las tareas de cada envío, y `hIncrBy` suma. Contar así es inmediato, aunque haya un millón.'
+        codigo: |
+          async pon(tareas) {
+            if (!tareas.length) return;
+            const textos = tareas.map((t) => JSON.stringify({ id: randomUUID(), intento: 1, ...t }));
+            const m = redis.multi().rPush(ESPERA, textos);
+            for (const [envio, suyas] of Map.groupBy(tareas, (t) => t.envio)) {
+              m.hIncrBy(`envio:${envio}`, 'total', suyas.length);
+            }
+            await m.exec();
+          },
+      - titulo: 'Sumar al terminar'
+        archivo: src/cola.js
+        reto: true
+        texto: 'En `termina`, suma 1 a `enviados` con `hIncrBy`, dentro del mismo `multi`. En `falla`, si está agotada, suma 1 a `fallidos`.'
+      - titulo: 'Preguntar cómo va'
+        archivo: src/cola.js
+        texto: '`hGetAll` da textos, y un objeto vacío si no existe. El `+` los convierte en números. Lo que falta se calcula: no hace falta guardarlo.'
+        codigo: |
+          async progreso(envio) {
+            const { total, enviados = 0, fallidos = 0 } = await redis.hGetAll(`envio:${envio}`);
+            if (total === undefined) return null;
+            const pendientes = total - enviados - fallidos;
+            return { total: +total, enviados: +enviados, fallidos: +fallidos, pendientes };
+          },
+      - titulo: 'Reintentar los fallidos'
+        archivo: src/cola.js
+        texto: 'Recorre las fallidas y se queda con las de ese envío. Otra vez, quien consigue quitarla de la lista (`lRem` da 1) es quien la devuelve a la fila.'
+        codigo: |
+          async reintenta(envio) {
+            let cuantas = 0;
+            for (const texto of await redis.lRange(FALLIDAS, 0, -1)) {
+              const { error, ...t } = JSON.parse(texto);
+              if (t.envio !== envio || !(await redis.lRem(FALLIDAS, 1, texto))) continue;
+              await redis.multi().rPush(ESPERA, JSON.stringify({ ...t, intento: 1 }))
+                .hIncrBy(`envio:${envio}`, 'fallidos', -1).exec();
+              cuantas++;
+            }
+            return cuantas;
+          },
+      - titulo: 'Las dos rutas'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /boletines/:envio`, con lo que diga `progreso` o un 404, y `POST /boletines/:envio/reintentar`, que responde 202 con `{ correos }`. En `POST /boletines`, si llega una clave y ya hay progreso, responde lo mismo sin apuntar nada.'
     repasa: ['12-6', '23-14', '35-4']
     pistas:
       - 'Un *hash* por envío: `hIncrBy("envio:…", "enviados", 1)`. Hazlo en el mismo `multi` en que terminas la tarea.'
       - '`hGetAll` devuelve textos, y un objeto vacío si no existe.'
       - 'Al reintentar, resta de `fallidos`. Y mira que sean de ese envío: las fallidas están todas juntas.'
     bien: 'Manda un boletín desde la página y mira la barra. BullMQ hace todo esto y más: ahora sabes qué hay dentro.'
+reto:
+  titulo: 'Enviarlo mañana a las nueve'
+  cuenta: 'El boletín se escribe el domingo por la noche, y se lee el lunes por la mañana. Quieres dejarlo preparado y que salga solo.'
+  pide:
+    - '`POST /boletines` acepta un campo más, `cuando`: una fecha con su zona, como `2030-03-11T09:00:00Z` o `2030-03-11T10:00:00+01:00`. Sin él, sale ya, como siempre.'
+    - 'Hasta esa hora no se envía ningún correo. Desde esa hora, los obreros lo hacen sin que nadie haga nada.'
+    - 'Mientras espera, `GET /boletines/:envio` lo cuenta como pendiente.'
+    - 'Una fecha que ya pasó, o que no se entiende, es un 400 con el fallo en `campos.cuando`. No se apunta nada.'
+    - 'Repetir la petición con la misma `Idempotency-Key` no lo programa dos veces.'
 ideas:
   - 'Cambia el proveedor de mentira por `nodemailer` y un buzón de prueba.'
   - 'Pon el obrero en su propio programa, `src/obrero-suelto.js`, y arranca tres. Mata uno a mitad.'

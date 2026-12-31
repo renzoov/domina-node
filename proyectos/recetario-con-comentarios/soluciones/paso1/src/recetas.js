@@ -24,5 +24,7 @@ export async function para(m, id, raciones) {
   const r = await ver(m, id);
   if (!r) return null;
   const veces = raciones / r.raciones;
-  return { ...r, raciones, ingredientes: r.ingredientes.map((i) => ({ ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 })) };
+  const ingredientes = r.ingredientes.map((i) => (
+    { ...i, cantidad: Math.round(i.cantidad * veces * 100) / 100 }));
+  return { ...r, raciones, ingredientes };
 }

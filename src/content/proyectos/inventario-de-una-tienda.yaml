@@ -13,6 +13,30 @@ pasos:
       - '`npm run migracion -- --name productos` escribe el SQL en `migraciones/`. Léelo.'
       - '`alta(db, { sku, nombre, precio, minimo })`: crea el producto o, si ya existe, le cambia los datos. **Nunca** `hay`.'
       - '`ver(db, sku)`: `{ sku, nombre, precio, minimo, hay }`, o lanza `NoExiste`.'
+    servidor:
+      - titulo: 'Las reglas de la base'
+        archivo: src/esquema.js
+        texto: 'Van en la lista del final de `pgTable`. Aunque tu código se equivoque, un `hay` negativo no entra.'
+        codigo: |
+          check('productos_hay_no_negativo', sql`${t.hay} >= 0`),
+          check('productos_precio_no_negativo', sql`${t.precio} >= 0`),
+      - titulo: 'Las columnas'
+        archivo: src/esquema.js
+        reto: true
+        texto: 'Añade a `productos` el `sku` (único), el `precio`, el `minimo` y el `hay`. Todos obligatorios, y los dos últimos con 0 por defecto. Después genera la migración y **lee el SQL** antes de seguir.'
+      - titulo: 'Crear, o cambiar los datos'
+        archivo: src/inventario.js
+        texto: 'Una sola orden para las dos cosas. `hay` no aparece en `set`: lo que hay en la estantería no se cambia por corregir un nombre.'
+        codigo: |
+          export async function alta(db, { sku, nombre, precio, minimo = 0 }) {
+            const [p] = await db.insert(productos).values({ sku, nombre, precio, minimo })
+              .onConflictDoUpdate({ target: productos.sku, set: { nombre, precio, minimo } }).returning(publico);
+            return p;
+          }
+      - titulo: 'Ver uno'
+        archivo: src/inventario.js
+        reto: true
+        texto: 'Con `db.select(publico).from(productos).where(eq(…))`. Siempre da una lista, así que toma el primero. Si no hay, `NoExiste`.'
     repasa: ['27-3', '27-4', '27-8']
     pistas:
       - 'Las reglas van en la lista del final, `(t) => [ … ]`, con `check("productos_hay_no_negativo", …)`. El segundo dato es un trozo de `sql` que compara `t.hay` con 0.'
@@ -28,6 +52,29 @@ pasos:
       - '`comprar(db, sku, cantidad)` y `sacar(db, sku, cantidad)`, que apunta una `venta`. Devuelven el producto.'
       - 'No quedan: `SinExistencias`. Una cantidad que no es un entero de 1 a un millón: `NoVale`.'
       - 'Aunque treinta saquen a la vez.'
+    servidor:
+      - titulo: 'La única puerta'
+        archivo: src/inventario.js
+        texto: 'Todo cambio pasa por aquí. Resta y comprueba en la misma orden, y apunta el movimiento. Recibe `tx`: quien la llama decide qué más entra en la transacción.'
+        codigo: |
+          async function mueve(tx, { sku, cantidad, motivo, ventaId }) {
+            const [p] = await tx.update(productos).set({ hay: sql`${productos.hay} + ${cantidad}` })
+              .where(and(eq(productos.sku, sku), gte(productos.hay, -cantidad))).returning();
+            if (!p) {
+              await ver(tx, sku);                       // si no existe, lanza NoExiste
+              throw new SinExistencias(`No quedan suficientes: ${sku}`);
+            }
+            await tx.insert(movimientos).values({ productoId: p.id, cantidad, motivo });
+            return p;
+          }
+      - titulo: 'El diario'
+        archivo: src/esquema.js
+        reto: true
+        texto: 'La tabla `movimientos`: el producto, la cantidad con signo, el motivo (un `pgEnum`) y la fecha. Un `check` para que la cantidad no sea 0, y un índice por producto y `id`. Exporta también el `enum`.'
+      - titulo: 'Comprar y sacar'
+        archivo: src/inventario.js
+        reto: true
+        texto: 'Las dos comprueban la cantidad con `entero` y llaman a `mueve` dentro de `db.transaction`. Solo cambian el signo y el motivo.'
     repasa: ['27-9', '23-8', '27-4']
     pistas:
       - 'Mirar y restar en la misma orden: en `set`, un trozo de `sql` que suma `n` a `productos.hay`; en `where`, `and(eq(…), gte(productos.hay, -n))`.'
@@ -43,6 +90,30 @@ pasos:
       - '`vender(db, [{ sku, cantidad }])`: `{ id, total, lineas: [{ sku, cantidad, precio }] }`. Todo o nada.'
       - 'El mismo producto dos veces cuenta junto. Sin líneas: `NoVale`.'
       - 'Veinte cajas a la vez, sin errores raros.'
+    servidor:
+      - titulo: 'Juntar y ordenar'
+        archivo: src/inventario.js
+        texto: 'Las líneas repetidas se suman antes de empezar. El orden por `sku` es lo que evita que dos cajas se bloqueen entre sí: todas piden las filas en el mismo orden.'
+        codigo: |
+          function juntar(lineas) {
+            if (!Array.isArray(lineas) || !lineas.length) throw new NoVale('Faltan las líneas');
+            const suma = new Map();
+            for (const { sku, cantidad } of lineas) {
+              entero(cantidad);
+              suma.set(sku, (suma.get(sku) ?? 0) + cantidad);
+            }
+            return [...suma]
+              .sort(([a], [b]) => (a < b ? -1 : 1))
+              .map(([sku, cantidad]) => ({ sku, cantidad }));
+          }
+      - titulo: 'La venta'
+        archivo: src/inventario.js
+        reto: true
+        texto: 'En una transacción: crea la venta con total 0, llama a `mueve` por cada línea, guarda la línea con el precio de hoy y, al final, pon el total. Si una falla, no queda nada, ni la venta. Que `sacar` use ahora `vender`.'
+      - titulo: 'Las tablas'
+        archivo: src/esquema.js
+        reto: true
+        texto: '`ventas` y `lineas_venta`, cuya clave son las **dos** columnas: `primaryKey({ columns: [t.ventaId, t.productoId] })`. En `movimientos`, `venta_id` puede faltar: una compra no tiene venta.'
     repasa: ['27-9', '23-7', '23-8']
     pistas:
       - 'Junta las líneas repetidas **antes** de empezar, con un `Map`.'
@@ -57,6 +128,28 @@ pasos:
       - '`devolver(db, ventaId, lineas)`: repone y devuelve `{ dinero }`, al precio de aquel día. Más de lo que queda por devolver: `NoVale`. Necesitas una columna nueva.'
       - '`contar(db, sku, contado)`: `{ antes, ahora, diferencia }`. Si hay diferencia, apunta un `ajuste`.'
       - 'Que cuadre aunque alguien venda mientras cuentas.'
+    servidor:
+      - titulo: 'No devolver de más'
+        archivo: src/inventario.js
+        texto: 'El mismo truco, por tercera vez: la condición va en el `where` del `update`. Si alguien ya devolvió esas unidades, no cambia ninguna fila.'
+        codigo: |
+          const quedan = sql`${lineasVenta.cantidad} - ${lineasVenta.devueltas}`;
+          const [l] = await tx.update(lineasVenta)
+            .set({ devueltas: sql`${lineasVenta.devueltas} + ${cantidad}` })
+            .where(and(
+              eq(lineasVenta.ventaId, ventaId), eq(lineasVenta.productoId, id), gte(quedan, cantidad),
+            )).returning();
+      - titulo: 'El recuento'
+        archivo: src/inventario.js
+        texto: 'Aquí sí hay que leer antes de escribir, porque la diferencia sale de lo que hay. `conId` lee con `.for("update")`: nadie vende de ese producto hasta que termines.'
+        codigo: |
+          // Dentro de la transacción de contar
+          const { hay } = await conId(tx, sku);              // bloqueado: nadie vende mientras se calcula
+          if (contado !== hay) await mueve(tx, { sku, cantidad: contado - hay, motivo: 'ajuste' });
+      - titulo: 'Completar las dos'
+        archivo: src/inventario.js
+        reto: true
+        texto: '`devolver` recorre las líneas ya juntas, repone con `mueve` y suma el dinero al precio de aquel día. La columna `devueltas` lleva un `check` entre 0 y `cantidad`. `contar` acepta 0, que es una estantería vacía.'
     repasa: ['27-9', '27-10', '27-8']
     pistas:
       - 'Una columna `devueltas` en `lineas_venta`, con 0 por defecto y un `check` entre 0 y `cantidad`.'
@@ -72,12 +165,42 @@ pasos:
       - '`masVendidos(db, { desde, hasta })`: `{ sku, unidades, dinero }`, sin lo devuelto y de más dinero a menos.'
       - '`historial(db, sku)`: `{ cantidad, motivo, queda }`, con lo que quedaba tras cada movimiento.'
       - '`descuadres(db)`: `{ sku, hay, suma }` de los productos cuyo `hay` no es la suma de sus movimientos.'
-    repasa: ['27-6', '27-10', '23-13']
+    servidor:
+      - titulo: 'La suma que va creciendo'
+        archivo: src/inventario.js
+        texto: '`over (order by id)` suma desde el principio hasta cada fila. La base te da lo que quedaba después de cada movimiento, sin que recorras nada.'
+        codigo: |
+          const queda = sql`sum(${movimientos.cantidad}) over (order by ${movimientos.id})`.mapWith(Number);
+      - titulo: '¿Cuadra todo?'
+        archivo: src/inventario.js
+        texto: 'Compara el número guardado con la suma del diario. Si alguna vez sale algo, hay un fallo en tu código. `leftJoin` incluye los productos que nunca se movieron.'
+        codigo: |
+          export const descuadres = (db) => {
+            const suma = sql`coalesce(${sum(movimientos.cantidad)}, 0)`.mapWith(Number);
+            return db.select({ sku: productos.sku, hay: productos.hay, suma }).from(productos)
+              .leftJoin(movimientos, eq(movimientos.productoId, productos.id))
+              .groupBy(productos.id).having(sql`${productos.hay} <> ${suma}`).orderBy(productos.sku);
+          };
+      - titulo: 'Los otros dos informes'
+        archivo: src/inventario.js
+        reto: true
+        texto: '`porReponer`: los que tienen `hay` menor que `minimo`, ordenados por lo que falta. `masVendidos`: une líneas, ventas y productos, resta lo devuelto, agrupa y quita con `having` lo que quedó en cero.'
+    repasa: ['27-6', '27-10', '39-2']
     pistas:
       - 'La suma acumulada es una ventana: `sum(cantidad) over (order by id)`.'
       - '`sum` llega como texto. `.mapWith(Number)` lo convierte.'
       - 'Un producto sin movimientos también cuenta: `leftJoin` y `coalesce(…, 0)`.'
     bien: 'Pon `descuadres` en una tarea de cada noche. El día que no salga vacía, sabrás dónde mirar.'
+reto:
+  titulo: 'Llévate tres y paga dos'
+  cuenta: 'Llega la oferta de siempre, y con ella la pregunta de siempre: si me llevo tres tazas, pago dos y devuelvo una, ¿cuánto dinero me das?'
+  pide:
+    - '`ponerOferta(db, sku, activa)`, en `src/inventario.js`, pone o quita la oferta de un producto. Si no existe, `NoExiste`.'
+    - 'Con la oferta puesta, de cada tres unidades iguales de una venta se cobran dos: 3 cuestan como 2, 5 como 4 y 7 como 5. Las líneas siguen diciendo el precio de una unidad.'
+    - 'Al devolver se da la diferencia entre lo que pagó y lo que habría pagado por lo que se queda. De tres tazas, devolver una son 0 céntimos; la siguiente, el precio de una.'
+    - 'Cuenta la oferta que había el día de la venta: ponerla o quitarla después no cambia una venta ya hecha.'
+    - '`masVendidos` suma lo que de verdad se cobró.'
+    - 'Lo que ya había en la base se queda como está: hace falta una migración nueva.'
 ideas:
   - 'Varios almacenes, y traslados de uno a otro.'
   - 'Lotes con fecha de caducidad: se vende primero lo que caduca antes.'

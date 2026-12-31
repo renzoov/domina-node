@@ -535,7 +535,16 @@ pasos:
       - 'Lee el nombre y el precio de `lineas`, no de `productos`.'
       - 'Usa siempre `?` en la consulta. Un `id` raro simplemente no encuentra nada.'
     bien: 'Una tienda entera, sin una línea de JavaScript en el navegador. Faltaría cobrar: eso lo hace una empresa de pagos, y te avisa con un *webhook* (18.6).'
+reto:
+  titulo: 'Un buscador con filtro de precio'
+  cuenta: 'Con seis productos no hace falta. Con sesenta, nadie llega al final de la portada. Quieres buscar, y poder enviar a alguien el enlace de lo que has encontrado.'
+  pide:
+    - 'La portada tiene un formulario con dos campos, `busca` y `hasta`, que se envía por la dirección: `/?busca=taza&hasta=20`.'
+    - '`busca` mira en el nombre y en la descripción, sin importar mayúsculas ni acentos: `lampara` encuentra «Lámpara de mesa». Un `%` es un `%`, no un comodín.'
+    - '`hasta` es un precio en euros, `20` o `12,50`, y lo que cuesta justo eso entra. Un precio que no se entiende no filtra nada.'
+    - 'Los dos se pueden usar juntos, y el formulario recuerda lo que escribiste.'
+    - 'Si no hay nada, la página dice «No hay nada así».'
 ideas:
-  - 'Un buscador y un filtro por precio, con lo que pida la persona en la dirección: `/?busca=taza&hasta=20`.'
+  - 'Ordenar la portada por precio, sin perder lo que ya habías buscado.'
   - 'Una tarea que borre los carritos abandonados hace más de un mes.'
   - 'Un panel para cambiar precios y existencias, con la puerta del proyecto anterior.'

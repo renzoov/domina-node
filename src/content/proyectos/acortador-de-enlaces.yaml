@@ -11,6 +11,51 @@ pasos:
       - '`POST /enlaces` con `{ "url": "…" }` responde 201 y `{ codigo, corto, url }`. `corto` empieza por `publica`, que recibe `crearApp`.'
       - '`GET /<codigo>` redirige con un 302. Si no existe, 404 en JSON: `{ "error": "…" }`.'
       - 'Solo direcciones `http` y `https`, sin usuario ni contraseña, y de 2000 letras como mucho. Lo demás, 400.'
+    servidor:
+      - titulo: 'Un error con su estado'
+        archivo: src/app.js
+        texto: 'Una función pequeña que crea un error y le pega un número. Así, cualquier parte del código puede escribir `throw falla(404, "…")` y olvidarse de cómo se responde.'
+        codigo: |
+          const falla = (estado, mensaje) => Object.assign(new Error(mensaje), { estado });
+      - titulo: 'Desconfiar de la dirección'
+        archivo: src/app.js
+        texto: '`URL.parse` la entiende como lo haría un navegador, y da `null` si no es una dirección. Después se mira el protocolo con una lista de los permitidos: es más seguro que buscar los malos. Devuelve `url.href`, ya limpia.'
+        codigo: |
+          function leeUrl(texto) {
+            const url = typeof texto === 'string' && texto.length <= 2000 ? URL.parse(texto.trim()) : null;
+            if (!url || !['http:', 'https:'].includes(url.protocol)) {
+              throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+            }
+            if (url.username || url.password) throw falla(400, 'La dirección no puede llevar usuario ni contraseña');
+            return url.href;
+          }
+      - titulo: 'Responder a los errores'
+        archivo: src/app.js
+        texto: 'Los dos últimos `use`. El que tiene **cuatro** datos recibe todo lo que se lance en las rutas. Un error tuyo dice su mensaje; uno inesperado, solo «Algo falló», y el detalle se queda en la terminal.'
+        codigo: |
+          app.use((req, res) => res.status(404).json({ error: 'No existe esa dirección' }));
+
+          app.use((error, req, res, next) => {
+            const estado = error.estado ?? error.status ?? 500;
+            if (estado >= 500) console.error(error);
+            res.status(estado).json({ error: estado >= 500 ? 'Algo falló' : error.message });
+          });
+      - titulo: 'Crear un enlace'
+        archivo: src/app.js
+        texto: 'Todo junto: leer, guardar y responder 201, que significa «creado». `req.body?.url` evita un error si no llega ningún cuerpo.'
+        codigo: |
+          const mete = db.prepare('INSERT INTO enlaces (codigo, url) VALUES (?, ?)');
+
+          app.post('/enlaces', (req, res) => {
+            const url = leeUrl(req.body?.url);
+            const codigo = Math.random().toString(36).slice(2, 8);     // en el paso 2, uno mejor
+            mete.run(codigo, url);
+            res.status(201).json({ codigo, corto: `${publica}/${codigo}`, url });
+          });
+      - titulo: 'Y seguirlo'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /:codigo`, después de las demás rutas. Busca con `SELECT * FROM enlaces WHERE codigo = ?`. Si no está, `throw falla(404, …)`. Si está, `res.redirect(302, …)`.'
     repasa: ['11-4', '12-2', '14-1']
     pistas:
       - '`URL.parse(texto)` devuelve `null` si no es una dirección. Mira después `protocol`, `username` y `password`.'
@@ -26,6 +71,36 @@ pasos:
       - 'Si el código existe, prueba con otro. La petición no puede fallar por eso.'
       - 'Con `alias`, la persona elige el nombre: de 3 a 40 letras, números, `-` o `_`. Si ya existe, 409.'
       - '`api`, `admin` y `enlaces` están reservados, en mayúsculas o en minúsculas: 409.'
+    servidor:
+      - titulo: 'Un código al azar de verdad'
+        archivo: src/codigos.js
+        texto: '`randomInt` sale de `node:crypto`: nadie puede adivinar el siguiente. El alfabeto deja fuera las letras que se confunden al leerlas en voz alta.'
+        codigo: |
+          import { randomInt } from 'node:crypto';
+
+          // Sin 0, O, 1, l ni I: se confunden al leerlos en voz alta
+          const LETRAS = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+          const unaLetra = () => LETRAS[randomInt(LETRAS.length)];
+
+          export const codigoNuevo = () => Array.from({ length: 6 }, unaLetra).join('');
+      - titulo: 'Guardar sin chocar'
+        archivo: src/app.js
+        texto: 'Preguntar «¿está libre?» y guardar después deja un hueco: alguien puede cogerlo en medio. `ON CONFLICT DO NOTHING` lo hace de una vez, y `changes` dice si entró.'
+        codigo: |
+          const mete = db.prepare(`INSERT INTO enlaces (codigo, url, caduca) VALUES (?, ?, ?)
+            ON CONFLICT DO NOTHING`);
+
+          // Dentro de guarda(url, alias, caduca), si no hay alias:
+          for (let i = 0; i < 10; i++) {
+            const codigo = codigoNuevo();
+            if (mete.run(codigo, url, caduca).changes) return codigo;
+          }
+          throw new Error('No encuentro un código libre');
+      - titulo: 'Cuando la persona elige el nombre'
+        archivo: src/app.js
+        reto: true
+        texto: 'Empieza `guarda` con el caso de `alias`: comprueba su forma con `/^[\w-]{3,40}$/` (400), que no esté en `RESERVADOS` en minúsculas (409) y que `mete.run` haya cambiado una fila (409). Si todo va bien, devuélvelo.'
     repasa: ['9-2', '12-6', '23-8']
     pistas:
       - '`randomInt(LETRAS.length)` reparte por igual. Con `byte % 56`, unas letras salen más que otras.'
@@ -41,6 +116,22 @@ pasos:
       - 'Un enlace caducado responde 410. Usa `ahora()`, que recibe `crearApp`: así se puede probar sin esperar una semana.'
       - 'La redirección lleva `Cache-Control: no-store`.'
       - '`DELETE /enlaces/:codigo` lo borra: 204, o 404 si no estaba.'
+    servidor:
+      - titulo: 'Calcular cuándo caduca'
+        archivo: src/app.js
+        texto: 'Se guarda un número: los milisegundos de `ahora()` más los días. `null` quiere decir «nunca». `ahora` llega desde fuera, y así las comprobaciones pueden adelantar el reloj.'
+        codigo: |
+          const vale = dias === undefined || (Number.isInteger(dias) && dias >= 1 && dias <= 365);
+          if (!vale) throw falla(400, 'Los días van de 1 a 365');
+          const caduca = dias ? ahora() + dias * 24 * 3600_000 : null;
+      - titulo: 'Seguir un enlace caducado'
+        archivo: src/app.js
+        reto: true
+        texto: 'En `GET /:codigo`, antes de redirigir: si tiene `caduca` y ya llegó la hora, lanza un 410. Y pon `Cache-Control: private, no-store` antes del `redirect`.'
+      - titulo: 'Borrar'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `DELETE /enlaces/:codigo`. `run()` devuelve `changes`: si es 0, no existía y es un 404. Si se borró, 204 y `end()`, porque un 204 no lleva cuerpo.'
     repasa: ['8-7', '37-4', '34-3']
     pistas:
       - 'Guarda `ahora() + dias * 24 * 3600_000`, un número. Convertirlo a texto es cosa de la respuesta.'
@@ -55,6 +146,55 @@ pasos:
       - 'Visitar un enlace no escribe en la base. Las visitas se escriben juntas cada dos segundos.'
       - 'Deja en `app.locals.cierra` una función que escriba lo que falte. `src/servidor.js` debe llamarla al cerrar.'
       - '`HEAD` y los enlaces caducados no cuentan.'
+    servidor:
+      - titulo: 'Contar en memoria'
+        archivo: src/visitas.js
+        texto: 'La clave del `Map` junta el código y el día. Sumar uno en memoria es casi gratis: la visita no espera a la base.'
+        codigo: |
+          suma(codigo) {
+            const clave = `${codigo} ${new Date(ahora()).toISOString().slice(0, 10)}`;
+            porEscribir.set(clave, (porEscribir.get(clave) ?? 0) + 1);
+          },
+      - titulo: 'Escribir de golpe'
+        archivo: src/visitas.js
+        texto: 'Primero cambia el `Map` por uno nuevo: lo que llegue mientras escribes va al siguiente lote. Todo en una transacción, que además es mucho más rápida que mil escrituras sueltas. Si falla, la cuenta vuelve a su sitio.'
+        codigo: |
+          const sube = db.prepare(`INSERT INTO visitas VALUES (?, ?, ?)
+            ON CONFLICT DO UPDATE SET cuantas = cuantas + excluded.cuantas`);
+
+          function vuelca() {
+            if (!porEscribir.size) return;
+            const lote = porEscribir;
+            porEscribir = new Map();
+            db.exec('BEGIN');
+            try {
+              for (const [clave, n] of lote) {
+                const [codigo, dia] = clave.split(' ');
+                sube.run(codigo, dia, n);
+              }
+              db.exec('COMMIT');
+            } catch (error) {
+              db.exec('ROLLBACK');
+              // No se pierden: vuelven a la cuenta
+              for (const [clave, n] of lote) porEscribir.set(clave, (porEscribir.get(clave) ?? 0) + n);
+              throw error;
+            }
+          }
+      - titulo: 'Cada dos segundos, y al cerrar'
+        archivo: src/visitas.js
+        texto: '`unref()` deja que el programa termine aunque el reloj siga puesto. `cierra` escribe lo último.'
+        codigo: |
+          const reloj = setInterval(vuelca, cada).unref();
+          cierra() { clearInterval(reloj); vuelca(); },
+      - titulo: 'No perder nada al salir'
+        archivo: src/servidor.js
+        texto: 'Ctrl+C envía la señal `SIGINT`. Primero se dejan de aceptar conexiones, después se escribe y al final se sale.'
+        codigo: |
+          process.on('SIGINT', () => servidor.close(() => { app.locals.cierra(); process.exit(); }));
+      - titulo: 'Las estadísticas'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /enlaces/:codigo`. Llama antes a `visitas.vuelca()`, para que el número esté al día. Lee las filas de `visitas` y suma `cuantas`. En la redirección, suma una visita solo si `req.method` es `GET`.'
     repasa: ['4-2', '38-2', '23-7']
     pistas:
       - 'Un `Map` con la clave `codigo dia`. Para escribir, cámbialo por uno nuevo y vuelca el viejo.'
@@ -69,6 +209,36 @@ pasos:
       - '`crearCache({ maximo, vive, ahora })`, en `src/cache.js`, con `toma(clave)`, `pon(clave, valor)`, `quita(clave)` y `cuantos`.'
       - 'Al llenarse, sale la clave que lleva más tiempo **sin usarse**.'
       - 'Úsala en la redirección. Borrar un enlace lo quita también de ahí, y uno caducado sigue respondiendo 410.'
+    servidor:
+      - titulo: 'Tomar de la caché'
+        archivo: src/cache.js
+        texto: 'Un `Map` recuerda el orden de entrada. Al sacar una clave y volver a meterla pasa al final: así, la primera es siempre la que lleva más tiempo sin usarse.'
+        codigo: |
+          toma(clave) {
+            const x = hay.get(clave);
+            if (!x) return undefined;
+            hay.delete(clave);
+            if (x.hasta <= ahora()) return undefined;
+            hay.set(clave, x);                      // vuelve a entrar: ahora es el más reciente
+            return x.valor;
+          },
+      - titulo: 'Guardar, con un máximo'
+        archivo: src/cache.js
+        reto: true
+        texto: 'Escribe `pon(clave, valor)`: borra la clave por si estaba, métela con `{ valor, hasta: ahora() + vive }` y, si hay más de `maximo`, borra la primera. Añade `quita` y `cuantos`.'
+      - titulo: 'Usarla en la redirección'
+        archivo: src/app.js
+        texto: '`undefined` es «no lo sé» y `null` es «sé que no existe». Recordar también lo que no existe frena a quien prueba códigos al azar.'
+        codigo: |
+          let e = cache.toma(req.params.codigo);
+          if (e === undefined) {
+            e = uno.get(req.params.codigo) ?? null;       // también se recuerda lo que no existe
+            cache.pon(req.params.codigo, e);
+          }
+      - titulo: 'Olvidar lo que cambia'
+        archivo: src/app.js
+        reto: true
+        texto: 'Una caché que no se entera de los cambios miente. Llama a `cache.quita` en dos sitios: al borrar un enlace y al crear uno con `alias`, porque ese nombre podía estar recordado como inexistente.'
     repasa: ['23-14', '37-3']
     pistas:
       - 'Al tomar una clave, bórrala y vuelve a meterla: pasa a ser la más reciente. La primera del `Map` es la que sobra.'
@@ -84,13 +254,55 @@ pasos:
       - 'Sin fichas: 429, y `Retry-After` con los segundos que faltan para la siguiente.'
       - 'Un cubo que ya estaría lleno se puede olvidar. Si no, tu protección se come la memoria.'
       - 'No se acorta una dirección de tu propio acortador: 400. Así nadie hace un círculo.'
+    servidor:
+      - titulo: 'El cubo de fichas'
+        archivo: src/limite.js
+        texto: 'No hay ningún reloj rellenando cubos: al llegar una petición se calcula cuántas fichas habrían vuelto desde la anterior. Los cubos que ya estarían llenos se borran, porque recordarlos no cambia nada.'
+        codigo: |
+          export function crearLimite({ fichas = 10, cadaSegundo = 0.5, ahora = Date.now } = {}) {
+            const cubos = new Map();
+            const llenaEn = (fichas / cadaSegundo) * 1000;
+            return (req, res, next) => {
+              const t = ahora(), c = cubos.get(req.ip) ?? { quedan: fichas, visto: t };
+              c.quedan = Math.min(fichas, c.quedan + ((t - c.visto) / 1000) * cadaSegundo);
+              c.visto = t;
+              cubos.delete(req.ip);
+              cubos.set(req.ip, c);                     // los últimos en venir quedan al final
+              for (const [ip, x] of cubos) {            // los que ya estarían llenos se olvidan
+                if (t - x.visto < llenaEn) break;
+                cubos.delete(ip);
+              }
+              if (c.quedan < 1) {
+                res.set('Retry-After', String(Math.ceil((1 - c.quedan) / cadaSegundo)));
+                return res.status(429).json({ error: 'Vas muy rápido. Espera un poco.' });
+              }
+              c.quedan -= 1;
+              next();
+            };
+          }
+      - titulo: 'Solo al crear'
+        archivo: src/app.js
+        reto: true
+        texto: 'Pon `crearLimite({ ...limite, ahora })` delante de `POST /enlaces`, y de ninguna otra ruta. `limite` es un dato nuevo de `crearApp`, con `{}` si no llega.'
+      - titulo: 'Sin círculos'
+        archivo: src/app.js
+        reto: true
+        texto: 'Un enlace que lleva a otro enlace tuyo puede acabar en un círculo sin fin. Haz que `leeUrl` reciba también `publica` y rechace con un 400 las direcciones con el mismo `host`.'
     repasa: ['36-8', '13-3', '37-7']
     pistas:
       - 'Guarda `{ quedan, visto }`. Al llegar: `quedan + segundos * cadaSegundo`, y nunca más de `fichas`.'
       - 'Los segundos que faltan son `(1 - quedan) / cadaSegundo`, redondeados hacia arriba.'
       - 'Compara `url.host` con el de `publica`: `URL` ya lo pasa a minúsculas.'
     bien: 'Detrás de un proxy, `req.ip` es la del proxy. En producción configura `trust proxy`, o frenarás a todo el mundo a la vez.'
+reto:
+  titulo: 'Mirar antes de entrar'
+  cuenta: 'Un enlace corto esconde a dónde lleva, y por eso mucha gente no se fía. Con un `+` al final, el tuyo lo enseña: `cor.to/verano+`.'
+  pide:
+    - '`/verano+` responde una página HTML con la dirección completa a la que lleva, escrita y como enlace.'
+    - 'La dirección viene de fuera: escápala antes de ponerla en la página.'
+    - 'Mirar no cuenta como visita.'
+    - 'Un enlace que no existe sigue siendo un 404, y uno caducado, un 410.'
 ideas:
   - 'Una página con el código QR de cada enlace.'
-  - 'Una vista previa en `/codigo+`: enseña a dónde lleva antes de ir.'
+  - 'De qué webs llegan las visitas, con la cabecera `Referer` y sin guardar nada de cada persona.'
   - 'Pasa la caché y los cubos a Redis, para tener dos copias del servidor.'

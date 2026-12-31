@@ -8,8 +8,13 @@ const persona = new Schema({ nombre: { type: String, required: true, trim: true 
 
 const ingrediente = new Schema({
   nombre: { type: String, required: [true, 'falta el ingrediente'], trim: true, lowercase: true },
-  cantidad: { type: Number, required: [true, 'falta la cantidad'], min: [0.01, 'la cantidad no vale'] },
-  unidad: { type: String, enum: { values: ['g', 'ml', 'unidad', 'cucharada'], message: '{VALUE} no es una unidad' }, default: 'unidad' },
+  cantidad: {
+    type: Number, required: [true, 'falta la cantidad'], min: [0.01, 'la cantidad no vale'],
+  },
+  unidad: {
+    type: String, default: 'unidad',
+    enum: { values: ['g', 'ml', 'unidad', 'cucharada'], message: '{VALUE} no es una unidad' },
+  },
 }, { _id: false });
 
 const receta = new Schema({

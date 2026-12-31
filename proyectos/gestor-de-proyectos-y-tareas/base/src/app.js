@@ -1,11 +1,13 @@
 // Las rutas. Ya están todas: cada petición tiene su em y su transacción. Lo que aún no has escrito responde 501.
 import express from 'express';
+import { Persona } from './entidades.js';
 import * as tablero from './tablero.js';
 
 const ESTADOS = { NoExiste: 404, NoSePuede: 409 };
 
 export function crearApp({ orm }) {
   const app = express();
+  app.use(express.static('public'));                  // la página, ya hecha
   app.use(express.json());
   // Al terminar bien, transactional() hace flush y confirma. Si algo lanza, deshace
   const usa = (nombre, args, forma = (x) => x) => async (req, res) => {
@@ -15,6 +17,7 @@ export function crearApp({ orm }) {
   };
   const n = (v) => (/^\d{1,9}$/.test(v) ? Number(v) : 0), conId = ({ id }) => ({ id });
 
+  app.get('/personas', async (req, res) => res.json(await orm.em.fork().find(Persona, {}, { orderBy: { nombre: 'asc' } })));
   app.post('/equipos', usa('crearEquipo', (req) => [req.body], conId));
   app.get('/equipos/:id/carga', usa('carga', (req) => [n(req.params.id)]));
   app.post('/proyectos', usa('crearProyecto', (req) => [req.body], conId));

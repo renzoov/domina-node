@@ -3,7 +3,8 @@ import { Ejemplar, Libro } from './entidades.js';
 
 /** Da de alta un libro con sus ejemplares, de una vez. */
 export async function alta(datos, { titulo, autor, isbn, codigos }) {
-  const { id } = await datos.getRepository(Libro).save({ titulo, autor, isbn, ejemplares: codigos.map((codigo) => ({ codigo })) });
+  const ejemplares = codigos.map((codigo) => ({ codigo }));
+  const { id } = await datos.getRepository(Libro).save({ titulo, autor, isbn, ejemplares });
   return id;
 }
 export async function ficha(datos, id) {

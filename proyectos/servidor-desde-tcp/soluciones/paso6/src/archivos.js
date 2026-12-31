@@ -20,11 +20,14 @@ export function servirArchivos(carpeta) {
     if (camino.endsWith('/')) camino += 'index.html';
     try {
       // realpath sigue los enlaces: se compara el sitio de verdad, no el que dicen
-      const raiz = await realpath(carpeta), archivo = await realpath(resolve(raiz, `.${sep}${camino}`));
+      const raiz = await realpath(carpeta);
+      const archivo = await realpath(resolve(raiz, `.${sep}${camino}`));
       if (!archivo.startsWith(raiz + sep)) return NO_ESTA;
-      return { cabeceras: { 'Content-Type': TIPOS[extname(archivo).toLowerCase()] ?? 'application/octet-stream' }, cuerpo: await readFile(archivo) };
+      const tipo = TIPOS[extname(archivo).toLowerCase()] ?? 'application/octet-stream';
+      return { cabeceras: { 'Content-Type': tipo }, cuerpo: await readFile(archivo) };
     } catch (error) {
-      if (['ENOENT', 'EISDIR', 'ENOTDIR', 'ERR_INVALID_ARG_VALUE'].includes(error.code)) return NO_ESTA;
+      const noEsta = ['ENOENT', 'EISDIR', 'ENOTDIR', 'ERR_INVALID_ARG_VALUE'];
+      if (noEsta.includes(error.code)) return NO_ESTA;
       throw error;
     }
   };

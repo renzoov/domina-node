@@ -6,7 +6,9 @@ const falla = (estado, mensaje) => Object.assign(new Error(mensaje), { estado })
 /** Solo direcciones web, y bien escritas */
 function leeUrl(texto) {
   const url = typeof texto === 'string' && texto.length <= 2000 ? URL.parse(texto.trim()) : null;
-  if (!url || !['http:', 'https:'].includes(url.protocol)) throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  if (!url || !['http:', 'https:'].includes(url.protocol)) {
+    throw falla(400, 'Escribe una dirección que empiece por http:// o https://');
+  }
   if (url.username || url.password) throw falla(400, 'La dirección no puede llevar usuario ni contraseña');
   return url.href;
 }

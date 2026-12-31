@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Clínica Ronda: la agenda</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <p class="marca">Clínica Ronda</p>
+  <nav aria-label="Día">
+    <button id="antes" aria-label="Día anterior">←</button>
+    <input type="date" id="dia" aria-label="Día">
+    <button id="luego" aria-label="Día siguiente">→</button>
+  </nav>
+</header>
+<main>
+  <h1 id="titulo"></h1>
+  <section id="agenda"></section>
+  <section class="numeros">
+    <div><h2>Por médico y mes</h2><div id="resumen"></div></div>
+    <div><h2>Han faltado más de una vez</h2><div id="faltas"></div></div>
+  </section>
+</main>
+<dialog id="ficha"></dialog>
+<div id="aviso" role="status"></div>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

@@ -5,13 +5,19 @@ export function crearVigia(cliente, { ahora = Date.now } = {}) {
 
   function conecta() {
     llamada = cliente.vigilar();
-    llamada.on('data', ({ producto, hay }) => { conectado = true; espera = 100; copia.set(producto, { producto, hay, visto: ahora() }); });
+    llamada.on('data', ({ producto, hay }) => {
+      conectado = true;
+      espera = 100;
+      copia.set(producto, { producto, hay, visto: new Date(ahora()).toISOString() });
+    });
     let ya = false;
     const cae = () => {
       if (ya) return;
       ya = true;
       conectado = false;
-      if (!cerrado) { reloj = setTimeout(conecta, espera); espera = Math.min(espera * 2, 5000); }
+      if (cerrado) return;
+      reloj = setTimeout(conecta, espera);
+      espera = Math.min(espera * 2, 5000);
     };
     llamada.on('error', cae);
     llamada.on('end', cae);
@@ -19,7 +25,7 @@ export function crearVigia(cliente, { ahora = Date.now } = {}) {
   conecta();
 
   return {
-    lista: () => ({ alDia: conectado, productos: [...copia.values()].map(({ producto, hay, visto }) => ({ producto, hay, visto: new Date(visto).toISOString() })) }),
+    lista: () => ({ alDia: conectado, productos: [...copia.values()] }),
     cierra() { cerrado = true; clearTimeout(reloj); llamada.cancel(); },
   };
 }

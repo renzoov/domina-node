@@ -11,7 +11,8 @@ export function abrirMongo(url, { ahora = () => new Date() } = {}) {
   const cliente = new MongoClient(url), db = cliente.db();
   const productos = db.collection('productos'), pedidos = db.collection('pedidos');
   // Si dos transacciones tocan lo mismo, MongoDB corta una, y withTransaction la repite entera
-  const transaccion = (hacer) => cliente.withSession((session) => session.withTransaction(() => hacer(session)));
+  const transaccion = (hacer) => cliente.withSession((session) => (
+    session.withTransaction(() => hacer(session))));
 
   return {
     prepara: () => pedidos.createIndex({ cliente: 1, cuando: -1, _id: -1 }),
@@ -23,7 +24,10 @@ export function abrirMongo(url, { ahora = () => new Date() } = {}) {
       const suyas = [];
       for (const l of lineas) {
         // Mirar y restar en la misma orden, como el UPDATE … WHERE hay >= n
-        const p = await productos.findOneAndUpdate({ _id: l.producto, hay: { $gte: l.cantidad } }, { $inc: { hay: -l.cantidad } }, { session });
+        const p = await productos.findOneAndUpdate(
+          { _id: l.producto, hay: { $gte: l.cantidad } },
+          { $inc: { hay: -l.cantidad } }, { session },
+        );
         if (!p) {
           if (await productos.findOne({ _id: l.producto }, { session })) throw new SinExistencias(l.producto);
           throw new NoExiste(`No existe el producto ${l.producto}`);
@@ -51,9 +55,13 @@ export function abrirMongo(url, { ahora = () => new Date() } = {}) {
     },
     async cancelar(id) {
       await transaccion(async (session) => {
-        const p = await pedidos.findOneAndUpdate({ _id: id, estado: 'hecho' }, { $set: { estado: 'cancelado' } }, { session });
+        const p = await pedidos.findOneAndUpdate(
+          { _id: id, estado: 'hecho' }, { $set: { estado: 'cancelado' } }, { session },
+        );
         if (!p) return;                                      // ya estaba cancelado, o no existe
-        for (const l of p.lineas) await productos.updateOne({ _id: l.producto }, { $inc: { hay: l.cantidad } }, { session });
+        for (const l of p.lineas) {
+          await productos.updateOne({ _id: l.producto }, { $inc: { hay: l.cantidad } }, { session });
+        }
       });
       const p = await this.pedido(id);
       if (!p) throw new NoExiste('Ese pedido no existe');

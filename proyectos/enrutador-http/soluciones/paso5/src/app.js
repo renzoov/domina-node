@@ -29,7 +29,9 @@ const fallo = (estado, mensaje) => Object.assign(new Error(mensaje), { estado })
 /** Lee el cuerpo y lo deja en req.cuerpo. */
 export const cuerpoJson = ({ limite = 100_000 } = {}) => async (req, res, sigue) => {
   if (['GET', 'HEAD', 'DELETE'].includes(req.method)) return sigue();
-  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) throw fallo(415, 'El cuerpo debe ser application/json');
+  if (!/^application\/json\b/i.test(req.headers['content-type'] ?? '')) {
+    throw fallo(415, 'El cuerpo debe ser application/json');
+  }
   const trozos = [];
   let tamano = 0;
   for await (const trozo of req.iterator({ destroyOnReturn: false })) {
@@ -74,7 +76,10 @@ export function crearApp() {
   }
 
   // Cada capa recibe una función que llama a la siguiente. La última es el buscador de rutas.
-  const pasa = async (i, req, res) => (i < capas.length ? capas[i](req, res, () => pasa(i + 1, req, res)) : busca(req, res));
+  const pasa = async (i, req, res) => {
+    if (i === capas.length) return busca(req, res);
+    return capas[i](req, res, () => pasa(i + 1, req, res));
+  };
 
   const app = {
     usa(funcion) { capas.push(funcion); },
@@ -93,7 +98,9 @@ export function crearApp() {
   };
 
   for (const metodo of METODOS) {
-    app[metodo.toLowerCase()] = (camino, funcion) => { rutas.push({ metodo, patron: camino.split('/'), funcion }); };
+    app[metodo.toLowerCase()] = (camino, funcion) => {
+      rutas.push({ metodo, patron: camino.split('/'), funcion });
+    };
   }
   return app;
 }

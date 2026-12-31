@@ -61,7 +61,9 @@ export function crearApp() {
   };
 
   for (const metodo of METODOS) {
-    app[metodo.toLowerCase()] = (camino, funcion) => { rutas.push({ metodo, patron: camino.split('/'), funcion }); };
+    app[metodo.toLowerCase()] = (camino, funcion) => {
+      rutas.push({ metodo, patron: camino.split('/'), funcion });
+    };
   }
   return app;
 }

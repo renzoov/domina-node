@@ -13,12 +13,14 @@ import { enLinea, solo } from '../../util/render';
 export const getStaticPaths = async () => (await getCollection('proyectos')).map((guia) => ({ params: { slug: guia.id }, props: { guia } }));
 const { guia } = Astro.props, d = guia.data, n = PROYECTOS.findIndex((x) => x.slug === guia.id), p = PROYECTOS[n], sigue = PROYECTOS[n + 1];
 if (!p) throw new Error(`El proyecto «${guia.id}» no está en src/datos/proyectos.ts`);
-const k = lineaDe(n), sec = secciones[p.antes], cosas = descargable(guia.id), nota = notaBase(JSON.parse(cosas.base['package.json']).dependencies ?? {}), visto = (vistos as Record<string, { huella: string; pasos: { antes: string; comprueba: string[] }[] }>)[guia.id];
+const k = lineaDe(n), sec = secciones[p.antes], cosas = descargable(guia.id), nota = notaBase(JSON.parse(cosas.base['package.json']).dependencies ?? {}), visto = (vistos as Record<string, { huella: string; pasos: { antes: string; comprueba: string[] }[]; reto: { comprueba: string[] } }>)[guia.id];
 const todas = capturas as Record<string, { archivo: string; texto: string }[]>, fotos = todas[guia.id] ?? [];
 // Lo que se enseña a escribir tiene que estar, línea a línea, en la solución de ese paso
 d.pasos.forEach((x, i) => { const hay = Object.assign({}, cosas.base, ...cosas.pasos.slice(0, i + 1)) as Record<string, string>; for (const q of [...x.servidor, ...x.plantillas]) if (!q.boceto) for (const l of (q.codigo ?? '').split('\n')) if (l.trim() && !l.startsWith('// ') && !hay[q.archivo]?.split('\n').some((y) => y.trim() === l.trim())) throw new Error(`${guia.id}, paso ${i + 1}: en ${q.archivo} no está «${l.trim()}»`); });
 // Sin páginas: o es una API, o se usa en la terminal
 const sinPaginas = guia.id === 'enrutador-http' || (k > 0 && guia.id !== 'laboratorio-de-orm') ? 'No tiene páginas: es una API. En el navegador verás datos en JSON.' : 'No tiene páginas: se usa desde la terminal.';
+// Una página ya hecha que habla con la API de quien aprende
+const conPagina = Boolean(cosas.base['public/pagina.js']);
 // Lo que se descarga tiene que ser justo lo que probó «npm run proyectos»
 if (visto?.huella !== cosas.huella || visto.pasos.length !== d.pasos.length) throw new Error(`«${guia.id}» ha cambiado y no se ha probado. Ejecuta «npm run proyectos -- ${guia.id}».`);
 // Lo que escribe una herramienta (migraciones, contratos) va en la descarga, pero no se enseña en la solución
@@ -38,6 +40,7 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
         <ul style={`--n:${Math.min(fotos.length, 4)}`}>{fotos.map((f) => <li><a href={f.archivo} target="_blank"><img src={f.archivo} width="1500" height="960" alt="" loading="lazy" decoding="async" /><span>{f.texto}</span><span class="oculto"> (se abre en otra pestaña)</span></a></li>)}</ul>
       </section>
     ) : <p class="conv">{sinPaginas}</p>}
+    {conPagina && <p class="conv">La página ya viene hecha, en <code>public/</code>: aquí se aprende la API. Cada paso que terminas llena otra parte.</p>}
     <div class="mesa" data-proyecto={guia.id}>
       <section class="caj" aria-label="Pasos del proyecto">
         <header><h2>Paso a paso</h2><span data-cuenta aria-live="polite">0 de {d.pasos.length}</span></header>
@@ -48,7 +51,7 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
             {x.explica.map((t) => <p set:html={enLinea(t)} />)}
             <div class="haz"><b>Hazlo así</b><ul>{x.haz.map((t) => <li set:html={enLinea(t)} />)}</ul></div>
             {(todas[`${guia.id}/${i + 1}`] ?? []).map((f) => <figure class="meta"><a href={f.archivo} target="_blank"><img src={f.archivo} width="1500" height="960" alt="" loading="lazy" decoding="async" /><span class="oculto">Ver en grande (se abre en otra pestaña): </span><span>{f.texto}</span></a></figure>)}
-            {([['El servidor, trozo a trozo', x.servidor], ['La plantilla, trozo a trozo', x.plantillas]] as const).map(([nombre, l], j) => l.length > 0 && <div class="pla">
+            {([[d.pasos.some((y) => y.plantillas.length) ? 'El servidor, trozo a trozo' : 'El código, trozo a trozo', x.servidor], ['La plantilla, trozo a trozo', x.plantillas]] as const).map(([nombre, l], j) => l.length > 0 && <div class="pla">
               <h4>{nombre}</h4>
               <ol>{l.map((q) => <li class:list={{ reto: q.reto }}><h5><Fragment set:html={enLinea(q.titulo)} />{q.reto && <small>Te toca</small>}</h5><p set:html={enLinea(q.texto)} />{q.codigo && <div class="tro"><b>{q.archivo}{q.boceto && <small>de momento</small>}</b><Fragment set:html={solo(q.codigo, q.archivo)} /></div>}</li>)}</ol>
               {j === 1 && x.clases.length > 0 && <><h5>Clases que ya tienen diseño</h5><dl>{x.clases.map(([c, t]) => <div><dt>{c}</dt><dd set:html={enLinea(t)} /></div>)}</dl></>}
@@ -72,7 +75,7 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
           <ol>
             <li>Descomprímelo y abre la carpeta en tu editor. Necesitas Node 24 o uno más nuevo{d.instala ? '.' : ', y nada más.'}</li>
             {d.instala && <li>Abre una terminal dentro de la carpeta e instala lo que usa:<div class="orden"><code>npm install</code><button type="button" data-copia="npm install">Copiar</button></div>{nota && <small class="nota">{nota}</small>}</li>}
-            <li>Mira lo que ya hay, desde una terminal dentro de la carpeta:<div class="orden"><code>{d.probar}</code><button type="button" data-copia={d.probar}>Copiar</button></div></li>
+            <li>Mira lo que ya hay, desde una terminal dentro de la carpeta:<div class="orden"><code>{d.probar}</code><button type="button" data-copia={d.probar}>Copiar</button></div>{conPagina && <small class="nota">Y abre <code>http://localhost:3000</code> en el navegador.</small>}</li>
             <li>Haz los pasos en orden. Cada uno se comprueba en la terminal:<div class="orden"><code>npm run paso 1</code><button type="button" data-copia="npm run paso 1">Copiar</button></div></li>
           </ol>
           <h3>Qué hay dentro</h3>
@@ -81,6 +84,24 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
         </div>
       </aside>
     </div>
+    <section class="caj solo" data-reto aria-labelledby="solo-t">
+      <header><h2 id="solo-t">Ahora tú solo</h2><span>al terminar los pasos</span></header>
+      <div class="dos">
+        <div>
+          <h3 set:html={enLinea(d.reto.titulo)} />
+          <p set:html={enLinea(d.reto.cuenta)} />
+          <div class="haz"><b>Lo que se quiere</b><ul>{d.reto.pide.map((t) => <li set:html={enLinea(t)} />)}</ul></div>
+          <p>Aquí no hay código, pistas ni solución: tú decides cómo hacerlo. Lo que ya funcionaba tiene que seguir funcionando.</p>
+        </div>
+        <div>
+          <h4>Lo que se comprueba</h4>
+          <ul class="prs">{visto.reto.comprueba.map((q) => <li set:html={enLinea(q)} />)}</ul>
+          <div class="orden"><code>npm run paso reto</code><button type="button" data-copia="npm run paso reto">Copiar</button></div>
+          <button type="button" class="bt p" data-reto-hecho aria-pressed="false">Me sale «Reto superado»</button>
+          <p class="bien" hidden><b>Hecho.</b> Esto lo escribiste sin que nadie te dijera cómo. Pasa también <code>npm run paso</code>, para ver que no se rompió nada.</p>
+        </div>
+      </div>
+    </section>
     <section class="caj fin" data-fin hidden aria-labelledby="fin-t">
       <h2 id="fin-t">¡Lo construiste!</h2>
       <p>Compruébalo todo de una vez con <code>npm run paso</code>. El proyecto es tuyo: súbelo a tu GitHub y sigue cambiándolo.</p>
@@ -116,6 +137,7 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
   .baja{padding:18px 20px 22px}.baja>.bt{width:100%;justify-content:center}.baja ol{margin:18px 0 0;padding-left:1.3em}.baja li{margin-bottom:12px;line-height:1.55}.baja h3{margin:22px 0 8px}
   .nota{display:block;margin-top:8px;color:var(--tenue);font-size:15px;line-height:1.5}
   .arb{list-style:none;margin:0;padding:12px 14px;border:1.5px solid var(--linea);border-radius:4px;background:var(--codigo);font:400 13.5px/1.5 var(--fm);color:var(--tenue)}.arb li{margin:0 0 3px;overflow-wrap:anywhere}.arb ul{list-style:none;margin:2px 0 6px;padding-left:18px}.arb small{font:400 13px var(--ft)}.arb .tuyo{color:var(--c);font-weight:700}.ley{margin:10px 0 0;font-size:14px;color:var(--tenue)}.ley code{font-size:12.5px}
+  .solo{margin-top:20px!important}.solo h3{margin:0 0 12px;font-size:24px}.solo h4{margin:0 0 4px;font-size:17px}.solo p{line-height:1.6;color:var(--suave)}.solo .dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:12px 40px;padding:20px 20px 24px}.solo :global(p code),.solo :global(li code){font:400 .84em var(--fm);background:var(--caja2);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}@media(max-width:1080px){.solo .dos{grid-template-columns:minmax(0,1fr)}}
   .fin{margin-top:20px!important;padding:22px 24px}.fin h3{margin:16px 0 4px}.fin .bt{margin-top:18px}
   @media(max-width:1080px){.mesa{grid-template-columns:minmax(0,1fr)}.mesa aside{order:-1}}
 </style>
@@ -132,6 +154,10 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
     const si = p.querySelector<HTMLButtonElement>('[data-sigue]'); if (si) si.onclick = () => { abre(i + 1, true); mesa.scrollIntoView({ block: 'start' }); };
     fichas[i].onclick = () => abre(i); fichas[i].onkeydown = (e) => { const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : i; if (j !== i && fichas[j]) abre(j, true); };
   });
-  mesa.querySelectorAll<HTMLButtonElement>('[data-copia]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copia!); b.textContent = 'Copiado'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }; });
-  document.addEventListener(CAMBIO, pinta); pinta(); const falta = pasos.findIndex((_, i) => !hechos().includes(String(i + 1))); abre(falta < 0 ? 0 : falta);
+  // El reto se guarda aparte: no cuenta como paso
+  const solo = document.querySelector<HTMLElement>('[data-reto]')!, KR = `reto/${mesa.dataset.proyecto}`, bR = solo.querySelector<HTMLButtonElement>('[data-reto-hecho]')!;
+  const pintaReto = () => { const si = Boolean(lee().ejercicios[KR]?.length); solo.classList.toggle('hecho', si); bR.setAttribute('aria-pressed', String(si)); bR.textContent = si ? 'Superado: quitar la marca' : 'Me sale «Reto superado»'; solo.querySelector<HTMLElement>('.bien')!.hidden = !si; };
+  bR.onclick = () => guarda((x) => { if (x.ejercicios[KR]?.length) delete x.ejercicios[KR]; else x.ejercicios[KR] = ['1']; });
+  document.querySelectorAll<HTMLButtonElement>('.mesa [data-copia],[data-reto] [data-copia]').forEach((b) => { b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copia!); b.textContent = 'Copiado'; } catch { b.textContent = 'No se pudo'; } setTimeout(() => { b.textContent = 'Copiar'; }, 1600); }; });
+  document.addEventListener(CAMBIO, () => { pinta(); pintaReto(); }); pinta(); pintaReto(); const falta = pasos.findIndex((_, i) => !hechos().includes(String(i + 1))); abre(falta < 0 ? 0 : falta);
 </script>

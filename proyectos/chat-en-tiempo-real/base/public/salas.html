@@ -1,29 +1,53 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Chat con salas</title>
-<link rel="stylesheet" href="estilo.css">
-<h1>Chat, con Socket.IO</h1>
-<p>Sala <b id="sala"></b>. En línea: <span id="gente">…</span></p>
-<div id="hilo"></div>
-<p id="nota"></p>
-<form><input name="texto" autocomplete="off" aria-label="Mensaje"><button>Enviar</button></form>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Chat con Socket.IO</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<aside>
+  <p class="marca">Chat con Socket.IO</p>
+  <nav id="salas" aria-label="Salas"></nav>
+  <h2>En línea</h2>
+  <ul id="gente"></ul>
+</aside>
+<main>
+  <header><h1 id="sala"></h1><p id="nota" role="status"></p></header>
+  <div id="hilo" role="log" aria-label="Mensajes"></div>
+  <form id="envia"><input name="texto" autocomplete="off" aria-label="Mensaje" placeholder="Escribe un mensaje"><button>Enviar</button></form>
+</main>
+<dialog id="entrar">
+  <form>
+    <h2>¿Cómo te llamas?</h2>
+    <input name="nombre" maxlength="30" aria-label="Tu nombre" required>
+    <input name="sala" type="hidden" value="casa">
+    <button>Entrar</button>
+  </form>
+</dialog>
 <script src="/socket.io/socket.io.js"></script>
-<script>
+<script type="module">
   // Funciona a partir del paso 5
-  const $ = (q) => document.querySelector(q), q = new URLSearchParams(location.search);
-  const nombre = q.get('nombre') ?? `Persona ${Math.ceil(Math.random() * 99)}`, sala = q.get('sala') ?? 'casa';
-  $('#sala').textContent = sala;
+  import { $, gente, mensaje, nombre, nota, sala } from './pinta.js';
   let ultimo, borra;
-  const pinta = (m) => { if (m.id <= ultimo) return; ultimo = m.id; const p = document.createElement('p'); p.textContent = `${m.de}: ${m.texto}`; $('#hilo').append(p); $('#hilo').scrollTop = 1e9; };
-  const s = io({ auth: { nombre }, transports: ['websocket'] });
-  s.on('connect', () => s.emit('entra', { sala, desde: ultimo }, (r) => { $('#nota').textContent = r.error ?? 'Conectado'; r.mensajes?.forEach(pinta); }));
-  s.on('disconnect', () => { $('#nota').textContent = 'Sin conexión. Reintentando…'; });
-  s.on('mensaje', pinta);
-  s.on('gente', (g) => { $('#gente').textContent = g.join(', '); });
-  s.on('escribe', (n) => { $('#nota').textContent = `${n} está escribiendo…`; clearTimeout(borra); borra = setTimeout(() => { $('#nota').textContent = ''; }, 1500); });
-  $('input').oninput = () => s.emit('escribe');
-  $('form').onsubmit = (e) => { e.preventDefault(); s.timeout(5000).emitWithAck('mensaje', { texto: e.target.texto.value, clave: crypto.randomUUID() }).then((r) => { if (r.error) $('#nota').textContent = r.error; else e.target.reset(); }, () => { $('#nota').textContent = 'No ha llegado. Prueba otra vez.'; }); };
+  const pinta = (m) => { if (m.id <= ultimo) return; ultimo = m.id; mensaje(m); };
+  if (nombre) {
+    const s = io({ auth: { nombre }, transports: ['websocket'] });
+    s.on('connect', () => s.emit('entra', { sala, desde: ultimo }, (r) => { nota(r.error ?? 'Conectado'); r.mensajes?.forEach(pinta); }));
+    s.on('disconnect', () => nota('Sin conexión. Reintentando…'));
+    s.on('mensaje', pinta);
+    s.on('gente', gente);
+    s.on('escribe', (n) => { nota(`${n} está escribiendo…`); clearTimeout(borra); borra = setTimeout(() => nota('Conectado'), 1500); });
+    $('#envia').oninput = () => s.emit('escribe');
+    $('#envia').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const r = await s.timeout(5000).emitWithAck('mensaje', { texto: e.target.texto.value, clave: crypto.randomUUID() });
+        if (r.error) nota(r.error); else e.target.reset();
+      } catch { nota('No ha llegado. Prueba otra vez.'); }
+    };
+  }
 </script>
+</body>
 </html>

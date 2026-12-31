@@ -3,7 +3,9 @@ import { and, asc, desc, eq, gte, lt, sql, sum } from 'drizzle-orm';
 import { NoExiste, NoVale, SinExistencias } from './errores.js';
 import { lineasVenta, movimientos, productos, ventas } from './esquema.js';
 
-const { id: _, ...publico } = { id: productos.id, sku: productos.sku, nombre: productos.nombre, precio: productos.precio, minimo: productos.minimo, hay: productos.hay };
+// Lo que se enseña de un producto: todo menos su id
+const { sku, nombre, precio, minimo, hay } = productos;
+const publico = { sku, nombre, precio, minimo, hay };
 
 /** Da de alta un producto. Si el código ya existe, le cambia el nombre, el precio y el mínimo, nunca lo que hay. */
 export async function alta(db, { sku, nombre, precio, minimo = 0 }) {
@@ -28,7 +30,10 @@ async function mueve(tx, { sku, cantidad, motivo, ventaId }) {
   await tx.insert(movimientos).values({ productoId: p.id, cantidad, motivo, ventaId });
   return p;
 }
-const entero = (n, min = 1) => { if (!Number.isSafeInteger(n) || n < min || n > 1_000_000) throw new NoVale(`La cantidad no vale: ${n}`); };
+const entero = (n, min = 1) => {
+  const vale = Number.isSafeInteger(n) && n >= min && n <= 1_000_000;
+  if (!vale) throw new NoVale(`La cantidad no vale: ${n}`);
+};
 
 /** Llega mercancía. */
 export async function comprar(db, sku, cantidad) {
@@ -46,8 +51,13 @@ export async function sacar(db, sku, cantidad) {
 function juntar(lineas) {
   if (!Array.isArray(lineas) || !lineas.length) throw new NoVale('Faltan las líneas');
   const suma = new Map();
-  for (const { sku, cantidad } of lineas) { entero(cantidad); suma.set(sku, (suma.get(sku) ?? 0) + cantidad); }
-  return [...suma].sort(([a], [b]) => (a < b ? -1 : 1)).map(([sku, cantidad]) => ({ sku, cantidad }));
+  for (const { sku, cantidad } of lineas) {
+    entero(cantidad);
+    suma.set(sku, (suma.get(sku) ?? 0) + cantidad);
+  }
+  return [...suma]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([sku, cantidad]) => ({ sku, cantidad }));
 }
 
 /** Una venta en caja: todo, o nada. */
@@ -59,7 +69,8 @@ export async function vender(db, lineas) {
     for (const { sku, cantidad } of juntas) {
       const p = await mueve(tx, { sku, cantidad: -cantidad, motivo: 'venta', ventaId: venta.id });
       hechas.push({ sku, cantidad, precio: p.precio });
-      await tx.insert(lineasVenta).values({ ventaId: venta.id, productoId: p.id, cantidad, precio: p.precio });
+      const linea = { ventaId: venta.id, productoId: p.id, cantidad, precio: p.precio };
+      await tx.insert(lineasVenta).values(linea);
     }
     const total = hechas.reduce((n, l) => n + l.cantidad * l.precio, 0);
     await tx.update(ventas).set({ total }).where(eq(ventas.id, venta.id));
@@ -74,8 +85,12 @@ export async function devolver(db, ventaId, lineas) {
     let dinero = 0;
     for (const { sku, cantidad } of juntas) {
       const { id } = await conId(tx, sku);
-      const [l] = await tx.update(lineasVenta).set({ devueltas: sql`${lineasVenta.devueltas} + ${cantidad}` })
-        .where(and(eq(lineasVenta.ventaId, ventaId), eq(lineasVenta.productoId, id), gte(sql`${lineasVenta.cantidad} - ${lineasVenta.devueltas}`, cantidad))).returning();
+      const quedan = sql`${lineasVenta.cantidad} - ${lineasVenta.devueltas}`;
+      const [l] = await tx.update(lineasVenta)
+        .set({ devueltas: sql`${lineasVenta.devueltas} + ${cantidad}` })
+        .where(and(
+          eq(lineasVenta.ventaId, ventaId), eq(lineasVenta.productoId, id), gte(quedan, cantidad),
+        )).returning();
       if (!l) throw new NoVale(`En esa venta no quedan ${cantidad} de ${sku} por devolver`);
       await mueve(tx, { sku, cantidad, motivo: 'devolucion', ventaId });
       dinero += cantidad * l.precio;
@@ -120,8 +135,10 @@ export const masVendidos = (db, { desde, hasta }) => {
 export async function historial(db, sku) {
   await ver(db, sku);
   const queda = sql`sum(${movimientos.cantidad}) over (order by ${movimientos.id})`.mapWith(Number);
-  return db.select({ cantidad: movimientos.cantidad, motivo: movimientos.motivo, queda }).from(movimientos)
-    .innerJoin(productos, eq(productos.id, movimientos.productoId)).where(eq(productos.sku, sku)).orderBy(movimientos.id);
+  const { cantidad, motivo } = movimientos;
+  return db.select({ cantidad, motivo, queda }).from(movimientos)
+    .innerJoin(productos, eq(productos.id, movimientos.productoId))
+    .where(eq(productos.sku, sku)).orderBy(movimientos.id);
 }
 
 /** Productos cuyo «hay» no es la suma de sus movimientos. Tiene que estar siempre vacía. */

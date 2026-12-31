@@ -13,6 +13,56 @@ pasos:
       - 'Si arrancan dos copias de tu programa a la vez, cada archivo se aplica una sola vez.'
       - '`GET /disponibilidad?dia=2026-03-10&hora=21:00&personas=2`: las mesas libres `{ id, sillas }` donde caben, primero la más pequeña. Una reserva ocupa 90 minutos.'
       - 'Se reserva de 13:00 a 15:30 y de 20:00 a 22:30, cada media hora, para 1 a 6 personas. Lo demás, 400.'
+    servidor:
+      - titulo: 'Un candado, y la lista de hechas'
+        archivo: src/migrar.js
+        texto: 'Todo con la misma conexión, `c`. El candado va antes de mirar qué falta: la segunda copia espera y, cuando entra, ya está todo hecho.'
+        codigo: |
+          const c = await db.connect();
+          // Dentro de un try
+          await c.query('SELECT pg_advisory_lock(7201)');          // si arrancan dos copias, una espera
+          await c.query(`CREATE TABLE IF NOT EXISTS migraciones
+            (nombre text PRIMARY KEY, cuando timestamptz DEFAULT now())`);
+          const { rows } = await c.query('SELECT nombre FROM migraciones');
+          const hechas = new Set(rows.map((f) => f.nombre));
+      - titulo: 'Cada archivo, entero o nada'
+        archivo: src/migrar.js
+        texto: 'Aplicar el archivo y apuntarlo van en la misma transacción. Si falla, se deshacen los dos, y el error dice qué archivo era.'
+        codigo: |
+          const archivos = (await readdir(carpeta)).filter((f) => f.endsWith('.sql')).sort();
+          for (const nombre of archivos) {
+            if (hechas.has(nombre)) continue;
+            try {
+              await c.query('BEGIN');
+              await c.query(await readFile(path.join(carpeta, nombre), 'utf8'));
+              await c.query('INSERT INTO migraciones (nombre) VALUES ($1)', [nombre]);
+              await c.query('COMMIT');
+            } catch (error) {
+              await c.query('ROLLBACK');
+              throw new Error(`${nombre}: ${error.message}`, { cause: error });
+            }
+          }
+      - titulo: 'Soltar siempre'
+        archivo: src/migrar.js
+        reto: true
+        texto: 'En el `finally`: suelta el candado con `pg_advisory_unlock` y devuelve la conexión con `c.release()`. Si no lo haces, la segunda copia espera para siempre.'
+      - titulo: 'Las mesas libres'
+        archivo: src/reservas.js
+        texto: 'Una mesa está libre si **no existe** una reserva activa que se pise con la tuya. La otra empieza antes de que acabes y acaba después de que empieces: eso es pisarse.'
+        codigo: |
+          export async function libres(db, { inicio, personas }) {
+            const { rows } = await db.query(`
+              SELECT m.id, m.sillas FROM mesas m
+              WHERE m.sillas >= $2 AND NOT EXISTS (
+                SELECT 1 FROM reservas r WHERE r.mesa = m.id AND r.estado = 'activa'
+                  AND r.inicio < $1::timestamp + interval '${DURA}' AND r.fin > $1::timestamp)
+              ORDER BY m.sillas, m.id`, [inicio, personas]);
+            return rows;
+          }
+      - titulo: 'La ruta'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe el esquema con `z.iso.date()`, `z.enum(HORAS)` y `z.coerce.number()`, porque en la dirección todo es texto. Valida con `safeParse`. Si no vale, 400; si vale, llama a `libres`.'
     repasa: ['24-6', '23-3', '23-6']
     pistas:
       - 'Cada archivo, en su transacción: `BEGIN`, el archivo, `INSERT INTO migraciones`, `COMMIT`. Usa siempre la misma conexión, la que da `db.connect()`.'
@@ -29,6 +79,31 @@ pasos:
       - '`GET /reservas/:id` la enseña.'
       - 'Sin sitio, 409 con el código `completo`. Datos malos, 400. Sin token, 401.'
       - 'Todos los errores son `{ "error": { "codigo", "mensaje" } }`.'
+    servidor:
+      - titulo: 'Un error que sabe su estado'
+        archivo: src/reservas.js
+        texto: 'Las reglas lanzan esto, y no tocan la respuesta. Un solo manejador, al final de la app, lo convierte en HTTP.'
+        codigo: |
+          export class ErrorApi extends Error {
+            constructor(estado, codigo, mensaje) { super(mensaje); Object.assign(this, { estado, codigo }); }
+          }
+      - titulo: 'Quién llama'
+        archivo: src/app.js
+        texto: 'Una capa que se pone solo en las rutas que la necesitan: `app.post("/reservas", exigePersona, …)`. Deja a la persona en `req` para la función siguiente.'
+        codigo: |
+          const exigePersona = async (req, res, next) => {
+            req.persona = await quienEs(db, req.get('Authorization'));
+            if (!req.persona) throw new ErrorApi(401, 'sin_token', 'Falta el token, o no vale');
+            next();
+          };
+      - titulo: 'Guardar la reserva'
+        archivo: src/reservas.js
+        reto: true
+        texto: 'En `reservar`: pide las mesas libres y quédate con la primera. Si no hay, `ErrorApi(409, "completo", …)`. Inserta con `RETURNING id`; el final son 90 minutos más. Devuelve `verUna`.'
+      - titulo: 'El último manejador'
+        archivo: src/app.js
+        reto: true
+        texto: 'Con cuatro parámetros. Si es un `ErrorApi`, usa su estado y su código. Un JSON mal escrito trae `error.type === "entity.parse.failed"`: es un 400. Lo demás, 500, a la consola, y sin contar por qué.'
     repasa: ['23-4', '14-3', '17-9']
     pistas:
       - 'Reutiliza la consulta del paso anterior: la primera mesa libre es la buena.'
@@ -43,6 +118,24 @@ pasos:
     haz:
       - 'Una migración nueva con la restricción. La primera no se toca: ya está aplicada.'
       - 'Al reservar, si la base rechaza una mesa, prueba con la siguiente. Solo si no queda ninguna, 409.'
+    servidor:
+      - titulo: 'Probar la siguiente mesa'
+        archivo: src/reservas.js
+        texto: 'Si la base rechaza esta mesa, el bucle sigue con otra. El `await` del `return` hace falta: sin él, un error de `verUna` se escaparía del `try`.'
+        codigo: |
+          for (const mesa of await libres(db, { inicio, personas })) {
+            try {
+              const { rows } = await db.query(`INSERT INTO reservas (mesa, persona, personas, inicio, fin)
+                VALUES ($1, $2, $3, $4, $4::timestamp + interval '${DURA}') RETURNING id`, [mesa.id, quien.id, personas, inicio]);
+              return await verUna(db, rows[0].id);
+            } catch (error) {
+              if (error.code !== CHOCA) throw error;
+            }
+          }
+      - titulo: 'La regla, en la base'
+        archivo: migraciones/002-sin-choques.sql
+        reto: true
+        texto: 'Un archivo nuevo, con el `ALTER TABLE … EXCLUDE` de la pista. Se lee así: no puede haber dos filas activas cuya mesa coincida **y** cuyo rato se cruce.'
     repasa: ['23-8', '23-11', '24-6']
     pistas:
       - '`ALTER TABLE reservas ADD CONSTRAINT … EXCLUDE USING gist (int4range(mesa, mesa, ''[]'') WITH &&, tsrange(inicio, fin) WITH &&) WHERE (estado = ''activa'')`.'
@@ -57,6 +150,21 @@ pasos:
       - '`GET /reservas`: un cliente ve las suyas; la sala, todas. `?dia=` filtra. Cada una lleva `de`, el nombre.'
       - '`DELETE /reservas/:id` la cancela: 204. La fila se queda, con `estado: "cancelada"`. Cancelar dos veces no es un error.'
       - 'Un cliente cancela hasta dos horas antes; después, 409 con el código `tarde`. La sala, cuando quiera.'
+    servidor:
+      - titulo: 'El permiso, dentro de la consulta'
+        archivo: src/reservas.js
+        texto: 'Si es de la sala, `$2` es verdadero y ve cualquiera. Si no, tiene que ser suya. La de otra persona no aparece, y sale el mismo 404 que si no existiera.'
+        codigo: |
+          const r = (await db.query(`SELECT ${CAMPOS}, p.nombre AS de FROM reservas r JOIN personas p ON p.id = r.persona
+            WHERE r.id = $1 AND ($2 OR r.persona = $3)`, [id, quien.rol === 'sala', quien.id])).rows[0];
+      - titulo: 'La lista'
+        archivo: src/reservas.js
+        reto: true
+        texto: 'La misma idea en `listar`, con el día opcional: `$3::date IS NULL OR r.inicio::date = $3`. Ordena por la hora.'
+      - titulo: 'Cancelar'
+        archivo: src/reservas.js
+        reto: true
+        texto: 'Primero `verUna`: si no es suya, ya lanza el 404. Después, un `UPDATE` con el plazo en el `WHERE`. Si no cambió nada y sigue activa, es que llega tarde: 409.'
     repasa: ['17-9', '36-3', '12-7']
     pistas:
       - 'Pon el permiso en la consulta: `WHERE r.id = $1 AND ($2 OR r.persona = $3)`. Así no se puede olvidar en una ruta.'
@@ -71,6 +179,27 @@ pasos:
       - '`PUT /reservas/:id` con `{ dia, hora, personas }`: 200 y la reserva cambiada, con el mismo `id`.'
       - 'Moverla media hora en su misma mesa tiene que poderse.'
       - 'Sin sitio: 409 `completo`, y la reserva sigue como estaba. Una cancelada: 409.'
+    servidor:
+      - titulo: 'Quitarla y volver a ponerla'
+        archivo: src/reservas.js
+        texto: 'Dentro de la transacción, la reserva se cancela para que no estorbe a sí misma. Nadie de fuera ve ese momento.'
+        codigo: |
+          await c.query('SELECT 1 FROM reservas WHERE id = $1 FOR UPDATE', [id]);      // nadie más la toca mientras tanto
+          const antes = await verUna(c, id, quien);
+          if (antes.estado !== 'activa') throw new ErrorApi(409, 'cancelada', 'Esa reserva está cancelada');
+          await c.query("UPDATE reservas SET estado = 'cancelada' WHERE id = $1", [id]);
+      - titulo: 'Volver al punto anterior'
+        archivo: src/reservas.js
+        texto: 'Tras un error, PostgreSQL no acepta nada más hasta deshacer. `SAVEPOINT` marca un punto, y así se deshace solo este intento.'
+        codigo: |
+          // Por cada mesa libre
+          await c.query('SAVEPOINT intento');                                       // un choque no puede estropear la transacción
+          // Si choca
+          await c.query('ROLLBACK TO intento');
+      - titulo: 'Montar `mover`'
+        archivo: src/reservas.js
+        reto: true
+        texto: 'Pide una conexión, `BEGIN`, los dos trozos de arriba y un `UPDATE` que la active en la mesa nueva. Si sale bien, `COMMIT`. Si se acaban las mesas, lanza el 409. En el `catch`, `ROLLBACK`; en el `finally`, `release()`.'
     repasa: ['23-7', '23-8']
     pistas:
       - 'Empieza con `SELECT … FOR UPDATE`: si llegan dos cambios de la misma reserva, el segundo espera.'
@@ -85,13 +214,41 @@ pasos:
       - '`GET /openapi.json`: OpenAPI 3.1, con todas las rutas, lo que reciben y **cada** respuesta que pueden dar, también los errores.'
       - 'Di que hace falta un token *bearer*, menos en `/disponibilidad`.'
       - 'Las comprobaciones comparan lo que dice con lo que responde de verdad.'
+    servidor:
+      - titulo: 'Del esquema al documento'
+        archivo: src/openapi.js
+        texto: 'Zod ya sabe describirse. La segunda función convierte cada campo de una consulta en un parámetro de la dirección, como lo pide OpenAPI.'
+        codigo: |
+          const de = (x, io) => {
+            const { $schema, ...resto } = z.toJSONSchema(x, { io });
+            return resto;
+          };
+          const cita = (nombre) => ({ 'application/json': { schema: { $ref: `#/components/schemas/${nombre}` } } });
+          const consulta = (esquema) => {
+            const { properties, required = [] } = de(esquema, 'input');
+            return Object.entries(properties).map(([name, schema]) => (
+              { name, in: 'query', required: required.includes(name), schema }));
+          };
+      - titulo: 'Todas las rutas'
+        archivo: src/openapi.js
+        reto: true
+        texto: 'Completa `paths`: por cada operación, `summary`, lo que recibe y **todas** sus respuestas. Haz una función corta para las de error, porque se repiten mucho. Después, `GET /openapi.json` devuelve el documento.'
     repasa: ['16-6', '12-6']
     pistas:
       - '`z.toJSONSchema(esquema, { io: "input" })` da el esquema de lo que se envía. Quita `$schema`.'
       - 'Pon lo que se repite en `components.schemas` y cítalo: `{ "$ref": "#/components/schemas/Reserva" }`.'
       - 'En OpenAPI la ruta se escribe `/reservas/{id}`. Y `security: []` en una operación quiere decir «esta, sin token».'
     bien: 'Pega tu documento en el editor de Swagger y tendrás una página para probar la API.'
+reto:
+  titulo: 'Una lista de espera'
+  cuenta: 'El viernes a las nueve está todo lleno, y a las siete alguien cancela. Esa mesa se queda vacía mientras veinte personas la querían. Que la reciba quien se apuntó primero.'
+  pide:
+    - '`POST /espera` recibe lo mismo que `POST /reservas`, con el mismo token y las mismas reglas. Responde 201 con `{ "puesto": 1 }`: cuántas personas hay para ese mismo día y esa misma hora, contándote.'
+    - 'Si todavía queda una mesa, no te apunta: responde 409 con el código `hay_mesa`.'
+    - 'Cuando se cancela una reserva, la mesa pasa sola a la primera persona de la lista que cabe en ella. Le aparece como una reserva más en `GET /reservas`, y sale de la lista.'
+    - 'Una mesa libre es para una sola persona, y una persona apuntada una vez recibe una sola mesa, aunque se cancelen dos reservas a la vez.'
+    - 'La ruta nueva sale en `/openapi.json`.'
 ideas:
-  - 'Una lista de espera: al cancelar una reserva, se avisa a la primera persona que cabe.'
+  - 'Días cerrados: esos días no hay mesas, y las reservas que hubiera se avisan.'
   - 'Junta mesas: dos de dos sirven para cuatro.'
   - 'Un recordatorio la víspera, con tu cola de correos.'

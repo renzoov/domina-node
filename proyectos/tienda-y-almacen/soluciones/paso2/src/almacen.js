@@ -27,10 +27,16 @@ export function crearAlmacen({ existencias, vive = 60_000, ahora = Date.now }) {
 
   // --- Reservas: pedido → { estado, lineas, hasta } ---
   const reservas = new Map();
-  const mueve = (lineas, signo) => { for (const l of lineas) hay.set(l.producto, hay.get(l.producto) + signo * l.cantidad); };
+  const mueve = (lineas, signo) => {
+    for (const l of lineas) hay.set(l.producto, hay.get(l.producto) + signo * l.cantidad);
+  };
   // Lo apartado que nadie confirmó a tiempo vuelve a la estantería
   const caducan = () => {
-    for (const r of reservas.values()) if (r.estado === 'APARTADA' && r.hasta <= ahora()) { r.estado = 'CANCELADA'; mueve(r.lineas, 1); }
+    for (const r of reservas.values()) {
+      if (r.estado !== 'APARTADA' || r.hasta > ahora()) continue;
+      r.estado = 'CANCELADA';
+      mueve(r.lineas, 1);
+    }
   };
   const da = (pedido) => {
     const r = reservas.get(pedido);
@@ -40,14 +46,21 @@ export function crearAlmacen({ existencias, vive = 60_000, ahora = Date.now }) {
 
   function reservar({ pedido, lineas }) {
     caducan();
-    if (!pedido || !lineas.length || lineas.some((l) => l.cantidad < 1)) throw new ErrorRpc(status.INVALID_ARGUMENT, 'Falta el pedido, o una cantidad no vale');
+    if (!pedido || !lineas.length || lineas.some((l) => l.cantidad < 1)) {
+      throw new ErrorRpc(status.INVALID_ARGUMENT, 'Falta el pedido, o una cantidad no vale');
+    }
     const antes = reservas.get(pedido);
-    if (antes?.estado === 'CANCELADA') throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya se canceló');
+    if (antes?.estado === 'CANCELADA') {
+      throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya se canceló');
+    }
     if (antes) return { pedido, estado: antes.estado };                     // la misma llamada, otra vez
     const juntas = new Map();
     for (const l of lineas) juntas.set(l.producto, (juntas.get(l.producto) ?? 0) + l.cantidad);
     const suyas = [...juntas].map(([producto, cantidad]) => ({ producto, cantidad }));
-    for (const l of suyas) if (ver(l.producto).hay < l.cantidad) throw new ErrorRpc(status.FAILED_PRECONDITION, `No quedan suficientes: ${l.producto}`);
+    const falta = suyas.find((l) => ver(l.producto).hay < l.cantidad);
+    if (falta) {
+      throw new ErrorRpc(status.FAILED_PRECONDITION, `No quedan suficientes: ${falta.producto}`);
+    }
     mueve(suyas, -1);
     reservas.set(pedido, { estado: 'APARTADA', lineas: suyas, hasta: ahora() + vive });
     return { pedido, estado: 'APARTADA' };
@@ -55,14 +68,18 @@ export function crearAlmacen({ existencias, vive = 60_000, ahora = Date.now }) {
   function confirmar({ pedido }) {
     caducan();
     const r = da(pedido);
-    if (r.estado === 'CANCELADA') throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya se canceló');
+    if (r.estado === 'CANCELADA') {
+      throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya se canceló');
+    }
     r.estado = 'CONFIRMADA';
     return { pedido, estado: r.estado };
   }
   function cancelar({ pedido }) {
     caducan();
     const r = reservas.get(pedido);
-    if (r?.estado === 'CONFIRMADA') throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya está confirmado');
+    if (r?.estado === 'CONFIRMADA') {
+      throw new ErrorRpc(status.FAILED_PRECONDITION, 'Ese pedido ya está confirmado');
+    }
     if (r?.estado === 'APARTADA') mueve(r.lineas, 1);
     // Aunque no lo conozca, queda cancelado: si la reserva llega tarde, ya no aparta nada
     reservas.set(pedido, { ...r, estado: 'CANCELADA' });
@@ -81,5 +98,6 @@ export function crearAlmacen({ existencias, vive = 60_000, ahora = Date.now }) {
 
 /** Empieza a escuchar. Devuelve el puerto. */
 export const escucha = (servidor, direccion) => new Promise((listo, no) => {
-  servidor.bindAsync(direccion, grpc.ServerCredentials.createInsecure(), (error, puerto) => (error ? no(error) : listo(puerto)));
+  const permisos = grpc.ServerCredentials.createInsecure();
+  servidor.bindAsync(direccion, permisos, (error, puerto) => (error ? no(error) : listo(puerto)));
 });

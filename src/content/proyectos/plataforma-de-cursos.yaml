@@ -13,6 +13,42 @@ pasos:
       - '`npm run prisma -- contract emit`, y después `npm run prisma -- migration plan --name cursos`. Lee el SQL que te enseña.'
       - 'En `src/cursos.js`: `crearCurso(db, { titulo, lecciones: [{ titulo, texto }] })` y `verCurso(db, id)`, que devuelven `{ id, titulo, lecciones: [{ id, titulo }] }` en orden.'
       - '`leer(db, id)`: una lección con su texto. Lo que no existe es `null`.'
+    servidor:
+      - titulo: 'La relación, por los dos lados'
+        archivo: src/prisma/contract.prisma
+        texto: 'La columna de verdad es `cursoId`. `curso` no se guarda: es el camino para llegar al curso desde el código. Fíjate en `@map`: en JavaScript, `cursoId`; en la base, `curso_id`.'
+        codigo: |
+          model Leccion {
+            id      Int    @id @default(autoincrement())
+            titulo  String
+            texto   String
+            orden   Int
+            cursoId Int    @map("curso_id")
+            curso   Curso  @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+            @@unique([cursoId, orden])
+            @@map("lecciones")
+          }
+      - titulo: 'El curso'
+        archivo: src/prisma/contract.prisma
+        reto: true
+        texto: 'Escribe `Curso`: `id`, `titulo` con `@unique`, `lecciones Leccion[]` y `@@map("cursos")`. Después, las dos órdenes de los objetivos.'
+      - titulo: 'Crear todo de una vez'
+        archivo: src/cursos.js
+        texto: 'Prisma crea el curso y sus lecciones en una transacción. El orden sale de la posición en la lista. Con una lista vacía, `lecciones` no se nombra.'
+        codigo: |
+          const { id } = await db.orm.public.Curso.select('id').create({
+            titulo,
+            // Prisma no acepta una lista vacía: sin lecciones, no se nombra
+            ...(lecciones.length && {
+              lecciones: (l) => l.create(lecciones.map((x, i) => (
+                { titulo: x.titulo, texto: x.texto, orden: i + 1 }))),
+            }),
+          });
+      - titulo: 'Leer'
+        archivo: src/cursos.js
+        reto: true
+        texto: '`verCurso`: elige las columnas con `select`, trae las lecciones con `include` y ordénalas por `orden` ahí dentro. `leer` es más corta. Las dos acaban en `.first()`, que da `null` si no hay nada.'
     repasa: ['26-3', '26-6', '26-8']
     pistas:
       - 'La relación va en los dos lados: `lecciones Leccion[]` en `Curso`, y en `Leccion`, `curso Curso @relation(fields: [cursoId], references: [id], onDelete: Cascade)`.'
@@ -26,6 +62,24 @@ pasos:
     haz:
       - '`mover(db, leccionId, puesto)`: devuelve el curso ya ordenado, o `null` si la lección no existe. Un puesto demasiado grande es el último.'
       - 'Los puestos quedan seguidos: 1, 2, 3… aunque ocho personas muevan a la vez.'
+    servidor:
+      - titulo: 'Esperar el turno'
+        archivo: src/cursos.js
+        texto: 'El principio de `mover`, dentro de `db.transaction`. `forUpdate()` bloquea la fila del curso: quien llegue después espera aquí, **antes** de leer el orden.'
+        codigo: |
+          const suya = await Leccion.select('cursoId').where({ id: leccionId }).first();
+          if (!suya) return null;
+          await Curso.select('id').where({ id: suya.cursoId }).forUpdate().first();       // dos cambios a la vez, de uno en uno
+      - titulo: 'Dos vueltas'
+        archivo: src/cursos.js
+        texto: 'La regla «dos no pueden tener el mismo orden» se mira en cada cambio, no al final. Por eso todas pasan primero por números negativos.'
+        codigo: |
+          for (const [i, id] of ids.entries()) await Leccion.where({ id }).updateAndCount({ orden: -(i + 1) });
+          for (const [i, id] of ids.entries()) await Leccion.where({ id }).updateAndCount({ orden: i + 1 });
+      - titulo: 'Colocarla en la lista'
+        archivo: src/cursos.js
+        reto: true
+        texto: 'Entre un trozo y otro: lee los `id` en orden, quita la lección con `splice` y ponla en su sitio con otro `splice`. El puesto 1 es la posición 0. Con un puesto demasiado grande, `splice` ya la deja al final.'
     repasa: ['26-9', '23-8']
     pistas:
       - 'Todo dentro de `db.transaction(async (tx) => …)`, y siempre con `tx`.'
@@ -41,6 +95,43 @@ pasos:
       - '`apuntar(db, personaId, cursoId)` y `marcar(db, personaId, leccionId)`. Repetirlos no es un error.'
       - 'Exporta dos clases de error: `NoExiste`, y `NoApuntada` si marca una lección de un curso que no es suyo.'
       - '`avance(db, personaId)`: `[{ id, titulo, total, vistas, porcentaje }]`, por `id` de curso. Pocas consultas, tenga los cursos que tenga.'
+    servidor:
+      - titulo: 'La tabla de en medio'
+        archivo: src/prisma/contract.prisma
+        texto: 'La clave son dos columnas. No hace falta un `id` propio, y apuntarse dos veces es imposible.'
+        codigo: |
+          model Inscripcion {
+            personaId Int      @map("persona_id")
+            cursoId   Int      @map("curso_id")
+            desde     DateTime @default(now())
+            persona   Persona  @relation(fields: [personaId], references: [id], onDelete: Cascade)
+            curso     Curso    @relation(fields: [cursoId], references: [id], onDelete: Cascade)
+
+            @@id([personaId, cursoId])
+            @@map("inscripciones")
+          }
+      - titulo: 'Las vistas, y el otro lado'
+        archivo: src/prisma/contract.prisma
+        reto: true
+        texto: 'Escribe `Vista` igual, con `leccionId`. Añade las listas en `Persona`, `Curso` y `Leccion`. Genera el contrato y la migración.'
+      - titulo: 'Repetir no es un error'
+        archivo: src/cursos.js
+        texto: 'No preguntes antes si ya está: entre la pregunta y el alta cabe otra petición. Crea, y mira qué dijo la base.'
+        codigo: |
+          try {
+            await db.orm.public.Inscripcion.create({ personaId, cursoId });
+          } catch (error) {
+      - titulo: 'Marcar como vista'
+        archivo: src/cursos.js
+        reto: true
+        texto: 'Busca la lección para saber su curso. Si no existe, `NoExiste`. Si la persona no está en ese curso, `NoApuntada`. Después, créala, y deja pasar el `23505`.'
+      - titulo: 'El avance, en dos consultas'
+        archivo: src/cursos.js
+        texto: 'La primera trae los cursos con su total. La segunda cuenta las vistas de **todos** esos cursos a la vez. El `Map` las junta sin volver a preguntar.'
+        codigo: |
+          const vistas = await Leccion.where((l) => l.vistas.some({ personaId }))
+            .groupBy('cursoId').aggregate((a) => ({ n: a.count() }));
+          const porCurso = new Map(vistas.map((v) => [v.cursoId, v.n]));
     repasa: ['26-4', '26-6', '26-7']
     pistas:
       - '`@@id([personaId, cursoId])`. Las relaciones, también en `Persona`, `Curso` y `Leccion`.'
@@ -54,6 +145,19 @@ pasos:
     haz:
       - '`catalogo(db, { texto })`: `[{ id, titulo, lecciones, personas }]`, primero los que más gente tienen, y a igualdad, por título. `texto` busca en el título.'
       - '`sinEmpezar(db, cursoId)`: los nombres, en orden, de quien se apuntó y no ha visto ninguna lección **de ese curso**.'
+    servidor:
+      - titulo: 'Buscar lo que no hay'
+        archivo: src/cursos.js
+        texto: 'Está en el curso, y no tiene ninguna vista de una lección de este curso. Prisma lo convierte en `EXISTS` y `NOT EXISTS`.'
+        codigo: |
+          export const sinEmpezar = async (db, cursoId) => (await db.orm.public.Persona.select('nombre')
+            .where((p) => p.inscripciones.some({ cursoId }))
+            .where((p) => p.vistas.none((v) => v.leccion.some({ cursoId })))
+            .orderBy((p) => p.nombre.asc()).all()).map((p) => p.nombre);
+      - titulo: 'El catálogo'
+        archivo: src/cursos.js
+        reto: true
+        texto: 'Dos `include` que cuentan, y el filtro con `with` solo si hay texto. Escapa `%`, `_` y la barra. Al final, cambia `inscripciones` por `personas` y ordena por ese número.'
     repasa: ['26-5', '26-7', '23-6']
     pistas:
       - 'Un `include` puede devolver una cuenta: `.include("inscripciones", (i) => i.count())`.'
@@ -68,13 +172,33 @@ pasos:
       - 'En el contrato, `contenido` en vez de `texto`, y `minutos`, que vale 5 si no se dice.'
       - 'Una migración que conserve lo que había. Lee el SQL antes de darla por buena.'
       - 'Pon al día las funciones: `crearCurso` recibe `contenido` y `minutos`, `verCurso` enseña los `minutos` de cada lección, y `leer`, las dos cosas.'
+    servidor:
+      - titulo: 'Los dos campos'
+        archivo: src/prisma/contract.prisma
+        texto: 'Los `minutos` llevan un valor por defecto. Sin él, la base no sabría qué poner en las lecciones que ya existen, y la migración fallaría.'
+        codigo: |
+          contenido String
+          minutos   Int    @default(5)
+      - titulo: 'La migración y las funciones'
+        archivo: src/cursos.js
+        reto: true
+        texto: 'Genera la migración diciendo que es un cambio de nombre, y lee el SQL. Después busca `texto` en `src/cursos.js`: hay que cambiarlo al crear y al leer, y añadir los `minutos`.'
     repasa: ['26-8', '24-6']
     pistas:
       - 'Después de `contract emit`, prueba `migration plan --name contenido`: te dirá las dos opciones.'
       - '`--rename Leccion.texto:Leccion.contenido`.'
       - 'En el SQL tiene que salir `RENAME COLUMN`. Si ves `DROP COLUMN`, borra esa carpeta de `migrations/app` y repite.'
     bien: 'En una plataforma de verdad habría un paso más: mientras se despliega, la versión vieja aún busca `texto`. Es lo de ampliar, mover y recortar (24.6).'
+reto:
+  titulo: 'Un certificado al terminar'
+  cuenta: 'Ana ha visto todas las lecciones y quiere un papel que lo diga. No se lo puede llevar quien no ha terminado.'
+  pide:
+    - '`certificado(db, personaId, cursoId)`, en `src/cursos.js`, devuelve `{ persona, curso, lecciones, minutos }`: los dos nombres, cuántas lecciones tiene el curso y cuántos minutos suman.'
+    - 'Solo si ha visto todas. Si no, lanza `SinTerminar`, una clase nueva que también exportas, y su mensaje dice cuántas faltan: `Faltan 2 lecciones`, `Falta 1 lección`.'
+    - 'Quien no está en el curso recibe `NoApuntada`; una persona o un curso que no existe, `NoExiste`. Un curso sin lecciones no da certificado: `SinTerminar`.'
+    - 'Si después se añade una lección al curso, hay que verla para volver a pedirlo.'
+    - 'La ruta es `GET /personas/:id/cursos/:curso/certificado`. Sin terminar, responde 409.'
 ideas:
-  - 'Un certificado cuando se llega al 100 %, uno solo por persona y curso.'
+  - 'Preguntas al final de cada lección, y la nota de cada persona.'
   - 'Requisitos: no puedes marcar la lección 3 sin haber visto la 2.'
   - 'Las opiniones de un curso, con su media en el catálogo.'

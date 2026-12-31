@@ -11,6 +11,42 @@ pasos:
       - 'En `src/entidades.js`, `Libro` y `Ejemplar`, y añádelas a la lista `entidades`. El ISBN y el código no se repiten.'
       - 'En `src/migraciones.js`, una migración que cree sus tablas, y su `down`.'
       - 'En `src/biblioteca.js`: `alta(datos, { titulo, autor, isbn, codigos })` devuelve el `id`; `ficha(datos, id)` devuelve `{ id, titulo, autor, isbn, codigos }` o `null`; `sumarEjemplar(datos, libroId, codigo)`.'
+    servidor:
+      - titulo: 'El ejemplar y su libro'
+        archivo: src/entidades.js
+        texto: 'La columna `libro_id` vive aquí, en el lado de «muchos a uno». `inverseSide` es el nombre de la relación en el otro lado: así TypeORM sabe que son la misma.'
+        codigo: |
+          export const Ejemplar = new EntitySchema({
+            name: 'Ejemplar', tableName: 'ejemplares',
+            columns: { id: id(), codigo: { type: 'text', unique: true } },
+            relations: {
+              libro: {
+                type: 'many-to-one', target: 'Libro', inverseSide: 'ejemplares',
+                joinColumn: { name: 'libro_id' }, nullable: false, onDelete: 'CASCADE',
+              },
+            },
+          });
+      - titulo: 'El libro'
+        archivo: src/entidades.js
+        reto: true
+        texto: 'Escribe `Libro` siguiendo ese modelo. Su relación es `one-to-many` y lleva `cascade: ["insert"]`. Añade las dos entidades a la lista `entidades`.'
+      - titulo: 'La migración'
+        archivo: src/migraciones.js
+        reto: true
+        texto: 'Escribe tú el SQL de las dos tablas, y en `down`, cómo quitarlas en orden contrario. Una comprobación compara tu SQL con tus entidades y dice qué no coincide.'
+      - titulo: 'Dar de alta'
+        archivo: src/biblioteca.js
+        texto: 'Se guarda un árbol: el libro con sus ejemplares dentro. Gracias a `cascade`, es una sola llamada, y una sola transacción.'
+        codigo: |
+          export async function alta(datos, { titulo, autor, isbn, codigos }) {
+            const ejemplares = codigos.map((codigo) => ({ codigo }));
+            const { id } = await datos.getRepository(Libro).save({ titulo, autor, isbn, ejemplares });
+            return id;
+          }
+      - titulo: 'La ficha'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: '`findOne` con `relations: { ejemplares: true }`. Devuelve `null` si no está y, si está, solo los códigos en orden, no los ejemplares enteros. `sumarEjemplar` es un `insert`.'
     repasa: ['29-3', '29-6', '29-9']
     pistas:
       - 'La relación: `ejemplares: { type: "one-to-many", target: "Ejemplar", inverseSide: "libro", cascade: ["insert"] }`, y en el otro lado `many-to-one` con `joinColumn: { name: "libro_id" }`.'
@@ -26,6 +62,29 @@ pasos:
       - '`prestar(datos, { codigo, lectorId }, ahora)`: tres semanas. Devuelve `{ id, titulo, hasta }`, con `hasta` como `2026-03-22`. No se puede con tres en casa, ni con uno fuera de plazo.'
       - '`devolver(datos, codigo, ahora)`: `{ tarde }`, los días de retraso.'
       - 'Exporta `NoSePuede` y `NoExiste`.'
+    servidor:
+      - titulo: 'En una sola casa'
+        archivo: src/entidades.js
+        texto: 'Un índice único que solo mira las filas sin devolver. El mismo ejemplar puede tener cien préstamos viejos, pero uno abierto.'
+        codigo: |
+          indices: [
+            { name: 'un_prestamo_abierto', columns: ['ejemplar'], unique: true, where: 'devuelto IS NULL' },
+          ],
+      - titulo: 'Contar con el lector bloqueado'
+        archivo: src/biblioteca.js
+        texto: 'El principio de `prestar`, dentro de una transacción. Mientras tengas bloqueado al lector, nadie más puede prestarle: el número que cuentas sigue siendo cierto cuando escribes.'
+        codigo: |
+          const lock = { mode: 'pessimistic_write' };
+          const lector = await m.findOne(Lector, { where: { id: lectorId }, lock });
+          const suyos = await m.find(Prestamo, { where: { lector: { id: lectorId }, devuelto: IsNull() } });
+      - titulo: 'Terminar el préstamo'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: 'Comprueba que existen los dos, que no tiene nada fuera de plazo y que no pasa de tres. Guarda el préstamo. Si la base protesta por `un_prestamo_abierto`, eso es un `NoSePuede`; cualquier otro error, lánzalo otra vez.'
+      - titulo: 'Devolver'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: 'Busca el préstamo abierto de ese código y actualízalo **repitiendo el filtro** `devuelto: IsNull()`. Si `affected` es 0, alguien se adelantó. Calcula los días tarde con `Math.ceil`, y nunca menos de 0.'
     repasa: ['29-10', '29-4', '23-8']
     pistas:
       - '`indices: [{ name: "un_prestamo_abierto", columns: ["ejemplar"], unique: true, where: "devuelto IS NULL" }]`, y en la migración `CREATE UNIQUE INDEX … WHERE devuelto IS NULL`.'
@@ -40,7 +99,29 @@ pasos:
       - '`conElMismo(datos, dias, ahora)`: `[{ lector, correo, titulo, dias }]` de lo que sigue sin devolver. Primero, lo más antiguo.'
       - '`masPrestados(datos, desde, cuantos)`: `[{ titulo, veces }]`.'
       - 'Una consulta para cada una.'
-    repasa: ['29-8', '23-9', '29-5']
+    servidor:
+      - titulo: 'Buscar y contar a la vez'
+        archivo: src/biblioteca.js
+        texto: 'La condición del préstamo va en la unión: un libro sin préstamos sigue saliendo. `FILTER` cuenta solo los ejemplares que no tienen a nadie. `Brackets` pone los paréntesis del «o».'
+        codigo: |
+          const limpio = `%${texto.replace(/[\\%_]/g, '\\$&')}%`;
+          const filas = await datos.getRepository(Libro).createQueryBuilder('l')
+            .leftJoin('l.ejemplares', 'e')
+            .leftJoin('e.prestamos', 'p', 'p.devuelto IS NULL')
+            .select([
+              'l.id AS id', 'l.titulo AS titulo', 'l.autor AS autor', 'COUNT(e.id)::int AS hay',
+              'COUNT(e.id) FILTER (WHERE p.id IS NULL)::int AS libres',
+            ])
+            .where(new Brackets((q) => {
+              q.where('l.titulo ILIKE :limpio', { limpio }).orWhere('l.autor ILIKE :limpio');
+            }))
+            .groupBy('l.id').orderBy('l.titulo').addOrderBy('l.id')
+            .limit(cuantos).getRawMany();
+      - titulo: 'Las otras dos preguntas'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: '`conElMismo`: préstamos abiertos que empezaron antes de una fecha límite, con `innerJoinAndSelect` hasta el libro. `masPrestados`: une libros, ejemplares y préstamos, agrupa y ordena por las veces.'
+    repasa: ['29-8', '23-13', '29-5']
     pistas:
       - 'La condición del préstamo abierto va **en la unión**, no en el `where`: `.leftJoin("e.prestamos", "p", "p.devuelto IS NULL")`. En el `where` perderías los libros que nadie se llevó.'
       - '`COUNT(e.id) FILTER (WHERE p.id IS NULL)::int AS libres`, y `getRawMany()`.'
@@ -53,6 +134,19 @@ pasos:
       - 'La columna `renovaciones`, con una migración nueva. Los préstamos que ya existen empiezan en 0.'
       - '`renovar(datos, id, ahora)`: tres semanas más desde la fecha en que acababa, dos veces como mucho. Devuelve `{ hasta, quedan }`. Fuera de plazo o devuelto, no.'
       - '`historial(datos, lectorId)`: `[{ titulo, desde, devuelto }]`, primero lo que tiene en casa y luego lo último que devolvió.'
+    servidor:
+      - titulo: 'Otra migración'
+        archivo: src/migraciones.js
+        reto: true
+        texto: 'Una clase nueva, detrás de las anteriores, que añada `renovaciones` con su `DEFAULT 0`. La que ya se aplicó no se toca.'
+      - titulo: 'Renovar'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: 'Bloquea el préstamo y comprueba, en orden: existe, no está devuelto, no está fuera de plazo y no pasó de dos. La fecha nueva se cuenta desde `p.hasta`, no desde hoy: quien renueva pronto no pierde días.'
+      - titulo: 'El historial'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: '`find` con las relaciones hasta el libro. Para que lo abierto salga primero, ordena por `devuelto` descendente con los vacíos delante, y después por `id`.'
     repasa: ['29-9', '29-10', '29-7']
     pistas:
       - 'No edites una migración aplicada: en las bases donde ya corrió no volvería a hacerlo.'
@@ -68,13 +162,48 @@ pasos:
       - '`reservar(datos, { libroId, lectorId }, ahora)` devuelve su puesto. No se puede si queda alguno para ti en la estantería, ni si ya lo tienes en casa o ya lo reservaste.'
       - '`devolver` añade `avisar`: el correo de la persona a la que le toca ese ejemplar, o `null`.'
       - '`prestar` respeta la cola, y quita la reserva de quien se lo lleva. `renovar` no renueva si alguien espera.'
+    servidor:
+      - titulo: 'Cuántos quedan'
+        archivo: src/biblioteca.js
+        texto: 'Recibe el `manager`, `m`. Dentro de una transacción le pasas el suyo, y ve lo que aún no se ha confirmado; fuera, `datos.manager`.'
+        codigo: |
+          const libresDe = (m, libroId) => m.createQueryBuilder(Ejemplar, 'e')
+            .leftJoin('e.prestamos', 'p', 'p.devuelto IS NULL')
+            .where('e.libro = :libroId', { libroId }).andWhere('p.id IS NULL').getCount();
+      - titulo: 'Respetar la cola al prestar'
+        archivo: src/biblioteca.js
+        texto: 'Con el libro bloqueado, mira cuántas personas tienes delante. Si son tantas como ejemplares libres, ya están todos comprometidos. Quien se lo lleva sale de la cola.'
+        codigo: |
+          const puesto = cola.findIndex((r) => r.lector.id === lectorId);
+          const delante = puesto === -1 ? cola.length : puesto;
+          if (delante && delante >= await libresDe(m, ejemplar.libro.id)) {
+            throw new NoSePuede('Está reservado para otra persona');
+          }
+          if (puesto !== -1) await m.delete(Reserva, { id: cola[puesto].id });
+      - titulo: 'Ponerse a la cola'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: 'Bloquea el libro y comprueba: no lo tiene ya en casa, no queda uno libre para esta persona y no lo reservó antes. Su puesto es el largo de la cola más uno. La entidad `Reserva` es única por libro y lector.'
+      - titulo: 'Avisar y no renovar'
+        archivo: src/biblioteca.js
+        reto: true
+        texto: 'Al devolver, a quien avisar es `cola[libres - 1]`: con dos libres, la primera persona ya tenía el suyo. Y `renovar` se niega si alguien espera ese libro.'
     repasa: ['29-6', '29-10', '29-12']
     pistas:
       - 'Escribe una función que cuente los ejemplares libres de un libro, y que reciba el `manager`: la usarás dentro y fuera de transacciones.'
       - 'Si hay dos libres y dos en la cola, cada uno tiene el suyo. Un tercero no puede llevarse ninguno.'
       - 'Con uniones, bloquea solo una tabla: `lock: { mode: "pessimistic_write", tables: ["prestamos"] }`.'
     bien: 'Una regla nueva ha tocado cuatro funciones, y las pruebas de antes te dicen que no has roto ninguna.'
+reto:
+  titulo: 'Reservas que caducan'
+  cuenta: 'Avisas a Eva de que su libro ha vuelto, y Eva no viene. El ejemplar lleva dos semanas apartado en el mostrador, e Iván sigue esperando.'
+  pide:
+    - 'Desde que se avisa a una persona, su reserva vale tres días. Mientras espera a que vuelva un ejemplar, no caduca.'
+    - '`caducar(datos, ahora)`, en `src/biblioteca.js`, borra las reservas pasadas de plazo y devuelve los correos de las personas a las que ahora les toca, en el orden en que reservaron.'
+    - 'A esas personas les empiezan a contar sus tres días en ese momento. Nadie recibe dos veces el mismo aviso.'
+    - 'Si nadie más espera, el ejemplar vuelve a ser para quien llegue.'
+    - 'La base ya tiene reservas: hace falta una migración nueva. La ruta es `POST /reservas/caducar`.'
 ideas:
-  - 'Las reservas caducan: si no vienes en tres días, pasa a la siguiente persona.'
+  - 'Multas: unos céntimos por cada día tarde, con un tope, y sin préstamos hasta pagarlas.'
   - 'Avisa por correo dos días antes de que acabe el plazo.'
   - 'Una pantalla para el mostrador con un lector de códigos: es un teclado que escribe muy rápido.'

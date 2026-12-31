@@ -4,7 +4,10 @@ import { Server } from 'socket.io';
 const vale = (t, max) => typeof t === 'string' && t.trim().length > 0 && t.length <= max;
 
 export function ponerSalas(servidor, { historial }) {
-  const io = new Server(servidor, { serveClient: true, maxHttpBufferSize: 10_000, destroyUpgrade: false });    // las otras conexiones, para ws
+  const io = new Server(servidor, {
+    serveClient: true, maxHttpBufferSize: 10_000,
+    destroyUpgrade: false,                    // las otras conexiones, para ws
+  });
 
   io.use((socket, sigue) => {
     const { nombre } = socket.handshake.auth;
@@ -13,7 +16,10 @@ export function ponerSalas(servidor, { historial }) {
     sigue();
   });
 
-  const gente = async (sala) => [...new Set((await io.in(sala).fetchSockets()).map((s) => s.data.nombre))].sort();
+  const gente = async (sala) => {
+    const dentro = await io.in(sala).fetchSockets();
+    return [...new Set(dentro.map((s) => s.data.nombre))].sort();
+  };
   const avisaGente = async (sala) => io.to(sala).emit('gente', await gente(sala));
 
   io.on('connection', (socket) => {
@@ -27,7 +33,9 @@ export function ponerSalas(servidor, { historial }) {
       if (antes && antes !== sala) { await socket.leave(antes); avisaGente(antes); }
       socket.data.sala = sala;
       await socket.join(sala);
-      listo({ gente: await gente(sala), mensajes: Number.isInteger(desde) ? historial.despuesDe(sala, desde) : historial.ultimos(sala) });
+      const vuelve = Number.isInteger(desde);
+      const mensajes = vuelve ? historial.despuesDe(sala, desde) : historial.ultimos(sala);
+      listo({ gente: await gente(sala), mensajes });
       avisaGente(sala);
     });
 
@@ -36,7 +44,8 @@ export function ponerSalas(servidor, { historial }) {
       if (!enSala()) return listo({ error: 'Entra primero en una sala' });
       if (!vale(texto, 1000)) return listo({ error: 'Escribe entre 1 y 1000 letras' });
       if (!vale(clave, 64)) return listo({ error: 'Falta la clave' });
-      const { mensaje, nuevo } = historial.guarda({ sala: enSala(), de: nombre, texto: texto.trim(), clave });
+      const datos = { sala: enSala(), de: nombre, texto: texto.trim(), clave };
+      const { mensaje, nuevo } = historial.guarda(datos);
       if (nuevo) io.to(enSala()).emit('mensaje', mensaje);
       listo({ ok: true, id: mensaje.id });
     });
@@ -48,7 +57,9 @@ export function ponerSalas(servidor, { historial }) {
     });
 
     // A los demás, no a mí. Si alguno se pierde, no pasa nada
-    socket.on('escribe', () => { if (enSala()) socket.to(enSala()).volatile.emit('escribe', nombre); });
+    socket.on('escribe', () => {
+      if (enSala()) socket.to(enSala()).volatile.emit('escribe', nombre);
+    });
 
     socket.on('disconnect', () => { if (enSala()) avisaGente(enSala()); });
   });

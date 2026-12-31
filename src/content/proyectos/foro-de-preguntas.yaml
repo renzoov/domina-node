@@ -12,6 +12,46 @@ pasos:
       - '`pregunta(id: ID!)`: una, o `null` si no existe. `preguntas(primeras: Int = 10)`: un objeto con `nodos`, primero la más nueva.'
       - 'Se piden entre 1 y 50. Si no, un error con el código `DATOS_INCORRECTOS`.'
       - 'Un error inesperado responde «Algo falló» con el código `INTERNO`. El detalle, a tu consola.'
+    servidor:
+      - titulo: 'Lo que se puede pedir'
+        archivo: src/esquema.js
+        texto: 'Sustituye a `hola`. El `!` significa «nunca es null». `[Pregunta!]!` es una lista que siempre existe y sin huecos. `pregunta` no lleva `!` al final: puede no existir.'
+        codigo: |
+          type Pregunta {
+            id: ID!
+            titulo: String!
+            texto: String!
+            votos: Int!
+          }
+          type Preguntas {
+            nodos: [Pregunta!]!
+          }
+          type Query {
+            pregunta(id: ID!): Pregunta
+            preguntas(primeras: Int = 10): Preguntas!
+          }
+      - titulo: 'Cómo se consigue'
+        archivo: src/resolutores.js
+        texto: 'Un resolutor recibe el padre, los argumentos y el contexto. Los campos sencillos, como `titulo`, no necesitan ninguno: GraphQL los lee del objeto. Un `id` llega siempre como texto, y se comprueba antes de preguntar.'
+        codigo: |
+          const aId = (t) => (/^\d{1,9}$/.test(t) ? Number(t) : 0);
+          const verPregunta = async (db, id) => {
+            const { rows } = await db.query('SELECT * FROM preguntas WHERE id = $1', [aId(id)]);
+            return rows[0] ?? null;
+          };
+      - titulo: 'La lista'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Escribe `Query.preguntas`. Fuera de 1 a 50, `throw falla("DATOS_INCORRECTOS", …)`. Devuelve `{ nodos }`, con la más nueva primero. La función `falla`, en `src/errores.js`, crea un `GraphQLError` con su código.'
+      - titulo: 'No contar de más'
+        archivo: src/app.js
+        texto: 'Va en las opciones de `ApolloServer`. Todo error pasa por aquí antes de salir. El que no esperabas se escribe en tu consola, y fuera solo se dice «Algo falló».'
+        codigo: |
+          formatError(error, original) {
+            if (error.extensions?.code !== 'INTERNAL_SERVER_ERROR') return error;
+            console.error(original?.originalError ?? original);
+            return { message: 'Algo falló', extensions: { code: 'INTERNO' } };
+          },
     repasa: ['20-2', '20-4', '20-6']
     pistas:
       - 'Un resolutor recibe `(padre, argumentos, contexto)`. La base está en el contexto: `(_, { id }, { db }) => …`.'
@@ -26,6 +66,33 @@ pasos:
       - 'Añade `autor`, `etiquetas` (textos, en orden) y `respuestas` a `Pregunta`, y `autor` a `Respuesta`.'
       - 'Los cargadores, en `src/cargadores.js`. Se crean nuevos en **cada petición**.'
       - 'Cuarenta preguntas con todo dentro: seis consultas como mucho.'
+    servidor:
+      - titulo: 'Juntar cien preguntas en una'
+        archivo: src/cargadores.js
+        texto: 'DataLoader guarda los `id` que le piden y llama a esta función una vez, con todos. La base no los devuelve en orden, ni siquiera todos: por eso se busca cada uno en un `Map`.'
+        codigo: |
+          const uno = (sql) => new DataLoader(async (ids) => {
+            const { rows } = await db.query(sql, [ids]);
+            const porId = new Map(rows.map((f) => [f.id, f]));
+            return ids.map((id) => porId.get(id) ?? null);
+          });
+      - titulo: 'Las que traen varias filas'
+        archivo: src/cargadores.js
+        reto: true
+        texto: 'Escribe `varios`, para las respuestas y las etiquetas. Es igual, pero agrupa las filas con `Map.groupBy` por `pregunta_id`, y quien no tenga ninguna recibe `[]`. Después devuelve los tres cargadores: `persona`, `respuestasDe` y `etiquetasDe`.'
+      - titulo: 'Usarlos'
+        archivo: src/resolutores.js
+        texto: 'El primer dato es el padre: la pregunta ya leída. Cada resolutor pide lo suyo sin saber que los demás piden lo mismo.'
+        codigo: |
+          Pregunta: {
+            autor: (p, _, { cargadores }) => cargadores.persona.load(p.persona_id),
+            etiquetas: (p, _, { cargadores }) => cargadores.etiquetasDe.load(p.id),
+            respuestas: (p, _, { cargadores }) => cargadores.respuestasDe.load(p.id),
+          },
+      - titulo: 'Conectarlos'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Añade los campos al esquema, el autor de `Respuesta` a los resolutores y `cargadores` al contexto. Créalos ahí dentro, en cada petición: si los compartes, una persona vería datos guardados para otra.'
     repasa: ['20-8', '20-9', '24-5']
     pistas:
       - 'La función de DataLoader recibe una lista de `id` y devuelve otra **del mismo tamaño y en el mismo orden**. Los que faltan, `null`.'
@@ -41,6 +108,43 @@ pasos:
       - 'El título, de 1 a 150 letras; los textos, de 1 a 5000; hasta 5 etiquetas de 30, en minúsculas y sin repetir.'
       - 'Los códigos: `SIN_SESION`, `DATOS_INCORRECTOS` y `NO_EXISTE`.'
       - 'La pregunta y sus etiquetas se guardan juntas o no se guardan.'
+    servidor:
+      - titulo: 'Todo o nada'
+        archivo: src/resolutores.js
+        texto: 'La función recibe el trabajo y lo rodea con `BEGIN` y `COMMIT`. Es la misma idea que en la API de reservas, pero ahora se puede repetir sin copiarla.'
+        codigo: |
+          async function transaccion(db, hacer) {
+            const c = await db.connect();
+            try {
+              await c.query('BEGIN');
+              const sale = await hacer(c);
+              await c.query('COMMIT');
+              return sale;
+            } catch (error) {
+              await c.query('ROLLBACK');
+              throw error;
+            } finally {
+              c.release();
+            }
+          }
+      - titulo: 'Guardar la pregunta'
+        archivo: src/resolutores.js
+        texto: 'El final de `preguntar`. `unnest` convierte una lista en filas: cinco etiquetas, una sola orden.'
+        codigo: |
+          return transaccion(db, async (x) => {
+            const { rows: [p] } = await x.query(`INSERT INTO preguntas (persona_id, titulo, texto)
+              VALUES ($1, $2, $3) RETURNING *`, [persona.id, t, c]);
+            await x.query('INSERT INTO etiquetas SELECT $1, unnest($2::text[])', [p.id, nombres]);
+            return p;
+          });
+      - titulo: 'Comprobar antes'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Haz `exige(persona)` y `texto(t, max, que)`, que limpia los espacios y mira el largo. Úsalas al empezar `preguntar` y `responder`. Las etiquetas, en minúsculas, sin repetir y cinco como mucho.'
+      - titulo: 'Las mutaciones'
+        archivo: src/esquema.js
+        reto: true
+        texto: 'Declara `type Mutation` con las dos, y pon a la persona en el contexto con `quienEs(db, req.get("Authorization"))`.'
     repasa: ['20-7', '20-10', '23-7']
     pistas:
       - 'La persona va al contexto: `context: async ({ req }) => ({ persona: await quienEs(db, req.get("Authorization")), … })`.'
@@ -56,6 +160,30 @@ pasos:
       - 'Añade `miVoto` a `Pregunta`: el tuyo, o 0. También con un cargador.'
       - '`aceptar(respuesta)`: solo quien hizo la pregunta. Se ve en `Pregunta.aceptada`.'
       - 'No se puede votar lo propio: `NO_PUEDES`.'
+    servidor:
+      - titulo: 'Un voto dentro de su candado'
+        archivo: src/resolutores.js
+        texto: '`FOR UPDATE` hace esperar a los demás votos de esa pregunta. Se borra el voto de antes, se pone el nuevo y la suma se mueve solo la diferencia: de -1 a 1 son dos puntos.'
+        codigo: |
+          // Dentro de transaccion, con p ya bloqueada por SELECT … FOR UPDATE
+          const { rows: [viejo] } = await x.query(`DELETE FROM votos
+            WHERE persona_id = $1 AND pregunta_id = $2 RETURNING valor`, [persona.id, p.id]);
+          if (valor) await x.query('INSERT INTO votos VALUES ($1, $2, $3)', [persona.id, p.id, valor]);
+          const { rows: [queda] } = await x.query(`UPDATE preguntas SET votos = votos + $2
+            WHERE id = $1 RETURNING *`, [p.id, valor - (viejo?.valor ?? 0)]);
+          return queda;
+      - titulo: 'Las comprobaciones del voto'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Antes de eso: exige sesión, acepta solo -1, 0 y 1, y lee la pregunta con `SELECT * … FOR UPDATE`. Si no existe, `NO_EXISTE`. Si es de quien vota, `NO_PUEDES`.'
+      - titulo: 'Tu voto, también junto'
+        archivo: src/cargadores.js
+        reto: true
+        texto: 'Añade el cargador `miVoto`. Sin persona, todos son 0. Con ella, una sola consulta con los `id` y su número. Recuerda pasar la persona a `crearCargadores`.'
+      - titulo: 'Aceptar una respuesta'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Lee la respuesta junto con el autor de la pregunta, en un `JOIN`. Solo esa persona puede aceptar. Después, un `UPDATE … RETURNING *`, y el campo `aceptada` en `Pregunta`.'
     repasa: ['23-8', '20-10', '23-7']
     pistas:
       - '`SELECT … FOR UPDATE` sobre la pregunta: los votos de esa pregunta entran de uno en uno.'
@@ -70,6 +198,28 @@ pasos:
     haz:
       - '`preguntas` recibe también `despues`, `etiqueta` y `orden` (`RECIENTES` o `VOTADAS`), y devuelve `siguiente`: el cursor, o `null` si no hay más.'
       - 'Un cursor que no es tuyo: `DATOS_INCORRECTOS`.'
+    servidor:
+      - titulo: 'Un marcapáginas'
+        archivo: src/resolutores.js
+        texto: 'Guarda los dos datos por los que se ordena. En `base64url` parece un código sin sentido: es a propósito, para que nadie lo construya a mano. Aun así, al leerlo se comprueba.'
+        codigo: |
+          const aCursor = (f) => Buffer.from(JSON.stringify([f.votos, f.id])).toString('base64url');
+          function deCursor(t) {
+            try {
+              const x = JSON.parse(Buffer.from(t, 'base64url').toString());
+              if (Array.isArray(x) && x.length === 2 && x.every(Number.isInteger)) return x;
+            } catch { /* no es nuestro */ }
+            throw falla('DATOS_INCORRECTOS', 'Ese cursor no vale');
+          }
+      - titulo: 'Seguir después de esa'
+        archivo: src/resolutores.js
+        texto: 'PostgreSQL compara parejas como si fueran palabras: primero los votos y, si empatan, el `id`. Sin el `id`, los empates se repetirían o se perderían.'
+        codigo: |
+          const sigue = VOTADAS ? '(p.votos, p.id) < ($4, $3)' : 'p.id < $3 AND $4::int IS NOT NULL';
+      - titulo: 'Una de más'
+        archivo: src/resolutores.js
+        reto: true
+        texto: 'Pide `primeras + 1` filas. Enseña solo `primeras`, y si llegó la que sobra, `siguiente` es el cursor de la última que enseñas. Si no, `null`. Añade también el filtro por `etiqueta`, con `EXISTS`.'
     repasa: ['20-8', '23-12', '23-11']
     pistas:
       - 'Pide una de más. Si llega, hay otra página, y esa no la enseñes.'
@@ -84,12 +234,70 @@ pasos:
       - '`maxHondura(n)` y `maxCoste(n)`, en `src/frenos.js`: dos reglas de validación. Más de 6 niveles, `MUY_HONDA`. Más de 1500 puntos, `MUY_CARA`.'
       - 'Cada campo cuesta 1, y lo que va dentro de una lista se multiplica por cuántos pides. Sin saberlo, cuenta 5 en las listas sin límite.'
       - 'Si el número viene en una variable, cuenta el máximo. Los fragmentos también cuentan. Lo que empieza por `__` no: es el editor leyendo el esquema.'
+    servidor:
+      - titulo: 'Contar niveles'
+        archivo: src/frenos.js
+        texto: 'GraphQL recorre la consulta antes de ejecutarla y avisa al entrar y al salir de cada campo. `=== maximo + 1` avisa una sola vez, no en cada nivel de más.'
+        codigo: |
+          export const maxHondura = (maximo) => (contexto) => {
+            let hondura = 0;
+            return {
+              Field: {
+                enter(campo) {
+                  if (campo.name.value.startsWith('__')) return false;       // lo que pide el editor para conocer el esquema
+                  if (++hondura === maximo + 1) contexto.reportError(falla('MUY_HONDA', `Como mucho ${maximo} niveles`));
+                },
+                leave() { hondura--; },
+              },
+              // Un fragmento esconde niveles. Se cuentan los suyos al revisarlo, y aquí se limita dónde se puede usar
+              FragmentDefinition: {
+                enter(f) {
+                  if (f.typeCondition.name.value.startsWith('__')) return false;
+                  hondura = Math.floor(maximo / 2);
+                },
+                leave() { hondura = 0; },
+              },
+            };
+          };
+      - titulo: 'Contar lo que cuesta'
+        archivo: src/frenos.js
+        texto: 'Dentro de `enter`, en `maxCoste`. `factor` es cuántas veces se repetirá lo que hay dentro. Si el número viene en una variable, no se conoce todavía: se cuenta el máximo.'
+        codigo: |
+          coste += factor;
+          pila.push(factor);
+          const definido = contexto.getFieldDef()?.args.find((a) => a.name === 'primeras');
+          if (!definido) {
+            // «nodos» ya lo contó quien pidió la página
+            const lista = String(contexto.getType()).startsWith('[') && campo.selectionSet;
+            if (lista && campo.name.value !== 'nodos') factor *= 5;
+            return;
+          }
+          const pide = campo.arguments?.find((a) => a.name.value === 'primeras')?.value;
+          if (!pide) factor *= 10;
+          else factor *= pide.kind === 'IntValue' ? Math.max(1, Number(pide.value)) : 50;
+      - titulo: 'Cerrar la cuenta'
+        archivo: src/frenos.js
+        reto: true
+        texto: 'Al salir de un campo, recupera el factor de la pila. Un fragmento usado suma `factor * 20`. Al terminar el documento (`Document: { leave() … }`), si `coste` pasa del máximo, avisa con `MUY_CARA`.'
+      - titulo: 'Ponerlas'
+        archivo: src/app.js
+        reto: true
+        texto: 'Añade `validationRules: [maxHondura(6), maxCoste(1500)]`. En `formatError`, si `original?.cause?.extensions?.code` existe, ese es tu código: úsalo.'
     repasa: ['20-12', '36-8']
     pistas:
       - 'Una regla recibe un contexto y devuelve un visitante: `{ Field: { enter(campo) {…}, leave() {…} } }`.'
       - 'Guarda el multiplicador en una pila: al entrar en un campo lo apilas, y al salir lo recuperas.'
       - 'Van en `validationRules`, y avisan con `contexto.reportError(error)`. Apollo les pone su propio código: en `formatError`, el tuyo está en `original.cause.extensions.code`.'
     bien: 'La consulta cara se rechaza sin tocar la base. Y la página normal ni lo nota.'
+reto:
+  titulo: 'Corregir una pregunta'
+  cuenta: 'Te das cuenta de la errata justo después de publicar. Deja que cada persona cambie sus preguntas, y que se note que han cambiado.'
+  pide:
+    - 'Una mutación nueva: `editar(pregunta: ID!, titulo: String, texto: String): Pregunta!`. Lo que no se envía se queda como está.'
+    - 'Solo puede quien la escribió. Los códigos son los de siempre: `SIN_SESION`, `NO_EXISTE`, `NO_PUEDES` y `DATOS_INCORRECTOS`.'
+    - 'El título y el texto tienen los mismos límites que al preguntar. No enviar ninguno de los dos también es `DATOS_INCORRECTOS`.'
+    - '`Pregunta` tiene un campo nuevo, `editada: String`: la fecha del último cambio, en formato ISO, o `null` si nunca ha cambiado. Votar o responder no la cambia.'
+    - 'Una base que ya tenía preguntas sigue sirviendo: no se borra nada para estrenar el campo.'
 ideas:
   - 'Una suscripción: la página de una pregunta se entera al momento de una respuesta nueva (20.11).'
   - 'Un buscador por texto, con el índice de PostgreSQL (23.13).'

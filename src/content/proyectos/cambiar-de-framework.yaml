@@ -12,6 +12,43 @@ pasos:
       - '`crearServicio()`, en `src/servicio.js`, con `listar(consulta)`, `ver(id)`, `crear(datos)`, `cambiar(id, datos)` y `borrar(id)`. Ahí también se validan los datos.'
       - 'Cuando algo va mal, lanza un error con `estado`, `codigo` y su mensaje.'
       - '`crearExpress({ servicio })` solo traduce: saca los datos de la petición, llama al servicio y responde.'
+    servidor:
+      - titulo: 'Las reglas, en esquemas'
+        archivo: src/servicio.js
+        texto: 'Lo que antes eran condiciones largas dentro de cada ruta. `strictObject` rechaza los campos que sobran; `partial()` hace que ninguno sea obligatorio, y `refine` exige que venga al menos uno.'
+        codigo: |
+          const titulo = z.string().trim().min(1).max(100);
+          const Nueva = z.strictObject({ titulo, hecha: z.boolean().default(false) });
+          const Cambios = z.strictObject({ titulo, hecha: z.boolean() }).partial()
+            .refine((c) => Object.keys(c).length > 0, 'Di qué cambia');
+      - titulo: 'Un solo sitio para validar'
+        archivo: src/servicio.js
+        texto: 'Todas las funciones pasan por aquí. Lo que devuelve ya está limpio y con sus valores por defecto.'
+        codigo: |
+          const lee = (esquema, datos) => {
+            const r = esquema.safeParse(datos);
+            if (!r.success) throw new ErrorApi(400, 'datos_incorrectos', z.prettifyError(r.error));
+            return r.data;
+          };
+      - titulo: 'Las cinco funciones'
+        archivo: src/servicio.js
+        reto: true
+        texto: 'Escribe `crearServicio()`, con el `Map` de tareas dentro, y sus cinco funciones. Saca de `express.js` lo que hace cada ruta, sin `req` ni `res`: reciben datos y devuelven datos. Lo que no existe lanza un `ErrorApi` 404.'
+      - titulo: 'De error a respuesta'
+        archivo: src/servicio.js
+        texto: 'Los tres frameworks la usarán. No responde: devuelve el estado y el cuerpo, y que cada uno los envíe a su manera.'
+        codigo: |
+          export function aRespuesta(error) {
+            if (error instanceof ErrorApi) {
+              return [error.estado, { error: { codigo: error.codigo, mensaje: error.message } }];
+            }
+            console.error(error);
+            return [500, { error: { codigo: 'interno', mensaje: 'Algo falló' } }];
+          }
+      - titulo: 'Express, adelgazado'
+        archivo: src/express.js
+        reto: true
+        texto: 'Cada ruta queda en una o dos líneas: saca los datos, llama al servicio y responde. El manejador de errores traduce los de `express.json` a los tuyos y usa `aRespuesta`.'
     repasa: ['16-4', '14-3', '33-1']
     pistas:
       - 'Empieza por una clase `ErrorApi` con `estado` y `codigo`. El manejador de errores de Express la convierte en respuesta.'
@@ -26,6 +63,24 @@ pasos:
       - '`crearFastify({ servicio, viejo })`, en `src/fastify.js`, atiende `GET /tareas` y `GET /tareas/:id`.'
       - 'Lo que no conoce se lo da a `viejo(req, res)`, la app de Express, con el cuerpo sin leer.'
       - 'Los dos comparten el mismo `servicio`. Enciéndelo así en `src/servidor.js`.'
+    servidor:
+      - titulo: 'Lo que no conozco, al viejo'
+        archivo: src/fastify.js
+        texto: '`onRequest` es el primer aviso de Fastify, cuando nadie ha leído el cuerpo. `hijack` le dice que no responda él, y `raw` son la petición y la respuesta de Node, que Express entiende.'
+        codigo: |
+          app.addHook('onRequest', async (req, reply) => {
+            if (!req.is404) return;
+            reply.hijack();
+            viejo(req.raw, reply.raw);
+          });
+      - titulo: 'Las dos rutas de leer'
+        archivo: src/fastify.js
+        reto: true
+        texto: 'En Fastify no se llama a `res.json`: lo que **devuelve** la función es la respuesta. Escribe `GET /tareas` y `GET /tareas/:id`, y un `setErrorHandler` que use `aRespuesta` con `reply.code(estado).send(cuerpo)`.'
+      - titulo: 'Los dos encendidos'
+        archivo: src/servidor.js
+        reto: true
+        texto: 'Crea **un** servicio y dáselo a los dos. Fastify escucha, y Express va dentro, como `viejo`.'
     repasa: ['19-2', '19-3', '38-7']
     pistas:
       - 'Fastify lee el cuerpo antes de llegar a su manejador de 404, y Express se quedaría esperando. El *hook* `onRequest` va antes de esa lectura.'
@@ -39,6 +94,36 @@ pasos:
     haz:
       - 'Pasa `POST`, `PATCH` y `DELETE` a Fastify.'
       - 'Sin la clave, 401. JSON roto, 400. Otro tipo de cuerpo, o ninguno, 415. Más de 100 KB, 413. Siempre con `{ error: { codigo, mensaje } }`.'
+    servidor:
+      - titulo: 'Traducir sus errores'
+        archivo: src/fastify.js
+        texto: 'A la izquierda, los nombres de Fastify. A la derecha, los de tu contrato. Son funciones para que cada error se cree cuando pasa.'
+        codigo: |
+          const SUYOS = {
+            FST_ERR_CTP_BODY_TOO_LARGE: () => new ErrorApi(413, 'muy_grande', 'El cuerpo pasa de 100 KB'),
+            FST_ERR_CTP_INVALID_MEDIA_TYPE: () => new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json'),
+            FST_ERR_CTP_INVALID_JSON_BODY: () => new ErrorApi(400, 'json_incorrecto', 'El JSON está mal escrito'),
+            FST_ERR_CTP_EMPTY_JSON_BODY: () => new ErrorApi(400, 'datos_incorrectos', 'Falta el cuerpo'),
+          };
+      - titulo: 'Usar la tabla'
+        archivo: src/fastify.js
+        texto: 'Dentro de `setErrorHandler`. Si el código está en la tabla, se cambia por el tuyo; si no, sigue el que llegó.'
+        codigo: |
+          const [estado, cuerpo] = aRespuesta(SUYOS[error.code]?.() ?? error);
+      - titulo: 'Quitarle las costumbres'
+        archivo: src/fastify.js
+        texto: 'Sin la primera línea aceptaría texto corriente. El hook cubre el caso que nadie mira: un `POST` sin cuerpo no trae tipo, y Fastify lo deja pasar.'
+        codigo: |
+          app.removeContentTypeParser('text/plain');            // sin esto, aceptaría texto
+          app.addHook('preValidation', async (req) => {          // un POST sin cuerpo no trae tipo, y nadie se queja
+            if (['POST', 'PATCH'].includes(req.method) && !req.headers['content-type']) {
+              throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+            }
+          });
+      - titulo: 'Las rutas que escriben'
+        archivo: src/fastify.js
+        reto: true
+        texto: 'Pasa `POST`, `PATCH` y `DELETE`. El límite de 100 KB va en las opciones de `Fastify()`, y la clave se comprueba en un `onRequest`, con `exigeClave`.'
     repasa: ['19-4', '14-1', '12-6']
     pistas:
       - '`setErrorHandler` recibe todos los errores. Los de Fastify traen un `code`, como `FST_ERR_CTP_INVALID_JSON_BODY`. Haz una tabla.'
@@ -51,6 +136,11 @@ pasos:
     haz:
       - '`crearFastify({ servicio })` funciona sola, sin `viejo`. Las direcciones que no existen también responden con la forma de siempre.'
       - '`src/servidor.js` ya no nombra a Express.'
+    servidor:
+      - titulo: 'Quitar lo viejo'
+        archivo: src/fastify.js
+        reto: true
+        texto: 'Borra el hook que reenviaba y el parámetro `viejo`. En su lugar, un `setNotFoundHandler` que lance tu 404. En `servidor.js`, borra todo lo que nombre a Express. Las comprobaciones del contrato dirán si se te escapó algo.'
     repasa: ['19-4', '33-5']
     pistas:
       - 'Quita el hook que reenviaba y pon un `setNotFoundHandler` que lance tu error de 404.'
@@ -63,12 +153,55 @@ pasos:
     haz:
       - '`crearHono({ servicio })`, en `src/hono.js`, con todas las rutas.'
       - 'Cumple el mismo contrato, incluidos el 413 y el 415.'
+    servidor:
+      - titulo: 'Lo que pasa antes'
+        archivo: src/hono.js
+        texto: 'Casi lo mismo que en tu enrutador del primer proyecto: una capa que espera a la siguiente. En lugar de `req` y `res`, un solo contexto `c`.'
+        codigo: |
+          app.use(async (c, sigue) => {
+            exigeClave(c.req.method, c.req.header('X-Clave'));
+            const esJson = /^application\/json\b/i.test(c.req.header('Content-Type') ?? '');
+            if (['POST', 'PATCH'].includes(c.req.method) && !esJson) {
+              throw new ErrorApi(415, 'tipo', 'El cuerpo debe ser application/json');
+            }
+            await sigue();
+          });
+      - titulo: 'El cuerpo y su límite'
+        archivo: src/hono.js
+        texto: 'Cada error de Hono se cambia por el tuyo en el momento en que aparece.'
+        codigo: |
+          const lee = (c) => c.req.json().catch(() => {
+            throw new ErrorApi(400, 'json_incorrecto', 'El JSON está mal escrito');
+          });
+
+          const muyGrande = () => { throw new ErrorApi(413, 'muy_grande', 'El cuerpo pasa de 100 KB'); };
+          app.use(bodyLimit({ maxSize: 100 * 1024, onError: muyGrande }));
+      - titulo: 'Crear una tarea'
+        archivo: src/hono.js
+        texto: 'El modelo para las demás: lee, llama al servicio y **devuelve** la respuesta, con su estado y sus cabeceras.'
+        codigo: |
+          app.post('/tareas', async (c) => {
+            const t = servicio.crear(await lee(c));
+            return c.json(t, 201, { Location: `/tareas/${t.id}` });
+          });
+      - titulo: 'Lo que falta'
+        archivo: src/hono.js
+        reto: true
+        texto: 'Las otras cuatro rutas, `notFound` y `onError`. Si alguna necesita más de tres líneas, es que algo del servicio se quedó fuera. En `servidor.js`, elige con la variable `CON`.'
     repasa: ['19-5', '19-7', '19-8']
     pistas:
       - '`c.req.json()` lanza si el JSON está roto. Atrápalo y lanza tu error.'
       - 'El límite está en `hono/body-limit`: `bodyLimit({ maxSize, onError })`.'
       - '`app.onError((error, c) => …)` y `app.notFound((c) => …)`. Un 204 es `c.body(null, 204)`.'
     bien: 'Tres frameworks y un solo servicio. Elige por lo que ofrecen, no por miedo a cambiar.'
+reto:
+  titulo: 'Una ruta nueva, en los tres a la vez'
+  cuenta: 'La prueba de que separaste bien las cosas llega cuando la API crece. Quieres vaciar de una vez las tareas hechas, y que Express, Fastify y Hono respondan exactamente lo mismo.'
+  pide:
+    - '`DELETE /tareas?hecha=true` borra todas las tareas hechas y responde 200 con `{ "borradas": 3 }`. Si no hay ninguna, `{ "borradas": 0 }`.'
+    - 'Sin `?hecha=true` no borra nada: 400 con el código `datos_incorrectos`. Que nadie vacíe la lista por un despiste.'
+    - 'Hace falta la clave, como para cualquier cambio.'
+    - 'Los números de las tareas borradas no se vuelven a usar.'
 ideas:
   - 'Mide los tres con `autocannon` (37.1). ¿La diferencia se nota cuando cada petición consulta una base de datos?'
   - 'Pasa también las pruebas del contrato a `node:test`, y ejecútalas contra tu servidor de verdad con una variable `URL`.'

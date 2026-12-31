@@ -8,9 +8,12 @@ export async function migrar(db, carpeta = CARPETA) {
   const c = await db.connect();
   try {
     await c.query('SELECT pg_advisory_lock(7201)');          // si arrancan dos copias, una espera
-    await c.query('CREATE TABLE IF NOT EXISTS migraciones (nombre text PRIMARY KEY, cuando timestamptz DEFAULT now())');
-    const hechas = new Set((await c.query('SELECT nombre FROM migraciones')).rows.map((f) => f.nombre));
-    for (const nombre of (await readdir(carpeta)).filter((f) => f.endsWith('.sql')).sort()) {
+    await c.query(`CREATE TABLE IF NOT EXISTS migraciones
+      (nombre text PRIMARY KEY, cuando timestamptz DEFAULT now())`);
+    const { rows } = await c.query('SELECT nombre FROM migraciones');
+    const hechas = new Set(rows.map((f) => f.nombre));
+    const archivos = (await readdir(carpeta)).filter((f) => f.endsWith('.sql')).sort();
+    for (const nombre of archivos) {
       if (hechas.has(nombre)) continue;
       try {
         await c.query('BEGIN');

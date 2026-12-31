@@ -5,9 +5,13 @@ import { resumir } from './resumen.js';
 const DINERO = '#,##0.00 "€"';
 const cabeza = (...textos) => textos.map((value) => ({ value, style: { font: { bold: true } } }));
 // Excel no sabe de zonas: se le da la hora de Madrid como si fuera UTC, que es lo que enseña
-const enMadrid = (fecha) => new Date(`${new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium' }).format(fecha).replace(' ', 'T')}Z`);
+const reloj = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium',
+});
+const enMadrid = (fecha) => new Date(`${reloj.format(fecha).replace(' ', 'T')}Z`);
 // SUBTOTAL(109) suma solo lo que deja ver el filtro. Sin filas, la fórmula se apuntaría a sí misma
-const total = (columna, filas) => (filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})` } : 0);
+const total = (columna, filas) => (
+  filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})` } : 0);
 
 /** El mismo reporte, para seguir trabajando. Devuelve un Buffer. */
 export async function crearExcel({ mes, productos, ventas, generado = new Date() }) {

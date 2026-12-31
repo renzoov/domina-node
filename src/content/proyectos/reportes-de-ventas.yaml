@@ -12,6 +12,37 @@ pasos:
       - '`porMes(db, mes, cuantos)`: `[{ mes, centimos, ventas, cambio }]`, los meses que acaban en ese, 12 si no se dice. `cambio` es la diferencia con el anterior, y `null` en el primero.'
       - '`porProducto(db, mes)`: `[{ producto, unidades, centimos, antes }]`; `antes` son los céntimos del mes anterior. Entra lo vendido en cualquiera de los dos. Primero, lo que más vende.'
       - '`detalle(db, mes)`: `[{ id, creado, producto, cantidad, centimos }]`, por fecha.'
+    servidor:
+      - titulo: 'Cuándo empieza un mes'
+        archivo: src/consultas.js
+        texto: 'Un trozo de SQL que se usa en las tres consultas. `AT TIME ZONE` dice «esta medianoche es la de Madrid». `mas` suma meses: con 1, el principio del siguiente.'
+        codigo: |
+          const empieza = (mes, mas = 0) => sql`((${`${mes}-01`}::date + ${mas} * interval '1 month') AT TIME ZONE ${ZONA})`;
+      - titulo: 'Primero los meses, después las ventas'
+        archivo: src/consultas.js
+        texto: '`generate_series` fabrica todos los meses, haya ventas o no. El `LEFT JOIN` les pega su suma, y `coalesce` pone un cero donde no la hay.'
+        codigo: |
+          // Dentro de la consulta de porMes
+          SELECT generate_series(${`${mes}-01`}::date - ${cuantos - 1} * interval '1 month',
+            ${`${mes}-01`}::date, interval '1 month')::date AS mes
+          // …y al final
+          FROM meses m LEFT JOIN sumas s ON s.mes = m.mes
+      - titulo: 'Completar `porMes`'
+        archivo: src/consultas.js
+        reto: true
+        texto: 'Entre los dos trozos va la suma por mes, `sumas`: solo las no devueltas y entre dos `empieza`. Agrupa con `date_trunc("month", creado, zona)`. Fuera, `lag(…) OVER (ORDER BY m.mes)` da el cambio.'
+      - titulo: 'Dos meses en una consulta'
+        archivo: src/consultas.js
+        texto: 'Se leen las ventas de los dos meses una sola vez, y `FILTER` reparte: unas suman en una columna y otras en la otra.'
+        codigo: |
+          const deEste = sql`v.creado >= ${empieza(mes)}`;
+          // Dentro del select
+          sql`coalesce(sum(v.centimos) FILTER (WHERE ${deEste}), 0)::int`.as('centimos'),
+          sql`coalesce(sum(v.centimos) FILTER (WHERE NOT ${deEste}), 0)::int`.as('antes'),
+      - titulo: 'El detalle'
+        archivo: src/consultas.js
+        reto: true
+        texto: 'La más sencilla: las ventas del mes unidas a su producto, sin las devueltas, por fecha y por `id`.'
     repasa: ['39-2', '25-4', '25-5']
     pistas:
       - 'El principio de un mes allí: `(''2026-03-01''::date::timestamp AT TIME ZONE ''Europe/Madrid'')`. El final es el principio del siguiente, con `<`.'
@@ -27,6 +58,20 @@ pasos:
       - '`destacado`: `Tarta es el 60 % de lo vendido.` o `No hubo ventas.`'
       - '`pie`: `marzo de 2026, hora de Madrid. IVA incluido, sin devoluciones.`'
       - '`agrupar(productos, cuantos)`: los que más venden y, si no caben, el último es `Otros (7)`. Sin los que no vendieron. 6 si no se dice.'
+    servidor:
+      - titulo: 'Sin dividir entre cero'
+        archivo: src/resumen.js
+        texto: 'Si antes no hubo ventas, no hay con qué comparar, y la frase no lo intenta. `null` lo dice mejor que un número inventado.'
+        codigo: |
+          const cambio = antes ? (total - antes) / antes : null;
+      - titulo: 'Las tres frases'
+        archivo: src/resumen.js
+        reto: true
+        texto: 'Monta `resumir`. Redondea el porcentaje **antes** de decidir si es «igual»: un 0,3 % se escribiría como «un 0 % más». El que más vende sale de ordenar una copia con `toSorted`.'
+      - titulo: 'Juntar el resto'
+        archivo: src/resumen.js
+        reto: true
+        texto: 'En `agrupar`, si caben todos, devuélvelos. Si no, deja un sitio para «Otros»: los primeros `cuantos - 1`, y una fila con la suma de los demás.'
     repasa: ['39-1', '39-5', '6-2']
     pistas:
       - '`src/formato.js` ya sabe escribir el dinero y los meses.'
@@ -42,6 +87,37 @@ pasos:
       - 'Cada barra es un `<rect>` con `data-valor`, y cada punto de la línea, un `<circle>` con `data-valor`. Así se pueden comprobar.'
       - 'En las barras, el nombre y el valor escritos, y solo la primera destacada.'
       - 'El `<svg>` lleva `width`, `height`, `role="img"` y `aria-label` con el título.'
+    servidor:
+      - titulo: 'Texto que viene de fuera'
+        archivo: src/graficos.js
+        texto: 'Un producto llamado `Pan & queso` rompería el SVG. Todo lo que no escribiste tú pasa por aquí.'
+        codigo: |
+          const SIGNOS = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+          const escapa = (t) => String(t).replace(/[&<>"]/g, (s) => SIGNOS[s]);
+      - titulo: 'Una barra'
+        archivo: src/graficos.js
+        texto: 'La más larga ocupa todo el espacio, y las demás, su parte. Tres piezas por fila: el nombre, la barra y el valor.'
+        codigo: |
+          const y = arriba + i * fila;
+          const largo = Math.round((d.valor / maximo) * (ancho - izquierda - derecha) * 10) / 10;
+          return `<text x="${izquierda - 8}" y="${y + 14}" text-anchor="end">${escapa(corta(d.nombre, 20))}</text>
+          <rect data-valor="${d.valor}" x="${izquierda}" y="${y}" width="${largo}" height="20" fill="${i ? GRIS : AZUL}"/>
+          <text x="${izquierda + largo + 6}" y="${y + 14}">${euros(d.valor)}</text>`;
+      - titulo: 'De un valor a un punto'
+        archivo: src/graficos.js
+        texto: 'La `x` reparte los meses a lo ancho. La `y` va restando, porque en un SVG lo alto es lo pequeño.'
+        codigo: |
+          const puntos = datos.map((d, i) => {
+            const parte = datos.length > 1 ? i / (datos.length - 1) : 0.5;
+            return {
+              ...d, x: uno(izquierda + parte * (derecha - izquierda)),
+              y: uno(abajo - (d.valor / maximo) * (abajo - arriba)),
+            };
+          });
+      - titulo: 'Montar los dos'
+        archivo: src/graficos.js
+        reto: true
+        texto: 'Una función `lienzo` que ponga el `<svg>` con su título y su `aria-label`, y dentro lo que le den. En la línea, une los puntos con un `<polyline>` y escribe solo el valor más alto y el último.'
     repasa: ['39-6', '39-7']
     pistas:
       - '`largo = valor / maximo * espacio`. Deja sitio a la derecha para escribir el valor.'
@@ -56,6 +132,29 @@ pasos:
       - 'El título del resumen, también como título del documento; la línea de los meses, con `03/26` debajo de cada punto; las barras con `agrupar`; y la tabla.'
       - 'La tabla: `Producto`, `Unidades`, `Importe` y `Cambio` (`+17 %`, `−25 %` o `nuevo`), con una fila `Total`. El encabezado se repite en cada hoja. Sin los productos que no se vendieron.'
       - 'En cada página, el pie del resumen, `Generado el 2026-01-02 09:30 UTC` y `Página 1 de 3`.'
+    servidor:
+      - titulo: 'Cerrar las puertas'
+        archivo: src/pdf.js
+        texto: 'pdfmake puede descargar imágenes y leer archivos. Como los nombres vienen de una base, se cierra todo menos sus propias letras.'
+        codigo: |
+          pdfmake.setUrlAccessPolicy(() => false);
+          pdfmake.setLocalAccessPolicy((ruta) => /[\\/]pdfmake[\\/]/.test(ruta));
+      - titulo: 'Lo que se repite en cada hoja'
+        archivo: src/pdf.js
+        texto: 'El pie es una función: pdfmake la llama en cada hoja, cuando ya sabe cuántas hay.'
+        codigo: |
+          footer: (pagina, paginas) => ({
+            margin: [40, 15], fontSize: 8, color: '#666666',
+            columns: [`Generado el ${cuando} UTC`, derecha(`Página ${pagina} de ${paginas}`)],
+          }),
+      - titulo: 'La tabla'
+        archivo: src/pdf.js
+        reto: true
+        texto: 'Con `headerRows: 1`, el encabezado se repite. Una fila por producto vendido y la del total. Haz una función corta, `derecha(texto)`, para las columnas de números.'
+      - titulo: 'Montar el documento'
+        archivo: src/pdf.js
+        reto: true
+        texto: 'En `content`: el título, la línea de los meses, las barras y la tabla. Si no hubo ventas, en lugar de las dos últimas, la frase del resumen. Termina con `getBuffer()`.'
     repasa: ['39-3', '39-5', '39-10']
     pistas:
       - '`table: { headerRows: 1, dontBreakRows: true, widths: ["*", "auto", "auto", "auto"], body }`.'
@@ -71,13 +170,40 @@ pasos:
       - '`Productos`: `Producto`, `Unidades`, `Importe`, `Mes anterior`, en euros, y al final los totales con una fórmula `SUBTOTAL`.'
       - '`Ventas`: `Número`, `Fecha`, `Producto`, `Unidades`, `Importe`. `Notas`: el título y el pie del resumen.'
       - 'La primera fila fija y con filtros, en las dos primeras.'
+    servidor:
+      - titulo: 'La hora de Madrid'
+        archivo: src/excel.js
+        texto: 'Se escribe la hora de allí como texto y se vuelve a leer como si fuera UTC. No es la hora de verdad: es la que Excel tiene que enseñar.'
+        codigo: |
+          const reloj = new Intl.DateTimeFormat('sv-SE', {
+            timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium',
+          });
+          const enMadrid = (fecha) => new Date(`${reloj.format(fecha).replace(' ', 'T')}Z`);
+      - titulo: 'Un total que sigue al filtro'
+        archivo: src/excel.js
+        texto: 'Con cero filas, el rango incluiría la celda del total, y se sumaría a sí misma. Ese caso es un 0.'
+        codigo: |
+          const total = (columna, filas) => (
+            filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})` } : 0);
+      - titulo: 'Las tres hojas'
+        archivo: src/excel.js
+        reto: true
+        texto: 'Con `writeXlsx({ sheets: […] })`. En cada una, `freezePane`, `autoFilter`, `columns` y `rows`. Los euros son números, `centimos / 100`, con `numFmt`; las fechas son `Date`. Nunca un texto que parezca un número.'
     repasa: ['39-8', '39-9', '39-10']
     pistas:
       - '`{ formula: "SUBTOTAL(109,C2:C9)" }`: el 109 suma solo lo que deja ver el filtro.'
       - 'Un producto llamado `=1+1` tiene que seguir siendo un texto. Pásalo como valor, nunca como fórmula.'
       - 'Con cero filas, `C2:C1` incluye la propia celda del total. Ese caso, aparte.'
     bien: 'Los mismos números, tres formas: una página, un PDF y un Excel. Y una sola fuente, así que siempre cuadran.'
+reto:
+  titulo: 'Comparar con el mismo mes del año pasado'
+  cuenta: 'Enero siempre pierde contra diciembre, y eso no dice nada de tu panadería. Lo que quieres saber es si este enero fue mejor que el anterior.'
+  pide:
+    - '`GET /reportes/2026-03` trae un dato más, `anual`, con una frase: `Un 12 % más que en marzo de 2025.` o `Un 8 % menos que en marzo de 2025.`'
+    - 'Si el porcentaje redondeado es cero, `Igual que en marzo de 2025.` Si aquel mes no hubo ventas, `null`.'
+    - 'La misma frase sale en la primera página del PDF. Si es `null`, no sale nada en su lugar.'
+    - 'Con las reglas de siempre: el mes es el de Madrid, y las ventas devueltas no cuentan.'
 ideas:
   - 'Que llegue solo el día 1, por correo, con tu cola de trabajos.'
   - 'Un reporte de un año entero, guardado al hacerlo: así el de marzo no cambia si alguien corrige una venta en junio.'
-  - 'Compara con el mismo mes del año pasado: en una panadería, enero siempre pierde contra diciembre.'
+  - 'Un reporte por semanas, para ver qué día se vende más.'

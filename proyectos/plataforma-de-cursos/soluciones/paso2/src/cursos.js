@@ -9,7 +9,10 @@ export async function crearCurso(db, { titulo, lecciones }) {
   const { id } = await db.orm.public.Curso.select('id').create({
     titulo,
     // Prisma no acepta una lista vacía: sin lecciones, no se nombra
-    ...(lecciones.length && { lecciones: (l) => l.create(lecciones.map((x, i) => ({ titulo: x.titulo, texto: x.texto, orden: i + 1 }))) }),
+    ...(lecciones.length && {
+      lecciones: (l) => l.create(lecciones.map((x, i) => (
+        { titulo: x.titulo, texto: x.texto, orden: i + 1 }))),
+    }),
   });
   return verCurso(db, id);
 }
@@ -21,7 +24,9 @@ export const mover = (db, leccionId, puesto) => db.transaction(async (tx) => {
   const suya = await Leccion.select('cursoId').where({ id: leccionId }).first();
   if (!suya) return null;
   await Curso.select('id').where({ id: suya.cursoId }).forUpdate().first();       // dos cambios a la vez, de uno en uno
-  const ids = (await Leccion.select('id').where({ cursoId: suya.cursoId }).orderBy((l) => l.orden.asc()).all()).map((l) => l.id);
+  const lista = await Leccion.select('id').where({ cursoId: suya.cursoId })
+    .orderBy((l) => l.orden.asc()).all();
+  const ids = lista.map((l) => l.id);
   ids.splice(ids.indexOf(leccionId), 1);
   ids.splice(Math.max(0, puesto - 1), 0, leccionId);
   // Dos no pueden tener el mismo puesto ni un instante: primero, todas a un sitio donde no estorban

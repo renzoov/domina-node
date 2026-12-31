@@ -11,8 +11,8 @@ if (!(await inicio.query('SELECT 1 FROM productos LIMIT 1')).rowCount) {
   await inicio.query(`
     INSERT INTO productos (nombre) SELECT unnest(ARRAY['Pan de molde', 'Cruasán', 'Tarta de queso', 'Magdalenas', 'Barra', 'Empanada', 'Galletas', 'Roscón']);
     INSERT INTO ventas (producto_id, cantidad, centimos, devuelta, creado)
-      SELECT 1 + (n * n) % 8, 1 + n % 4, (1 + n % 4) * (150 + 90 * ((n * n) % 8)), n % 40 = 0, timestamptz '2025-04-01T08:00:00Z' + n * interval '1 hour 27 minutes'
-      FROM generate_series(0, 6000) n;`);
+      SELECT p, 1 + n % 4, (1 + n % 4) * (60 + 90 * p), n % 40 = 0, timestamptz '2025-04-01T08:00:00Z' + n * interval '87 minutes' + sin(n / 350.0) * interval '9 days'
+      FROM (SELECT n, 8 - floor(sqrt((n * 7919) % 64))::int AS p FROM generate_series(0, 6000) n) x;`);
 }
 await inicio.end();
-crearApp({ db: abrir(url) }).listen(3000, () => console.log('Abre http://localhost:3000/reportes/2026-03\nY después /reportes/2026-03/ventas.pdf y /reportes/2026-03/ventas.xlsx'));
+crearApp({ db: abrir(url) }).listen(3000, () => console.log('Abre http://localhost:3000'));

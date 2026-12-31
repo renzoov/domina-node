@@ -1,36 +1,32 @@
 <!doctype html>
 <html lang="es">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>Boletín</title>
-<style>
-  body { max-width: 38rem; margin: 3rem auto; padding: 0 1rem; font: 1.1rem/1.6 system-ui, sans-serif; }
-  form { display: grid; gap: .7rem; } input, textarea, button { font: inherit; padding: .5rem; } progress { width: 100%; }
-</style>
-<h1>Enviar un boletín</h1>
-<form>
-  <label>Asunto <input name="asunto" value="Novedades de marzo" required></label>
-  <label>Texto <textarea name="texto" required>Hola. Esto es lo nuevo.</textarea></label>
-  <label>¿A cuántas personas? <input name="cuantas" type="number" value="100" min="1" max="10000"></label>
-  <button>Enviar</button>
-</form>
-<p id="dice" role="status"></p>
-<progress value="0" max="1"></progress>
-<script>
-  const dice = document.querySelector('#dice'), barra = document.querySelector('progress');
-  document.querySelector('form').onsubmit = async (e) => {
-    e.preventDefault();
-    const { asunto, texto, cuantas } = Object.fromEntries(new FormData(e.target)), t = performance.now();
-    const para = Array.from({ length: +cuantas }, (_, i) => `persona${i + 1}@ejemplo.com`);
-    const r = await fetch('/boletines', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ asunto, texto, para }) }), d = await r.json();
-    dice.textContent = r.ok ? `Apuntados ${d.correos} en ${Math.round(performance.now() - t)} ms.` : d.error;
-    for (let quedan = r.ok; quedan;) {                    // funciona a partir del paso 6
-      const p = await fetch(`/boletines/${d.envio}`).then((x) => (x.ok ? x.json() : null));
-      if (!p) break;
-      Object.assign(barra, { max: p.total, value: p.enviados }); quedan = p.pendientes;
-      dice.textContent = `${p.enviados} de ${p.total} enviados. Fallidos: ${p.fallidos}.`;
-      await new Promise((si) => setTimeout(si, 500));
-    }
-  };
-</script>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Enviar un boletín</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <form>
+    <h1>Enviar un boletín</h1>
+    <label>Asunto <input name="asunto" value="Novedades de marzo" required></label>
+    <label>Texto <textarea name="texto" rows="7" required>Hola. Esto es lo nuevo.</textarea></label>
+    <label>¿A cuántas personas? <input name="cuantas" type="number" value="100" min="1" max="10000"></label>
+    <button>Enviar</button>
+  </form>
+  <section aria-label="Cómo va el envío">
+    <p id="dice" role="status">Todavía no has enviado nada.</p>
+    <p class="grande"><b id="hechos">0</b> de <span id="total">0</span></p>
+    <div class="barra"><i id="b-enviados"></i><i id="b-fallidos"></i></div>
+    <dl>
+      <div class="enviados"><dt>Enviados</dt><dd id="enviados">0</dd></div>
+      <div class="pendientes"><dt>Pendientes</dt><dd id="pendientes">0</dd></div>
+      <div class="fallidos"><dt>Fallidos</dt><dd id="fallidos">0</dd></div>
+    </dl>
+    <button id="otra" type="button" hidden>Reintentar los fallidos</button>
+  </section>
+</main>
+<script src="web.js"></script>
+</body>
 </html>

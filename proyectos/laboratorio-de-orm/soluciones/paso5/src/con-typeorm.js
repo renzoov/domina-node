@@ -15,9 +15,15 @@ const Pedido = new EntitySchema({
 });
 const Linea = new EntitySchema({
   name: 'Linea', tableName: 'lineas',
-  columns: { pedidoId: { type: 'integer', primary: true, name: 'pedido_id' }, productoId: { type: 'integer', primary: true, name: 'producto_id' }, cantidad: { type: 'integer' }, precio: { type: 'integer' } },
+  columns: {
+    pedidoId: { type: 'integer', primary: true, name: 'pedido_id' },
+    productoId: { type: 'integer', primary: true, name: 'producto_id' },
+    cantidad: { type: 'integer' }, precio: { type: 'integer' },
+  },
   relations: {
-    pedido: { type: 'many-to-one', target: 'Pedido', joinColumn: { name: 'pedido_id' }, inverseSide: 'lineas' },
+    pedido: {
+      type: 'many-to-one', target: 'Pedido', joinColumn: { name: 'pedido_id' }, inverseSide: 'lineas',
+    },
     producto: { type: 'many-to-one', target: 'Producto', joinColumn: { name: 'producto_id' } },
   },
 });
@@ -31,7 +37,13 @@ export async function abrir(url, mirar = () => {}) {
   return {
     async pedidos({ clienteId, cuantos = 20 } = {}) {
       const filas = await datos.getRepository(Pedido).find({
-        select: { id: true, creado: true, cliente: { id: true, nombre: true }, lineas: { pedidoId: true, productoId: true, cantidad: true, precio: true, producto: { id: true, nombre: true } } },
+        select: {
+          id: true, creado: true, cliente: { id: true, nombre: true },
+          lineas: {
+            pedidoId: true, productoId: true, cantidad: true, precio: true,
+            producto: { id: true, nombre: true },
+          },
+        },
         relations: { cliente: true, lineas: { producto: true } },
         ...(clienteId !== undefined && { where: { cliente: { id: clienteId } } }),      // aquí, un undefined lanza
         order: { id: 'DESC' }, take: cuantos,
