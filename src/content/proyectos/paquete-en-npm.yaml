@@ -205,7 +205,7 @@ pasos:
       - 'El segundo parámetro, con valores por defecto para que nadie tenga que cambiar nada: `aTexto(ms, { largo = false } = {})`.'
       - 'Los nombres, por parejas: `h: ["hora", "horas"]`.'
       - 'En el flujo: `on: push: tags: ["v*"]`, y `permissions` con `contents: read` e `id-token: write`.'
-    bien: 'Lo que queda es tuyo. Cambia `tu-usuario` por el de verdad, sube el código a GitHub y crea una cuenta en npm. La primera vez, publica a mano con `npm publish`. Después, en los ajustes del paquete en npmjs.com, añade tu repositorio y `publicar.yml` como *trusted publisher*. Desde entonces, basta con enviar una etiqueta.'
+    bien: 'Lo que queda es tuyo. Cambia `tu-usuario` por el de verdad, sube el código a GitHub y crea una cuenta en npm. La primera vez, publica a mano con `npm publish`. Después, en los ajustes del paquete en npmjs.com, añade tu repositorio y `publicar.yml` como *trusted publisher*. Hazlo cuando tengas lista la siguiente versión: si no publicas con esa conexión en 2 días, caduca y hay que crearla otra vez. Desde entonces, basta con enviar una etiqueta.'
 reto:
   titulo: 'Tu paquete, también en inglés'
   cuenta: 'Alguien abre un aviso en tu repositorio: quiere usar `{ largo: true }`, pero su programa está en inglés. Es una versión nueva de verdad, con todo lo que lleva.'

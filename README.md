@@ -164,6 +164,12 @@ La misma API de notas se construye primero solo con Node y después con Express,
 4. `npm run paso 1` comprueba el primer paso y te dice qué falta. `npm run paso` los comprueba todos.
 5. Al final está **«Ahora tú solo»**: un encargo como lo haría un cliente, sin código, pistas ni solución en la guía. Se comprueba con `npm run paso reto`.
 
+### También en TypeScript
+
+Los proyectos se hacen en JavaScript. Siete traen además una descarga ya resuelta **en TypeScript**, para compararla con la tuya al terminar: [el enrutador HTTP](https://domina-node.pages.dev/proyectos/enrutador-http#typescript), [la API de reservas](https://domina-node.pages.dev/proyectos/api-de-reservas#typescript), [el chat](https://domina-node.pages.dev/proyectos/chat-en-tiempo-real#typescript), [el foro](https://domina-node.pages.dev/proyectos/foro-de-preguntas#typescript), [el inventario](https://domina-node.pages.dev/proyectos/inventario-de-una-tienda#typescript), [la biblioteca](https://domina-node.pages.dev/proyectos/biblioteca-con-prestamos#typescript) y [los reportes de ventas](https://domina-node.pages.dev/proyectos/reportes-de-ventas#typescript). Node ejecuta los `.ts` directamente, y `npm run tipos` los revisa.
+
+### Las bases de datos
+
 Las bases de datos vienen dentro del proyecto, así que no hay que instalar PostgreSQL ni MongoDB. Usan otros puertos: si ya tienes una en tu equipo, no la tocan. La primera vez descargan bastante, más de 100 MB en el caso de PostgreSQL.
 
 ![El proyecto «API de reservas»: los pasos a la izquierda y, a la derecha, la descarga y las órdenes](docs/imagenes/pasos.webp)
@@ -220,7 +226,8 @@ src/guiones/             editor, ejercicios, animaciones y progreso
 src/util/                lo que convierte el contenido en páginas y arma los .zip
 motor/                   el simulador de Node
 proyectos/comun*/        el comprobador y las piezas que se añaden a cada descarga
-proyectos/<nombre>/      base/ es lo que se descarga; soluciones/, lo que cambia en cada paso
+proyectos/<nombre>/      base/ es lo que se descarga; soluciones/, lo que cambia en cada paso;
+                         typescript/, el proyecto terminado, en los siete que lo tienen
 herramientas/            las comprobaciones y lo que se genera
 docs/                    temario, decisiones y cómo escribir
 ```

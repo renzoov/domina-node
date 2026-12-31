@@ -13,10 +13,18 @@ import { enLinea, solo } from '../../util/render';
 export const getStaticPaths = async () => (await getCollection('proyectos')).map((guia) => ({ params: { slug: guia.id }, props: { guia } }));
 const { guia } = Astro.props, d = guia.data, n = PROYECTOS.findIndex((x) => x.slug === guia.id), p = PROYECTOS[n], sigue = PROYECTOS[n + 1];
 if (!p) throw new Error(`El proyecto «${guia.id}» no está en src/datos/proyectos.ts`);
-const k = lineaDe(n), sec = secciones[p.antes], cosas = descargable(guia.id), nota = notaBase(JSON.parse(cosas.base['package.json']).dependencies ?? {}), visto = (vistos as Record<string, { huella: string; pasos: { antes: string; comprueba: string[] }[]; reto: { comprueba: string[] } }>)[guia.id];
+const k = lineaDe(n), sec = secciones[p.antes], cosas = descargable(guia.id), nota = notaBase(JSON.parse(cosas.base['package.json']).dependencies ?? {}), visto = (vistos as Record<string, { huella: string; pasos: { antes: string; comprueba: string[] }[]; reto: { comprueba: string[] }; ts?: { cambia: string; por: string; dice: string } }>)[guia.id];
 const todas = capturas as Record<string, { archivo: string; texto: string }[]>, fotos = todas[guia.id] ?? [];
 // Lo que se enseña a escribir tiene que estar, línea a línea, en la solución de ese paso
 d.pasos.forEach((x, i) => { const hay = Object.assign({}, cosas.base, ...cosas.pasos.slice(0, i + 1)) as Record<string, string>; for (const q of [...x.servidor, ...x.plantillas]) if (!q.boceto) for (const l of (q.codigo ?? '').split('\n')) if (l.trim() && !l.startsWith('// ') && !hay[q.archivo]?.split('\n').some((y) => y.trim() === l.trim())) throw new Error(`${guia.id}, paso ${i + 1}: en ${q.archivo} no está «${l.trim()}»`); });
+// En TypeScript: lo que se enseña está en la descarga, y el mensaje del error es de verdad
+const ts = d.ts, tsc = visto?.ts;
+if (Boolean(ts) !== Boolean(cosas.ts)) throw new Error(`${guia.id}: tiene que haber «ts» en su guía y una carpeta typescript/, o ninguna de las dos`);
+if (ts && cosas.ts) {
+  for (const q of ts.cambios) for (const l of q.codigo.split('\n')) if (l.trim() && !cosas.ts[q.archivo]?.split('\n').some((y) => y.trim() === l.trim())) throw new Error(`${guia.id}, en TypeScript: en ${q.archivo} no está «${l.trim()}»`);
+  if (tsc?.cambia !== ts.rompe.cambia || tsc.por !== ts.rompe.por) throw new Error(`El error de TypeScript de «${guia.id}» ha cambiado y no se ha probado. Ejecuta «npm run proyectos -- ${guia.id}».`);
+}
+const linea = (t: string) => t.split('\n').map((l) => l.replace(/^ {6}/, '')).join('\n');
 // Sin páginas: o es una API, o se usa en la terminal
 const sinPaginas = guia.id === 'enrutador-http' || (k > 0 && guia.id !== 'laboratorio-de-orm') ? 'No tiene páginas: es una API. En el navegador verás datos en JSON.' : 'No tiene páginas: se usa desde la terminal.';
 // Una página ya hecha que habla con la API de quien aprende
@@ -102,6 +110,29 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
         </div>
       </div>
     </section>
+    {ts && tsc && <section class="caj solo ts" id="typescript" aria-labelledby="ts-t">
+      <header><h2 id="ts-t">El mismo proyecto, en TypeScript</h2><span>al terminar los pasos</span></header>
+      <div class="dos">
+        <div>
+          <p set:html={enLinea(ts.cuenta)} />
+          <h3>Qué cambia</h3>
+          <ol>{ts.cambios.map((q) => <li><h4 set:html={enLinea(q.titulo)} /><p set:html={enLinea(q.texto)} /><div class="tro"><b>{q.archivo}</b><Fragment set:html={solo(q.codigo, q.archivo)} /></div></li>)}</ol>
+          <h3>Rómpelo tú</h3>
+          <p set:html={enLinea(ts.rompe.texto)} />
+          <div class="tro"><b>{ts.rompe.archivo}<small>cambia esto</small></b><Fragment set:html={solo(linea(ts.rompe.cambia), ts.rompe.archivo)} /></div>
+          <div class="tro"><b>{ts.rompe.archivo}<small>por esto</small></b><Fragment set:html={solo(linea(ts.rompe.por), ts.rompe.archivo)} /></div>
+          <p>Y <code>npm run tipos</code> te lo dice antes de ejecutar nada:</p>
+          <pre class="err" tabindex="0">{tsc.dice}</pre>
+        </div>
+        <div>
+          <a class="bt" href={`/descargas/${guia.id}-typescript.zip`} download>Descargar en TypeScript (.zip)</a>
+          <p class="nota">Trae los {d.pasos.length} pasos resueltos: ábrelo cuando termines el tuyo y compáralos. «Ahora tú solo» sigue sin hacer, por si quieres intentarlo con tipos.</p>
+          <h3>Pruébalo</h3>
+          <p>Node ejecuta los archivos <code>.ts</code> directamente. No hay que compilar nada.</p>
+          {[['npm install', d.instala ? 'Instala lo que usa y TypeScript.' : 'Instala TypeScript. Solo hace falta para revisar los tipos.'], [d.probar, 'Lo enciende.'], ['npm run paso', 'Las mismas comprobaciones.'], ['npm run tipos', 'Revisa los tipos. Si no dice nada, están bien.']].map(([o, t]) => <><div class="orden"><code>{o}</code><button type="button" data-copia={o}>Copiar</button></div><small class="nota">{t}</small></>)}
+        </div>
+      </div>
+    </section>}
     <section class="caj fin" data-fin hidden aria-labelledby="fin-t">
       <h2 id="fin-t">¡Lo construiste!</h2>
       <p>Compruébalo todo de una vez con <code>npm run paso</code>. El proyecto es tuyo: súbelo a tu GitHub y sigue cambiándolo.</p>
@@ -138,6 +169,7 @@ const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos
   .nota{display:block;margin-top:8px;color:var(--tenue);font-size:15px;line-height:1.5}
   .arb{list-style:none;margin:0;padding:12px 14px;border:1.5px solid var(--linea);border-radius:4px;background:var(--codigo);font:400 13.5px/1.5 var(--fm);color:var(--tenue)}.arb li{margin:0 0 3px;overflow-wrap:anywhere}.arb ul{list-style:none;margin:2px 0 6px;padding-left:18px}.arb small{font:400 13px var(--ft)}.arb .tuyo{color:var(--c);font-weight:700}.ley{margin:10px 0 0;font-size:14px;color:var(--tenue)}.ley code{font-size:12.5px}
   .solo{margin-top:20px!important}.solo h3{margin:0 0 12px;font-size:24px}.solo h4{margin:0 0 4px;font-size:17px}.solo p{line-height:1.6;color:var(--suave)}.solo .dos{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:12px 40px;padding:20px 20px 24px}.solo :global(p code),.solo :global(li code){font:400 .84em var(--fm);background:var(--caja2);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}@media(max-width:1080px){.solo .dos{grid-template-columns:minmax(0,1fr)}}
+  .ts{scroll-margin-top:90px}.ts .dos>div{min-width:0}.ts .dos>div>:first-child{margin-top:0}.ts .dos h3{margin:26px 0 10px;font-size:20px!important}.ts ol{margin:0;padding:0;list-style:none}.ts li{margin-bottom:24px;padding-left:18px;border-left:4px solid var(--c)}.ts li p{margin:0}.ts .nota{margin:12px 0 0;padding:0;border:0;background:none}.ts .orden+.nota{margin:-2px 0 16px}.ts .tro+p{margin-top:16px}.ts .err{font-size:13px;overflow-wrap:anywhere}
   .fin{margin-top:20px!important;padding:22px 24px}.fin h3{margin:16px 0 4px}.fin .bt{margin-top:18px}
   @media(max-width:1080px){.mesa{grid-template-columns:minmax(0,1fr)}.mesa aside{order:-1}}
 </style>

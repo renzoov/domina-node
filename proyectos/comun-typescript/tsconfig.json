@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    // Node quita los tipos y ejecuta lo que queda. Estas cinco hacen que TypeScript piense igual que Node
+    "target": "esnext",
+    "module": "nodenext",
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    // TypeScript solo revisa: no escribe archivos .js
+    "noEmit": true,
+    // Lo más estricto. Con la segunda, lista[0] puede ser undefined, que es la verdad
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

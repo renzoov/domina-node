@@ -64,7 +64,7 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 - MongoDB (`motor/mongo.js`, sobre `mingo`) y Redis (`motor/redis.js`) son imitaciones pequeñas. No imitan `$text`.
 - Las salidas se comparan con PostgreSQL 19 beta y MongoDB 8.0 reales (`herramientas/bases.mjs`), en los puertos 55432 y 57017 y con sus datos en la carpeta temporal. **Nunca 5432 ni 27017**: en el equipo del usuario hay bases propias ahí. Redis se compara solo con la imitación: no tiene versión para Windows.
 - Todos los ORM usan las mismas tablas: personas, notas y etiquetas (`src/datos/bases/`).
-- Se escribe en JavaScript. Solo TypeORM va en TypeScript, por los decoradores (`motor/tipos.js`; en Node, con `tsx`).
+- Se escribe en JavaScript, para no enseñar dos cosas a la vez. Siete proyectos traen además su versión en TypeScript, para comparar al terminar (2026-12-31). Los 25 no: lo que se aprende se repite, y cada arreglo costaría el doble. En las lecciones, solo TypeORM va en TypeScript, por los decoradores (`motor/tipos.js`; en Node, con `tsx`).
 
 **Lo que hizo falta al escribir las secciones 25 a 32:**
 

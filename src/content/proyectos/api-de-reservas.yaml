@@ -249,6 +249,29 @@ reto:
     - 'Cuando se cancela una reserva, la mesa pasa sola a la primera persona de la lista que cabe en ella. Le aparece como una reserva más en `GET /reservas`, y sale de la lista.'
     - 'Una mesa libre es para una sola persona, y una persona apuntada una vez recibe una sola mesa, aunque se cancelen dos reservas a la vez.'
     - 'La ruta nueva sale en `/openapi.json`.'
+ts:
+  cuenta: 'Los datos entran por la petición y salen de la base. En esas dos puertas es donde los tipos más ayudan, y donde menos te puedes fiar de ellos.'
+  cambios:
+    - titulo: 'El esquema ya es el tipo'
+      archivo: src/app.ts
+      texto: 'Entra algo desconocido y, si pasa la revisión de Zod, sale con su tipo. Escribes las reglas una vez y sirven para las dos cosas: comprobar y completar en el editor.'
+      codigo: |
+        const lee = <T>(esquema: z.ZodType<T>, datos: unknown): T => {
+    - titulo: 'Una persona que no se puede olvidar'
+      archivo: src/app.ts
+      texto: 'En JavaScript, un *middleware* dejaba a la persona en `req.persona`, y una ruta podía olvidarse de ponerlo. Aquí la ruta la recibe ya comprobada: sin persona, no se ejecuta.'
+      codigo: |
+        type Hace<Params> = (req: Request<Params>, res: Response, persona: Persona) => Promise<unknown>;
+    - titulo: 'El error que atrapas es unknown'
+      archivo: src/reservas.ts
+      texto: 'Se puede lanzar cualquier cosa, también un texto. Antes de mirar su código, hay que saber que es un error de PostgreSQL.'
+      codigo: |
+        const choca = (error: unknown) => error instanceof pg.DatabaseError && error.code === '23P01';
+  rompe:
+    archivo: src/reservas.ts
+    texto: 'Una letra de más en el rol. En JavaScript, la sala deja de ver las reservas de los demás, y nada falla.'
+    cambia: "ORDER BY r.inicio, r.id`, [quien.rol === 'sala'"
+    por: "ORDER BY r.inicio, r.id`, [quien.rol === 'salas'"
 ideas:
   - 'Días cerrados: esos días no hay mesas, y las reservas que hubiera se avisan.'
   - 'Junta mesas: dos de dos sirven para cuatro.'

@@ -203,6 +203,29 @@ reto:
     - 'A esas personas les empiezan a contar sus tres días en ese momento. Nadie recibe dos veces el mismo aviso.'
     - 'Si nadie más espera, el ejemplar vuelve a ser para quien llegue.'
     - 'La base ya tiene reservas: hace falta una migración nueva. La ruta es `POST /reservas/caducar`.'
+ts:
+  cuenta: 'En las lecciones, TypeORM lleva decoradores, y para eso hace falta `tsx`. Aquí las entidades son objetos normales con su tipo, y Node las ejecuta directamente.'
+  cambios:
+    - titulo: 'Lo que hay en cada objeto'
+      archivo: src/entidades.ts
+      texto: 'Una interfaz por entidad. Lo importante está en lo que puede faltar: un préstamo abierto no tiene fecha de devolución, y el tipo lo dice.'
+      codigo: |
+        devuelto: Date | null;                    // null: todavía lo tiene
+    - titulo: 'La entidad y su tipo se llaman igual'
+      archivo: src/entidades.ts
+      texto: 'Uno es un tipo y la otra es un valor, así que no chocan. Con `<Prestamo>`, TypeORM revisa que cada columna exista y completa tus consultas.'
+      codigo: |
+        export const Prestamo = new EntitySchema<Prestamo>({
+    - titulo: 'Restar dos fechas'
+      archivo: src/biblioteca.ts
+      texto: 'JavaScript convierte las fechas en números sin avisar. TypeScript prefiere que lo digas: un `+` delante, y queda claro que restas milisegundos.'
+      codigo: |
+        return { tarde: Math.max(0, Math.ceil((+ahora - +p.hasta) / DIA)), avisar: cola[libres - 1]?.lector.correo ?? null };
+  rompe:
+    archivo: src/biblioteca.ts
+    texto: 'Un signo de interrogación que falta. En JavaScript, el historial funciona hasta que alguien tiene un libro en casa.'
+    cambia: 'p.devuelto?.toISOString()'
+    por: 'p.devuelto.toISOString()'
 ideas:
   - 'Multas: unos céntimos por cada día tarde, con un tope, y sin préstamos hasta pagarlas.'
   - 'Avisa por correo dos días antes de que acabe el plazo.'

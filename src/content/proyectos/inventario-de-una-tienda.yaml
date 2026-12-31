@@ -201,6 +201,31 @@ reto:
     - 'Cuenta la oferta que había el día de la venta: ponerla o quitarla después no cambia una venta ya hecha.'
     - '`masVendidos` suma lo que de verdad se cobró.'
     - 'Lo que ya había en la base se queda como está: hace falta una migración nueva.'
+ts:
+  cuenta: 'Con Drizzle casi no se escriben tipos. Ya describiste las tablas para crear la base, y todo lo demás sale de ahí.'
+  cambios:
+    - titulo: 'El tipo sale de la tabla'
+      archivo: src/esquema.ts
+      texto: 'Un producto tiene las columnas de su tabla. Si mañana añades una, aparece aquí sola. Y los motivos son justo los que acepta la base.'
+      codigo: |
+        export type Producto = typeof productos.$inferSelect;
+        export type Motivo = (typeof motivo.enumValues)[number];
+    - titulo: 'Un tipo hecho con trozos de otro'
+      archivo: src/inventario.ts
+      texto: 'Lo que se enseña es un producto sin su `id`. Para darlo de alta bastan tres cosas, y el mínimo si quieres. Ningún nombre está copiado a mano.'
+      codigo: |
+        export type Publico = Omit<Producto, 'id'>;
+        export type Alta = Pick<Producto, 'sku' | 'nombre' | 'precio'> & { minimo?: number };
+    - titulo: 'Dentro y fuera de una transacción'
+      archivo: src/db.ts
+      texto: 'La conexión y la transacción saben hacer las mismas consultas. Con este tipo, una función acepta cualquiera de las dos.'
+      codigo: |
+        export type Base = PgDatabase<NodePgQueryResultHKT, typeof schema>;
+  rompe:
+    archivo: src/inventario.ts
+    texto: 'Un motivo que no existe. En JavaScript lo rechaza la base, cuando ya ha llegado el camión.'
+    cambia: "motivo: 'compra' }"
+    por: "motivo: 'compras' }"
 ideas:
   - 'Varios almacenes, y traslados de uno a otro.'
   - 'Lotes con fecha de caducidad: se vende primero lo que caduca antes.'

@@ -298,6 +298,37 @@ reto:
     - 'El título y el texto tienen los mismos límites que al preguntar. No enviar ninguno de los dos también es `DATOS_INCORRECTOS`.'
     - '`Pregunta` tiene un campo nuevo, `editada: String`: la fecha del último cambio, en formato ISO, o `null` si nunca ha cambiado. Votar o responder no la cambia.'
     - 'Una base que ya tenía preguntas sigue sirviendo: no se borra nada para estrenar el campo.'
+ts:
+  cuenta: 'GraphQL ya comprueba lo que entra y lo que sale. Lo que queda en medio, tus funciones, lo comprueba TypeScript.'
+  cambios:
+    - titulo: 'Qué recibe cada función'
+      archivo: src/resolutores.ts
+      texto: 'Todas son iguales por fuera: de quién cuelga, sus argumentos y el contexto. Se escribe una vez, y cada función de abajo ya sabe qué recibe.'
+      codigo: |
+        type Resolutor<Padre, Args, Sale> = (padre: Padre, args: Args, contexto: Contexto) => Sale | Promise<Sale>;
+    - titulo: 'Una comprobación que TypeScript entiende'
+      archivo: src/resolutores.ts
+      texto: 'Sin sesión, `persona` es `null`. `asserts` dice que, si esta función vuelve sin lanzar un error, hay persona. Después de llamarla ya puedes usar `persona.id`.'
+      codigo: |
+        function exige(persona: Persona | null): asserts persona is Persona {
+    - titulo: 'Un cargador para cualquier tabla'
+      archivo: src/cargadores.ts
+      texto: 'Sirve para personas y para respuestas. La única condición es que la fila tenga un `id`, porque por ahí se busca.'
+      codigo: |
+        const uno = <Fila extends { id: number }>(sql: string) => new DataLoader<number, Fila | null>(async (ids) => {
+    - titulo: 'Los argumentos, al lado del esquema'
+      archivo: src/esquema.ts
+      texto: 'Aquí están escritos a mano, porque son seis. En un esquema grande los escribe un programa, como GraphQL Code Generator, y no se quedan viejos.'
+      codigo: |
+        votar: { pregunta: string; valor: number };
+  rompe:
+    archivo: src/resolutores.ts
+    texto: 'Se te olvida pedir la sesión para responder. En JavaScript, no te enteras hasta que alguien responde sin entrar.'
+    cambia: |-
+      async responder(_, { pregunta, texto: cuerpo }, { db, persona }) {
+            exige(persona);
+    por: |-
+      async responder(_, { pregunta, texto: cuerpo }, { db, persona }) {
 ideas:
   - 'Una suscripción: la página de una pregunta se entera al momento de una respuesta nueva (20.11).'
   - 'Un buscador por texto, con el índice de PostgreSQL (23.13).'

@@ -323,6 +323,32 @@ reto:
     - 'Nunca va hacia atrás. Si llega un número menor o igual, no se guarda ni se reparte.'
     - 'Un `id` que no es de un mensaje de esa sala se ignora, y no tumba nada.'
     - 'Funciona igual entre dos copias del servidor, y sigue ahí cuando todo el mundo se ha ido.'
+ts:
+  cuenta: 'Dos programas que se envían mensajes tienen que estar de acuerdo en cómo son. Con tipos, ese acuerdo queda escrito en un solo sitio, y TypeScript lo hace cumplir.'
+  cambios:
+    - titulo: 'Todos los mensajes, en un tipo'
+      archivo: src/chat-ws.ts
+      texto: 'Una unión: el mensaje es de una de estas tres formas. `tipo` dice cuál, y con él TypeScript sabe qué más trae.'
+      codigo: |
+        export type DelServidor =
+          | { tipo: 'mensaje'; de: string; texto: string }
+          | { tipo: 'gente'; nombres: string[] }
+          | { tipo: 'error'; mensaje: string };
+    - titulo: 'Los eventos de Socket.IO'
+      archivo: src/salas.ts
+      texto: 'Socket.IO recibe el acuerdo entre los símbolos `< >`. Desde ahí, `emit` y `on` solo aceptan esos nombres, con esos datos.'
+      codigo: |
+        const io = new Server<DelCliente, DelServidor, {}, Datos>(servidor, {
+    - titulo: 'Pero de la red no te fíes'
+      archivo: src/salas.ts
+      texto: 'Un tipo es una promesa, y quien se conecta no la ha firmado. Los datos llegan como `unknown`, y esta función los mira. Si contesta que sí, desde ahí TypeScript sabe que es un texto.'
+      codigo: |
+        const vale = (t: unknown, max: number): t is string => typeof t === 'string' && t.trim().length > 0 && t.length <= max;
+  rompe:
+    archivo: src/salas.ts
+    texto: 'Un evento con el nombre mal escrito. En JavaScript, el mensaje sale y no lo escucha nadie.'
+    cambia: "enSala.emit('mensaje', r.datos)"
+    por: "enSala.emit('mensajes', r.datos)"
 ideas:
   - 'Si una copia muere de golpe, su gente se queda en la lista. Dale a cada entrada una caducidad, y renuévala.'
   - 'Pide entrar con una cuenta, y saca el nombre de la sesión (21.9).'

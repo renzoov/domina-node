@@ -265,6 +265,31 @@ reto:
     - 'Lo recogido llega entero en `req.params.ruta`, sin la barra del principio: `fotos/2026/playa.png`.'
     - 'Tiene que quedar algo: ni `/archivos` ni `/archivos/` son de esa ruta.'
     - 'Se puede juntar con lo que ya había: `/casas/:id/*resto`.'
+ts:
+  cuenta: 'Aquí los tipos hacen algo que parece magia: escribes `/notas/:id` y TypeScript ya sabe que existe `req.params.id`. Nadie se lo dijo aparte.'
+  cambios:
+    - titulo: 'Un tipo que lee un texto'
+      archivo: src/app.ts
+      texto: 'Busca los dos puntos en el camino y se queda con lo que va detrás. Si después hay otra barra, vuelve a empezar con el resto. Es una función, pero de tipos.'
+      codigo: |
+        : Camino extends `${string}:${infer Nombre}/${infer Resto}` ? { [P in Nombre | keyof ParamsDe<Resto>]: string }
+          : Camino extends `${string}:${infer Nombre}` ? { [P in Nombre]: string }
+            : {};
+    - titulo: 'Cada ruta, con sus parámetros'
+      archivo: src/app.ts
+      texto: '`Camino` no es un texto cualquiera: es justo el que escribiste. La función de esa ruta recibe los parámetros que salen de él.'
+      codigo: |
+        type Registra = <Camino extends string>(camino: Camino, funcion: Funcion<ParamsDe<Camino>>) => void;
+    - titulo: 'Lo que viene de fuera es unknown'
+      archivo: src/notas.ts
+      texto: 'El cuerpo puede traer cualquier cosa. Con `unknown`, TypeScript no te deja usarlo hasta que lo mires.'
+      codigo: |
+        if (typeof cuerpo !== 'object' || !cuerpo || !('texto' in cuerpo) || typeof cuerpo.texto !== 'string') {
+  rompe:
+    archivo: src/notas.ts
+    texto: 'Un despiste al escribir el parámetro. En JavaScript, la ruta contesta `null` siempre y no se queja nadie.'
+    cambia: 'notas.get(req.params.id)'
+    por: 'notas.get(req.params.ip)'
 ideas:
   - 'Parámetros con forma: que `/notas/:id` solo acepte números, y lo demás sea un 404.'
   - 'Con mil rutas, recorrer la lista es lento. Prueba con un árbol, trozo a trozo, y mide la diferencia.'

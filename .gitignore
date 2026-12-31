@@ -4,6 +4,9 @@ dist/
 # generated types
 .astro/
 
+# proyectos en TypeScript mientras se prueban: Node no quita los tipos dentro de node_modules
+.proyectos/
+
 # dependencies
 node_modules/
 

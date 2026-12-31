@@ -203,6 +203,34 @@ reto:
     - 'Si el porcentaje redondeado es cero, `Igual que en marzo de 2025.` Si aquel mes no hubo ventas, `null`.'
     - 'La misma frase sale en la primera página del PDF. Si es `null`, no sale nada en su lugar.'
     - 'Con las reglas de siempre: el mes es el de Madrid, y las ventas devueltas no cuentan.'
+ts:
+  cuenta: 'Un reporte con un número mal es peor que ninguno. Aquí los tipos siguen a cada número, desde la consulta hasta la celda del Excel.'
+  cambios:
+    - titulo: 'Kysely conoce tus tablas'
+      archivo: src/db.ts
+      texto: 'Es la misma tabla de `tablas.sql`. Con esto, una columna mal escrita en una consulta se ve en el editor. `Generated` marca lo que rellena la base.'
+      codigo: |
+        export type Base = Kysely<Tablas>;
+    - titulo: 'El tipo sale de la consulta'
+      archivo: src/consultas.ts
+      texto: 'Lo que devuelve `detalle` depende de las columnas que pides. No lo escribas otra vez: pregúntaselo a la función.'
+      codigo: |
+        export type Venta = Awaited<ReturnType<typeof detalle>>[number];
+    - titulo: 'Solo se suma lo que es un número'
+      archivo: src/resumen.ts
+      texto: 'Las columnas de un producto, menos la del nombre. `suma` no acepta ninguna otra.'
+      codigo: |
+        export type Cifra = Exclude<keyof Producto, 'producto'>;
+    - titulo: 'Una librería sin tipos'
+      archivo: src/letras.d.ts
+      texto: 'pdfmake trae sus letras en un archivo que nadie describió. Lo describes tú, en un `.d.ts` que no se ejecuta.'
+      codigo: |
+        declare module 'pdfmake/fonts/Roboto.js' {
+  rompe:
+    archivo: src/excel.ts
+    texto: 'Pides una columna que no existe. En JavaScript, `undefined` se cuela en la suma y el total del Excel no es un número.'
+    cambia: "suma(vendidos, 'centimos')"
+    por: "suma(vendidos, 'importe')"
 ideas:
   - 'Que llegue solo el día 1, por correo, con tu cola de trabajos.'
   - 'Un reporte de un año entero, guardado al hacerlo: así el de marzo no cambia si alguien corrige una venta en junio.'

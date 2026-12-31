@@ -40,6 +40,8 @@ const proyectos = defineCollection({
     /** Si hace falta `npm install` */ instala: z.boolean().default(false),
     pasos: z.array(z.object({ titulo: z.string(), explica: z.array(z.string()).min(1), haz: z.array(z.string()).min(1), /** Lo que se envía y lo que se dibuja, trozo a trozo */ servidor: trozos, plantillas: trozos, /** Clases que ya tienen diseño, y qué son */ clases: z.array(z.tuple([z.string(), z.string()])).default([]), /** Lecciones que ayudan, como 8-3 */ repasa: z.array(z.string()).default([]), pistas: z.array(z.string()).min(2), bien: z.string() })).min(3),
     /** «Ahora tú solo»: qué se quiere conseguir, sin código ni pistas. Lo que comprueba está en pruebas/reto.mjs */ reto: z.object({ titulo: z.string(), cuenta: z.string(), pide: z.array(z.string()).min(2) }),
+    /** El proyecto terminado en TypeScript, en proyectos/<slug>/typescript. `rompe` es un error que TypeScript ve: su mensaje lo saca «npm run proyectos» */
+    ts: z.object({ cuenta: z.string(), cambios: z.array(z.object({ titulo: z.string(), archivo: z.string(), texto: z.string(), codigo: z.string() })).min(3), rompe: z.object({ archivo: z.string(), texto: z.string(), cambia: z.string(), por: z.string() }) }).optional(),
     ideas: z.array(z.string()).min(2),
   }),
 });

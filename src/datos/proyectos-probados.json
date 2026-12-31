@@ -155,7 +155,7 @@
   }
  },
  "api-de-reservas": {
-  "huella": "d0c879703c9151c1",
+  "huella": "0c08544b9ed27a0c",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ `migrar` crea las tablas, y repetirlo no hace nada\n    relation \"mesas\" does not exist\n  ✗ Las aplica en orden, y solo las nuevas\n    relation \"x\" does not exist\n  ✗ Si una falla, no queda a medias, y dice cuál\n    El error debe nombrar el archivo. Dice: undefined\n  ✗ Si arrancan tres copias a la vez, se aplica una sola vez\n    relation \"mesas\" does not exist\n  ✗ `/disponibilidad` da las mesas donde caben, primero la más pequeña\n    relation \"personas\" does not exist\n  ✗ Una mesa ocupada 90 minutos no sale, y al irse esa gente, sí\n    relation \"personas\" does not exist\n  ✗ Una consulta que no vale: 400\n    relation \"personas\" does not exist\n\nFaltan 7.",
@@ -182,7 +182,7 @@
     ]
    },
    {
-    "antes": "Paso 3\n  ✗ Treinta personas quieren la única mesa de seis: una la consigue\n    Debe salir: { '201': 1, '409': 29 }\n    Y sale: { '201': 10, '409': 20 }\n  ✗ Treinta para dos: se llenan las cuatro mesas, y ninguna se repite\n    Reservas que se pisan: 0\n    Y sale: 45\n  ✗ A horas distintas que se cruzan, tampoco\n    Reservas que se pisan: 0\n    Y sale: 41\n  ✗ Lo impide la base, no solo el programa\n    Un INSERT a mano ha podido pisar otra reserva: falta una restricción, en una migración nueva\n\nFaltan 4.",
+    "antes": "Paso 3\n  ✗ Treinta personas quieren la única mesa de seis: una la consigue\n    Debe salir: { '201': 1, '409': 29 }\n    Y sale: { '201': 11, '409': 19 }\n  ✗ Treinta para dos: se llenan las cuatro mesas, y ninguna se repite\n    Reservas que se pisan: 0\n    Y sale: 55\n  ✗ A horas distintas que se cruzan, tampoco\n    Reservas que se pisan: 0\n    Y sale: 44\n  ✗ Lo impide la base, no solo el programa\n    Un INSERT a mano ha podido pisar otra reserva: falta una restricción, en una migración nueva\n\nFaltan 4.",
     "comprueba": [
      "Treinta personas quieren la única mesa de seis: una la consigue",
      "Treinta para dos: se llenan las cuatro mesas, y ninguna se repite",
@@ -232,10 +232,15 @@
     "Dos cancelaciones a la vez: una mesa para cada una",
     "Está en la documentación"
    ]
+  },
+  "ts": {
+   "cambia": "ORDER BY r.inicio, r.id`, [quien.rol === 'sala'",
+   "por": "ORDER BY r.inicio, r.id`, [quien.rol === 'salas'",
+   "dice": "src/reservas.ts(58,32): error TS2367: This comparison appears to be unintentional because the types 'Rol' and '\"salas\"' have no overlap."
   }
  },
  "biblioteca-con-prestamos": {
-  "huella": "4d78b28a92883f7b",
+  "huella": "f9410f505f1ec49f",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Las migraciones crean lo mismo que dicen las entidades\n    Falta la entidad Libro en la lista «entidades»\n  ✗ `alta` guarda el libro con sus ejemplares\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✗ Todo o nada: con un código repetido no queda ni el libro\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✗ Un ejemplar más, y siempre de un libro que existe\n    Falta escribir y exportar alta() en src/biblioteca.js\n  ✓ Las migraciones se pueden deshacer\n\nFaltan 4.",
@@ -297,6 +302,11 @@
     "Si nadie espera, es para quien llegue",
     "En la web, `POST /reservas/caducar`"
    ]
+  },
+  "ts": {
+   "cambia": "p.devuelto?.toISOString()",
+   "por": "p.devuelto.toISOString()",
+   "dice": "src/biblioteca.ts(130,116): error TS18047: 'p.devuelto' is possibly 'null'."
   }
  },
  "blog-con-administracion": {
@@ -476,7 +486,7 @@
   }
  },
  "chat-en-tiempo-real": {
-  "huella": "68eaf2a353ce6398",
+  "huella": "02ab6d8a5df782d9",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Lo que escribe una persona les llega a todas\n    Tras 3 segundos: no llega el mensaje\n  ✗ En orden, y sin espacios de sobra\n    Tras 3 segundos: faltan mensajes\n  ✗ Lo que no se entiende no se reparte, y avisa a quien lo envió\n    Tras 3 segundos: se esperaban 6 avisos { tipo: 'error' }\n  ✗ Y un mensaje de más de 1000 letras tampoco\n    Tras 3 segundos: no avisa\n  ✗ Que alguien se vaya no rompe nada\n    Tras 3 segundos: no llega a los demás\n\nFaltan 5.",
@@ -550,6 +560,11 @@
     "Nunca va hacia atrás, ni se repite",
     "Lo que no es un mensaje de la sala se ignora"
    ]
+  },
+  "ts": {
+   "cambia": "enSala.emit('mensaje', r.datos)",
+   "por": "enSala.emit('mensajes', r.datos)",
+   "dice": "src/salas.ts(60,35): error TS2345: Argument of type '\"mensajes\"' is not assignable to parameter of type '\"escribe\" | \"gente\" | \"mensaje\"'."
   }
  },
  "citas-de-una-clinica": {
@@ -696,7 +711,7 @@
   }
  },
  "enrutador-http": {
-  "huella": "1903873e4884d914",
+  "huella": "208cbf21beb8444c",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Cada dirección llama a su función\n    La app no tiene el método «get»\n  ✗ `res.json` pone el tipo y el estado\n    La app no tiene el método «get»\n  ✗ La misma dirección, con otro método, es otra ruta\n    La app no tiene el método «get»\n  ✗ Lo que va detrás de `?` no cambia la ruta\n    La app no tiene el método «get»\n  ✗ Una dirección que no existe responde 404, en JSON\n    La app no tiene el método «get»\n\nFaltan 5.",
@@ -771,10 +786,15 @@
     "Con espacios y acentos, y una dirección rota es un 400",
     "Gana la primera que encaja, y el método cuenta"
    ]
+  },
+  "ts": {
+   "cambia": "notas.get(req.params.id)",
+   "por": "notas.get(req.params.ip)",
+   "dice": "src/notas.ts(10,67): error TS2339: Property 'ip' does not exist on type '{ id: string; }'."
   }
  },
  "foro-de-preguntas": {
-  "huella": "4b570dae2ae565fb",
+  "huella": "9cd18c673c9ee831",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Las preguntas, primero la más nueva\n    La consulta falla: Cannot query field \"preguntas\" on type \"Query\".\n  ✗ Solo las que se piden, entre 1 y 50\n    La consulta falla: Cannot query field \"preguntas\" on type \"Query\".\n  ✗ Una, por su id\n    La consulta falla: Unknown type \"ID\". · Cannot query field \"pregunta\" on type \"Query\".\n  ✗ Un fallo inesperado no cuenta tus secretos\n    El código del error («Cannot query field \"preguntas\" on type \"Query\".»): \"INTERNO\"\n    Y sale: \"GRAPHQL_VALIDATION_FAILED\"\n\nFaltan 4.",
@@ -850,6 +870,11 @@
     "Con los mismos límites, y algo tiene que cambiar",
     "Una base de antes sigue sirviendo"
    ]
+  },
+  "ts": {
+   "cambia": "async responder(_, { pregunta, texto: cuerpo }, { db, persona }) {\n      exige(persona);",
+   "por": "async responder(_, { pregunta, texto: cuerpo }, { db, persona }) {",
+   "dice": "src/resolutores.ts(128,59): error TS18047: 'persona' is possibly 'null'."
   }
  },
  "gestor-de-proyectos-y-tareas": {
@@ -918,7 +943,7 @@
   }
  },
  "inventario-de-una-tienda": {
-  "huella": "50837fb35d33fdd3",
+  "huella": "1f7e44a6cc2f434f",
   "pasos": [
    {
     "antes": "Paso 1\nTodavía no hay migraciones: npm run migracion -- --name productos\n  ✗ La migración crea la tabla con sus reglas\n    relation \"productos\" does not exist\n  ✗ `alta` y `ver`\n    Falta escribir y exportar alta() en src/inventario.js\n  ✗ Dar de alta otra vez cambia los datos, no lo que hay\n    Falta escribir y exportar alta() en src/inventario.js\n  ✗ Lo que no existe: `NoExiste`\n    La clase del error («Falta escribir y exportar ver() en src/inventario.js»): \"NoExiste\"\n    Y sale: \"Error\"\n\nFaltan 4.",
@@ -979,6 +1004,11 @@
     "Cuenta la oferta de aquel día",
     "`masVendidos` suma lo cobrado"
    ]
+  },
+  "ts": {
+   "cambia": "motivo: 'compra' }",
+   "por": "motivo: 'compras' }",
+   "dice": "src/inventario.ts(53,59): error TS2820: Type '\"compras\"' is not assignable to type '\"ajuste\" | \"compra\" | \"devolucion\" | \"venta\"'. Did you mean '\"compra\"'?"
   }
  },
  "laboratorio-de-orm": {
@@ -1481,7 +1511,7 @@
   }
  },
  "reportes-de-ventas": {
-  "huella": "a97c3470bfa994fc",
+  "huella": "5150b739c7701ce1",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ `porMes`: todos los meses, también los vacíos\n    src/consultas.js todavía no exporta «porMes»\n  ✗ El mes empieza a medianoche en Madrid, y no en Londres\n    src/consultas.js todavía no exporta «porMes»\n  ✗ `porProducto`: este mes y el anterior, sin devoluciones\n    src/consultas.js todavía no exporta «porProducto»\n  ✗ `detalle`: cada venta del mes, en orden\n    src/consultas.js todavía no exporta «detalle»\n  ✗ Con veinte mil ventas, una consulta y todo cuadra\n    src/consultas.js todavía no exporta «porMes»\n\nFaltan 5.",
@@ -1544,6 +1574,11 @@
     "También en la primera página del PDF",
     "Y si no hay con qué comparar, el PDF no dice nada raro"
    ]
+  },
+  "ts": {
+   "cambia": "suma(vendidos, 'centimos')",
+   "por": "suma(vendidos, 'importe')",
+   "dice": "src/excel.ts(34,104): error TS2345: Argument of type '\"importe\"' is not assignable to parameter of type 'Cifra'."
   }
  },
  "servidor-desde-tcp": {

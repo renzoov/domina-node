@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import { PROYECTOS, lineaDe } from '../../datos/proyectos';
 import { lineas, plano, secciones } from '../../datos/temario';
 import { enLinea, solo } from '../../util/render';
-const guias = new Map((await getCollection('proyectos')).map((g) => [g.id, g.data.pasos.length]));
+const coleccion = await getCollection('proyectos'), guias = new Map(coleccion.map((g) => [g.id, g.data.pasos.length])), conTs = new Set(coleccion.filter((g) => g.data.ts).map((g) => g.id));
 const lista = PROYECTOS.map((p, i) => { const s = secciones[p.antes]; return { ...p, n: i + 1, linea: lineaDe(i), listo: !!p.slug && guias.has(p.slug), a: { url: `/${lineas[s.linea].slug}#${s.slug}`, titulo: plano(s.titulo) } }; });
 const listos = lista.filter((p) => p.listo).length;
 ---
@@ -18,7 +18,7 @@ const listos = lista.filter((p) => p.listo).length;
         <h2 id={`linea-${k + 1}`}><i aria-hidden="true">{k + 1}</i>{lineas[k].titulo}</h2>
         <ul class="mis">{lista.filter((p) => p.linea === k).map((p) => (
           <li class={p.talla}>
-            <p class="cima"><b><span class="oculto">Proyecto </span>{p.n}</b><span>En tu computadora</span>{!p.listo && <small>En camino</small>}</p>
+            <p class="cima"><b><span class="oculto">Proyecto </span>{p.n}</b><span>En tu computadora</span>{!p.listo && <small>En camino</small>}{p.slug && conTs.has(p.slug) && <small>También en TypeScript</small>}</p>
             <svg class="dibu" viewBox="0 0 240 130" aria-hidden="true" set:html={p.dibujo} />
             <h3 set:html={enLinea(p.titulo)} />
             <p class="re" set:html={enLinea(p.resumen)} />

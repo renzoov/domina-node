@@ -67,6 +67,18 @@ Cada proyecto termina con un encargo: una mejora que se pide como la pediría un
 - `inventario-de-una-tienda`: `migraciones/` las escribe `drizzle-kit`, que no está en este repositorio.
 - Si cambias un modelo, vuelve a generarlos con su herramienta para la base, para cada paso y para el reto. La web no los enseña en las soluciones.
 
+## En TypeScript
+
+Siete proyectos tienen una segunda descarga, con los pasos resueltos en TypeScript: `enrutador-http`, `api-de-reservas`, `chat-en-tiempo-real`, `foro-de-preguntas`, `inventario-de-una-tienda`, `biblioteca-con-prestamos` y `reportes-de-ventas`.
+
+- El código está en `proyectos/<slug>/typescript/src`, un `.ts` por cada `.js`. Lo demás (comprobaciones, páginas, `package.json`) lo pone `descargable()`, cambiando los nombres. El `tsconfig.json` es el de `proyectos/comun-typescript`.
+- **Si cambias la solución en JavaScript, cambia también la de TypeScript.** Las comprobaciones son las mismas para las dos.
+- No lleva hecho «Ahora tú solo»: su solución no se enseña. `npm run proyectos` avisa si estuviera hecho.
+- Node solo quita los tipos: nada de `enum`, `namespace` con código, decoradores ni `constructor(private x)`. Lo vigila `erasableSyntaxOnly`.
+- La sección de la página sale de `ts`, en el YAML de la guía. Lo que enseña `cambios` tiene que estar en la descarga, y el mensaje de `rompe` lo saca `npm run proyectos` de TypeScript: tiene que ser un solo aviso.
+- Se prueban en `.proyectos/`, fuera de `node_modules`: ahí dentro Node no quita los tipos.
+- `typescript7` es el TypeScript que instala el alumno. La web usa el 6, porque lo pide `astro check`.
+
 ## Comprobar
 
 ```
@@ -90,7 +102,7 @@ Si el proyecto tiene páginas y cambian, `npm run capturas -- <slug>` repite sus
 - En Windows, matar PostgreSQL deja procesos sueltos: se cierra con `pg_ctl stop`.
 - Los números de proceso se repiten: no sirven para dar nombre a una base. Usa letras al azar.
 - Sequelize escribe dentro del objeto que describe una columna: no compartas el mismo entre dos campos.
-- Dentro de `node_modules` Node no quita los tipos: los proyectos van en JavaScript. TypeORM, con `EntitySchema`; MikroORM, con `defineEntity`.
+- Dentro de `node_modules` Node no quita los tipos: los pasos van en JavaScript. TypeORM, con `EntitySchema`; MikroORM, con `defineEntity`.
 - Un `Proxy` que se devuelve desde una función `async` recibe una pregunta por `then`: contesta `undefined`.
 - En Linux, un servidor TCP que contesta en trozos cortos tarda 40 ms más por respuesta si no lleva `noDelay: true`. En Windows no se nota.
 - Con una restricción de exclusión, dos `INSERT` que se cruzan se esperan y PostgreSQL corta uno (`40P01`). Se evita bloqueando antes la fila de la que dependen, con `FOR NO KEY UPDATE`.
