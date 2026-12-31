@@ -1,14 +1,80 @@
-body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; font: 1.05rem/1.6 system-ui, sans-serif; color: #1c1c28; }
-header { display: flex; gap: 1rem; border-bottom: 3px solid #c2410c; padding-bottom: .6rem; }
-nav { display: flex; justify-content: space-between; margin: 1rem 0; }
-form { display: grid; gap: .6rem; max-width: 24rem; }
-input, select, button { font: inherit; padding: .45rem; }
+/* El diseño del panel. Ya está hecho: tú pones los nombres de clase en las plantillas.
+   Para cambiar los colores, empieza por aquí. */
+@import "letra/archivo-narrow.css";
+:root {
+  color-scheme: light;
+  --tinta: #12263f;
+  --mar: #0b5cad;
+  --teja: #d9480f;
+  --rojo: #b3261e;
+  --fondo: #edf2f7;
+  --linea: #d3dde8;
+  --gris: #51637a;
+  --titulos: "Archivo Narrow", "Arial Narrow", sans-serif;
+}
+
+/* Lo general */
+* { box-sizing: border-box; }
+body { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; min-height: 100vh; margin: 0; background: var(--fondo); color: var(--tinta); font: 1.05rem/1.6 system-ui, sans-serif; }
+main { width: min(100% - 2.5rem, 68rem); margin: 0 auto; padding-bottom: 4rem; }
+h1, h2 { font-family: var(--titulos); font-weight: 700; line-height: 1.1; }
+h1 { margin: 2.2rem 0 1rem; font-size: clamp(2.4rem, 5vw, 3.4rem); }
+h2 { margin: 0; font-size: 1.6rem; }
+a { color: var(--mar); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid var(--mar); outline-offset: 2px; }
+footer { padding: 1.5rem; color: var(--gris); text-align: center; font-size: .95rem; }
+
+/* La cabecera: header.cima y a.marca */
+.cima { display: flex; align-items: center; gap: 2rem; padding: .9rem max(1.25rem, (100vw - 68rem) / 2); background: var(--tinta); }
+.cima a { color: #fff; text-decoration: none; }
+.cima a:hover { text-decoration: underline; }
+.cima .marca { font: 700 1.45rem var(--titulos); }
+
+/* Cambiar de mes: nav.meses */
+.meses { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1.5rem; }
+.meses b { order: -1; flex-basis: 100%; font: 700 1.5rem var(--titulos); }
+.meses a { padding: .5rem 1rem; border: 1px solid var(--linea); border-radius: 8px; background: #fff; text-decoration: none; }
+.meses a:hover { border-color: var(--mar); }
+
+/* Los recuadros blancos: cada section y cada form */
+section, form { padding: clamp(1.2rem, 3vw, 2rem); border-radius: 12px; background: #fff; }
+section + section { margin-top: 1.5rem; }
+.panel { display: grid; gap: 1.5rem; align-items: start; }
+.panel section { margin: 0; }
+.panel:has(form) { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); }
+.total { margin: 0 0 1rem; font: 700 clamp(2rem, 5vw, 3rem)/1.1 var(--titulos); font-variant-numeric: tabular-nums; }
+.vacio { margin: 0; color: var(--gris); font-size: 1.2rem; }
+
+/* Las tablas: span.tipo y td.importe */
 table { width: 100%; border-collapse: collapse; }
-td { padding: .4rem; border-bottom: 1px solid #ddd; }
-td:last-child { text-align: right; }
-.ancho { width: 45%; }
-.barra { background: #c2410c; min-height: 1rem; }
-.columnas { display: grid; grid-template-columns: repeat(6, 1fr); gap: .8rem; height: 14rem; padding: 0; list-style: none; }
-.columnas li { display: grid; grid-template-rows: auto 1fr auto; align-items: end; text-align: center; font-size: .85rem; }
-.total { font-size: 1.3rem; font-weight: 700; }
-.error { color: #b00020; margin: 0; }
+td { padding: .85rem .8rem .85rem 0; border-top: 1px solid var(--linea); }
+td:first-child { color: var(--gris); }
+.ancho + td { white-space: nowrap; }
+.tipo { display: inline-block; margin-left: .5rem; padding: 0 .7rem; border-radius: 2rem; background: var(--fondo); font-size: .9rem; }
+.importe { padding-right: 0; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+
+/* El formulario y los botones */
+form { display: grid; gap: .9rem; }
+label { display: grid; gap: .3rem; font-weight: 600; }
+input, select { width: 100%; min-height: 2.8rem; padding: .5rem .8rem; border: 1px solid #7488a0; border-radius: 8px; background: #fff; color: inherit; font: 400 1.05rem/1.4 system-ui, sans-serif; }
+button, .boton { display: inline-block; min-height: 2.8rem; padding: .55rem 1.3rem; border: 0; border-radius: 8px; background: var(--mar); color: #fff; font: 600 1.05rem/1.6 system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+button:hover, .boton:hover { background: var(--tinta); }
+.error { margin: -.4rem 0 0; color: var(--rojo); font-weight: 600; }
+
+/* Los gráficos: div.barra, td.ancho y ol.columnas */
+.barra { min-height: 1.1rem; border-radius: 0 4px 4px 0; background: var(--teja); }
+.ancho { width: 50%; }
+.columnas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; height: 18rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.columnas li { display: grid; grid-template-rows: auto 1fr auto; align-items: end; gap: .4rem; text-align: center; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.columnas .barra { min-height: 2px; border-radius: 4px 4px 0 0; background: #9db3ca; }
+.columnas li:last-child .barra { background: var(--teja); }
+.columnas li:last-child span { font-weight: 700; }
+.columnas small { font-size: .9rem; color: var(--gris); }
+
+/* En el teléfono, una sola columna */
+@media (max-width: 720px) {
+  .panel:has(form) { grid-template-columns: minmax(0, 1fr); }
+  .tipo { margin-left: 0; }
+  .ancho { width: 35%; }
+  .columnas { grid-template-columns: repeat(6, 5.2rem); overflow-x: auto; }
+}

@@ -1,0 +1,11 @@
+mixin precio(p)
+  p.precio
+    = euros(p.precio)
+    if !p.hay
+      small.agotado Agotado
+
+mixin tarjeta(p)
+  article.tarjeta
+    img(src=`/dibujos/${p.slug}.svg` alt="")
+    h2: a(href=`/productos/${p.slug}`)= p.nombre
+    +precio(p)

@@ -1,21 +1,190 @@
-minutos: 200
+minutos: 270
 instala: true
 pregunta: 'Queda una lámpara y hay dos personas con ella en el carrito. Las dos pulsan «Hacer el pedido» a la vez. ¿A quién se la vendes, y qué le dices a la otra?'
 probar: npm start
 pasos:
+  - titulo: 'Tu primer marco con Pug'
+    explica:
+      - 'Pug es otra forma de escribir HTML. Sin `<` ni etiquetas de cierre: `h1 Hola` es `<h1>Hola</h1>`, y lo que va **dentro** se escribe con dos espacios más.'
+      - 'En el blog, cada página incluía un principio y un final. Pug lo hace al revés: `base.pug` es la página entera, con huecos que se llaman **bloques**, y cada página la **extiende** y rellena los suyos.'
+      - 'El diseño y los dibujos ya están en `public/`. Las plantillas vienen vacías.'
+    haz:
+      - '`GET /` dibuja `catalogo.pug`: de momento, solo el saludo.'
+      - 'Cualquier otra dirección responde 404 y dibuja `mensaje.pug`.'
+      - 'Las dos extienden `base.pug`, y cada una pone su `<title>`.'
+    servidor:
+      - titulo: 'La portada'
+        archivo: src/app.js
+        texto: 'Borra la línea que dice «Todavía no hay tienda» y pon esta. Es igual que en el blog: `res.render` no sabe si detrás hay EJS o Pug. Eso lo dice `app.set("view engine", "pug")`, unas líneas más arriba.'
+        codigo: |
+          app.get('/', (req, res) => {
+            res.render('catalogo');
+          });
+      - titulo: 'Lo que no existe'
+        archivo: src/app.js
+        reto: true
+        texto: 'Como en el blog: un `app.use` al final, sin dirección, que responde 404 y dibuja `mensaje` con el título «No está aquí».'
+    plantillas:
+      - titulo: 'Una página en Pug'
+        archivo: views/base.pug
+        boceto: true
+        texto: 'Cada línea empieza por la etiqueta. Los atributos van entre paréntesis. La sangría dice qué está dentro de qué.'
+        codigo: |
+          doctype html
+          html(lang="es")
+            head
+              meta(charset="utf-8")
+              title Tienda
+              link(rel="stylesheet" href="/estilo.css")
+            body
+              main
+                h1 Cosas pequeñas, bien hechas
+      - titulo: 'Abrir huecos'
+        archivo: views/base.pug
+        texto: 'Un `block` es un hueco con nombre. Si la página no lo rellena, queda lo que pongas dentro: aquí, el título será «Tienda». Una clase se escribe con un punto: `a.marca` es `<a class="marca">`.'
+        codigo: |
+          doctype html
+          html(lang="es")
+            head
+              meta(charset="utf-8")
+              meta(name="viewport" content="width=device-width")
+              title
+                block titulo
+                  | Tienda
+              link(rel="stylesheet" href="/estilo.css")
+            body
+              header.cima
+                a.marca(href="/") Tienda
+              main
+                block contenido
+              footer Hecho con Express y Pug
+      - titulo: 'Rellenarlos'
+        archivo: views/catalogo.pug
+        texto: '`extends base` va en la primera línea. Después, solo los bloques que quieras cambiar. No hace falta cerrar nada: el pie ya está en `base.pug`.'
+        codigo: |
+          extends base
+
+          block contenido
+            section.bienvenida
+              h1 Cosas pequeñas, bien hechas
+              p Seis objetos para todos los días. Cuando se acaban, se acaban.
+      - titulo: 'Otra página, con su título'
+        archivo: views/mensaje.pug
+        texto: 'El signo `=` escribe el valor de una variable, escapado. Rellena dos bloques: el título y el contenido. Los dos puntos de `p: a` ahorran una línea: el enlace va dentro del párrafo.'
+        codigo: |
+          extends base
+
+          block titulo
+            = titulo
+
+          block contenido
+            section.bienvenida
+              h1= titulo
+              p: a(href="/") Volver a la tienda
+    clases:
+      - ['cima', 'la cabecera']
+      - ['marca', 'el nombre de la tienda']
+      - ['bienvenida', 'el saludo, en letra grande']
+    repasa: ['15-1', '15-5', '15-6']
+    pistas:
+      - '«Inconsistent indentation» quiere decir que mezclaste tabuladores y espacios. Usa siempre dos espacios.'
+      - 'En una página que extiende, todo va dentro de un `block`. Lo que quede fuera da error.'
+      - 'El 404 va al final de `app.js`: `app.use((req, res) => res.status(404).render("mensaje", { titulo: "No está aquí" }))`.'
+    bien: 'Mira el código de la página en el navegador: es HTML normal. Pug se queda en el servidor.'
   - titulo: El escaparate
     explica:
-      - 'En Pug no hay etiquetas de cierre: manda la sangría. Cada página **extiende** `base.pug` y rellena sus bloques.'
+      - 'Lo que se repite dentro de una página va en un *mixin*: una pieza de Pug a la que le das un dato. Aquí, la tarjeta y el precio.'
       - 'Los precios se guardan en céntimos, como enteros. Con decimales, `0.1 + 0.2` ya no da `0.3`.'
     haz:
       - 'Escribe `euros(centimos)` en `src/euros.js`: `1250` es «12,50 €».'
       - '`GET /`: todos los productos, con su precio y un enlace a `/productos/<slug>`. Los que no quedan dicen «Agotado».'
       - '`GET /productos/:slug`: su página, con el nombre en el `<title>`. Si no existe, 404.'
+    servidor:
+      - titulo: 'De céntimos a euros'
+        archivo: src/euros.js
+        texto: 'Un precio es un entero de céntimos, y solo se convierte al enseñarlo. `Intl.NumberFormat` ya viene con Node y sabe poner la coma y el símbolo. Se crea una sola vez, fuera de la función, porque es lento de crear.'
+        codigo: |
+          const formato = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+          /** 1250 → «12,50 €» */
+          export const euros = (centimos) => formato.format(centimos / 100);
+      - titulo: 'Para todas las vistas'
+        archivo: src/app.js
+        texto: 'Lo que está en `app.locals` lo ven todas las plantillas. `producto` busca uno por su nombre corto y se usará en varias rutas.'
+        codigo: |
+          import { euros } from './euros.js';
+
+          app.locals.euros = euros;                 // todas las vistas la tienen
+          const producto = (slug) => db.prepare('SELECT * FROM productos WHERE slug = ?').get(slug);
+      - titulo: 'La portada, con productos'
+        archivo: src/app.js
+        texto: 'Cambia la ruta del paso 1. `all()` devuelve todas las filas, como una lista de objetos.'
+        codigo: |
+          app.get('/', (req, res) => {
+            const productos = db.prepare('SELECT * FROM productos ORDER BY nombre').all();
+            res.render('catalogo', { productos });
+          });
+      - titulo: 'La página de un producto'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /productos/:slug`. Busca con `producto(req.params.slug)`. Si existe, dibuja la vista `producto` con el dato `p`; si no, `next()` y saldrá tu 404.'
+    plantillas:
+      - titulo: 'Una pieza para el precio'
+        archivo: views/piezas.pug
+        texto: 'Un `mixin` es una función que escribe HTML. El precio sale en la portada y en cada producto: se escribe una vez. `if` va sin paréntesis ni llaves.'
+        codigo: |
+          mixin precio(p)
+            p.precio
+              = euros(p.precio)
+              if !p.hay
+                small.agotado Agotado
+      - titulo: 'Una pieza para la tarjeta'
+        archivo: views/piezas.pug
+        texto: 'Una pieza puede usar otra: `+precio(p)` llama a la de arriba. En `src` y `href` va JavaScript, así que sirve una plantilla de texto con sus acentos graves.'
+        codigo: |
+          mixin tarjeta(p)
+            article.tarjeta
+              img(src=`/dibujos/${p.slug}.svg` alt="")
+              h2: a(href=`/productos/${p.slug}`)= p.nombre
+              +precio(p)
+      - titulo: 'El catálogo'
+        archivo: views/catalogo.pug
+        texto: '`include piezas` va debajo de `extends base`. Lo demás, al final del bloque: `each` repite, y `.rejilla` sin etiqueta es un `div`.'
+        codigo: |
+          include piezas
+
+          .rejilla
+            each p in productos
+              +tarjeta(p)
+      - titulo: 'Un producto'
+        archivo: views/producto.pug
+        texto: 'Las mismas piezas, con otra forma. El bloque `titulo` pone el nombre en la pestaña del navegador.'
+        codigo: |
+          extends base
+          include piezas
+
+          block titulo
+            = p.nombre
+
+          block contenido
+            .producto
+              img(src=`/dibujos/${p.slug}.svg` alt="")
+              div
+                h1= p.nombre
+                p.descripcion= p.descripcion
+                +precio(p)
+    clases:
+      - ['rejilla', 'la cuadrícula de productos']
+      - ['tarjeta', 'cada producto']
+      - ['precio', 'el precio; más grande dentro de `producto`']
+      - ['agotado', 'la etiqueta roja']
+      - ['producto', 'la página de uno, en dos columnas']
+      - ['descripcion', 'su texto']
     repasa: ['15-5', '15-6', '15-2']
     pistas:
       - '`new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" })` ya sabe poner la coma y el símbolo.'
       - '`app.locals.euros = euros` se la da a todas las vistas.'
-      - 'En `catalogo.pug`: `extends base`, y dentro de `block contenido`, un `each p in productos`.'
+      - 'Si dice que un *mixin* no existe, falta `include piezas` debajo de `extends base`.'
     bien: 'Con `h1= p.nombre` Pug escapa el texto. Con `!=` no: déjalo para el HTML que hagas tú.'
   - titulo: Un carrito que se acuerda
     explica:
@@ -26,6 +195,123 @@ pasos:
       - 'La cookie `carrito` dura 30 días y es `httpOnly`. Se crea al añadir algo, no al mirar.'
       - '`GET /carrito`: cada línea con su importe y «Total: …». Si no hay nada, di que está vacío.'
       - 'En la cabecera de todas las páginas: `Carrito (3)`, contando unidades.'
+    servidor:
+      - titulo: 'Leer la cookie'
+        archivo: src/carrito.js
+        texto: 'Las cookies llegan juntas, en una sola línea de texto. La expresión solo acepta un número como los nuestros: 32 cifras hexadecimales. Si alguien la cambia a mano, no vale y no hay carrito.'
+        codigo: |
+          import { randomBytes } from 'node:crypto';
+
+          export const COOKIE = 'carrito';
+          const MES = 30 * 24 * 3600_000;
+
+          export function leeCarrito(req, res, next) {
+            const trae = /(?:^|;\s*)carrito=([a-f0-9]{32})(?:;|$)/.exec(req.headers.cookie ?? '');
+            req.carrito = trae?.[1];
+            next();
+          }
+      - titulo: 'Estrenar uno'
+        archivo: src/carrito.js
+        texto: 'Se llama solo al añadir algo. `??=` da un número nuevo si aún no había. `randomBytes(16)` es imposible de adivinar: quien no lo tenga no puede ver tu carrito.'
+        codigo: |
+          export function daCarrito(req, res) {
+            req.carrito ??= randomBytes(16).toString('hex');
+            res.cookie(COOKIE, req.carrito, { httpOnly: true, sameSite: 'lax', maxAge: MES });
+            return req.carrito;
+          }
+      - titulo: 'Ver lo que hay'
+        archivo: src/carrito.js
+        texto: 'El carrito guarda qué y cuántos, pero no a qué precio: se junta con `productos` y sale el de ahora. `id ?? ""` evita un error si la persona no tiene carrito: no encuentra nada.'
+        codigo: |
+          export function ver(db, id) {
+            const lineas = db.prepare(`
+              SELECT p.slug, p.nombre, p.precio, p.hay, c.cantidad, p.precio * c.cantidad AS importe
+              FROM carritos c JOIN productos p ON p.slug = c.producto WHERE c.id = ? ORDER BY c.rowid`).all(id ?? '');
+            const suma = (campo) => lineas.reduce((s, l) => s + l[campo], 0);
+            return { lineas, total: suma('importe'), cuantos: suma('cantidad') };
+          }
+      - titulo: 'Añadir, en una sola orden'
+        archivo: src/carrito.js
+        boceto: true
+        texto: 'Si ese producto ya estaba, `ON CONFLICT` suma en lugar de fallar. `excluded` es la fila que querías meter.'
+        codigo: |
+          export function anadir(db, id, slug, cantidad) {
+            db.prepare(`INSERT INTO carritos VALUES (?, ?, ?)
+              ON CONFLICT DO UPDATE SET cantidad = cantidad + excluded.cantidad`).run(id, slug, cantidad);
+          }
+      - titulo: 'El número de la cabecera'
+        archivo: src/app.js
+        texto: 'Antes de cualquier ruta: lee la cookie, cuenta y deja el resultado en `res.locals`, para que lo vean todas las páginas.'
+        codigo: |
+          const formulario = express.urlencoded();
+          app.use(leeCarrito, (req, res, next) => {
+            res.locals.cuantos = ver(db, req.carrito).cuantos;
+            next();
+          });
+      - titulo: 'Recibir lo que se añade'
+        archivo: src/app.js
+        texto: 'Lo que llega de un formulario es texto y puede ser cualquier cosa. `z.coerce` lo convierte en número y comprueba que sea razonable.'
+        codigo: |
+          const Unidades = z.coerce.number().int().min(1).max(99);
+
+          app.post('/carrito', formulario, (req, res) => {
+            const p = producto(String(req.body?.producto));
+            const n = Unidades.safeParse(req.body?.cantidad ?? 1);
+            if (!p || !n.success) return res.status(400).render('mensaje', { titulo: 'Eso no se puede añadir' });
+            anadir(db, daCarrito(req, res), p.slug, n.data);
+            res.redirect(303, '/carrito');
+          });
+      - titulo: 'La página del carrito'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /carrito`. `ver(db, req.carrito)` ya devuelve `{ lineas, total, cuantos }`: justo lo que necesita la vista `carrito`.'
+    plantillas:
+      - titulo: 'El botón de comprar'
+        archivo: views/producto.pug
+        texto: 'Debajo de `+precio(p)`, con la misma sangría. El campo oculto dice qué producto es. No envía el precio: el servidor ya lo sabe, y así nadie lo cambia.'
+        codigo: |
+          if p.hay
+            form(method="post" action="/carrito")
+              input(type="hidden" name="producto" value=p.slug)
+              label Cantidad
+                input(type="number" name="cantidad" value="1" min="1" max=p.hay)
+              button Añadir al carrito
+      - titulo: 'Cuántas cosas llevas'
+        archivo: views/base.pug
+        texto: 'En la cabecera, detrás de `a.marca`. Dentro de un texto, el valor se escribe `#{así}`. Como está en el marco, sale en todas las páginas.'
+        codigo: |
+          a.carrito(href="/carrito") Carrito (#{cuantos})
+      - titulo: 'El carrito'
+        archivo: views/carrito.pug
+        texto: '`if !lineas.length` y `else` deciden entre dos páginas. `ul.lineas` lleva una línea por producto, con su importe ya calculado en la consulta.'
+        codigo: |
+          extends base
+
+          block titulo
+            | Tu carrito
+
+          block contenido
+            h1 Tu carrito
+            if !lineas.length
+              p.vacio Está vacío. 
+                a(href="/") Mira lo que hay
+            else
+              .compra
+                div
+                  ul.lineas
+                    each l in lineas
+                      li
+                        img(src=`/dibujos/${l.slug}.svg` alt="")
+                        strong= l.nombre
+                        span #{l.cantidad} × #{euros(l.precio)}
+                        b= euros(l.importe)
+                  p.total Total: #{euros(total)}
+    clases:
+      - ['carrito', 'el botón oscuro de la cabecera']
+      - ['compra', 'dos columnas: la lista y el envío']
+      - ['lineas', 'la lista de productos']
+      - ['total', 'la suma']
+      - ['vacio', 'el texto cuando no hay nada']
     repasa: ['17-1', '15-10', '14-5']
     pistas:
       - 'Escribe las funciones del carrito en un archivo aparte, `src/carrito.js`: leer la cookie, estrenar uno, ver y añadir.'
@@ -40,6 +326,55 @@ pasos:
       - 'En cada línea, un formulario que envía `cantidad` a `/carrito/<slug>`. Con 0, se quita.'
       - 'Si piden más de las que hay, deja las que hay. También al añadir desde el producto.'
       - 'Añadir algo agotado responde 409. Una cantidad vacía, negativa o que no es un número, 400.'
+    servidor:
+      - titulo: 'Poner una cantidad exacta'
+        archivo: src/carrito.js
+        texto: '`Math.min` deja como mucho las que hay. Si no queda ninguna, la línea se borra. Fíjate en la diferencia con `anadir`: aquí `ON CONFLICT` cambia la cantidad, no la suma.'
+        codigo: |
+          export function poner(db, id, slug, cantidad) {
+            const { hay } = db.prepare('SELECT hay FROM productos WHERE slug = ?').get(slug);
+            const queda = Math.min(cantidad, hay);
+            if (queda < 1) {
+              db.prepare('DELETE FROM carritos WHERE id = ? AND producto = ?').run(id, slug);
+            } else {
+              db.prepare(`INSERT INTO carritos VALUES (?, ?, ?)
+                ON CONFLICT DO UPDATE SET cantidad = excluded.cantidad`).run(id, slug, queda);
+            }
+            return queda;
+          }
+      - titulo: 'Añadir, otra vez'
+        archivo: src/carrito.js
+        reto: true
+        texto: 'Ahora `anadir` tampoco puede pasarse. Reescríbela: lee la cantidad que había (o 0) y llama a `poner` con la suma.'
+      - titulo: 'Cambiar desde el carrito'
+        archivo: src/app.js
+        texto: '`Number("")` es 0, y un campo vacío borraría la línea. `|| undefined` convierte el texto vacío en «no hay nada», que no es válido. El 0 escrito sí llega: es el texto `"0"`.'
+        codigo: |
+          const Cantidad = z.coerce.number().int().min(0).max(99);
+
+          app.post('/carrito/:slug', formulario, (req, res, next) => {
+            const p = producto(req.params.slug);
+            const n = Cantidad.safeParse(req.body?.cantidad || undefined);  // «» no es 0
+            if (!p) return next();
+            if (!n.success) return res.status(400).render('mensaje', { titulo: 'Escribe una cantidad entre 0 y 99' });
+            if (req.carrito) poner(db, req.carrito, p.slug, n.data);
+            res.redirect(303, '/carrito');
+          });
+      - titulo: 'Lo agotado no se vende'
+        archivo: src/app.js
+        reto: true
+        texto: 'En `POST /carrito`, antes de `anadir`: si `p.hay` es 0, responde 409 y dibuja `mensaje` con «Está agotado».'
+    plantillas:
+      - titulo: 'Un formulario por línea'
+        archivo: views/carrito.pug
+        texto: 'Sustituye al `span` con la cantidad. Cada producto envía a su propia dirección. `aria-label` pone nombre al campo para quien usa un lector de pantalla, porque no lleva `label`.'
+        codigo: |
+          form.cantidad(method="post" action=`/carrito/${l.slug}`)
+            input(type="number" name="cantidad" value=l.cantidad min="0" max="99" aria-label=`Cantidad de ${l.nombre}`)
+            button.suave Cambiar
+    clases:
+      - ['cantidad', 'el campo y su botón, en una línea']
+      - ['suave', 'un botón discreto']
     repasa: ['14-5', '15-6', '12-6']
     pistas:
       - 'Una función `poner(db, id, slug, cantidad)` resuelve las dos cosas: añadir es poner lo de antes más lo nuevo.'
@@ -55,6 +390,97 @@ pasos:
       - 'Guarda el pedido y sus líneas, descuenta las existencias, vacía el carrito y redirige a `/pedidos/<id>`, con un id al azar.'
       - 'Si algo ya no queda: 409, di qué producto es y no cambies nada.'
       - 'Con el carrito vacío, vuelve a `/carrito`. Así un doble clic no compra dos veces.'
+    servidor:
+      - titulo: 'Qué hace falta para enviar'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `Datos` con zod, como `Articulo` en el blog: `nombre`, `correo` y `direccion`, obligatorios y con su mensaje. Para el correo: `z.string().trim().toLowerCase().pipe(z.email("Ese correo no parece válido"))`.'
+      - titulo: 'Un error con nombre'
+        archivo: src/pedidos.js
+        texto: 'Una clase propia permite distinguir «no quedan» de un fallo de verdad. El mensaje es el que verá la persona.'
+        codigo: |
+          export class SinExistencias extends Error {
+            constructor(producto) { super(`Ya no quedan suficientes: ${producto}`); }
+          }
+      - titulo: 'El pedido: todo o nada'
+        archivo: src/pedidos.js
+        texto: '`BEGIN` abre la transacción y `COMMIT` la guarda. Si algo falla en medio, el `catch` hace `ROLLBACK` y no queda nada a medias. La línea clave es el `UPDATE`: comprueba y descuenta a la vez. Si cambia 0 filas, alguien se adelantó.'
+        codigo: |
+          import { randomBytes } from 'node:crypto';
+          import { ver } from './carrito.js';
+
+          export function pedir(db, carrito, { nombre, correo, direccion }) {
+            db.exec('BEGIN IMMEDIATE');
+            try {
+              const { lineas, total } = ver(db, carrito);
+              if (!lineas.length) { db.exec('ROLLBACK'); return null; }
+              const id = randomBytes(16).toString('hex');
+              db.prepare(`INSERT INTO pedidos (id, nombre, correo, direccion, total)
+                VALUES (?, ?, ?, ?, ?)`).run(id, nombre, correo, direccion, total);
+              for (const l of lineas) {
+                const r = db.prepare('UPDATE productos SET hay = hay - ? WHERE slug = ? AND hay >= ?')
+                  .run(l.cantidad, l.slug, l.cantidad);
+                if (!r.changes) throw new SinExistencias(l.nombre);
+                db.prepare('INSERT INTO lineas VALUES (?, ?, ?, ?, ?)')
+                  .run(id, l.slug, l.nombre, l.precio, l.cantidad);
+              }
+              db.prepare('DELETE FROM carritos WHERE id = ?').run(carrito);
+              db.exec('COMMIT');
+              return id;
+            } catch (error) {
+              db.exec('ROLLBACK');
+              throw error;
+            }
+          }
+      - titulo: 'El carrito, con sus avisos'
+        archivo: src/app.js
+        texto: 'La misma página se dibuja en tres casos: al abrirla, con datos malos y cuando algo se agotó. `...mas` cambia solo lo que haga falta. Sustituye a tu `GET /carrito`.'
+        codigo: |
+          const enseña = (req, res, mas = {}) => res.render('carrito', {
+            ...ver(db, req.carrito), valores: {}, errores: {}, aviso: null, ...mas,
+          });
+          app.get('/carrito', (req, res) => enseña(req, res));
+      - titulo: 'Recibir el pedido'
+        archivo: src/app.js
+        texto: 'Si `pedir` devuelve `null`, el carrito estaba vacío: es el segundo clic de alguien con prisa. Un `SinExistencias` se convierte en un 409. Cualquier otro error se vuelve a lanzar, para no esconderlo.'
+        codigo: |
+          app.post('/pedidos', formulario, (req, res) => {
+            const r = Datos.safeParse(req.body ?? {});
+            if (!r.success) {
+              const errores = z.flattenError(r.error).fieldErrors;
+              return enseña(req, res.status(400), { valores: req.body ?? {}, errores });
+            }
+            try {
+              const id = pedir(db, req.carrito, r.data);
+              if (!id) return res.redirect(303, '/carrito');
+              res.redirect(303, `/pedidos/${id}`);
+            } catch (error) {
+              if (!(error instanceof SinExistencias)) throw error;
+              enseña(req, res.status(409), { valores: req.body, aviso: error.message });
+            }
+          });
+    plantillas:
+      - titulo: 'Tres campos con un bucle'
+        archivo: views/carrito.pug
+        texto: 'Dentro de `.compra`, al lado de la lista: va con la misma sangría que el `div`. Los tres campos son iguales salvo el nombre, así que se repiten con `each`. `errores[c[0]]` busca el mensaje de ese campo.'
+        codigo: |
+          form.envio(method="post" action="/pedidos")
+            h2 ¿A dónde te lo enviamos?
+            each c in [['nombre', 'Nombre'], ['correo', 'Correo'], ['direccion', 'Dirección']]
+              label= c[1]
+                input(name=c[0] value=valores[c[0]] || '')
+              if errores[c[0]]
+                p.error= errores[c[0]][0]
+            button Hacer el pedido
+      - titulo: 'El aviso'
+        archivo: views/carrito.pug
+        texto: 'Debajo del `h1`. `role="alert"` hace que un lector de pantalla lo lea enseguida.'
+        codigo: |
+          if aviso
+            p.error(role="alert")= aviso
+    clases:
+      - ['envio', 'el recuadro con los datos']
+      - ['error', 'un mensaje de error']
     repasa: ['23-7', '23-8', '14-3']
     pistas:
       - 'La forma: `db.exec("BEGIN IMMEDIATE")`, un `try` con todo y `COMMIT` al final, y en el `catch`, `ROLLBACK` y volver a lanzar.'
@@ -68,6 +494,42 @@ pasos:
     haz:
       - '`GET /pedidos/:id`: a quién, a dónde, cada línea y el total. Si no existe, 404.'
       - 'Con la cabecera `Cache-Control: no-store`: tiene datos personales.'
+    servidor:
+      - titulo: 'Buscar un pedido'
+        archivo: src/pedidos.js
+        texto: 'El pedido y sus líneas, tal como se guardaron. No se mira la tabla `productos`: allí el precio puede haber cambiado.'
+        codigo: |
+          export function verPedido(db, id) {
+            const pedido = db.prepare('SELECT * FROM pedidos WHERE id = ?').get(id);
+            if (!pedido) return undefined;
+            return { ...pedido, lineas: db.prepare('SELECT * FROM lineas WHERE pedido = ?').all(id) };
+          }
+      - titulo: 'Su página'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /pedidos/:id`, como la de un producto: si no existe, `next()`. Antes de dibujar `pedido`, pon la cabecera con `res.set("Cache-Control", "no-store")`: así no se queda guardada en una computadora compartida.'
+    plantillas:
+      - titulo: 'El recibo'
+        archivo: views/pedido.pug
+        texto: 'Ya conoces todo lo que lleva: extender, un bloque para el título y un `each`.'
+        codigo: |
+          extends base
+
+          block titulo
+            | Tu pedido
+
+          block contenido
+            section.recibo
+              h1 Gracias, #{pedido.nombre}
+              p Lo enviaremos a #{pedido.direccion}. Guarda esta dirección para volver a verlo.
+              ul
+                each l in pedido.lineas
+                  li
+                    span #{l.cantidad} × #{l.nombre}
+                    b= euros(l.precio * l.cantidad)
+              p.total Total: #{euros(pedido.total)}
+    clases:
+      - ['recibo', 'el papel con borde de puntos']
     repasa: ['12-2', '23-6', '36-3']
     pistas:
       - 'Lee el nombre y el precio de `lineas`, no de `productos`.'

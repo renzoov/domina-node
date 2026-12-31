@@ -1,0 +1,38 @@
+<h1>{{titulo}}</h1>
+{{> meses}}
+<div class="panel">
+  <form method="post" action="/gastos?mes={{mes}}">
+    <h2>Apuntar un gasto</h2>
+    <label>Fecha <input type="date" name="fecha" value="{{valores.fecha}}"></label>
+    {{> fallo de=errores.fecha}}
+    <label>Tipo
+      <select name="tipo">
+        {{#each tipos}}<option {{#si this @root.valores.tipo}}selected{{/si}}>{{this}}</option>{{/each}}
+      </select>
+    </label>
+    {{> fallo de=errores.tipo}}
+    <label>En qué <input name="concepto" value="{{valores.concepto}}"></label>
+    {{> fallo de=errores.concepto}}
+    <label>Importe
+      <input name="importe" inputmode="decimal" placeholder="12,50" value="{{valores.importe}}">
+    </label>
+    {{> fallo de=errores.importe}}
+    <button>Apuntar</button>
+  </form>
+  <section>
+    {{#if gastos.length}}
+      <p class="total">Total: {{euros total}}</p>
+      <table>
+        {{#each gastos}}
+          <tr>
+            <td>{{dia fecha}}</td>
+            <td><b>{{concepto}}</b> <span class="tipo">{{tipo}}</span></td>
+            <td class="importe">{{euros importe}}</td>
+          </tr>
+        {{/each}}
+      </table>
+    {{else}}
+      <p class="vacio">No hay ningún gasto.</p>
+    {{/if}}
+  </section>
+</div>

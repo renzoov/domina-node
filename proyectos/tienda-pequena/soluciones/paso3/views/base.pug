@@ -8,8 +8,9 @@ html(lang="es")
         | Tienda
     link(rel="stylesheet" href="/estilo.css")
   body
-    header
-      a(href="/") Tienda
-      a(href="/carrito") Carrito (#{cuantos})
+    header.cima
+      a.marca(href="/") Tienda
+      a.carrito(href="/carrito") Carrito (#{cuantos})
     main
       block contenido
+    footer Hecho con Express y Pug

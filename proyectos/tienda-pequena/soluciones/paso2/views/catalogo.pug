@@ -1,0 +1,10 @@
+extends base
+include piezas
+
+block contenido
+  section.bienvenida
+    h1 Cosas pequeñas, bien hechas
+    p Seis objetos para todos los días. Cuando se acaban, se acaban.
+  .rejilla
+    each p in productos
+      +tarjeta(p)

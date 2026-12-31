@@ -38,7 +38,7 @@
   },
   {
    "archivo": "/capturas/panel-de-gastos-2.jpg",
-   "texto": "El informe por tipo"
+   "texto": "El informe por tipo, y los seis últimos meses"
   }
  ],
  "acortador-de-enlaces": [
@@ -109,6 +109,78 @@
   {
    "archivo": "/capturas/blog-con-administracion-paso-7-1.jpg",
    "texto": "Al terminar este paso: un comentario ya aprobado"
+  }
+ ],
+ "tienda-pequena/1": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-1-1.jpg",
+   "texto": "Al terminar este paso: el saludo, todavía sin productos"
+  }
+ ],
+ "tienda-pequena/2": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-2-1.jpg",
+   "texto": "Al terminar este paso: el catálogo"
+  }
+ ],
+ "tienda-pequena/3": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-3-1.jpg",
+   "texto": "Al terminar este paso: el carrito"
+  }
+ ],
+ "tienda-pequena/4": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-4-1.jpg",
+   "texto": "Al terminar este paso: cada cantidad se puede cambiar"
+  }
+ ],
+ "tienda-pequena/5": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-5-1.jpg",
+   "texto": "Al terminar este paso: el carrito, con el envío"
+  }
+ ],
+ "tienda-pequena/6": [
+  {
+   "archivo": "/capturas/tienda-pequena-paso-6-1.jpg",
+   "texto": "Al terminar este paso: el recibo"
+  }
+ ],
+ "panel-de-gastos/1": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-1-1.jpg",
+   "texto": "Al terminar este paso: el marco, todavía sin gastos"
+  }
+ ],
+ "panel-de-gastos/2": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-2-1.jpg",
+   "texto": "Al terminar este paso: todos los gastos y su total"
+  }
+ ],
+ "panel-de-gastos/3": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-3-1.jpg",
+   "texto": "Al terminar este paso: el formulario para apuntar"
+  }
+ ],
+ "panel-de-gastos/4": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-4-1.jpg",
+   "texto": "Al terminar este paso: solo un mes, con sus enlaces"
+  }
+ ],
+ "panel-de-gastos/5": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-5-1.jpg",
+   "texto": "Al terminar este paso: el informe por tipo"
+  }
+ ],
+ "panel-de-gastos/6": [
+  {
+   "archivo": "/capturas/panel-de-gastos-paso-6-1.jpg",
+   "texto": "Al terminar este paso: los seis últimos meses"
   }
  ]
 }

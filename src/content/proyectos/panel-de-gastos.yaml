@@ -1,16 +1,138 @@
-minutos: 200
+minutos: 270
 instala: true
 pregunta: '¿En qué se te fue el dinero en marzo? Para saberlo hay que apuntar rápido, sumar sin perder un céntimo y mirar los meses juntos. Hazte tu panel.'
 probar: npm start
 pasos:
+  - titulo: 'Tu primer marco con Handlebars'
+    explica:
+      - 'Handlebars es HTML con huecos entre llaves: `{{titulo}}` escribe un valor, escapado. No deja poner JavaScript dentro, así que las plantillas quedan muy limpias.'
+      - 'Aquí el marco no se incluye ni se extiende: se pone **solo**. Cada página se dibuja y su resultado entra en `views/layouts/main.handlebars`, donde pongas `{{{body}}}`.'
+      - 'El diseño ya está en `public/estilo.css`. Las plantillas vienen vacías.'
+    haz:
+      - '`GET /` dibuja `gastos.handlebars`, con su título.'
+      - 'Cualquier otra dirección responde 404 y dibuja `mensaje.handlebars`.'
+      - 'Lo común está solo en `layouts/main.handlebars`.'
+    servidor:
+      - titulo: 'La página principal'
+        archivo: src/app.js
+        texto: 'Borra la línea que dice «Todavía no hay panel» y pon esta. `app.engine`, unas líneas más arriba, ya conecta Handlebars: busca solo el marco y las piezas de `views/`.'
+        codigo: |
+          app.get('/', (req, res) => {
+            res.render('gastos', { titulo: 'Mis gastos' });
+          });
+      - titulo: 'Lo que no existe'
+        archivo: src/app.js
+        reto: true
+        texto: 'Como en la tienda: al final, un `app.use` sin dirección que responde 404 y dibuja `mensaje` con el título «No está aquí».'
+    plantillas:
+      - titulo: 'El marco'
+        archivo: views/layouts/main.handlebars
+        texto: 'Una página entera, con dos huecos distintos. `{{titulo}}` escapa: es texto. `{{{body}}}`, con tres llaves, no: es el HTML de la página, que escribes tú.'
+        codigo: |
+          <!doctype html>
+          <html lang="es">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width">
+            <title>{{titulo}}</title>
+            <link rel="stylesheet" href="/estilo.css">
+          </head>
+          <body>
+          <header class="cima">
+            <a class="marca" href="/">Mis gastos</a>
+          </header>
+          <main>
+            {{{body}}}
+          </main>
+          <footer>Hecho con Express y Handlebars</footer>
+          </body>
+          </html>
+      - titulo: 'La página principal'
+        archivo: views/gastos.handlebars
+        texto: 'Solo lo suyo. No menciona el marco en ningún sitio: Express Handlebars usa `main` si no dices otra cosa.'
+        codigo: |
+          <h1>{{titulo}}</h1>
+          <p>Aquí verás en qué se va el dinero.</p>
+      - titulo: 'Y la del 404'
+        archivo: views/mensaje.handlebars
+        texto: 'Dos líneas, y ya tiene cabecera, pie y estilo.'
+        codigo: |
+          <h1>{{titulo}}</h1>
+          <p>Quizá se movió. <a href="/">Vuelve a tus gastos</a>.</p>
+    clases:
+      - ['cima', 'la cabecera oscura']
+      - ['marca', 'el nombre del panel']
+    repasa: ['15-1', '15-7', '15-8']
+    pistas:
+      - 'Si ves las etiquetas escritas como texto, pusiste `{{body}}`. Con tres llaves, `{{{body}}}`, no se escapan.'
+      - 'El marco también ve los datos de la página: por eso `{{titulo}}` funciona en `<title>`.'
+      - 'El 404 va al final de `app.js`: `app.use((req, res) => res.status(404).render("mensaje", { titulo: "No está aquí" }))`.'
+    bien: 'EJS incluye, Pug extiende y Handlebars envuelve. Tres maneras de no repetirte.'
   - titulo: Números y fechas que se entienden
     explica:
       - 'Handlebars casi no deja escribir lógica en las plantillas. Lo que falte se añade con un *helper*: una función tuya que se usa por su nombre, `{{euros importe}}`.'
-      - '`src/app.js` ya conecta Handlebars y le pasa todo lo que exporte `src/helpers.js`. El marco común está en `views/layouts/main.handlebars`.'
+      - '`src/app.js` ya le pasa todo lo que exporte `src/helpers.js`.'
     haz:
       - 'Completa `euros` (`1250` es «12,50 €») y `dia` (`2026-03-09` es «9 de marzo»).'
       - '`GET /`: una tabla con los gastos, primero el más nuevo, y «Total: …» al final.'
       - 'Si no hay, escribe «No hay ningún gasto» en lugar de la tabla.'
+    servidor:
+      - titulo: 'Los formatos'
+        archivo: src/helpers.js
+        texto: 'Todo lo que exporta este archivo se puede usar en las plantillas por su nombre. `timeZone: "UTC"` evita que en América salga el día anterior.'
+        codigo: |
+          const dinero = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+          const diaLargo = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+      - titulo: 'Los dos *helpers*'
+        archivo: src/helpers.js
+        reto: true
+        texto: 'Escribe `euros(centimos)` y `dia(texto)` con el método `format` de cada uno. Recuerda dividir entre 100. Para la fecha, `new Date(texto + "T00:00:00Z")`.'
+      - titulo: 'La lista y su total'
+        archivo: src/app.js
+        texto: '`reduce` recorre la lista y va sumando. Son enteros, así que no se pierde ningún céntimo.'
+        codigo: |
+          const gastos = () => db.prepare('SELECT * FROM gastos ORDER BY fecha DESC, id DESC').all();
+
+          app.get('/', (req, res) => {
+            const lista = gastos();
+            const total = lista.reduce((s, g) => s + g.importe, 0);
+            res.render('gastos', { titulo: 'Mis gastos', gastos: lista, total });
+          });
+    plantillas:
+      - titulo: 'Una fila por gasto'
+        archivo: views/gastos.handlebars
+        texto: 'Dentro de `{{#each}}`, `fecha` es la de **ese** gasto: no hace falta poner `gasto.fecha`. Los *helpers* se llaman con el nombre y el dato, separados por un espacio.'
+        codigo: |
+          <table>
+            {{#each gastos}}
+              <tr>
+                <td>{{dia fecha}}</td>
+                <td><b>{{concepto}}</b> <span class="tipo">{{tipo}}</span></td>
+                <td class="importe">{{euros importe}}</td>
+              </tr>
+            {{/each}}
+          </table>
+      - titulo: 'El total, o un aviso'
+        archivo: views/gastos.handlebars
+        boceto: true
+        texto: 'Envuelve la tabla con un `{{#if}}`. Una lista vacía existe, así que se pregunta por su `length`.'
+        codigo: |
+          <div class="panel">
+            <section>
+              {{#if gastos.length}}
+                <p class="total">Total: {{euros total}}</p>
+                <!-- aquí, la tabla -->
+              {{else}}
+                <p class="vacio">No hay ningún gasto.</p>
+              {{/if}}
+            </section>
+          </div>
+    clases:
+      - ['panel', 'la zona principal; con un formulario, dos columnas']
+      - ['total', 'el número grande']
+      - ['tipo', 'la etiqueta gris']
+      - ['importe', 'la cifra, a la derecha']
+      - ['vacio', 'el texto cuando no hay nada']
     repasa: ['15-7', '15-8', '15-9']
     pistas:
       - '`Intl.NumberFormat` e `Intl.DateTimeFormat` saben español: `new Intl.DateTimeFormat("es-ES", { day: "numeric", month: "long", timeZone: "UTC" })`.'
@@ -26,6 +148,92 @@ pasos:
       - 'En `/`, un formulario con `fecha`, `tipo`, `concepto` e `importe` que envía a `/gastos`. Los tipos están en `TIPOS`.'
       - 'Con errores: 400, y todo lo escrito sigue ahí, también el tipo elegido. Si va bien, 303 a la lista.'
       - 'La fecha de hoy viene ya puesta. Usa `ahora()`, que recibe `crearApp`.'
+    servidor:
+      - titulo: 'Entender un importe'
+        archivo: src/importe.js
+        texto: 'Primero decide qué es la coma: si la hay, separa los decimales y los puntos sobran. Después comprueba la forma. Y al final junta euros y céntimos como enteros, sin pasar nunca por `19.99 * 100`.'
+        codigo: |
+          export function aCentimos(texto) {
+            let t = String(texto ?? '').replace(/[\s€]/g, '');
+            if (t.includes(',')) {
+              if (!/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(t)) return null;
+              t = t.replaceAll('.', '').replace(',', '.');
+            } else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replaceAll('.', '');      // 1.234 son mil
+            if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+            const [enteros, resto = ''] = t.split('.');
+            const n = Number(enteros) * 100 + Number(resto.padEnd(2, '0'));            // sin pasar por decimales
+            return n > 0 && Number.isSafeInteger(n) ? n : null;
+          }
+      - titulo: 'Qué es un gasto'
+        archivo: src/app.js
+        texto: 'Zod puede usar tu función. Si `aCentimos` no lo entiende, `ctx.addIssue` añade el error y `z.NEVER` dice que no hay valor.'
+        codigo: |
+          const Gasto = z.object({
+            fecha: z.iso.date('Escribe una fecha'),
+            tipo: z.enum(TIPOS, 'Elige un tipo'),
+            concepto: z.string('Escribe en qué').trim()
+              .min(1, 'Escribe en qué').max(80, 'Máximo 80 letras'),
+            importe: z.string('Escribe un importe').transform((texto, ctx) => {
+              const centimos = aCentimos(texto);
+              if (centimos !== null) return centimos;
+              ctx.addIssue({ code: 'custom', message: 'Escribe un importe, como 12,50' });
+              return z.NEVER;
+            }),
+          });
+      - titulo: 'Comparar en una plantilla'
+        archivo: src/helpers.js
+        texto: 'Handlebars solo sabe si algo existe, no si dos cosas son iguales. Un *helper* de bloque recibe las dos mitades: `fn` es lo que hay dentro, e `inverse`, lo que va tras `{{else}}`. Usa `function`, no una flecha: necesita `this`.'
+        codigo: |
+          export function si(a, b, opciones) {
+            return a === b ? opciones.fn(this) : opciones.inverse(this);
+          }
+      - titulo: 'La misma página, tres veces'
+        archivo: src/app.js
+        texto: 'Se dibuja al abrirla, con errores y con lo que ya estaba escrito. `...mas` va al final: lo que traiga manda sobre lo anterior. Sustituye a la ruta del paso 2.'
+        codigo: |
+          const enseña = (res, mas = {}) => {
+            const lista = gastos();
+            const total = lista.reduce((s, g) => s + g.importe, 0);
+            const valores = { fecha: ahora().toISOString().slice(0, 10) };
+            res.render('gastos', {
+              titulo: 'Mis gastos', gastos: lista, total, tipos: TIPOS, valores, errores: {}, ...mas,
+            });
+          };
+          app.get('/', (req, res) => enseña(res));
+      - titulo: 'Guardar el gasto'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `POST /gastos`, con `express.urlencoded()` delante. Es el patrón del blog: `Gasto.safeParse`; si falla, `enseña` con 400, `valores` y `errores`; si vale, un `INSERT` en `gastos` y un 303 a `/`.'
+    plantillas:
+      - titulo: 'Una pieza para los errores'
+        archivo: views/partials/fallo.handlebars
+        texto: 'Lo que está en `partials/` se puede poner en cualquier página. `de` es el dato que le pasarás. `de.[0]` es el primero de una lista.'
+        codigo: |
+          {{#if de}}<p class="error">{{de.[0]}}</p>{{/if}}
+      - titulo: 'El formulario'
+        archivo: views/gastos.handlebars
+        texto: 'Va dentro de `.panel`, antes de `<section>`. `{{> fallo de=errores.fecha}}` pone la pieza y le da su dato. En el `each` de los tipos, `this` es cada tipo, y `@root` sale del bucle para leer lo que se eligió.'
+        codigo: |
+          <form method="post" action="/gastos">
+            <h2>Apuntar un gasto</h2>
+            <label>Fecha <input type="date" name="fecha" value="{{valores.fecha}}"></label>
+            {{> fallo de=errores.fecha}}
+            <label>Tipo
+              <select name="tipo">
+                {{#each tipos}}<option {{#si this @root.valores.tipo}}selected{{/si}}>{{this}}</option>{{/each}}
+              </select>
+            </label>
+            {{> fallo de=errores.tipo}}
+            <label>En qué <input name="concepto" value="{{valores.concepto}}"></label>
+            {{> fallo de=errores.concepto}}
+            <label>Importe
+              <input name="importe" inputmode="decimal" placeholder="12,50" value="{{valores.importe}}">
+            </label>
+            {{> fallo de=errores.importe}}
+            <button>Apuntar</button>
+          </form>
+    clases:
+      - ['error', 'un mensaje de error']
     repasa: ['15-10', '14-5', '15-8']
     pistas:
       - 'Separa los euros de los céntimos con `split(".")` y completa con `padEnd(2, "0")`: así no hay decimales de por medio.'
@@ -41,6 +249,65 @@ pasos:
       - '`/` enseña solo el mes pedido, o el de hoy. Con su nombre («marzo de 2026») y enlaces al anterior y al siguiente.'
       - 'Un mes que no existe responde 400.'
       - 'Al apuntar un gasto, vuelve al mes de ese gasto.'
+    servidor:
+      - titulo: 'Contar con meses'
+        archivo: src/meses.js
+        texto: 'Un mes es un texto, `2026-03`. `Date.UTC` acepta el mes 13 o el -2 y cruza los años por ti.'
+        codigo: |
+          export const esMes = (t) => /^\d{4}-(0[1-9]|1[0-2])$/.test(t);
+
+          export function masMeses(mes, cuantos) {
+            const [a, m] = mes.split('-').map(Number);
+            return new Date(Date.UTC(a, m - 1 + cuantos, 1)).toISOString().slice(0, 7);
+          }
+
+          export const mesDe = (fecha) => `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+      - titulo: 'Solo los de un mes'
+        archivo: src/app.js
+        texto: 'Las fechas empiezan por el mes, así que basta buscar por el principio. `||` en SQL junta textos.'
+        codigo: |
+          const delMes = (mes) => db.prepare(`
+            SELECT * FROM gastos WHERE fecha LIKE ? || '-%'
+            ORDER BY fecha DESC, id DESC`).all(mes);
+      - titulo: 'El mes de la dirección'
+        archivo: src/app.js
+        texto: 'Un middleware para todas las páginas que lleven mes. Si no viene, el de hoy. Si no vale, 400. Lo que deja en `res.locals` lo usarán los enlaces.'
+        codigo: |
+          const leeMes = (req, res, next) => {
+            req.mes = req.query.mes || mesDe(ahora());
+            if (!esMes(req.mes)) return res.status(400).send('El mes se escribe así: 2026-03');
+            res.locals.mes = req.mes;
+            res.locals.antes = masMeses(req.mes, -1);
+            res.locals.despues = masMeses(req.mes, 1);
+            next();
+          };
+      - titulo: 'El nombre del mes'
+        archivo: src/helpers.js
+        reto: true
+        texto: 'Un *helper* más, `nombreMes`: de `2026-03` a «marzo de 2026». Es como `dia`, con otro `Intl.DateTimeFormat`: `month: "long"` y `year: "numeric"`. Añade `-01` para tener una fecha entera.'
+      - titulo: 'Usarlo en las rutas'
+        archivo: src/app.js
+        reto: true
+        texto: 'Pon `leeMes` en `GET /` y en `POST /gastos`. Cambia `enseña` para que reciba el mes y use `delMes(mes)`. Al guardar, redirige al mes de ese gasto: los siete primeros caracteres de su fecha.'
+    plantillas:
+      - titulo: 'Una pieza para cambiar de mes'
+        archivo: views/partials/meses.handlebars
+        texto: 'La usarán dos páginas. `antes`, `mes` y `despues` vienen de `res.locals`. `?mes=…`, sin nada delante, se queda en la misma página.'
+        codigo: |
+          <nav class="meses">
+            <a href="?mes={{antes}}">← {{nombreMes antes}}</a>
+            <b>{{nombreMes mes}}</b>
+            <a href="?mes={{despues}}">{{nombreMes despues}} →</a>
+          </nav>
+      - titulo: 'Ponerla'
+        archivo: views/gastos.handlebars
+        texto: 'Debajo del `<h1>`. Y el formulario recuerda el mes, por si hay que volver a dibujarlo con errores.'
+        codigo: |
+          {{> meses}}
+
+          <form method="post" action="/gastos?mes={{mes}}">
+    clases:
+      - ['meses', 'el nombre del mes y sus dos enlaces']
     repasa: ['12-3', '15-4', '13-5']
     pistas:
       - '`new Date(Date.UTC(año, mes - 1 + cuantos, 1))` ya sabe cruzar los años.'
@@ -55,6 +322,63 @@ pasos:
       - '`porTipo(db, mes)`, en `src/informes.js`: `[{ tipo, total, cuantos, porciento }]`, de más a menos.'
       - '`GET /informe?mes=…`: cada tipo con su total, su porcentaje y una barra, `style="width: 86%"`.'
       - 'Un enlace al informe desde todas las páginas, sin perder el mes.'
+    servidor:
+      - titulo: 'Sumar por tipo'
+        archivo: src/informes.js
+        texto: 'La base agrupa y suma. Después, los porcentajes: cada uno se redondea hacia abajo, se mira cuántos puntos faltan para 100 y se dan a quien más decimales perdió.'
+        codigo: |
+          export function porTipo(db, mes) {
+            const filas = db.prepare(`
+              SELECT tipo, SUM(importe) AS total, COUNT(*) AS cuantos FROM gastos
+              WHERE fecha LIKE ? || '-%' GROUP BY tipo ORDER BY total DESC, tipo`).all(mes);
+            const todo = filas.reduce((s, f) => s + f.total, 0);
+            // Se reparten 100 puntos: primero los enteros, y lo que falta, a quien más decimales perdió
+            const partes = filas.map((f, i) => ({ i, exacto: (f.total * 100) / todo }));
+            const faltan = 100 - partes.reduce((s, p) => s + Math.floor(p.exacto), 0);
+            const orden = [...partes].sort((a, b) => (b.exacto % 1) - (a.exacto % 1));
+            const extra = new Set(orden.slice(0, faltan).map((p) => p.i));
+            return filas.map((f, i) => {
+              const porciento = Math.floor(partes[i].exacto) + (extra.has(i) ? 1 : 0);
+              return { ...f, porciento };
+            });
+          }
+      - titulo: 'La página del informe'
+        archivo: src/app.js
+        reto: true
+        texto: 'Escribe `GET /informe`, con `leeMes`. Llama a `porTipo(db, req.mes)`, suma los totales y dibuja la vista `informe` con `titulo`, `tipos` y `total`.'
+    plantillas:
+      - titulo: 'Barras sin librerías'
+        archivo: views/informe.handlebars
+        texto: 'Una barra es un `<div>` con un ancho. El número también se escribe al lado: así se entiende sin ver la barra.'
+        codigo: |
+          <h1>{{titulo}}</h1>
+          {{> meses}}
+          <section>
+            {{#if tipos.length}}
+              <p class="total">Total: {{euros total}}</p>
+              <table>
+                {{#each tipos}}
+                  <tr>
+                    <td>{{tipo}}</td>
+                    <td class="ancho"><div class="barra" style="width: {{porciento}}%"></div></td>
+                    <td>{{porciento}} %</td>
+                    <td class="importe">{{euros total}}</td>
+                  </tr>
+                {{/each}}
+              </table>
+            {{else}}
+              <p class="vacio">No hay ningún gasto.</p>
+            {{/if}}
+          </section>
+      - titulo: 'Un enlace que recuerda el mes'
+        archivo: views/layouts/main.handlebars
+        texto: 'En la cabecera. Sustituye al enlace que había.'
+        codigo: |
+          <a class="marca" href="/?mes={{mes}}">Mis gastos</a>
+          <a href="/informe?mes={{mes}}">Informe</a>
+    clases:
+      - ['barra', 'una barra de color']
+      - ['ancho', 'la columna de la tabla donde va']
     repasa: ['25-4', '39-2', '39-6']
     pistas:
       - '`SELECT tipo, SUM(importe) AS total, COUNT(*) AS cuantos … GROUP BY tipo ORDER BY total DESC`.'
@@ -70,6 +394,81 @@ pasos:
       - 'En el informe: «… más que el mes anterior» o «… menos», y los seis últimos meses, con una columna cada uno (`height: …%`).'
       - '`GET /gastos.csv?mes=…` descarga `gastos-2026-03.csv`, del día 1 en adelante: `;` entre columnas, coma decimal y la marca `\uFEFF` al principio.'
       - '`celda(valor)`: entre comillas si lleva `;`, comillas o saltos. Con un apóstrofo delante si empieza por `=`, `+`, `-` o `@`.'
+    servidor:
+      - titulo: 'Seis meses, sin huecos'
+        archivo: src/app.js
+        texto: 'En la ruta del informe. La base no devuelve los meses vacíos, así que la lista de meses la haces tú y buscas cada suma en un `Map`.'
+        codigo: |
+          const filas = db.prepare(`
+            SELECT substr(fecha, 1, 7) AS mes, SUM(importe) AS total
+            FROM gastos GROUP BY 1`).all();
+          const sumas = new Map(filas.map((f) => [f.mes, f.total]));
+          const meses = [-5, -4, -3, -2, -1, 0].map((n) => {
+            const mes = masMeses(req.mes, n);
+            return { mes, total: sumas.get(mes) ?? 0 };
+          });
+      - titulo: 'La altura de cada columna'
+        archivo: src/app.js
+        texto: 'El mes más caro mide 100 y los demás, en proporción. El 1 de `Math.max` evita dividir entre cero cuando no hay nada.'
+        codigo: |
+          const mayor = Math.max(1, ...meses.map((m) => m.total));
+          for (const m of meses) m.alto = Math.round((m.total * 100) / mayor);
+          const total = meses.at(-1).total, antes = meses.at(-2).total;
+          res.render('informe', {
+            titulo: 'Informe', tipos, total, meses, cambia: total - antes, sube: total > antes,
+          });
+      - titulo: 'Una celda de CSV'
+        archivo: src/informes.js
+        texto: 'Dos peligros. Un `;` dentro de un texto rompe la columna: va entre comillas. Y lo que empieza por `=` Excel lo ejecuta como fórmula: un apóstrofo lo convierte en texto.'
+        codigo: |
+          export function celda(valor) {
+            let t = String(valor);
+            if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+            return /[";\r\n]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t;
+          }
+      - titulo: 'El archivo entero'
+        archivo: src/informes.js
+        reto: true
+        texto: 'Escribe `enCsv(gastos)`: la primera línea, `fecha;tipo;concepto;importe`, y una por gasto, con el importe en euros y coma decimal. Únelas con `\r\n`, termina con otro, y empieza el texto con `\uFEFF`.'
+      - titulo: 'Descargarlo'
+        archivo: src/app.js
+        texto: '`attachment` hace que el navegador lo guarde con ese nombre en lugar de abrirlo.'
+        codigo: |
+          app.get('/gastos.csv', leeMes, (req, res) => {
+            res.attachment(`gastos-${req.mes}.csv`).type('text/csv; charset=utf-8');
+            res.send(enCsv(delMes(req.mes).reverse()));
+          });
+    plantillas:
+      - titulo: 'Más o menos que antes'
+        archivo: views/informe.handlebars
+        texto: 'Un *helper* puede ir dentro de otro, entre paréntesis: `{{euros (positivo cambia)}}`. `positivo` quita el signo: añádelo a `helpers.js` como `export const positivo = Math.abs;`.'
+        codigo: |
+          {{#if cambia}}
+            <p>{{euros (positivo cambia)}} {{#if sube}}más{{else}}menos{{/if}} que el mes anterior.</p>
+          {{else}}
+            <p>Igual que el mes anterior.</p>
+          {{/if}}
+      - titulo: 'Las columnas'
+        archivo: views/informe.handlebars
+        texto: 'Igual que las barras, pero con `height`. Va en una `<section>` nueva, debajo de la otra.'
+        codigo: |
+          <ol class="columnas">
+            {{#each meses}}
+              <li>
+                <span>{{euros total}}</span>
+                <div class="barra" style="height: {{alto}}%"></div>
+                <small>{{nombreMes mes}}</small>
+              </li>
+            {{/each}}
+          </ol>
+      - titulo: 'El botón de descarga'
+        archivo: views/gastos.handlebars
+        texto: 'Debajo de la tabla, dentro del `{{#if}}`.'
+        codigo: |
+          <p><a class="boton" href="/gastos.csv?mes={{mes}}">Descargar para Excel</a></p>
+    clases:
+      - ['columnas', 'el gráfico de seis meses; el último va en color']
+      - ['boton', 'un enlace con aspecto de botón']
     repasa: ['11-4', '39-2', '39-8']
     pistas:
       - 'Haz la lista de seis meses con `masMeses` y rellena cada uno con lo que diga la base, o 0.'

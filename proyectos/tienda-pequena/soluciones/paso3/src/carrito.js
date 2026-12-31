@@ -23,19 +23,11 @@ export function ver(db, id) {
   const lineas = db.prepare(`
     SELECT p.slug, p.nombre, p.precio, p.hay, c.cantidad, p.precio * c.cantidad AS importe
     FROM carritos c JOIN productos p ON p.slug = c.producto WHERE c.id = ? ORDER BY c.rowid`).all(id ?? '');
-  return { lineas, total: lineas.reduce((s, l) => s + l.importe, 0), cuantos: lineas.reduce((s, l) => s + l.cantidad, 0) };
-}
-
-/** Deja la cantidad exacta. Con 0, lo quita. Nunca más de las que hay: devuelve las que quedan puestas. */
-export function poner(db, id, slug, cantidad) {
-  const { hay } = db.prepare('SELECT hay FROM productos WHERE slug = ?').get(slug);
-  const queda = Math.min(cantidad, hay);
-  if (queda < 1) db.prepare('DELETE FROM carritos WHERE id = ? AND producto = ?').run(id, slug);
-  else db.prepare('INSERT INTO carritos VALUES (?, ?, ?) ON CONFLICT DO UPDATE SET cantidad = excluded.cantidad').run(id, slug, queda);
-  return queda;
+  const suma = (campo) => lineas.reduce((s, l) => s + l[campo], 0);
+  return { lineas, total: suma('importe'), cuantos: suma('cantidad') };
 }
 
 export function anadir(db, id, slug, cantidad) {
-  const antes = db.prepare('SELECT cantidad FROM carritos WHERE id = ? AND producto = ?').get(id, slug)?.cantidad ?? 0;
-  return poner(db, id, slug, antes + cantidad);
+  db.prepare(`INSERT INTO carritos VALUES (?, ?, ?)
+    ON CONFLICT DO UPDATE SET cantidad = cantidad + excluded.cantidad`).run(id, slug, cantidad);
 }

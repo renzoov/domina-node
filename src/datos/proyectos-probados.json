@@ -1027,10 +1027,19 @@
   ]
  },
  "panel-de-gastos": {
-  "huella": "30561157115d59e3",
+  "huella": "e7a739855d9ea6ad",
   "pasos": [
    {
-    "antes": "Paso 1\n  ✗ `euros` y `dia` hablan en español\n    Debe salir: [ '12,50 €', '1234,56 €' ]\n    Y sale: [ '1250', '123456' ]\n  ✗ La página enseña los gastos, primero el más nuevo\n    En la página falta \"9 de marzo\"\n    Se lee: Todavía no hay panel\n  ✗ Usa el marco común, con su título\n    Debe salir: 200\n    Y sale: 501\n  ✗ Hay un total\n    En la página falta \"Total: 75,50 €\"\n    Se lee: Todavía no hay panel\n  ✗ Sin gastos, lo dice\n    En la página falta \"No hay ningún gasto\"\n    Se lee: Todavía no hay panel\n  ✗ Un concepto con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Todavía no hay panel\n\nFaltan 6.",
+    "antes": "Paso 1\n  ✗ La página principal está completa, con su estilo\n    El estado de /: 200\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con otra página completa\n    Debe salir: 404\n    Y sale: 501\n  ✗ Cada página pone su propio `<title>`\n    Los títulos son «undefined» y «undefined»\n  ✗ El marco se escribe una vez, en `layouts/main`\n    views/layouts/main.handlebars debe empezar con <!doctype html>\n\nFaltan 4.",
+    "comprueba": [
+     "La página principal está completa, con su estilo",
+     "Lo que no existe responde 404, con otra página completa",
+     "Cada página pone su propio `<title>`",
+     "El marco se escribe una vez, en `layouts/main`"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ `euros` y `dia` hablan en español\n    src/helpers.js todavía no exporta «euros»\n  ✗ La página enseña los gastos, primero el más nuevo\n    En la página falta \"9 de marzo\"\n    Se lee: Mis gastos Mis gastos Mis gastos Aquí verás en qué se va el dinero. Hecho con Express y Handlebars\n  ✓ Usa el marco común, con su título\n  ✗ Hay un total\n    En la página falta \"Total: 75,50 €\"\n    Se lee: Mis gastos Mis gastos Mis gastos Aquí verás en qué se va el dinero. Hecho con Express y Handlebars\n  ✗ Sin gastos, lo dice\n    En la página falta \"No hay ningún gasto\"\n    Se lee: Mis gastos Mis gastos Mis gastos Aquí verás en qué se va el dinero. Hecho con Express y Handlebars\n  ✗ Un concepto con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Mis gastos Mis gastos Mis gastos Aquí verás en qué se va el dinero. Hecho con Express y Handlebars\n\nFaltan 5.",
     "comprueba": [
      "`euros` y `dia` hablan en español",
      "La página enseña los gastos, primero el más nuevo",
@@ -1041,7 +1050,7 @@
     ]
    },
    {
-    "antes": "Paso 2\n  ✗ `aCentimos` entiende cómo escribe la gente\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Y lo que no se entiende es `null`\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Se apunta un gasto y se vuelve a la lista\n    Debe salir: 303\n    Y sale: 404\n  ✗ Con un dato malo: 400, y lo demás sigue escrito\n    Debe salir: 400\n    Y sale: 404\n  ✗ Un día que no existe o un tipo inventado: 400\n    {\"fecha\":\"2026-02-30\"}: 400\n    Y sale: 404\n  ✗ La fecha de hoy viene puesta\n    En la página falta \"value=\\\"2026-03-15\\\"\"\n    Se lee: Mis gastos Mis gastos Mis gastos 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n\nFaltan 6.",
+    "antes": "Paso 3\n  ✗ `aCentimos` entiende cómo escribe la gente\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Y lo que no se entiende es `null`\n    Cannot find module 'src\\importe.js' imported from pruebas\\ayuda.mjs\n  ✗ Se apunta un gasto y se vuelve a la lista\n    Debe salir: 303\n    Y sale: 404\n  ✗ Con un dato malo: 400, y lo demás sigue escrito\n    Debe salir: 400\n    Y sale: 404\n  ✗ Un día que no existe o un tipo inventado: 400\n    {\"fecha\":\"2026-02-30\"}: 400\n    Y sale: 404\n  ✗ La fecha de hoy viene puesta\n    En la página falta \"value=\\\"2026-03-15\\\"\"\n    Se lee: Mis gastos Mis gastos Mis gastos Total: 772,85 € 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Hecho con Express y Handlebars\n\nFaltan 6.",
     "comprueba": [
      "`aCentimos` entiende cómo escribe la gente",
      "Y lo que no se entiende es `null`",
@@ -1052,7 +1061,7 @@
     ]
    },
    {
-    "antes": "Paso 3\n  ✗ `masMeses` cruza los años\n    Cannot find module 'src\\meses.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin decir nada, sale el mes de hoy\n    En la página falta \"marzo de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ `/?mes=2025-12` enseña solo ese\n    En la página falta \"diciembre de 2025\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ Con enlaces al de antes y al de después\n    En la página falta \"mes=2025-12\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena ocio 40,00 € Total: 772,85 €\n  ✗ Un mes que no existe: 400\n    2026-13: 400\n    Y sale: 200\n  ✗ Al apuntar algo de otro mes, te lleva a ese mes\n    En la página falta \"enero de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 20 de enero Teatro ocio 20,00 € 31 de diciembre Cena oc\n\nFaltan 6.",
+    "antes": "Paso 4\n  ✗ `masMeses` cruza los años\n    Cannot find module 'src\\meses.js' imported from pruebas\\ayuda.mjs\n  ✗ Sin decir nada, sale el mes de hoy\n    En la página falta \"marzo de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Apuntar un gasto Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar Total: 772,85 € 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena o\n  ✗ `/?mes=2025-12` enseña solo ese\n    En la página falta \"diciembre de 2025\"\n    Se lee: Mis gastos Mis gastos Mis gastos Apuntar un gasto Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar Total: 772,85 € 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena o\n  ✗ Con enlaces al de antes y al de después\n    En la página falta \"mes=2025-12\"\n    Se lee: Mis gastos Mis gastos Mis gastos Apuntar un gasto Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar Total: 772,85 € 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 31 de diciembre Cena o\n  ✗ Un mes que no existe: 400\n    2026-13: 400\n    Y sale: 200\n  ✗ Al apuntar algo de otro mes, te lleva a ese mes\n    En la página falta \"enero de 2026\"\n    Se lee: Mis gastos Mis gastos Mis gastos Apuntar un gasto Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar Total: 792,85 € 21 de marzo Cine ocio 16,00 € 9 de marzo Mercado comida 84,50 € 1 de marzo Alquiler casa 620,00 € 4 de febrero Panadería comida 12,35 € 20 de enero Teatro oci\n\nFaltan 6.",
     "comprueba": [
      "`masMeses` cruza los años",
      "Sin decir nada, sale el mes de hoy",
@@ -1063,7 +1072,7 @@
     ]
    },
    {
-    "antes": "Paso 4\n  ✗ `porTipo` suma cada tipo, de más a menos\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Los porcentajes son enteros y siempre suman 100\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ La página del informe enseña cada tipo con su barra\n    Debe salir: 200\n    Y sale: 404\n  ✗ Un mes vacío no rompe nada\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Se llega desde la lista, sin perder el mes\n    En la página falta \"/informe?mes=2026-02\"\n    Se lee: Mis gastos Mis gastos Mis gastos ← enero de 2026 febrero de 2026 marzo de 2026 → Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar 4 de febrero Panadería comida 12,35 € Total: 12,35 €\n\nFaltan 5.",
+    "antes": "Paso 5\n  ✗ `porTipo` suma cada tipo, de más a menos\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Los porcentajes son enteros y siempre suman 100\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ La página del informe enseña cada tipo con su barra\n    Debe salir: 200\n    Y sale: 404\n  ✗ Un mes vacío no rompe nada\n    Cannot find module 'src\\informes.js' imported from pruebas\\ayuda.mjs\n  ✗ Se llega desde la lista, sin perder el mes\n    En la página falta \"/informe?mes=2026-02\"\n    Se lee: Mis gastos Mis gastos Mis gastos ← enero de 2026 febrero de 2026 marzo de 2026 → Apuntar un gasto Fecha Tipo casa comida ocio salud transporte En qué Importe Apuntar Total: 12,35 € 4 de febrero Panadería comida 12,35 € Hecho con Express y Handlebars\n\nFaltan 5.",
     "comprueba": [
      "`porTipo` suma cada tipo, de más a menos",
      "Los porcentajes son enteros y siempre suman 100",
@@ -1073,7 +1082,7 @@
     ]
    },
    {
-    "antes": "Paso 5\n  ✗ El informe compara con el mes anterior\n    En la página falta \"708,15 € más\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Total: 720,50 €\n  ✗ Y enseña seis meses, también los vacíos\n    En la página falta \"octubre de 2025\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Total: 720,50 €\n  ✗ `/gastos.csv` se descarga con su nombre\n    Debe salir: 200\n    Y sale: 404\n  ✗ Excel lo abre bien: marca inicial, `;` y coma decimal\n    Los tres primeros bytes: \"efbbbf\"\n    Y sale: \"3c2144\"\n  ✗ Comillas, `;` y saltos no rompen las columnas\n    src/informes.js todavía no exporta «celda»\n  ✗ Una fórmula escrita como concepto no se ejecuta en Excel\n    src/informes.js todavía no exporta «celda»\n\nFaltan 6.",
+    "antes": "Paso 6\n  ✗ El informe compara con el mes anterior\n    En la página falta \"708,15 € más\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → Total: 720,50 € casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Hecho con Express y Handlebars\n  ✗ Y enseña seis meses, también los vacíos\n    En la página falta \"octubre de 2025\"\n    Se lee: Informe Mis gastos Informe Informe ← febrero de 2026 marzo de 2026 abril de 2026 → Total: 720,50 € casa 86 % 620,00 € comida 12 % 84,50 € ocio 2 % 16,00 € Hecho con Express y Handlebars\n  ✗ `/gastos.csv` se descarga con su nombre\n    Debe salir: 200\n    Y sale: 404\n  ✗ Excel lo abre bien: marca inicial, `;` y coma decimal\n    Los tres primeros bytes: \"efbbbf\"\n    Y sale: \"3c2164\"\n  ✗ Comillas, `;` y saltos no rompen las columnas\n    src/informes.js todavía no exporta «celda»\n  ✗ Una fórmula escrita como concepto no se ejecuta en Excel\n    src/informes.js todavía no exporta «celda»\n\nFaltan 6.",
     "comprueba": [
      "El informe compara con el mes anterior",
      "Y enseña seis meses, también los vacíos",
@@ -1395,10 +1404,19 @@
   ]
  },
  "tienda-pequena": {
-  "huella": "f23320678592267a",
+  "huella": "a1c99bcde72d091a",
   "pasos": [
    {
-    "antes": "Paso 1\n  ✗ `euros(1250)` es «12,50 €»\n    Debe salir: [ '12,50 €', '0,05 €', '0,00 €', '4900,00 €' ]\n    Y sale: [ '1250', '5', '0', '490000' ]\n  ✗ La portada enseña los productos, con su precio y su enlace\n    Debe salir: 200\n    Y sale: 501\n  ✗ Lo que no queda, dice «Agotado»\n    Veces que sale en la portada: 1\n    Y sale: undefined\n  ✗ Cada producto tiene su página, con su título\n    En la página falta \"Luz cálida\"\n    Se lee: Todavía no hay tienda\n  ✗ Un producto que no existe: 404\n    Debe salir: 404\n    Y sale: 501\n  ✗ Un nombre con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Todavía no hay tienda\n\nFaltan 6.",
+    "antes": "Paso 1\n  ✗ La portada es una página completa, con su estilo\n    El estado de /: 200\n    Y sale: 501\n  ✗ Lo que no existe responde 404, con otra página completa\n    Debe salir: 404\n    Y sale: 501\n  ✗ El `<title>` cambia de una página a otra\n    Los títulos son «undefined» y «undefined»\n  ✗ El marco se escribe una vez, y las páginas lo extienden\n    views/base.pug debe empezar con «doctype html»\n\nFaltan 4.",
+    "comprueba": [
+     "La portada es una página completa, con su estilo",
+     "Lo que no existe responde 404, con otra página completa",
+     "El `<title>` cambia de una página a otra",
+     "El marco se escribe una vez, y las páginas lo extienden"
+    ]
+   },
+   {
+    "antes": "Paso 2\n  ✗ `euros(1250)` es «12,50 €»\n    Debe salir: [ '12,50 €', '0,05 €', '0,00 €', '4900,00 €' ]\n    Y sale: [ '1250', '5', '0', '490000' ]\n  ✗ La portada enseña los productos, con su precio y su enlace\n    En la página falta \"Taza de barro\"\n    Se lee: Tienda Tienda Cosas pequeñas, bien hechas Seis objetos para todos los días. Cuando se acaban, se acaban. Hecho con Express y Pug\n  ✗ Lo que no queda, dice «Agotado»\n    Veces que sale en la portada: 1\n    Y sale: undefined\n  ✗ Cada producto tiene su página, con su título\n    En la página falta \"Luz cálida\"\n    Se lee: No está aquí Tienda No está aquí Volver a la tienda Hecho con Express y Pug\n  ✓ Un producto que no existe: 404\n  ✗ Un nombre con HTML no se ejecuta\n    En la página falta \"&lt;b&gt;\"\n    Se lee: Tienda Tienda Cosas pequeñas, bien hechas Seis objetos para todos los días. Cuando se acaban, se acaban. Hecho con Express y Pug\n\nFaltan 5.",
     "comprueba": [
      "`euros(1250)` es «12,50 €»",
      "La portada enseña los productos, con su precio y su enlace",
@@ -1409,7 +1427,7 @@
     ]
    },
    {
-    "antes": "Paso 2\n  ✗ Desde la página de un producto se añade al carrito\n    En /productos/taza no hay ningún formulario con action=\"/carrito\"\n  ✗ Añadir otra vez suma\n    Añadir taza responde 404, y se espera 303\n  ✗ En todas las páginas se ve cuántas cosas llevas\n    En la página falta \"Carrito (0)\"\n    Se lee: Tienda Tienda Todo lo que tenemos Botella de acero 18,90 € Libreta de rayas 6,90 € Lámpara de mesa 49,00 € Mochila gris 59,00 € Paraguas rojo 22,00 € Agotado Taza de barro 12,50 €\n  ✗ Cada persona tiene el suyo\n    Añadir taza responde 404, y se espera 303\n  ✗ Sobrevive a cerrar la pestaña: la cookie dura 30 días, es `HttpOnly` y no dice nada\n    La cookie: ninguna\n  ✓ Mirar no crea carritos\n  ✗ Un producto que no existe o una cantidad rara: 400\n    {\"producto\":\"nave\",\"cantidad\":1}: 400\n    Y sale: 404\n\nFaltan 6.",
+    "antes": "Paso 3\n  ✗ Desde la página de un producto se añade al carrito\n    En /productos/taza no hay ningún formulario con action=\"/carrito\"\n  ✗ Añadir otra vez suma\n    Añadir taza responde 404, y se espera 303\n  ✗ En todas las páginas se ve cuántas cosas llevas\n    En la página falta \"Carrito (0)\"\n    Se lee: Tienda Tienda Cosas pequeñas, bien hechas Seis objetos para todos los días. Cuando se acaban, se acaban. Botella de acero 18,90 € Libreta de rayas 6,90 € Lámpara de mesa 49,00 € Mochila gris 59,00 € Paraguas rojo 22,00 € Agotado Taza de barro 12,50 € Hecho con Express y Pug\n  ✗ Cada persona tiene el suyo\n    Añadir taza responde 404, y se espera 303\n  ✗ Sobrevive a cerrar la pestaña: la cookie dura 30 días, es `HttpOnly` y no dice nada\n    La cookie: ninguna\n  ✓ Mirar no crea carritos\n  ✗ Un producto que no existe o una cantidad rara: 400\n    {\"producto\":\"nave\",\"cantidad\":1}: 400\n    Y sale: 404\n\nFaltan 6.",
     "comprueba": [
      "Desde la página de un producto se añade al carrito",
      "Añadir otra vez suma",
@@ -1421,7 +1439,7 @@
     ]
    },
    {
-    "antes": "Paso 3\n  ✗ Se cambia la cantidad\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Con 0 se quita\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Nunca más de las que hay\n    En la página falta \"Total: 236,00 €\"\n    Se lee: Tu carrito Tienda Carrito (6) Tu carrito Producto Cantidad Importe Mochila gris 6 354,00 € Total: 354,00 €\n  ✗ Lo agotado no se añade: 409\n    Debe salir: 409\n    Y sale: 303\n  ✗ Una cantidad vacía o negativa: 400, y no borra nada\n    «»: 400\n    Y sale: 404\n  ✓ El precio es el de ahora, no el de cuando lo añadió\n\nFaltan 5.",
+    "antes": "Paso 4\n  ✗ Se cambia la cantidad\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Con 0 se quita\n    En /carrito no hay ningún formulario con action=\"/carrito/taza\"\n  ✗ Nunca más de las que hay\n    En la página falta \"Total: 236,00 €\"\n    Se lee: Tu carrito Tienda Carrito (6) Tu carrito Mochila gris 6 × 59,00 € 354,00 € Total: 354,00 € Hecho con Express y Pug\n  ✗ Lo agotado no se añade: 409\n    Debe salir: 409\n    Y sale: 303\n  ✗ Una cantidad vacía o negativa: 400, y no borra nada\n    «»: 400\n    Y sale: 404\n  ✓ El precio es el de ahora, no el de cuando lo añadió\n\nFaltan 5.",
     "comprueba": [
      "Se cambia la cantidad",
      "Con 0 se quita",
@@ -1432,7 +1450,7 @@
     ]
    },
    {
-    "antes": "Paso 4\n  ✗ Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Te lleva a `/pedidos/…`, con un número que nadie adivina\n    Redirige a null. Usa randomBytes o randomUUID, no 1, 2, 3…\n  ✗ Con un dato malo: 400, y no se pierde lo escrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409\n    Debe salir: 303\n    Y sale: 404\n  ✗ Pulsar dos veces el botón no compra dos veces\n    Debe salir: [ 303, 303 ]\n    Y sale: [ 404, 404 ]\n\nFaltan 5.",
+    "antes": "Paso 5\n  ✗ Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Te lleva a `/pedidos/…`, con un número que nadie adivina\n    Redirige a null. Usa randomBytes o randomUUID, no 1, 2, 3…\n  ✗ Con un dato malo: 400, y no se pierde lo escrito\n    En /carrito no hay ningún formulario con action=\"/pedidos\"\n  ✗ Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409\n    Debe salir: 303\n    Y sale: 404\n  ✗ Pulsar dos veces el botón no compra dos veces\n    Debe salir: [ 303, 303 ]\n    Y sale: [ 404, 404 ]\n\nFaltan 5.",
     "comprueba": [
      "Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito",
      "Te lleva a `/pedidos/…`, con un número que nadie adivina",
@@ -1442,7 +1460,7 @@
     ]
    },
    {
-    "antes": "Paso 5\n  ✗ El pedido se puede ver, con sus líneas y su total\n    Debe salir: 200\n    Y sale: 404\n  ✗ Aunque después suba el precio o cambie el nombre, el pedido sigue igual\n    En la página falta \"Taza de barro\"\n    Se lee: No está aquí Tienda Carrito (0) No está aquí Volver a la tienda\n  ✓ Un número inventado: 404\n  ✗ Nadie lo guarda por el camino: `Cache-Control: no-store`\n    La página tiene datos personales\n\nFaltan 3.",
+    "antes": "Paso 6\n  ✗ El pedido se puede ver, con sus líneas y su total\n    Debe salir: 200\n    Y sale: 404\n  ✗ Aunque después suba el precio o cambie el nombre, el pedido sigue igual\n    En la página falta \"Taza de barro\"\n    Se lee: No está aquí Tienda Carrito (0) No está aquí Volver a la tienda Hecho con Express y Pug\n  ✓ Un número inventado: 404\n  ✗ Nadie lo guarda por el camino: `Cache-Control: no-store`\n    La página tiene datos personales\n\nFaltan 3.",
     "comprueba": [
      "El pedido se puede ver, con sus líneas y su total",
      "Aunque después suba el precio o cambie el nombre, el pedido sigue igual",

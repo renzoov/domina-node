@@ -7,7 +7,13 @@
   <link rel="stylesheet" href="/estilo.css">
 </head>
 <body>
-<header><a href="/?mes={{mes}}">Mis gastos</a> <a href="/informe?mes={{mes}}">Informe</a></header>
-<main>{{{body}}}</main>
+<header class="cima">
+  <a class="marca" href="/?mes={{mes}}">Mis gastos</a>
+  <a href="/informe?mes={{mes}}">Informe</a>
+</header>
+<main>
+  {{{body}}}
+</main>
+<footer>Hecho con Express y Handlebars</footer>
 </body>
 </html>

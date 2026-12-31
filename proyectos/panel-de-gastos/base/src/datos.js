@@ -11,10 +11,10 @@ export function abrirDatos(archivo = ':memory:') {
   return db;
 }
 
-/** Cinco meses de gastos inventados, siempre los mismos. */
+/** Seis meses de gastos inventados, siempre los mismos. */
 export function deEjemplo(db, hoy = new Date()) {
   const mete = db.prepare('INSERT INTO gastos (fecha, tipo, concepto, importe) VALUES (?, ?, ?, ?)');
-  for (let m = 4; m >= 0; m--) {
+  for (let m = 5; m >= 0; m--) {
     const mes = new Date(Date.UTC(hoy.getFullYear(), hoy.getMonth() - m, 1)).toISOString().slice(0, 7);
     for (const [dia, tipo, concepto, importe] of [['01', 'casa', 'Alquiler', 62000], ['04', 'comida', 'Mercado', 8450 + m * 700], ['09', 'transporte', 'Abono de metro', 3200], ['15', 'ocio', 'Cine', 1600 + m * 350], ['21', 'comida', 'Panadería', 1235]]) mete.run(`${mes}-${dia}`, tipo, concepto, importe);
   }

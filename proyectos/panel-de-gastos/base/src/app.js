@@ -11,6 +11,7 @@ export function crearApp({ db, ahora = () => new Date() }) {
   app.set('view engine', 'handlebars');
   app.set('views', path.join(raiz, 'views'));
   app.use(express.static(path.join(raiz, 'public')));
-  app.use((req, res) => res.status(501).send('Todavía no hay panel'));
+  app.use((req, res) => res.status(501).send('Todavía no hay panel. Lo empiezas tú, en el paso 1.'));
+
   return app;
 }

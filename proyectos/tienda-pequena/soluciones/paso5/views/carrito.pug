@@ -1,0 +1,33 @@
+extends base
+
+block titulo
+  | Tu carrito
+
+block contenido
+  h1 Tu carrito
+  if aviso
+    p.error(role="alert")= aviso
+  if !lineas.length
+    p.vacio Está vacío. 
+      a(href="/") Mira lo que hay
+  else
+    .compra
+      div
+        ul.lineas
+          each l in lineas
+            li
+              img(src=`/dibujos/${l.slug}.svg` alt="")
+              strong= l.nombre
+              form.cantidad(method="post" action=`/carrito/${l.slug}`)
+                input(type="number" name="cantidad" value=l.cantidad min="0" max="99" aria-label=`Cantidad de ${l.nombre}`)
+                button.suave Cambiar
+              b= euros(l.importe)
+        p.total Total: #{euros(total)}
+      form.envio(method="post" action="/pedidos")
+        h2 ¿A dónde te lo enviamos?
+        each c in [['nombre', 'Nombre'], ['correo', 'Correo'], ['direccion', 'Dirección']]
+          label= c[1]
+            input(name=c[0] value=valores[c[0]] || '')
+          if errores[c[0]]
+            p.error= errores[c[0]][0]
+        button Hacer el pedido

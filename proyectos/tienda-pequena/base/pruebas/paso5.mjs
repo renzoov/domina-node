@@ -1,11 +1,11 @@
 import { cierto, igual } from './ayuda.mjs';
-import { contiene } from './web.mjs';
-import { llena, texto, tienda } from './tienda.mjs';
-const quien = { nombre: '<i>Ana</i>', correo: 'ana@correo.com', direccion: 'Calle Mayor, 7' };
-const compra = async (v) => { await llena(v, { taza: 2, libreta: 1 }); return (await v.envia('/pedidos', quien)).a; };
+import { contiene, rellena } from './web.mjs';
+import { llena, tienda } from './tienda.mjs';
+const quien = { nombre: 'Ana', correo: 'Ana@Correo.com', direccion: 'Calle Mayor, 7' }, pedidos = (db) => db.prepare('SELECT * FROM pedidos').all();
 export default [
-  ['El pedido se puede ver, con sus líneas y su total', () => tienda(async (v) => { const r = await v.pide(await compra(v)); igual(r.estado, 200); contiene(texto(r), 'Taza de barro', 'Libreta de rayas', '31,90 €', 'Calle Mayor, 7', '&lt;i&gt;Ana'); })],
-  ['Aunque después suba el precio o cambie el nombre, el pedido sigue igual', () => tienda(async (v, { db }) => { const a = await compra(v); db.prepare("UPDATE productos SET precio = 9900, nombre = 'Taza cara' WHERE slug = 'taza'").run(); const r = texto(await v.pide(a)); contiene(r, 'Taza de barro', '31,90 €'); cierto(!r.includes('Taza cara'), 'Sale el nombre nuevo'); })],
-  ['Un número inventado: 404', () => tienda(async (v) => { await compra(v); for (const x of ['1', '0'.repeat(32), "' OR 1=1 --"]) igual((await v.pide(`/pedidos/${encodeURIComponent(x)}`)).estado, 404, x); })],
-  ['Nadie lo guarda por el camino: `Cache-Control: no-store`', () => tienda(async (v) => { const r = await v.pide(await compra(v)); cierto(/no-store/.test(r.cabeceras.get('cache-control') ?? ''), 'La página tiene datos personales'); })],
+  ['Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 3, libreta: 1 }); const r = await rellena(v, '/carrito', '/pedidos', quien); igual(r.estado, 303); const [p, ...mas] = pedidos(db); igual(mas.length, 0); igual([p.total, p.correo], [4440, 'ana@correo.com']); igual([hay('taza'), hay('libreta')], [5, 19]); contiene(await v.pide('/carrito'), 'vacío'); })],
+  ['Te lleva a `/pedidos/…`, con un número que nadie adivina', () => tienda(async (v) => { await llena(v, { taza: 1 }); const a = await v.envia('/pedidos', quien); await llena(v, { taza: 1 }); const b = await v.envia('/pedidos', quien); for (const x of [a, b]) cierto(/^\/pedidos\/[\w-]{16,}$/.test(x.a), `Redirige a ${x.a}. Usa randomBytes o randomUUID, no 1, 2, 3…`); cierto(a.a !== b.a, 'Son dos pedidos distintos'); })],
+  ['Con un dato malo: 400, y no se pierde lo escrito', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 1 }); const r = await rellena(v, '/carrito', '/pedidos', { ...quien, correo: 'ana' }); igual(r.estado, 400); contiene(r, 'value="Calle Mayor, 7"', 'no parece válido'); igual([pedidos(db).length, hay('taza')], [0, 8]); })],
+  ['Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409', () => tienda(async (v, { db, otro, hay }) => { const w = otro(); await llena(v, { lampara: 1 }); await llena(w, { taza: 2, lampara: 1 }); igual((await v.envia('/pedidos', quien)).estado, 303); const r = await w.envia('/pedidos', quien); igual(r.estado, 409); contiene(r, 'Lámpara de mesa'); igual([pedidos(db).length, hay('lampara'), hay('taza')], [1, 0, 8], 'Pedidos, lámparas y tazas (el segundo pedido no descuenta nada)'); })],
+  ['Pulsar dos veces el botón no compra dos veces', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 1 }); const r = await Promise.all([v.envia('/pedidos', quien), v.envia('/pedidos', quien)]); igual(r.map((x) => x.estado), [303, 303]); igual([pedidos(db).length, hay('taza')], [1, 7]); })],
 ];

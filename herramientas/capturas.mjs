@@ -25,12 +25,28 @@ const QUE = {
       },
     ],
   },
-  'tienda-pequena': { async usa({ p, v, foto }) {
-    await v('/'); await foto('El catálogo'); const l = await p.locator('a[href^="/productos/"]').evaluateAll((x) => [...new Set(x.map((a) => a.getAttribute('href')))]);
-    for (const r of l.slice(0, 3)) { await v(r); if (r === l[0]) await foto('Un producto'); await p.locator('main button, form button').first().click(); await p.waitForLoadState(); }
-    await v('/carrito'); await foto('El carrito, listo para pedir');
-  } },
-  'panel-de-gastos': { async usa({ v, foto }) { await v('/'); await foto('Los gastos del mes'); await v('/informe'); await foto('El informe por tipo'); } },
+  'tienda-pequena': {
+    async usa({ v, foto, compra }) { await v('/'); await foto('El catálogo'); await v('/productos/lampara'); await foto('Un producto'); await compra(); await foto('El carrito, listo para pedir'); },
+    pasos: [
+      async ({ v, foto }) => { await v('/'); await foto('Al terminar este paso: el saludo, todavía sin productos'); },
+      async ({ p, v, foto }) => { await v('/'); await p.evaluate(() => scrollTo(0, 330)); await foto('Al terminar este paso: el catálogo'); },
+      async ({ foto, compra }) => { await compra(); await foto('Al terminar este paso: el carrito'); },
+      async ({ foto, compra }) => { await compra(); await foto('Al terminar este paso: cada cantidad se puede cambiar'); },
+      async ({ foto, compra }) => { await compra(); await foto('Al terminar este paso: el carrito, con el envío'); },
+      async ({ p, foto, compra }) => { await compra(); for (const [k, t] of [['nombre', 'Ana'], ['correo', 'ana@correo.example'], ['direccion', 'Calle Mayor, 7']]) await p.locator(`[name=${k}]`).fill(t); await p.getByRole('button', { name: 'Hacer el pedido' }).click(); await p.waitForURL('**/pedidos/*'); await foto('Al terminar este paso: el recibo'); },
+    ],
+  },
+  'panel-de-gastos': {
+    async usa({ v, foto }) { await v('/'); await foto('Los gastos del mes'); await v('/informe'); await foto('El informe por tipo, y los seis últimos meses'); },
+    pasos: [
+      async ({ v, foto }) => { await v('/'); await foto('Al terminar este paso: el marco, todavía sin gastos'); },
+      async ({ v, foto }) => { await v('/'); await foto('Al terminar este paso: todos los gastos y su total'); },
+      async ({ v, foto }) => { await v('/'); await foto('Al terminar este paso: el formulario para apuntar'); },
+      async ({ v, foto }) => { await v('/'); await foto('Al terminar este paso: solo un mes, con sus enlaces'); },
+      async ({ v, foto }) => { await v('/informe'); await foto('Al terminar este paso: el informe por tipo'); },
+      async ({ p, v, foto }) => { await v('/informe'); await p.evaluate(() => scrollTo(0, 1e5)); await foto('Al terminar este paso: los seis últimos meses'); },
+    ],
+  },
   'acortador-de-enlaces': { async usa({ p, v, foto }) { await v('/'); await p.locator('[name=url]').fill('https://nodejs.org/en/learn/getting-started/introduction-to-nodejs'); await p.locator('[name=alias]').fill('aprende-node'); await p.locator('button').click(); await p.locator('output a').waitFor(); await foto('Una dirección larga, ya corta'); } },
   'chat-en-tiempo-real': { async usa({ p, v, foto, otra }) {
     const [ana, luis] = [p, await otra()], hablan = async (pagina, frases) => { await v(`${pagina}?nombre=Ana&sala=casa`); await luis.goto(`${RAIZ}${pagina}?nombre=Luis&sala=casa`); await espera(600); for (const [quien, t] of frases) { await quien.locator('[name=texto]').fill(t); await quien.locator('button').click(); await espera(250); } };
@@ -48,9 +64,10 @@ async function una(nombre, d, hasta, usa, orden) {
   const s = spawn(process.execPath, orden ?? JSON.parse(d.base['package.json']).scripts.start.split(' ').slice(1).filter((x) => x !== '--watch'), { cwd: dir }); let dice = ''; for (const c of [s.stdout, s.stderr]) c.on('data', (x) => { dice += x; });
   const c = await b.newContext({ viewport: { width: 1200, height: 768 }, deviceScaleFactor: 1.25, locale: 'es-ES' }), p = await c.newPage(); p.setDefaultTimeout(8000);
   const v = (r) => p.goto(RAIZ + r, { waitUntil: 'load' }), entra = async () => { await v('/entrar'); await p.locator('[name=correo]').fill('ana@blog.local'); await p.locator('[type=password]').fill('girasol amarillo'); await p.locator('main button').click(); await p.waitForURL('**/panel'); };
+  const compra = async () => { for (const x of ['taza', 'lampara', 'botella']) { await v(`/productos/${x}`); await p.locator('main button').click(); await p.waitForURL('**/carrito'); } };
   try {
     for (let i = 0; !dice.includes('http://localhost') && i < 200; i++) await espera(100);
-    await usa({ p, v, entra, otra: () => c.newPage(), async foto(texto) { const a = `/capturas/${nombre}-${fotos.length + 1}.jpg`; await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `public${a}`, quality: 82 }); fotos.push({ archivo: a, texto }); } });
+    await usa({ p, v, entra, compra, otra: () => c.newPage(), async foto(texto) { const a = `/capturas/${nombre}-${fotos.length + 1}.jpg`; await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `public${a}`, quality: 82 }); fotos.push({ archivo: a, texto }); } });
     console.log(`${nombre}: ${fotos.length} capturas`);
   } catch (e) { console.log(`✗ ${nombre}: ${e.message}\n${dice.slice(-600)}`); process.exitCode = 1; }
   await c.close(); if (process.platform === 'win32') try { execFileSync('taskkill', ['/PID', String(s.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* ya terminó */ } else s.kill('SIGINT');

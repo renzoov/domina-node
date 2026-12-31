@@ -1,11 +1,11 @@
-import { cierto, igual } from './ayuda.mjs';
-import { contiene, rellena } from './web.mjs';
-import { llena, tienda } from './tienda.mjs';
-const quien = { nombre: 'Ana', correo: 'Ana@Correo.com', direccion: 'Calle Mayor, 7' }, pedidos = (db) => db.prepare('SELECT * FROM pedidos').all();
+import { igual } from './ayuda.mjs';
+import { contiene, noContiene, rellena } from './web.mjs';
+import { llena, texto, tienda } from './tienda.mjs';
 export default [
-  ['Hacer el pedido lo guarda, descuenta las existencias y vacía el carrito', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 3, libreta: 1 }); const r = await rellena(v, '/carrito', '/pedidos', quien); igual(r.estado, 303); const [p, ...mas] = pedidos(db); igual(mas.length, 0); igual([p.total, p.correo], [4440, 'ana@correo.com']); igual([hay('taza'), hay('libreta')], [5, 19]); contiene(await v.pide('/carrito'), 'vacío'); })],
-  ['Te lleva a `/pedidos/…`, con un número que nadie adivina', () => tienda(async (v) => { await llena(v, { taza: 1 }); const a = await v.envia('/pedidos', quien); await llena(v, { taza: 1 }); const b = await v.envia('/pedidos', quien); for (const x of [a, b]) cierto(/^\/pedidos\/[\w-]{16,}$/.test(x.a), `Redirige a ${x.a}. Usa randomBytes o randomUUID, no 1, 2, 3…`); cierto(a.a !== b.a, 'Son dos pedidos distintos'); })],
-  ['Con un dato malo: 400, y no se pierde lo escrito', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 1 }); const r = await rellena(v, '/carrito', '/pedidos', { ...quien, correo: 'ana' }); igual(r.estado, 400); contiene(r, 'value="Calle Mayor, 7"', 'no parece válido'); igual([pedidos(db).length, hay('taza')], [0, 8]); })],
-  ['Dos personas quieren la última lámpara: una se la lleva, y la otra recibe un 409', () => tienda(async (v, { db, otro, hay }) => { const w = otro(); await llena(v, { lampara: 1 }); await llena(w, { taza: 2, lampara: 1 }); igual((await v.envia('/pedidos', quien)).estado, 303); const r = await w.envia('/pedidos', quien); igual(r.estado, 409); contiene(r, 'Lámpara de mesa'); igual([pedidos(db).length, hay('lampara'), hay('taza')], [1, 0, 8], 'Pedidos, lámparas y tazas (el segundo pedido no descuenta nada)'); })],
-  ['Pulsar dos veces el botón no compra dos veces', () => tienda(async (v, { db, hay }) => { await llena(v, { taza: 1 }); const r = await Promise.all([v.envia('/pedidos', quien), v.envia('/pedidos', quien)]); igual(r.map((x) => x.estado), [303, 303]); igual([pedidos(db).length, hay('taza')], [1, 7]); })],
+  ['Se cambia la cantidad', () => tienda(async (v) => { await llena(v, { taza: 1 }); const r = await rellena(v, '/carrito', '/carrito/taza', { cantidad: '3' }); igual([r.estado, r.a], [303, '/carrito']); contiene(texto(await v.pide('/carrito')), 'Total: 37,50 €'); })],
+  ['Con 0 se quita', () => tienda(async (v) => { await llena(v, { taza: 1, libreta: 1 }); await rellena(v, '/carrito', '/carrito/taza', { cantidad: '0' }); const r = await v.pide('/carrito'); noContiene(r, 'Taza'); contiene(r, 'Libreta'); })],
+  ['Nunca más de las que hay', () => tienda(async (v) => { await llena(v, { mochila: 3 }); await llena(v, { mochila: 3 }); contiene(texto(await v.pide('/carrito')), 'Total: 236,00 €'); await v.envia('/carrito/mochila', { cantidad: 50 }); contiene(texto(await v.pide('/carrito')), 'Total: 236,00 €'); })],
+  ['Lo agotado no se añade: 409', () => tienda(async (v) => { igual((await v.envia('/carrito', { producto: 'paraguas', cantidad: 1 })).estado, 409); contiene(await v.pide('/carrito'), 'vacío'); })],
+  ['Una cantidad vacía o negativa: 400, y no borra nada', () => tienda(async (v) => { await llena(v, { taza: 2 }); for (const cantidad of ['', '-1', 'dos']) igual((await v.envia('/carrito/taza', { cantidad })).estado, 400, `«${cantidad}»`); contiene(texto(await v.pide('/carrito')), 'Total: 25,00 €'); })],
+  ['El precio es el de ahora, no el de cuando lo añadió', () => tienda(async (v, { db }) => { await llena(v, { taza: 2 }); db.prepare("UPDATE productos SET precio = 1000 WHERE slug = 'taza'").run(); contiene(texto(await v.pide('/carrito')), 'Total: 20,00 €'); })],
 ];

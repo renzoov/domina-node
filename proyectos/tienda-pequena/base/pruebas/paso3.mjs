@@ -1,11 +1,12 @@
-import { igual } from './ayuda.mjs';
-import { contiene, noContiene, rellena } from './web.mjs';
+import { cierto, igual } from './ayuda.mjs';
+import { contiene, rellena } from './web.mjs';
 import { llena, texto, tienda } from './tienda.mjs';
 export default [
-  ['Se cambia la cantidad', () => tienda(async (v) => { await llena(v, { taza: 1 }); const r = await rellena(v, '/carrito', '/carrito/taza', { cantidad: '3' }); igual([r.estado, r.a], [303, '/carrito']); contiene(texto(await v.pide('/carrito')), 'Total: 37,50 €'); })],
-  ['Con 0 se quita', () => tienda(async (v) => { await llena(v, { taza: 1, libreta: 1 }); await rellena(v, '/carrito', '/carrito/taza', { cantidad: '0' }); const r = await v.pide('/carrito'); noContiene(r, 'Taza'); contiene(r, 'Libreta'); })],
-  ['Nunca más de las que hay', () => tienda(async (v) => { await llena(v, { mochila: 3 }); await llena(v, { mochila: 3 }); contiene(texto(await v.pide('/carrito')), 'Total: 236,00 €'); await v.envia('/carrito/mochila', { cantidad: 50 }); contiene(texto(await v.pide('/carrito')), 'Total: 236,00 €'); })],
-  ['Lo agotado no se añade: 409', () => tienda(async (v) => { igual((await v.envia('/carrito', { producto: 'paraguas', cantidad: 1 })).estado, 409); contiene(await v.pide('/carrito'), 'vacío'); })],
-  ['Una cantidad vacía o negativa: 400, y no borra nada', () => tienda(async (v) => { await llena(v, { taza: 2 }); for (const cantidad of ['', '-1', 'dos']) igual((await v.envia('/carrito/taza', { cantidad })).estado, 400, `«${cantidad}»`); contiene(texto(await v.pide('/carrito')), 'Total: 25,00 €'); })],
-  ['El precio es el de ahora, no el de cuando lo añadió', () => tienda(async (v, { db }) => { await llena(v, { taza: 2 }); db.prepare("UPDATE productos SET precio = 1000 WHERE slug = 'taza'").run(); contiene(texto(await v.pide('/carrito')), 'Total: 20,00 €'); })],
+  ['Desde la página de un producto se añade al carrito', () => tienda(async (v) => { const r = await rellena(v, '/productos/taza', '/carrito', { cantidad: '2' }); igual([r.estado, r.a], [303, '/carrito']); contiene(texto(await v.pide('/carrito')), 'Taza de barro', '25,00 €'); })],
+  ['Añadir otra vez suma', () => tienda(async (v) => { await llena(v, { taza: 1, libreta: 2 }); await llena(v, { taza: 2 }); contiene(texto(await v.pide('/carrito')), 'Total: 51,30 €'); })],
+  ['En todas las páginas se ve cuántas cosas llevas', () => tienda(async (v) => { contiene(await v.pide('/'), 'Carrito (0)'); await llena(v, { taza: 1, libreta: 2 }); contiene(await v.pide('/'), 'Carrito (3)'); })],
+  ['Cada persona tiene el suyo', () => tienda(async (v, { otro }) => { await llena(v, { taza: 1 }); contiene(await otro().pide('/carrito'), 'vacío'); })],
+  ['Sobrevive a cerrar la pestaña: la cookie dura 30 días, es `HttpOnly` y no dice nada', () => tienda(async (v) => { const r = await v.envia('/carrito', { producto: 'taza', cantidad: 1 }), c = r.cabeceras.getSetCookie().join(); cierto(/max-age=2592000/i.test(c) && /httponly/i.test(c), `La cookie: ${c || 'ninguna'}`); cierto(!/taza|1250/.test(decodeURIComponent(c)), 'El contenido va en la base de datos, no en la cookie'); })],
+  ['Mirar no crea carritos', () => tienda(async (v, { db }) => { const r = await v.pide('/carrito'); igual(r.cabeceras.getSetCookie(), []); igual(db.prepare('SELECT count(*) AS n FROM carritos').get().n, 0); })],
+  ['Un producto que no existe o una cantidad rara: 400', () => tienda(async (v, { db }) => { for (const c of [{ producto: 'nave', cantidad: 1 }, { producto: 'taza', cantidad: -2 }, { producto: 'taza', cantidad: '1.5' }, { producto: 'taza', cantidad: 'mil' }, {}]) igual((await v.envia('/carrito', c)).estado, 400, JSON.stringify(c)); igual(db.prepare('SELECT count(*) AS n FROM carritos').get().n, 0); })],
 ];
