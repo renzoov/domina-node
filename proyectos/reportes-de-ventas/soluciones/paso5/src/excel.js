@@ -9,13 +9,15 @@ const reloj = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Europe/Madrid', dateStyle: 'short', timeStyle: 'medium',
 });
 const enMadrid = (fecha) => new Date(`${reloj.format(fecha).replace(' ', 'T')}Z`);
-// SUBTOTAL(109) suma solo lo que deja ver el filtro. Sin filas, la fórmula se apuntaría a sí misma
-const total = (columna, filas) => (
-  filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})` } : 0);
+// SUBTOTAL(109) suma solo lo que deja ver el filtro. Sin filas, la fórmula se apuntaría a sí misma.
+// `formulaResult` es lo que se ve en Vista protegida, donde Excel no calcula
+const total = (columna, filas, suma) => (
+  filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})`, formulaResult: suma } : 0);
 
 /** El mismo reporte, para seguir trabajando. Devuelve un Buffer. */
 export async function crearExcel({ mes, productos, ventas, generado = new Date() }) {
   const vendidos = productos.filter((p) => p.centimos > 0), r = resumir({ mes, productos });
+  const n = vendidos.length, suma = (campo) => vendidos.reduce((s, p) => s + p[campo], 0);
   return Buffer.from(await writeXlsx({
     sheets: [
       {
@@ -24,7 +26,7 @@ export async function crearExcel({ mes, productos, ventas, generado = new Date()
         rows: [
           cabeza('Producto', 'Unidades', 'Importe', 'Mes anterior'),
           ...vendidos.map((p) => [p.producto, p.unidades, p.centimos / 100, p.antes / 100]),
-          [...cabeza('Total'), total('B', vendidos.length), total('C', vendidos.length), total('D', vendidos.length)],
+          [...cabeza('Total'), total('B', n, suma('unidades')), total('C', n, suma('centimos') / 100), total('D', n, suma('antes') / 100)],
         ],
       },
       {

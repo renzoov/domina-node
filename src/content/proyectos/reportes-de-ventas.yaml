@@ -181,14 +181,14 @@ pasos:
           const enMadrid = (fecha) => new Date(`${reloj.format(fecha).replace(' ', 'T')}Z`);
       - titulo: 'Un total que sigue al filtro'
         archivo: src/excel.js
-        texto: 'Con cero filas, el rango incluiría la celda del total, y se sumaría a sí misma. Ese caso es un 0.'
+        texto: 'Con cero filas, el rango incluiría la celda del total, y se sumaría a sí misma. Ese caso es un 0. `formulaResult` guarda la suma ya hecha: en Vista protegida, como se abren los archivos de un correo, Excel no calcula, y sin ella el total saldría vacío.'
         codigo: |
-          const total = (columna, filas) => (
-            filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})` } : 0);
+          const total = (columna, filas, suma) => (
+            filas ? { formula: `SUBTOTAL(109,${columna}2:${columna}${filas + 1})`, formulaResult: suma } : 0);
       - titulo: 'Las tres hojas'
         archivo: src/excel.js
         reto: true
-        texto: 'Con `writeXlsx({ sheets: […] })`. En cada una, `freezePane`, `autoFilter`, `columns` y `rows`. Los euros son números, `centimos / 100`, con `numFmt`; las fechas son `Date`. Nunca un texto que parezca un número.'
+        texto: 'Con `writeXlsx({ sheets: […] })`. En cada una, `freezePane`, `autoFilter`, `columns` y `rows`. A `total`, pásale también la suma de su columna. Los euros son números, `centimos / 100`, con `numFmt`; las fechas son `Date`. Nunca un texto que parezca un número.'
     repasa: ['39-8', '39-9', '39-10']
     pistas:
       - '`{ formula: "SUBTOTAL(109,C2:C9)" }`: el 109 suma solo lo que deja ver el filtro.'

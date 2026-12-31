@@ -1481,7 +1481,7 @@
   }
  },
  "reportes-de-ventas": {
-  "huella": "b55ba34f82afc358",
+  "huella": "a97c3470bfa994fc",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ `porMes`: todos los meses, también los vacíos\n    src/consultas.js todavía no exporta «porMes»\n  ✗ El mes empieza a medianoche en Madrid, y no en Londres\n    src/consultas.js todavía no exporta «porMes»\n  ✗ `porProducto`: este mes y el anterior, sin devoluciones\n    src/consultas.js todavía no exporta «porProducto»\n  ✗ `detalle`: cada venta del mes, en orden\n    src/consultas.js todavía no exporta «detalle»\n  ✗ Con veinte mil ventas, una consulta y todo cuadra\n    src/consultas.js todavía no exporta «porMes»\n\nFaltan 5.",
