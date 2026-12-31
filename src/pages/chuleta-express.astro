@@ -3,6 +3,6 @@ import crudo from '../datos/chuleta-express.yaml?raw';
 import Base from '../layouts/Base.astro';
 import Chuleta from '../components/Chuleta.astro';
 ---
-<Base titulo="Chuleta de Express 5 en español · domina.node" descripcion="Trozos de Express 5 listos para copiar: rutas, middleware, errores, sesiones, archivos y pruebas. Se busca, se copia y se imprime." seccion={11}>
+<Base migas={[['Chuleta de Express', '/chuleta-express']]} titulo="Chuleta de Express 5 en español · domina.node" descripcion="Trozos de Express 5 listos para copiar: rutas, middleware, errores, sesiones, archivos y pruebas. Se busca, se copia y se imprime." seccion={11}>
   <Chuleta {crudo} titulo="Chuleta de Express" intro="trozos de código para cuando sabes lo que quieres y no te acuerdas de cómo se escribe. Todos se probaron con Express 5 y Node 26." ejemplo="leer un formulario" />
 </Base>

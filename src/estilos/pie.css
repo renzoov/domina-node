@@ -8,7 +8,7 @@
 .pi p{margin:3px 0 0;max-width:none}
 .pi .por{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px}
 .pi .por>span{font-weight:700;color:#ffb800}
-.pi .por canvas{width:164px;height:44px}
+.pi .por canvas{width:130px;height:35px}
 .pi .gh{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid #5f7fc4;color:#f2f6ff;overflow:hidden;background:linear-gradient(#17e88f,#17e88f) left/0 100% no-repeat,#0a1530;transition:background-size .3s,color .3s,border-color .3s}
 .pi .gh svg{width:22px;height:22px}
 .pi .gh:is(:hover,:focus-visible){background-size:100% 100%,auto;color:#00190e;border-color:#17e88f}

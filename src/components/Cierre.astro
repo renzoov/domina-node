@@ -1,5 +1,5 @@
 ---
-// Final de la lección: marcarla como leída, las vecinas y el aviso de errores.
+// Final de la lección: el aviso de errores, marcarla como leída y las vecinas.
 import Vecina from './Vecina.astro';
 import type { publicadas } from '../util/publicadas';
 import { pdf } from '../util/fuentes';
@@ -11,6 +11,7 @@ const { l, antes, sig } = Astro.props, s = l.seccion, repaso = l.id === s.repaso
 ---
 <div class="fin-lec">
   {repaso && <p class="papel"><span><b>La sección, en papel</b>Las ideas de cada lección, para imprimir o guardar.</span><a class="bt b" href={pdf(s.slug)} download>Descargar la ficha</a></p>}
+  <p class="reporte">¿Viste un error en esta lección? <a href={reportarLeccion(l.url, repaso ? `Repaso y reto de ${plano(s.titulo)}` : plano(l.titulo))} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="oculto"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
   <label class="leida"><input type="checkbox" id="hecha" data-id={l.id} />
     <svg viewBox="0 0 36 68" aria-hidden="true"><rect class="cj" x="2" y="2" width="32" height="64" rx="12" /><circle class="ro" cx="18" cy="19" r="10" /><circle class="ve" cx="18" cy="48" r="11" /><path class="ok" d="m12.500 48.500 4 4 7.500-8.500" /></svg>
     <span class="tx"><b class="no">Marcar como leída</b><b class="si">Lección leída</b><small>Sección {s.n}: <span data-suma>0</span> de {s.lecciones.length} lecciones leídas</small></span>
@@ -20,7 +21,6 @@ const { l, antes, sig } = Astro.props, s = l.seccion, repaso = l.id === s.repaso
     {antes && <Vecina va="ant" url={antes.url} rotulo="Anterior" titulo={antes.titulo} />}
     {sig && <Vecina va="sig" url={sig.url} rotulo="Siguiente" titulo={sig.titulo} />}
   </nav>
-  <p class="reporte">¿Viste un error en esta lección? <a href={reportarLeccion(l.url, repaso ? `Repaso y reto de ${plano(s.titulo)}` : plano(l.titulo))} target="_blank" rel="noopener noreferrer">Avísame en GitHub<span class="oculto"> (se abre en otra pestaña)</span></a> y lo corrijo.</p>
 </div>
 <script>
   import { guarda, lee, CAMBIO } from '../guiones/progreso';

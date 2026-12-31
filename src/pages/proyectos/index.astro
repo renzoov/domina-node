@@ -9,7 +9,7 @@ const guias = new Map((await getCollection('proyectos')).map((g) => [g.id, g.dat
 const lista = PROYECTOS.map((p, i) => { const s = secciones[p.antes]; return { ...p, n: i + 1, linea: lineaDe(i), listo: !!p.slug && guias.has(p.slug), a: { url: `/${lineas[s.linea].slug}#${s.slug}`, titulo: plano(s.titulo) } }; });
 const listos = lista.filter((p) => p.listo).length;
 ---
-<Base proyectos titulo="Proyectos de Node.js para practicar · domina.node" descripcion={`${lista.length} proyectos de Node.js para construir paso a paso: un enrutador HTTP, un blog con Express, un chat en tiempo real y más.`}>
+<Base migas={[['Proyectos', '/proyectos']]} proyectos titulo="Proyectos de Node.js para practicar · domina.node" descripcion={`${lista.length} proyectos de Node.js para construir paso a paso: un enrutador HTTP, un blog con Express, un chat en tiempo real y más.`}>
   <main id="contenido" class="apo py">
     <h1>Ahora, <em>constrúyelo</em></h1>
     <p class="intro">{lista.length} programas completos, para hacer paso a paso en tu computadora. {listos === 0 ? 'Todos están en camino: mientras, prepárate con sus lecciones.' : listos < lista.length ? `Ya puedes construir ${listos}; los demás están en camino.` : 'Cada uno trae su guía, sus pruebas y sus soluciones.'}</p>

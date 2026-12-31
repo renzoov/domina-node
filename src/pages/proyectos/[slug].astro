@@ -27,7 +27,7 @@ if (visto?.huella !== cosas.huella || visto.pasos.length !== d.pasos.length) thr
 const generado = (f: string) => /^migrations\/|\/contract\.(json|d\.ts)$|\/meta\//.test(f);
 const nombres = Object.keys(cosas.base).filter((f) => !f.startsWith('.')), suyos = new Set(cosas.pasos.flatMap((x) => Object.keys(x))), carpetas = [...new Set(nombres.map((f) => (f.includes('/') ? f.split('/')[0] : '')))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a < b ? -1 : 1)), nuevos = [...suyos].filter((f) => !cosas.base[f] && !generado(f));
 ---
-<Base proyectos titulo={`${plano(p.titulo)}: proyecto de Node.js · domina.node`} descripcion={`${plano(p.resumen)} En ${d.pasos.length} pasos.`}>
+<Base proyectos titulo={`${plano(p.titulo)}: proyecto de Node.js · domina.node`} descripcion={`${plano(p.resumen)} En ${d.pasos.length} pasos.`} migas={[['Proyectos', '/proyectos'], [plano(p.titulo), `/proyectos/${guia.id}`]]} ficha={{ '@type': 'LearningResource', learningResourceType: 'Proyecto' }}>
   <main id="contenido" class="apo pj" style={`--c:var(--a${k + 1})`}>
     <p class="cima"><a href="/proyectos">Todos los proyectos</a><span>Proyecto {n + 1}</span><span>{lineas[k].titulo}</span><span>{d.pasos.length} pasos</span><span>unos {d.minutos} minutos</span></p>
     <h1 set:html={enLinea(p.titulo)} />

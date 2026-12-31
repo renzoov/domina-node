@@ -7,7 +7,7 @@ import { lineas, terminal } from '../util/color';
 import { plano } from '../datos/temario';
 const total = reemplazos.reduce((n, g) => n + g.notas.reduce((m, x) => m + x.p.length, 0), 0), html = (c: string, sh?: string) => (sh ? `<div class="cod"><pre tabindex="0">${lineas(terminal(c.trimEnd()))}</pre></div>` : solo(c));
 ---
-<Base titulo="Node.js ya lo trae: paquetes que puedes quitar · domina.node" descripcion="dotenv, nodemon, axios, uuid, chalk, rimraf, jest… Qué paquetes de npm puedes quitar, con qué los reemplaza Node.js y desde qué versión.">
+<Base migas={[['Node ya lo trae', '/ya-lo-trae']]} titulo="Node.js ya lo trae: paquetes que puedes quitar · domina.node" descripcion="dotenv, nodemon, axios, uuid, chalk, rimraf, jest… Qué paquetes de npm puedes quitar, con qué los reemplaza Node.js y desde qué versión.">
   <main id="contenido" class="apo">
     <h1>Node ya lo trae</h1>
     <p class="intro">{total} paquetes que quizá ya no necesitas. Cada uno dice con qué se reemplaza, desde qué versión y cuándo conviene quedárselo.</p>

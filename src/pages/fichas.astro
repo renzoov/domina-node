@@ -4,7 +4,7 @@ import { fichas, pdf } from '../util/fuentes';
 import { lineas } from '../datos/temario';
 const van = lineas.map((l, i) => ({ l, i, suyas: fichas.filter((f) => f.seccion.linea === i) })).filter((x) => x.suyas.length);
 ---
-<Base titulo="Fichas de Node.js en PDF para imprimir · domina.node" descripcion="Lo esencial de cada sección del curso de Node.js en una o dos hojas: para repasar, imprimir o llevar sin conexión. Gratis y en español.">
+<Base migas={[['Fichas en PDF', '/fichas']]} titulo="Fichas de Node.js en PDF para imprimir · domina.node" descripcion="Lo esencial de cada sección del curso de Node.js en una o dos hojas: para repasar, imprimir o llevar sin conexión. Gratis y en español.">
   <main id="contenido" class="apo">
     <h1>Fichas en PDF</h1>
     <p class="intro">Una por sección, con las ideas que resumen cada lección. Para repasar, imprimir o llevar sin conexión.</p>

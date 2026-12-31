@@ -5,10 +5,11 @@ import { deLinea, direccion, lineas, plano } from '../datos/temario';
 import { entrada, esta } from '../util/publicadas';
 import { enLinea } from '../util/render';
 import { pdf } from '../util/fuentes';
+import { SITIO } from '../datos/sitio';
 export const getStaticPaths = () => lineas.flatMap((l, i) => (entrada(i) ? [{ params: { linea: l.slug }, props: { i } }] : []));
 const { i } = Astro.props, l = lineas[i], suyas = deLinea(i), total = suyas.reduce((n, s) => n + s.lecciones.length, 0), otra = lineas.findIndex((_, k) => k > i && entrada(k)), sig = otra < 0 ? 0 : otra;
 ---
-<Base titulo={`${l.titulo}: secciones y lecciones · domina.node`} descripcion={`${l.lema} ${suyas.length} secciones y ${total} lecciones, gratis y en español.`} linea={i}>
+<Base titulo={`${l.titulo}: secciones y lecciones · domina.node`} descripcion={`${l.lema} ${suyas.length} secciones y ${total} lecciones, gratis y en español.`} linea={i} migas={[[l.titulo, `/${l.slug}`]]} ficha={{ '@type': 'Course', name: l.titulo, provider: { '@type': 'Organization', name: 'domina.node', url: SITIO }, hasPart: suyas.map((s) => ({ '@type': 'Syllabus', name: plano(s.titulo), description: `${s.lecciones.length} lecciones` })) }}>
   <main id="contenido" class="apo ruta" style={`--c:var(--a${i + 1})`}>
     <p class="placa">Línea {i + 1} de {lineas.length}</p>
     <h1>{l.titulo}</h1>

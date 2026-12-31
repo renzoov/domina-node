@@ -119,7 +119,7 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 
 **Página de cada línea** (2026-12-30): los botones de arriba llevan a `/node-js-a-fondo`, `/express-y-sus-alternativas`, `/datos-y-orm` y `/node-en-produccion`, con sus secciones, todas las lecciones y lo leído.
 
-**Final de cada lección** (2026-12-30): semáforo para marcarla como leída, anterior y siguiente, y «Avísame en GitHub», que abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, que hay que crear en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
+**Final de cada lección** (2026-12-30): «Avísame en GitHub», semáforo para marcarla como leída, y anterior y siguiente. El aviso abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, que hay que crear en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
 
 **Letras:** se piden antes de pintar y con `font-display: block`, para que nunca se vea otra (`astro.config.mjs` y `Base.astro`).
 

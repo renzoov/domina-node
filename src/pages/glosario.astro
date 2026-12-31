@@ -6,7 +6,7 @@ import { enLinea } from '../util/render';
 import { plano } from '../datos/temario';
 const letra = (t: string) => ancla(t)[0].toUpperCase(), letras = [...new Set(glosario.map((g) => letra(g.t)))];
 ---
-<Base titulo="Glosario de Node.js en español · domina.node" descripcion="Las palabras de Node.js, Express, bases de datos y servidores, explicadas en una o dos frases y con la lección donde se aprenden.">
+<Base migas={[['Glosario', '/glosario']]} titulo="Glosario de Node.js en español · domina.node" descripcion="Las palabras de Node.js, Express, bases de datos y servidores, explicadas en una o dos frases y con la lección donde se aprenden.">
   <main id="contenido" class="apo">
     <h1>Glosario</h1>
     <p class="intro">{glosario.length} palabras que verás en el curso, en una o dos frases. También se encuentran por su nombre en inglés.</p>

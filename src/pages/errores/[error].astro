@@ -6,8 +6,10 @@ import { plano } from '../../datos/temario';
 export const getStaticPaths = () => errores.map((e) => ({ params: { error: e.id }, props: { e } }));
 const { e } = Astro.props, cuerpo = lee(e.cuerpo, `Errores, ${e.c}`), vecinos = errores.filter((x) => x.g === e.g && x !== e);
 const corto = e.c.length > 38 ? e.c : `${e.c} en Node.js`;
+// Google corta los títulos largos
+const entero = `${corto}: qué es y cómo se arregla · domina.node`, titulo = entero.length > 75 ? `${e.c}: cómo se arregla · domina.node` : entero;
 ---
-<Base titulo={`${corto}: qué es y cómo se arregla · domina.node`} descripcion={`${e.c}: ${plano(e.que).replace(/\.$/, '')}. Por qué pasa y cómo se arregla en Node.js, con un ejemplo.`}>
+<Base {titulo} descripcion={`${e.c}: ${plano(e.que).replace(/\.$/, '')}. Por qué pasa y cómo se arregla en Node.js, con un ejemplo.`} migas={[['Errores de Node', '/errores'], [e.c, `/errores/${e.id}`]]} ficha={{ '@type': 'TechArticle', headline: `${corto}: qué es y cómo se arregla` }}>
   <main id="contenido">
     <div class="lec">
       <article class="fallo">

@@ -20,7 +20,8 @@
     "fichas": "node herramientas/fichas.mjs",
     "proyectos": "node herramientas/proyectos.mjs",
     "capturas": "node herramientas/capturas.mjs",
-    "apoyo": "node herramientas/apoyo.mjs"
+    "apoyo": "node herramientas/apoyo.mjs",
+    "google": "node herramientas/google.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^6.0.0",

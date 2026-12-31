@@ -5,7 +5,7 @@ import { errores } from '../../util/fuentes';
 import { enLinea } from '../../util/render';
 const grupos = [...new Set(errores.map((e) => e.g))];
 ---
-<Base titulo="Errores de Node.js en español y cómo arreglarlos · domina.node" descripcion="ENOENT, EADDRINUSE, ERR_MODULE_NOT_FOUND, fetch failed y más errores de Node.js y npm: qué significan, por qué pasan y cómo se arreglan.">
+<Base migas={[['Errores de Node', '/errores']]} titulo="Errores de Node.js en español y cómo arreglarlos · domina.node" descripcion="ENOENT, EADDRINUSE, ERR_MODULE_NOT_FOUND, fetch failed y más errores de Node.js y npm: qué significan, por qué pasan y cómo se arreglan.">
   <main id="contenido" class="apo">
     <h1>Errores de Node</h1>
     <p class="intro">{errores.length} errores de Node y de npm, con su causa y su arreglo. Escribe el código o pega el mensaje entero.</p>

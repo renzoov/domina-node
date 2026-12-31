@@ -12,10 +12,19 @@ import Menu from '../components/Menu.astro';
 import Pie from '../components/Pie.astro';
 import { lineas, secciones, deLinea } from '../datos/temario';
 import { entrada } from '../util/publicadas';
-interface Props { titulo: string; descripcion: string; actual?: string; seccion?: number; /** Solo en la página de una línea; en las demás sale de la sección */ linea?: number; portada?: boolean; /** Espacio de Proyectos: sin el menú de lecciones */ proyectos?: boolean; noindex?: boolean }
-const { titulo, descripcion, actual, seccion, portada = false, proyectos = false, noindex = false } = Astro.props;
+import { GOOGLE, PERFIL } from '../datos/sitio';
+interface Props { titulo: string; descripcion: string; actual?: string; seccion?: number; /** Solo en la página de una línea; en las demás sale de la sección */ linea?: number; portada?: boolean; /** Espacio de Proyectos: sin el menú de lecciones */ proyectos?: boolean; noindex?: boolean; /** Camino desde el inicio, para los buscadores: nombre y dirección */ migas?: [string, string][]; /** Lo que es la página, para los buscadores (schema.org) */ ficha?: Record<string, unknown> }
+const { titulo, descripcion, actual, seccion, portada = false, proyectos = false, noindex = false, migas = [], ficha } = Astro.props;
 const linea = Astro.props.linea ?? secciones[seccion ?? 0].linea, cuantas = (i: number) => deLinea(i).reduce((n, s) => n + s.lecciones.length, 0);
 const enSitio = (r: string) => new URL(r, Astro.site).href, canonica = enSitio(Astro.url.pathname.replace(/(\/index)?\.html$/, '') || '/');
+// Lo que leen los buscadores: cada página dice qué es, dónde está y quién la hizo
+const autor = { '@type': 'Person', name: 'renzoov', url: PERFIL }, sitio = { '@type': 'WebSite', '@id': enSitio('/#web'), name: 'domina.node', alternateName: 'Domina Node.js', url: enSitio('/'), inLanguage: 'es' };
+const partes: Record<string, unknown>[] = noindex ? [] : [
+  ...(portada ? [{ ...sitio, description: descripcion, author: autor }] : []),
+  ...(ficha ? [{ name: migas.at(-1)?.[0], description: descripcion, url: canonica, inLanguage: 'es', isAccessibleForFree: true, image: enSitio('/og.png'), author: autor, isPartOf: sitio, ...ficha }] : []),
+  ...(migas.length ? [{ '@type': 'BreadcrumbList', itemListElement: [['Inicio', '/'], ...migas].map(([name, r], i) => ({ '@type': 'ListItem', position: i + 1, name, item: enSitio(r) })) }] : []),
+];
+const datosGoogle = partes.length ? { '@context': 'https://schema.org', '@graph': partes } : null;
 ---
 <!doctype html>
 <html lang="es">
@@ -25,7 +34,8 @@ const enSitio = (r: string) => new URL(r, Astro.site).href, canonica = enSitio(A
     {[textos, titulos, codigo].map((u) => <link rel="preload" href={u} as="font" type="font/woff2" crossorigin />)}
     <title>{titulo}</title>
     <meta name="description" content={descripcion} />
-    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonica} />}
+    {noindex ? <meta name="robots" content="noindex" /> : <><link rel="canonical" href={canonica} /><meta name="robots" content="max-image-preview:large" /></>}
+    <meta name="google-site-verification" content={GOOGLE} />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descripcion} />
     <meta property="og:url" content={canonica} />
@@ -41,6 +51,8 @@ const enSitio = (r: string) => new URL(r, Astro.site).href, canonica = enSitio(A
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {datosGoogle && <script is:inline type="application/ld+json" set:html={JSON.stringify(datosGoogle).replace(/</g, '\\u003c')} />}
   </head>
   <body class:list={{ portada, solo: proyectos }}>
     <a class="saltar" href="#contenido">Ir al contenido</a>

@@ -7,7 +7,7 @@ import { plano } from '../datos/temario';
 interface V { n: number; estado: string; fechas: string; dice: string; l?: string; trae?: [string, string, string, unknown, string?][]; ademas?: string[]; fuera?: string[] }
 const { revisado, versiones, subir } = datos<{ revisado: string; versiones: V[]; subir: string[] }>(crudo);
 ---
-<Base titulo="Novedades de Node.js 22, 24, 26 y 27 en español · domina.node" descripcion="Qué trae cada versión de Node.js, qué se fue y hasta cuándo recibe arreglos. Con ejemplos cortos y los pasos para subir de versión.">
+<Base migas={[['Novedades', '/novedades']]} titulo="Novedades de Node.js 22, 24, 26 y 27 en español · domina.node" descripcion="Qué trae cada versión de Node.js, qué se fue y hasta cuándo recibe arreglos. Con ejemplos cortos y los pasos para subir de versión.">
   <main id="contenido" class="apo">
     <h1>Novedades</h1>
     <p class="intro">Lo que cambia para ti en cada versión de Node, sin la lista completa. Revisado el {revisado}.</p>
