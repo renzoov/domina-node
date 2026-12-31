@@ -92,3 +92,5 @@ Si el proyecto tiene páginas y cambian, `npm run capturas -- <slug>` repite sus
 - Sequelize escribe dentro del objeto que describe una columna: no compartas el mismo entre dos campos.
 - Dentro de `node_modules` Node no quita los tipos: los proyectos van en JavaScript. TypeORM, con `EntitySchema`; MikroORM, con `defineEntity`.
 - Un `Proxy` que se devuelve desde una función `async` recibe una pregunta por `then`: contesta `undefined`.
+- En Linux, un servidor TCP que contesta en trozos cortos tarda 40 ms más por respuesta si no lleva `noDelay: true`. En Windows no se nota.
+- Con una restricción de exclusión, dos `INSERT` que se cruzan se esperan y PostgreSQL corta uno (`40P01`). Se evita bloqueando antes la fila de la que dependen, con `FOR NO KEY UPDATE`.

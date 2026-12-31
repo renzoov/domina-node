@@ -452,6 +452,12 @@ export const secciones: Seccion[] = crudo.map(([titulo, ls], n) => { const s: Se
 export const lecciones = secciones.flatMap((s) => s.lecciones);
 /** Todo lo que tiene página: las lecciones y el repaso de cada sección */
 export const paginas = secciones.flatMap((s) => [...s.lecciones, s.repaso]);
+/** Título para la pestaña y los buscadores, si el de la lección es tan largo que Google lo corta. La dirección no cambia. */
+export const cortos: Record<string, string> = {
+  '21-1': 'Preguntar, espera larga, SSE o WebSockets',
+  '22-6': 'Las cuatro formas de llamar con gRPC',
+  '24-2': 'SQL a mano, constructor de consultas, ORM y ODM',
+};
 export const direccion = (l: Leccion) => `/${l.seccion.slug}/${l.slug}`;
 export const deLinea = (i: number) => secciones.filter((s) => s.linea === i);
 export const lineas: { titulo: string; corto: string; lema: string; slug: string; secciones: string[] }[] = [

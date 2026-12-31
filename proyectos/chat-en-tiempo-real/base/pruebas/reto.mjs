@@ -3,7 +3,7 @@ import { igual, pausa, trae } from './ayuda.mjs';
 import { hasta, salas } from './conecta.mjs';
 import { conRedis } from './redis.mjs';
 /** Dos copias del servidor que comparten la base y Redis */
-const dos = (usa) => conRedis(async ({ url }) => { const historial = (await trae('src/historial.js', 'crearHistorial'))(), cs = await Promise.all([1, 2].map(() => createClient({ url }).on('error', () => {}).connect())); try { return await salas((e1) => salas((e2) => usa(e1, e2), { historial, redis: cs[1] }), { historial, redis: cs[0] }); } finally { for (const c of cs) c.destroy(); } });
+const dos = (usa) => conRedis(async ({ url }) => { const historial = (await trae('src/historial.js', 'crearHistorial'))(), cs = await Promise.all([1, 2].map(() => createClient({ url }).on('error', () => {}).connect())); try { return await salas((e1) => salas((e2) => usa(e1, e2), { historial, redis: cs[1] }), { historial, redis: cs[0] }); } finally { await Promise.all(cs.map((c) => c.close())); } });
 const di = async (p, texto = 'hola') => (await p.pide('mensaje', { texto, clave: crypto.randomUUID() })).id, llega = (p, n = 1) => hasta(() => p.de('leido').length >= n, 'no llega «leido»');
 export default [
   ['A las demás les llega quién y hasta dónde', () => dos(async (una) => { const a = await una('Ana'), b = await una('Luis'), c = await una('Eva', 'trabajo'), id = await di(a); b.c.emit('leido', id); await llega(a); await pausa(40); igual([a.de('leido'), b.de('leido'), c.de('leido')], [[{ nombre: 'Luis', hasta: id }], [], []], 'Lo que reciben Ana, Luis y Eva, que está en otra sala'); })],

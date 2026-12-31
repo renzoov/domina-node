@@ -25,12 +25,14 @@ export async function verUna(db, id) {
 
 const CHOCA = '23P01';                       // el código de PostgreSQL para una exclusión
 
-/** Prueba las mesas libres una a una. Si alguien se adelanta en una, pasa a la siguiente. */
+/** Prueba las mesas libres una a una. Si alguien se adelanta en una, pasa a la siguiente.
+    FOR NO KEY UPDATE pone en fila a quienes quieren la misma mesa: sin fila, se esperan unos a otros. */
 export async function reservar(db, { inicio, personas }, quien) {
   for (const mesa of await libres(db, { inicio, personas })) {
     try {
       const { rows } = await db.query(`INSERT INTO reservas (mesa, persona, personas, inicio, fin)
-        VALUES ($1, $2, $3, $4, $4::timestamp + interval '${DURA}') RETURNING id`, [mesa.id, quien.id, personas, inicio]);
+        SELECT id, $2, $3, $4, $4::timestamp + interval '${DURA}' FROM mesas WHERE id = $1
+        FOR NO KEY UPDATE RETURNING id`, [mesa.id, quien.id, personas, inicio]);
       return await verUna(db, rows[0].id);
     } catch (error) {
       if (error.code !== CHOCA) throw error;

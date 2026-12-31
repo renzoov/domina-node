@@ -155,7 +155,7 @@
   }
  },
  "api-de-reservas": {
-  "huella": "cc8f5be2881a101c",
+  "huella": "d0c879703c9151c1",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ `migrar` crea las tablas, y repetirlo no hace nada\n    relation \"mesas\" does not exist\n  ✗ Las aplica en orden, y solo las nuevas\n    relation \"x\" does not exist\n  ✗ Si una falla, no queda a medias, y dice cuál\n    El error debe nombrar el archivo. Dice: undefined\n  ✗ Si arrancan tres copias a la vez, se aplica una sola vez\n    relation \"mesas\" does not exist\n  ✗ `/disponibilidad` da las mesas donde caben, primero la más pequeña\n    relation \"personas\" does not exist\n  ✗ Una mesa ocupada 90 minutos no sale, y al irse esa gente, sí\n    relation \"personas\" does not exist\n  ✗ Una consulta que no vale: 400\n    relation \"personas\" does not exist\n\nFaltan 7.",
@@ -182,7 +182,7 @@
     ]
    },
    {
-    "antes": "Paso 3\n  ✗ Treinta personas quieren la única mesa de seis: una la consigue\n    Debe salir: { '201': 1, '409': 29 }\n    Y sale: { '201': 11, '409': 19 }\n  ✗ Treinta para dos: se llenan las cuatro mesas, y ninguna se repite\n    Reservas que se pisan: 0\n    Y sale: 45\n  ✗ A horas distintas que se cruzan, tampoco\n    Reservas que se pisan: 0\n    Y sale: 40\n  ✗ Lo impide la base, no solo el programa\n    Un INSERT a mano ha podido pisar otra reserva: falta una restricción, en una migración nueva\n\nFaltan 4.",
+    "antes": "Paso 3\n  ✗ Treinta personas quieren la única mesa de seis: una la consigue\n    Debe salir: { '201': 1, '409': 29 }\n    Y sale: { '201': 10, '409': 20 }\n  ✗ Treinta para dos: se llenan las cuatro mesas, y ninguna se repite\n    Reservas que se pisan: 0\n    Y sale: 45\n  ✗ A horas distintas que se cruzan, tampoco\n    Reservas que se pisan: 0\n    Y sale: 41\n  ✗ Lo impide la base, no solo el programa\n    Un INSERT a mano ha podido pisar otra reserva: falta una restricción, en una migración nueva\n\nFaltan 4.",
     "comprueba": [
      "Treinta personas quieren la única mesa de seis: una la consigue",
      "Treinta para dos: se llenan las cuatro mesas, y ninguna se repite",
@@ -476,7 +476,7 @@
   }
  },
  "chat-en-tiempo-real": {
-  "huella": "1b73fe05d1652b30",
+  "huella": "68eaf2a353ce6398",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Lo que escribe una persona les llega a todas\n    Tras 3 segundos: no llega el mensaje\n  ✗ En orden, y sin espacios de sobra\n    Tras 3 segundos: faltan mensajes\n  ✗ Lo que no se entiende no se reparte, y avisa a quien lo envió\n    Tras 3 segundos: se esperaban 6 avisos { tipo: 'error' }\n  ✗ Y un mensaje de más de 1000 letras tampoco\n    Tras 3 segundos: no avisa\n  ✗ Que alguien se vaya no rompe nada\n    Tras 3 segundos: no llega a los demás\n\nFaltan 5.",
@@ -616,7 +616,7 @@
   }
  },
  "cola-de-correos": {
-  "huella": "590a48ccfbc3c596",
+  "huella": "920bf639b41faeb2",
   "pasos": [
    {
     "antes": "Paso 1\n  ✗ Lo que se pone, queda en Redis en orden\n    c.pon is not a function\n  ✗ Poner una lista vacía no falla\n    c.pon is not a function\n  ✗ `POST /boletines` responde 202 con el número de correos\n    Debe salir: [ 202, 2 ]\n    Y sale: [ 501, undefined ]\n  ✗ Diez mil personas, en menos de un segundo\n    Debe salir: 202\n    Y sale: 501\n  ✗ Nadie lo recibe dos veces por estar repetido en la lista\n    Debe salir: 2\n    Y sale: undefined\n  ✗ Con un dato malo, 400 y no se apunta nada\n    {\"asunto\":\"Marzo\",\"texto\":\"Hola\",\"para\":[]}: 400\n    Y sale: 501\n\nFaltan 6.",

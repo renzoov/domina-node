@@ -35,12 +35,14 @@ export async function listar(db, quien, dia) {
 
 const CHOCA = '23P01';                       // el código de PostgreSQL para una exclusión
 
-/** Prueba las mesas libres una a una. Si alguien se adelanta en una, pasa a la siguiente. */
+/** Prueba las mesas libres una a una. Si alguien se adelanta en una, pasa a la siguiente.
+    FOR NO KEY UPDATE pone en fila a quienes quieren la misma mesa: sin fila, se esperan unos a otros. */
 export async function reservar(db, { inicio, personas }, quien) {
   for (const mesa of await libres(db, { inicio, personas })) {
     try {
       const { rows } = await db.query(`INSERT INTO reservas (mesa, persona, personas, inicio, fin)
-        VALUES ($1, $2, $3, $4, $4::timestamp + interval '${DURA}') RETURNING id`, [mesa.id, quien.id, personas, inicio]);
+        SELECT id, $2, $3, $4, $4::timestamp + interval '${DURA}' FROM mesas WHERE id = $1
+        FOR NO KEY UPDATE RETURNING id`, [mesa.id, quien.id, personas, inicio]);
       return await verUna(db, rows[0].id, quien);
     } catch (error) {
       if (error.code !== CHOCA) throw error;
@@ -72,6 +74,7 @@ export async function mover(db, id, cambios, quien) {
     for (const mesa of await libres(c, cambios)) {
       await c.query('SAVEPOINT intento');                                       // un choque no puede estropear la transacción
       try {
+        await c.query('SELECT 1 FROM mesas WHERE id = $1 FOR NO KEY UPDATE', [mesa.id]);   // a la fila de esta mesa
         await c.query(`UPDATE reservas SET estado = 'activa', mesa = $2, personas = $3,
           inicio = $4, fin = $4::timestamp + interval '${DURA}' WHERE id = $1`,
         [id, mesa.id, cambios.personas, cambios.inicio]);

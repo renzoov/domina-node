@@ -2,14 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import { publicadas } from '../../util/publicadas';
 import { enLinea, ejercicios, lee } from '../../util/render';
-import { lineas, paginas, plano } from '../../datos/temario';
+import { cortos, lineas, paginas, plano } from '../../datos/temario';
 import Cierre from '../../components/Cierre.astro';
 export const getStaticPaths = () => publicadas.map((l, i) => ({ params: { seccion: l.seccion.slug, leccion: l.slug }, props: { l, antes: publicadas[i - 1], sig: publicadas[i + 1] } }));
 type P = (typeof publicadas)[number];
 const { l, antes, sig } = Astro.props as { l: P; antes?: P; sig?: P };
 const d = l.entrada.data, cuerpo = lee(l.entrada.body!, `Lección ${l.id}`), es = ejercicios(d.ejercicios, `Lección ${l.id}`);
 ---
-<Base titulo={`${plano(l.titulo)}${l.id.endsWith('repaso') || paginas.some((o) => o.titulo === l.titulo && o.id !== l.id) ? `: ${l.seccion.titulo}` : ''} · domina.node`} descripcion={d.resumen} actual={l.id} seccion={l.seccion.n} migas={[[lineas[l.seccion.linea].titulo, `/${lineas[l.seccion.linea].slug}`], [plano(l.titulo), l.url]]} ficha={{ '@type': ['LearningResource', 'TechArticle'], headline: plano(l.titulo), learningResourceType: l.id.endsWith('repaso') ? 'Ejercicios' : 'Lección', educationalLevel: lineas[l.seccion.linea].titulo, timeRequired: `PT${d.minutos}M`, articleSection: plano(l.seccion.titulo) }}>
+<Base titulo={`${cortos[l.id] ?? plano(l.titulo)}${l.id.endsWith('repaso') || paginas.some((o) => o.titulo === l.titulo && o.id !== l.id) ? `: ${l.seccion.titulo}` : ''} · domina.node`} descripcion={d.resumen} actual={l.id} seccion={l.seccion.n} migas={[[lineas[l.seccion.linea].titulo, `/${lineas[l.seccion.linea].slug}`], [plano(l.titulo), l.url]]} ficha={{ '@type': ['LearningResource', 'TechArticle'], headline: plano(l.titulo), learningResourceType: l.id.endsWith('repaso') ? 'Ejercicios' : 'Lección', educationalLevel: lineas[l.seccion.linea].titulo, timeRequired: `PT${d.minutos}M`, articleSection: plano(l.seccion.titulo) }}>
   <main id="contenido">
     <div class="lec">
       <article>

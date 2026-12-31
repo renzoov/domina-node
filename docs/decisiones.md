@@ -14,10 +14,11 @@ Acordadas el 2026-12-29 en una sesión de preguntas y respuestas (grill-me, una 
 
 - **Por líneas.** Primero la 1, Node.js a fondo (secciones 0 a 10), con sus seis proyectos y páginas de apoyo. Después, cada línea ya completa.
 - Las líneas que faltan se ven con los nombres de sus secciones y «en construcción»: sin fecha y sin páginas vacías.
-- Repositorio público `renzoov/domina-node` y dirección `domina-node.pages.dev`, si está libre. Cloudflare Pages lo conecta el usuario.
+- Repositorio público `renzoov/domina-node` y dirección [domina-node.pages.dev](https://domina-node.pages.dev), publicada el 2026-12-30 con Cloudflare Pages: cada subida a `main` publica. Pasos en [`publicar.md`](publicar.md).
 - Commits y subidas a GitHub, solo cuando el usuario los pida.
-- MIT para el código y CC BY 4.0 para el contenido, sin mencionarlas en el pie.
-- Mapa del sitio, `robots.txt`, imagen para redes, código de Search Console y enlace en cada lección para reportar errores.
+- MIT para el código ([`LICENSE`](../LICENSE)) y CC BY 4.0 para el contenido ([`LICENSE-CONTENIDO.md`](../LICENSE-CONTENIDO.md)), sin mencionarlas en el pie.
+- Mapa del sitio, `robots.txt`, imagen para redes, código de Search Console y enlace en cada lección para reportar errores. Lo revisa `npm run google`.
+- La dirección de una lección sale de su título: no se cambia un título ya publicado. Si Google lo corta, se le pone uno corto en `cortos`, en `src/datos/temario.ts`.
 
 ## Lecciones
 
@@ -119,7 +120,7 @@ De 3 a 4 por lección, a la derecha. Al menos un «Haz que funcione» en cada le
 
 **Página de cada línea** (2026-12-30): los botones de arriba llevan a `/node-js-a-fondo`, `/express-y-sus-alternativas`, `/datos-y-orm` y `/node-en-produccion`, con sus secciones, todas las lecciones y lo leído.
 
-**Final de cada lección** (2026-12-30): «Avísame en GitHub», semáforo para marcarla como leída, y anterior y siguiente. El aviso abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, que hay que crear en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
+**Final de cada lección** (2026-12-30): «Avísame en GitHub», semáforo para marcarla como leída, y anterior y siguiente. El aviso abre `.github/ISSUE_TEMPLATE/1-error-leccion.yml` con la página puesta. Las plantillas usan las etiquetas `contenido`, `error` y `sugerencia`, ya creadas en el repositorio. En la práctica se avanza en orden: los números no se pulsan, el botón de seguir está cerrado hasta responder bien y el último ejercicio no lleva botón.
 
 **Letras:** se piden antes de pintar y con `font-display: block`, para que nunca se vea otra (`astro.config.mjs` y `Base.astro`).
 
@@ -141,22 +142,25 @@ Enrutador HTTP propio, organizador de archivos en consola, analizador de registr
 - [x] **1. Prueba técnica** del simulador. Hecha el 2026-12-29, también en un teléfono real.
 - [x] **2. Diseño**, por rondas. Cerrado el 2026-12-29. **Elegido el boceto 2, Patio de trenes** (2026-12-29), en `docs/bocetos/02-trenes.html`, entre diez. **Logo elegido: 1, Desvío**, con su versión simple para el favicon (`docs/bocetos/comun/logos.js`). **Pie elegido: franja 2, Viaducto, con la firma 6, Salto al pasar** (`docs/bocetos/comun/pies.js`): franja animada de lado a lado, sin texto, y debajo logo, nombre, frase, «Creado por» con la firma pequeña y el botón redondo de GitHub, como en domina-css y domina-ts. **Imagen para redes elegida: 10, Mapa de líneas** (`docs/bocetos/redes.html?n=10`), exportada a `public/og.png`. **Colores: Vía libre**, los del boceto: fondo `#040917`, menú `#060d20`, caja `#0a1530`, línea `#26407a`, verde `#17e88f`, ámbar `#ffb800` y coral `#ff5468`. **Letras: Unbounded** 800 en títulos, **Figtree** en textos y **Martian Mono** en el código (`docs/bocetos/comun/tema.js`; se comparan en `docs/bocetos/estilo.html`). Logo y favicon en `public/`. Se ven con `node docs/bocetos/servidor.mjs`, en http://localhost:4391.
 - [x] **3. Muestra.** El usuario pidió empezar directamente con todas las secciones de la línea 1 (2026-12-29).
-- [x] **4. Lecciones de la línea 1**: 92 lecciones, 11 cierres y el autodiagnóstico, en local. Falta que el usuario las revise. Cómo se escriben: [`escribir-lecciones.md`](escribir-lecciones.md).
-- [x] **4b. Línea 2, Express y sus alternativas**: secciones 11 a 22, 110 lecciones y 12 cierres, en local (2026-12-29). Con ella, «¿Cuál uso?» (`/cual-uso`), la chuleta de Express (`/chuleta-express`) y el bloque de Express en la portada. Falta que el usuario las revise.
-- [x] **4c. Línea 3, Datos y ORM**: secciones 23 a 32, 101 lecciones y 10 cierres, en local (2026-12-30). Falta que el usuario las revise.
-- [x] **4d. Línea 4, Node en producción**: secciones 33 a 39, 58 lecciones y 7 cierres, en local (2026-12-30). Falta que el usuario las revise. Excel con **hucre** (con fórmulas y gráficos; ExcelJS no publica versión estable desde octubre de 2023), y métricas con `@prometheus-io/client` (`prom-client` está obsoleto). **Sin ejecutar:** el `Dockerfile` y los ejemplos de Caddy, nginx, systemd, GitHub Actions, Testcontainers y el SDK de OpenTelemetry para Node.
-- [x] **5. Páginas de apoyo**, en local (2026-12-30): glosario (101 palabras), errores (49, una página por error), «Node ya lo trae» (61 paquetes), chuleta de Node (36 trozos), novedades (22 a 27), fichas en PDF (una por sección) y buscador. Falta que el usuario las revise.
+- [x] **4. Lecciones de la línea 1**: 92 lecciones, 11 cierres y el autodiagnóstico. Falta que el usuario las revise. Cómo se escriben: [`escribir-lecciones.md`](escribir-lecciones.md).
+- [x] **4b. Línea 2, Express y sus alternativas**: secciones 11 a 22, 110 lecciones y 12 cierres (2026-12-29). Con ella, «¿Cuál uso?» (`/cual-uso`), la chuleta de Express (`/chuleta-express`) y el bloque de Express en la portada. Falta que el usuario las revise.
+- [x] **4c. Línea 3, Datos y ORM**: secciones 23 a 32, 101 lecciones y 10 cierres (2026-12-30). Falta que el usuario las revise.
+- [x] **4d. Línea 4, Node en producción**: secciones 33 a 39, 58 lecciones y 7 cierres (2026-12-30). Falta que el usuario las revise. Excel con **hucre** (con fórmulas y gráficos; ExcelJS no publica versión estable desde octubre de 2023), y métricas con `@prometheus-io/client` (`prom-client` está obsoleto). **Sin ejecutar:** el `Dockerfile` y los ejemplos de Caddy, nginx, systemd, GitHub Actions, Testcontainers y el SDK de OpenTelemetry para Node.
+- [x] **5. Páginas de apoyo** (2026-12-30): glosario (101 palabras), errores (49, una página por error), «Node ya lo trae» (61 paquetes), chuleta de Node (36 trozos), novedades (22 a 27), fichas en PDF (una por sección) y buscador. Falta que el usuario las revise.
   - Los datos están en `src/datos/*.yaml`. `npm run salidas` ejecuta los ejemplos de los errores, y `npm run chuleta`, los de las demás, con Node 26.
   - Las fichas salen de «En resumen» de cada lección. **Si cambia un resumen: `npm run build && npm run fichas`**; `npm run enlaces` avisa si un PDF quedó viejo.
   - `npm run apoyo` prueba en un navegador el buscador, los filtros, copiar y plegar, y que nada se desborde.
   - Novedades lleva la fecha de revisión en `novedades.yaml`: hay que repasarla con cada versión de Node. La próxima, la 27, el 22 de abril de 2027.
-- [ ] **6. Los proyectos**: 25 en `/proyectos`, por línea (6, 10 y 9). Hechos **los 25**, en local (2026-12-30): los seis de la línea 1, sin ningún paquete de npm; los demás instalan los suyos con `npm install`. Falta que el usuario los revise. Cómo se hace uno: [`escribir-proyectos.md`](escribir-proyectos.md).
+- [x] **6. Los proyectos**: 25 en `/proyectos`, por línea (6, 10 y 9). Hechos **los 25** (2026-12-30): los seis de la línea 1, sin ningún paquete de npm; los demás instalan los suyos con `npm install`. Falta que el usuario los revise. Cómo se hace uno: [`escribir-proyectos.md`](escribir-proyectos.md).
   - La página de proyectos usa la misma cabecera que las líneas, sin menú lateral. Un proyecto sin guía sale como «En camino».
   - Botones de línea de la cabecera: número en un círculo, nombre, lecciones leídas y una vía que se llena. Al lado, «Proyectos».
   - Los de datos traen su PostgreSQL, su MongoDB o su Redis dentro de la carpeta, en puertos al azar.
+  - Las guías enseñan el código trozo a trozo, con retos «Te toca», y acaban en «Ahora tú solo»: un encargo sin código ni pistas, con sus comprobaciones.
+  - Los que son una API traen una página ya hecha. Sin página, a propósito: 14, 17 y 22.
+  - **Probados** en Windows y en Ubuntu 24.04, con Node 24 y 26 (2026-12-30). En Ubuntu, también instalando con los instaladores de npm bloqueados. Falta un Mac.
   - **Sin ejecutar:** el flujo de GitHub Actions del paquete de npm y su publicación real. Los tipos se comprueban leyendo el texto, no con TypeScript.
-- [ ] **7. Revisión final y publicación.**
+- [ ] **7. Revisión final y publicación.** Publicada el 2026-12-30. Falta que el usuario revise el contenido y dé de alta la web en Google Search Console.
 
 ## Para más adelante
 
-WebContainers y un proyecto de la línea 4.
+WebContainers, y probar los proyectos en un Mac y la web en teléfonos reales.

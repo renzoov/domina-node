@@ -121,12 +121,13 @@ pasos:
     servidor:
       - titulo: 'Probar la siguiente mesa'
         archivo: src/reservas.js
-        texto: 'Si la base rechaza esta mesa, el bucle sigue con otra. El `await` del `return` hace falta: sin él, un error de `verUna` se escaparía del `try`.'
+        texto: 'Si la base rechaza esta mesa, el bucle sigue con otra. `FOR NO KEY UPDATE` bloquea la mesa mientras se guarda: quienes quieren la misma hacen fila. Sin él, dos reservas que se cruzan pueden esperarse la una a la otra, y PostgreSQL corta una con `deadlock detected`. El `await` del `return` hace falta: sin él, un error de `verUna` se escaparía del `try`.'
         codigo: |
           for (const mesa of await libres(db, { inicio, personas })) {
             try {
               const { rows } = await db.query(`INSERT INTO reservas (mesa, persona, personas, inicio, fin)
-                VALUES ($1, $2, $3, $4, $4::timestamp + interval '${DURA}') RETURNING id`, [mesa.id, quien.id, personas, inicio]);
+                SELECT id, $2, $3, $4, $4::timestamp + interval '${DURA}' FROM mesas WHERE id = $1
+                FOR NO KEY UPDATE RETURNING id`, [mesa.id, quien.id, personas, inicio]);
               return await verUna(db, rows[0].id);
             } catch (error) {
               if (error.code !== CHOCA) throw error;
@@ -199,7 +200,7 @@ pasos:
       - titulo: 'Montar `mover`'
         archivo: src/reservas.js
         reto: true
-        texto: 'Pide una conexión, `BEGIN`, los dos trozos de arriba y un `UPDATE` que la active en la mesa nueva. Si sale bien, `COMMIT`. Si se acaban las mesas, lanza el 409. En el `catch`, `ROLLBACK`; en el `finally`, `release()`.'
+        texto: 'Pide una conexión, `BEGIN`, los dos trozos de arriba y un `UPDATE` que la active en la mesa nueva. Antes de ese `UPDATE`, ponte en la fila de la mesa: `SELECT 1 FROM mesas WHERE id = $1 FOR NO KEY UPDATE`. Si sale bien, `COMMIT`. Si se acaban las mesas, lanza el 409. En el `catch`, `ROLLBACK`; en el `finally`, `release()`.'
     repasa: ['23-7', '23-8']
     pistas:
       - 'Empieza con `SELECT … FOR UPDATE`: si llegan dos cambios de la misma reserva, el segundo espera.'
