@@ -17,9 +17,9 @@ const d = l.entrada.data, cuerpo = lee(l.entrada.body!, `Lección ${l.id}`), es 
         <h1 set:html={enLinea(l.titulo)} />
         <p class="intro" set:html={enLinea(d.intro)} />
         <Fragment set:html={cuerpo} />
-        <Cierre {l} {antes} {sig} />
       </article>
       <aside class="prac" aria-label="Ejercicios" data-id={l.id}><h2>¡A practicar!</h2><div class="pasos"></div><div class="eje"></div></aside>
+      <Cierre {l} {antes} {sig} />
     </div>
     <script is:inline type="application/json" id="ejercicios" set:html={JSON.stringify(es).replace(/</g, '\\u003c')} />
   </main>
